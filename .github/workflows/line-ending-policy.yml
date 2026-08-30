@@ -14,3 +14,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: Stunspot/testforge/line-ending-policy@24b9b3d5ee375ec7e19a619624bcfc4a7ddb887d
+      - name: Documentation integrity
+        shell: pwsh
+        run: ./scripts/check-docs.ps1

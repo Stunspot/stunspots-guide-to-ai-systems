@@ -4,27 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
-  <meta name="description" content="{{ site.description }}">
+  <meta name="description" content="{{ page.description | default: site.description }}">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <!-- Social Preview / Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stunspot's Guide to AI Systems">
-  <meta property="og:title" content="Stunspot’s Guide to AI Systems">
-  <meta property="og:description" content="The AI Engineering Systems Canon — a comprehensive field manual for practical AI systems design.">
-  <meta property="og:url" content="https://stunspot.github.io/stunspots-guide-to-ai-systems/">
-  <meta property="og:image" content="https://stunspot.github.io/stunspots-guide-to-ai-systems/assets/brand/stunspots-guide-social-preview.png">
-  <meta property="og:image:secure_url" content="https://stunspot.github.io/stunspots-guide-to-ai-systems/assets/brand/stunspots-guide-social-preview.png">
+  <meta property="og:title" content="{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}">
+  <meta property="og:description" content="{{ page.description | default: site.description }}">
+  <meta property="og:url" content="{{ page.url | absolute_url }}">
+  <meta property="og:image" content="{{ '/assets/brand/stunspots-guide-social-preview.png' | absolute_url }}">
+  <meta property="og:image:secure_url" content="{{ '/assets/brand/stunspots-guide-social-preview.png' | absolute_url }}">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:alt" content="Stunspot’s Guide to AI Systems — The AI Engineering Systems Canon.">
   
   <!-- Twitter / X Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Stunspot’s Guide to AI Systems">
-  <meta name="twitter:description" content="The AI Engineering Systems Canon — a comprehensive field manual for practical AI systems design.">
-  <meta name="twitter:image" content="https://stunspot.github.io/stunspots-guide-to-ai-systems/assets/brand/stunspots-guide-social-preview.png">
+  <meta name="twitter:title" content="{% if page.title %}{{ page.title }} | {% endif %}{{ site.title }}">
+  <meta name="twitter:description" content="{{ page.description | default: site.description }}">
+  <meta name="twitter:image" content="{{ '/assets/brand/stunspots-guide-social-preview.png' | absolute_url }}">
 </head>
 
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="site-shell">
     <header class="site-header">
       <a class="brand-mark" href="{{ '/' | relative_url }}">
@@ -36,17 +37,23 @@
         <a href="{{ '/canon-map.html' | relative_url }}">Canon Map</a>
         <a href="{{ '/knowledge-packs.html' | relative_url }}">Knowledge Packs</a>
         <a href="{{ '/how-to-use-this-canon.html' | relative_url }}">How to Use</a>
+        <a href="{{ '/worked-example-refund-agent.html' | relative_url }}">Worked Example</a>
         <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems">GitHub</a>
       </nav>
     </header>
 
-    <main class="content-panel">
+    <main class="content-panel" id="main-content" tabindex="-1">
       {{ content }}
     </main>
 
     <footer class="site-footer">
-      <span>Stunspot’s Guide to AI Systems</span>
-      <span>The AI Engineering Systems Canon</span>
+      <span>Stunspot’s Guide to AI Systems · The AI Engineering Systems Canon</span>
+      <nav aria-label="Repository support">
+        <a href="{{ '/CITATION.cff' | relative_url }}">Citation</a>
+        <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md">License</a>
+        <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md">Support</a>
+        <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems/security/policy">Security</a>
+      </nav>
     </footer>
   </div>
 </body>

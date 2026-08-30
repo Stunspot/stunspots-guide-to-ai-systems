@@ -1,12 +1,13 @@
 name: Source quality or citation note
 description: Flag a citation, provenance, source-quality, or corpus-hygiene issue.
 title: "Source/citation note: "
-labels: ["citation", "corpus-hygiene"]
+labels: ["documentation"]
 body:
   - type: markdown
     attributes:
       value: |
         Use this for citation mismatches, stale references, questionable sources, provenance problems, or model-facing corpus hygiene issues.
+        This is a public form. Do not include secrets, private data, exploit details, or sensitive poisoned-corpus evidence. Follow SECURITY.md for confidential first contact.
   - type: input
     id: file-path
     attributes:
@@ -35,7 +36,7 @@ body:
       options:
         - Minor citation polish
         - Material citation/source issue
-        - Possible unsafe or poisoned corpus content
+        - Possible unsafe or poisoned corpus content (public-safe summary only)
         - Attribution/licensing concern
     validations:
       required: true

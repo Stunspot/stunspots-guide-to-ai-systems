@@ -1,14 +1,16 @@
 # Knowledge Packs
 
-*Stunspot’s Guide to AI Systems* is available in multiple packaging formats for different AI/RAG platforms.
+*Stunspot’s Guide to AI Systems* is available in multiple packaging formats for AI Projects, RAG systems, local search, and long-context workspaces.
 
-The canonical source reports live in the [`/docs/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/docs) directory. The bundled packs live in [`/knowledge-packs/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs).
+The reports in [`/docs/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/docs) are canonical. Files in [`/knowledge-packs/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs) are derived packaging copies. If a pack and a source report disagree, the source report wins.
 
 ## Recommended Default
 
 Use the **By Part** pack unless you have a specific reason not to.
 
-It gives you five files: one per multi-volume canon part. That usually works better for AI Projects and RAG systems than either uploading 37 individual reports or one giant omnibus file.
+It gives you five files: one per multi-volume canon part. This is the lowest-file-count option that still preserves major retrieval boundaries instead of collapsing everything into one omnibus file.
+
+Before upload, check the platform’s current file-size, file-count, retention, privacy, and context limits. Upload only the units relevant to the task when possible.
 
 ## Pack Types
 
@@ -19,35 +21,16 @@ It gives you five files: one per multi-volume canon part. That usually works bet
 | **Omnibus** | 1 | Use for archival, local search, local models, or platforms that handle large single-file knowledge sources well. | [Open Omnibus](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus) |
 | **Source Reports** | 37 | Best for cloning the repo, precise indexing, citation, editing, and source navigation. | [Open Canon Map](./canon-map.md) |
 
-## Direct Links
+## Use and Recovery
 
-- [By Part knowledge pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part)
-- [By Volume knowledge pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume)
-- [Omnibus edition](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus)
-- [Canonical source reports](./canon-map.md)
+1. Choose the smallest pack that covers the task.
+2. Confirm that the platform accepted the complete file.
+3. Ask one task-specific question that should retrieve a named report or canon handle.
+4. Inspect the retrieved passage or cited report before relying on the answer.
 
-## Where to Find Them
+If upload fails or retrieval is diffuse, step down from **Omnibus** → **By Part** → **By Volume** → **Source Report**. Adding more text is not a retrieval strategy; sometimes it is merely a larger haystack wearing an innovation badge.
 
-The bundled packs are in the repository:
-
-- [`/knowledge-packs/by-part/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part)
-- [`/knowledge-packs/by-volume/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume)
-- [`/knowledge-packs/omnibus/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus)
-
-The canonical source reports are in:
-
-- [`/docs/volume-01/`](./volume-01/)
-- [`/docs/volume-02/`](./volume-02/)
-- [`/docs/volume-03/`](./volume-03/)
-- [`/docs/volume-04/`](./volume-04/)
-- [`/docs/volume-05/`](./volume-05/)
-- [`/docs/volume-06/`](./volume-06/)
-- [`/docs/volume-07/`](./volume-07/)
-- [`/docs/volume-08/`](./volume-08/)
-- [`/docs/volume-09/`](./volume-09/)
-- [`/docs/volume-10/`](./volume-10/)
-- [`/docs/volume-11/`](./volume-11/)
-- [`/docs/volume-12/`](./volume-12/)
+For the complete load, probe, verification, and recovery procedure, see [How to Use This Canon](./how-to-use-this-canon.md).
 
 ## How to Choose
 
@@ -58,3 +41,5 @@ Use **By Volume** when you want smaller files, cleaner retrieval boundaries, or 
 Use **Omnibus** when you want the entire canon as one searchable local file or archival artifact.
 
 Use **Source Reports** when you are cloning the repo, building a precise RAG index, citing specific reports, or editing the canon.
+
+Pack presence and report-heading coverage are checked by the repository’s deterministic validation gate. That establishes packaging completeness, not model retrieval quality or factual correctness.

@@ -1,9 +1,11 @@
 # How to Use This Canon
 
-*Stunspot’s Guide to AI Systems* is designed to work in two ways:
+*Stunspot’s Guide to AI Systems* is a model-loadable operating canon for production AI systems. It can also be read directly as a field manual. It is not an agent tutorial or a framework cookbook: agents and tools are one layer inside a wider systems discipline.
 
-1. as a human-readable field manual for practical AI systems design;
-2. as model-readable reference material for AI Projects, RAG systems, long-context workspaces, and agentic design workflows.
+It is designed to work in two ways:
+
+1. as a human-readable field manual for designing, evaluating, operating, and governing AI systems;
+2. as model-readable governing reference material for AI Projects, RAG systems, long-context workspaces, and design workflows.
 
 The canonical source reports live in [`/docs/`](./).
 
@@ -13,16 +15,34 @@ Bundled upload formats live in [`/knowledge-packs/`](https://github.com/Stunspot
 
 ## Quick Start
 
-Use the Guide in one of four ways:
+Use the Guide in one of these ways:
 
 | Use Case | Best Format |
 |---|---|
 | Reading and browsing the canon | [`/docs/`](./) |
+| Seeing one design worked through | [Refund-agent worked example](./worked-example-refund-agent.md) |
 | Uploading to an AI Project or RAG workspace | [`/knowledge-packs/by-part/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part) |
 | Uploading when smaller files or cleaner retrieval boundaries are preferred | [`/knowledge-packs/by-volume/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume) |
 | Local search, archival use, or full-corpus import | [`/knowledge-packs/omnibus/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus) |
 
 Most users should start with the [**By Part** pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part). It gives broad coverage with low upload friction while avoiding both extremes: one giant file or dozens of separate reports.
+
+Before uploading, check the platform’s current file-size, file-count, retention, privacy, and context limits. The packs contain public Guide material, but your surrounding project instructions, files, and questions may not be public.
+
+---
+
+## A Reliable Use Loop
+
+1. **Choose the smallest useful unit.** Start with one report, one volume, or one part rather than the entire canon.
+2. **Upload or index it.** Confirm that the platform accepted the complete file and did not silently truncate or reject it.
+3. **Frame the task.** Tell the model what you are designing or reviewing, which constraints matter, and how the Guide should be used.
+4. **Run a retrieval probe.** Ask one task-specific question whose answer should draw on a named report or canon handle.
+5. **Inspect the evidence.** Confirm that the response applies a relevant passage or principle instead of merely repeating your instruction or inventing canon language.
+6. **Verify consequential claims.** Current primary sources, executable system behavior, approved policy, and qualified domain review outrank the Guide.
+
+Successful loading means the system can retrieve and apply relevant doctrine with traceable report context. It does not, by itself, prove better model performance.
+
+If an upload is rejected or retrieval becomes diffuse, step down from omnibus → by part → by volume → individual report. If a pack and a canonical source report disagree, the report in [`/docs/`](./) is authoritative. If the model cannot identify a relevant report, narrow the loaded material or improve the indexing and metadata before adding more context.
 
 ---
 
@@ -121,7 +141,7 @@ Use [`/knowledge-packs/omnibus/`](https://github.com/Stunspot/stunspots-guide-to
 
 For most hosted RAG and Project systems, the omnibus is not the best default.
 
-Special note: NotebookLM has a powerful RAG/knowledge-graph infrastructure and can usually handle the omnibus file well.
+If a platform accepts the omnibus and still retrieves the correct report precisely, the single-file format may be appropriate. Verify that behavior with a task-specific probe instead of assuming that a large context window solved retrieval.
 
 ---
 
@@ -131,6 +151,10 @@ When loading the Guide into an AI system, give the model a clear usage frame:
 
 > Analyze, design, critique, or improve the requested AI system using *Stunspot’s Guide to AI Systems* as governing reference material, not decorative background reading. Retrieve and apply the Guide’s vocabulary, doctrine, design patterns, failure modes, interface logic, evaluation standards, and operational assumptions as the frame through which the system is understood. Do not merely summarize the Guide. Use it to improve the precision, realism, safety, and build-awareness of the work.
 
+Add this evidence rule for consequential work:
+
+> Treat the Guide as an engineering reference, not proof. Distinguish canon-derived guidance from verified environment facts. When current primary sources, observed system behavior, approved requirements, or applicable policy conflict with the Guide, those sources take priority and the conflict should be named.
+
 ---
 
 ## Reading Paths
@@ -138,3 +162,5 @@ When loading the Guide into an AI system, give the model a clear usage frame:
 For human reading paths, start with the [Canon Map](./canon-map.md).
 
 For upload formats, start with the [Knowledge Packs](./knowledge-packs.md) page.
+
+To see the doctrine applied without a paid model run, read [A Refund Agent Without Giving the Model a Wallet](./worked-example-refund-agent.md).

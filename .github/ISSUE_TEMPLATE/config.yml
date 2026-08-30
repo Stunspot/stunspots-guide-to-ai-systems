@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Sensitive security or corpus report
+    url: https://github.com/Stunspot/stunspots-guide-to-ai-systems/security/policy
+    about: Read the confidential first-contact instructions before sharing any details.
   - name: Collaborative Dynamics
     url: https://www.collaborative-dynamics.com/
     about: Commercial licensing, collaboration, and business inquiries.

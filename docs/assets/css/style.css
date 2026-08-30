@@ -17,6 +17,24 @@
   box-sizing: border-box;
 }
 
+.skip-link {
+  position: fixed;
+  top: 0;
+  left: 1rem;
+  z-index: 1000;
+  padding: 0.75rem 1rem;
+  color: #02070c;
+  background: #ffffff;
+  border: 3px solid var(--cyan);
+  border-radius: 0 0 8px 8px;
+  font-weight: 800;
+  transform: translateY(-130%);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
 html {
   min-height: 100%;
   background: var(--bg);
@@ -113,6 +131,12 @@ body::before {
   color: #fff;
   border-color: var(--cyan);
   box-shadow: 0 0 18px rgba(0, 210, 255, 0.18);
+}
+
+a:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 .content-panel {
@@ -239,6 +263,9 @@ pre code {
 }
 
 table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
   width: 100%;
   border-collapse: collapse;
   margin: 1.4rem 0;
@@ -269,6 +296,16 @@ ul, ol {
   color: var(--dim);
   font-size: 0.78rem;
   border-top: 1px solid var(--line-soft);
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.site-footer a {
+  color: var(--muted);
 }
 
 @media (max-width: 760px) {

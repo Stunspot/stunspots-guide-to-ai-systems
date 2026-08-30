@@ -1,11 +1,15 @@
 # Stunspot’s Guide to AI Systems
 
 **The AI Engineering Systems Canon**  
-*A comprehensive field manual for practical AI systems design.*
+*A model-loadable operating canon for production AI systems.*
 
-*Stunspot’s Guide to AI Systems* is a structured field manual for designing, steering, evaluating, operating, and governing modern AI systems. It treats AI engineering as the design of probabilistic cognitive infrastructure inside deterministic operational systems.
+*Stunspot’s Guide to AI Systems* is structured operating doctrine for designing, steering, evaluating, operating, and governing production AI systems. It treats AI engineering as the design of probabilistic cognitive infrastructure inside deterministic operational systems. Agents are one layer of that infrastructure, not the boundary of the field.
+
 ## Start Here
 
+- [Worked Example — A Refund Agent Without Giving the Model a Wallet](./worked-example-refund-agent.md)
+- [How to Use This Canon](./how-to-use-this-canon.md)
+- [Choose a Knowledge Pack](./knowledge-packs.md)
 - [Volume 1 — The Informational/Epistemic Layer](./volume-01/)
 - [Volume 2 — Knowledge, Data, and Corpus Engineering](./volume-02/)
 - [Volume 3 — Model Lifecycle and Adaptation](./volume-03/)
@@ -192,8 +196,8 @@
 
 If you use or reference this canon, please cite the repository and credit Sam “stunspot” Walker / Collaborative Dynamics.
 
-See [CITATION.cff](../CITATION.cff) for citation metadata.
+See [CITATION.cff](./CITATION.cff) for current-main citation metadata. Versioned archives may carry different metadata and license terms.
 
 ## License
 
-See [LICENSE.md](../LICENSE.md).
+See the current-main [CC BY 4.0 license](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md) and [copyright, attribution, and version notice](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md).

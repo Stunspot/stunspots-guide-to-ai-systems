@@ -1,12 +1,13 @@
 name: Broken link or file issue
 description: Report a broken link, missing file, wrong path, or repository navigation problem.
 title: "Broken link/file: "
-labels: ["links", "repo-structure"]
+labels: ["documentation"]
 body:
   - type: markdown
     attributes:
       value: |
         Use this for link rot, missing files, wrong generated paths, or navigation problems.
+        Do not include secrets or other sensitive material. Follow SECURITY.md for a private report.
   - type: input
     id: source-file
     attributes:

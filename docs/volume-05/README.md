@@ -13,4 +13,8 @@ Covers tool interfaces, schema design, argument validation, retry logic, repair 
 ### [AI-ENG-O — Action Verification: Planning, Execution, Observation & Recovery](./ai-eng-o-action-verification.md)
 Covers verifying that tools did what the model thinks they did. Includes post-action checks, state reconciliation, rollback paths, partial failure handling, compensating actions, tool-result grounding, and preventing hallucinated success.
 
+## Worked Example
+
+[A Refund Agent Without Giving the Model a Wallet](../worked-example-refund-agent.md) applies Volumes 5, 7, 8, 9, and 12 to one synthetic side-effecting support workflow.
+
 [← Back to Canon Map](../canon-map.md)

@@ -3,29 +3,28 @@ title: Home
 ---
 
 <p align="center">
-  <img src="./assets/brand/stunspots-guide-pages-hero.png" alt="Stunspot’s Guide to AI Systems — The AI Engineering Systems Canon. A comprehensive field manual for practical AI systems design.">
+  <img src="./assets/brand/stunspots-guide-pages-hero.png" alt="">
 </p>
 
 # Stunspot’s Guide to AI Systems
 
 **The AI Engineering Systems Canon**  
-*A comprehensive field manual for practical AI systems design.*
+*A model-loadable operating canon for production AI systems.*
 
-![Status](https://img.shields.io/badge/status-first_pass_complete-darkgreen)
-![Reports](https://img.shields.io/badge/reports-37-blue)
-![Volumes](https://img.shields.io/badge/volumes-12-blueviolet)
+![Status: public canon](https://img.shields.io/badge/status-public_canon-darkgreen)
+![Reports: 37](https://img.shields.io/badge/reports-37-blue)
+![Volumes: 12](https://img.shields.io/badge/volumes-12-blueviolet)
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-darkgrey)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20719470.svg)](https://doi.org/10.5281/zenodo.20719470)
 
-*Stunspot’s Guide to AI Systems* is a Markdown-native knowledge repository built primarily to support AI-assisted design, engineering, analysis, evaluation, and decision-making across modern AI systems.
+*Stunspot’s Guide to AI Systems* is a Markdown-native, model-loadable operating canon for production AI systems.
 
-Its main audience is the model.
+Its primary reader is the model. Its beneficiary is the human designing, building, evaluating, operating, or governing the system.
 
-When loaded into an AI workspace, RAG pipeline, long-context session, agent memory layer, project knowledge base, or retrieval corpus, the Guide functions as a dense architectural substrate: it gives the assisting model structured doctrine, field vocabulary, decision frameworks, failure maps, design patterns, evaluation logic, and operational heuristics for reasoning about AI systems with far greater precision.
+In an AI workspace, RAG pipeline, long-context session, agent memory layer, project knowledge base, or retrieval corpus, the Guide supplies structured doctrine, field vocabulary, decision frameworks, failure maps, design patterns, evaluation logic, and operational heuristics as a common frame for reasoning about the whole system.
 
-Human readers can use it as a field manual, but its deeper purpose is practical augmentation: to make AI systems better at helping engineers, builders, prompt designers, product leads, and technical decision-makers reason through the design and operation of AI systems.
+This is not an agent tutorial or a framework cookbook. Agentic systems are one layer of a broader production discipline spanning model steering, context architecture, corpus engineering, retrieval, model lifecycle, runtime mechanics, agents, tools, multimodal interfaces, security, resilience, evals, telemetry, governance, product architecture, and system doctrine.
 
-The canon organizes AI engineering as a layered discipline spanning model steering, context architecture, corpus engineering, retrieval, model lifecycle, runtime mechanics, agents, tools, multimodal interfaces, security, resilience, evals, telemetry, governance, product architecture, and system doctrine.
+Human readers can use it as a field manual and architectural reference. Its deeper purpose is practical augmentation: supporting engineers, builders, prompt designers, product leads, and technical decision-makers as they turn vague AI ambition into precise, build-aware system decisions.
 
 > AI systems are probabilistic cognitive engines operating inside deterministic operational environments. Good AI engineering means designing the interfaces, constraints, context, tools, feedback loops, and human controls that let that probabilistic core behave usefully, safely, and economically under real conditions.
 
@@ -42,6 +41,7 @@ Browse the full library: [Gateway Repo](https://github.com/Stunspot/stunspots-gu
 ## Start Here
 
 - [Canon Map](./canon-map.md)
+- [Worked Example — A Refund Agent Without Giving the Model a Wallet](./worked-example-refund-agent.md)
 - [Knowledge Packs](./knowledge-packs.md)
 - [How to Use This Canon](./how-to-use-this-canon.md)
 - [GitHub Repository](https://github.com/Stunspot/stunspots-guide-to-ai-systems)
@@ -193,13 +193,13 @@ Possible uses include:
 - grounding agentic design review workflows
 - supporting architecture critique, failure analysis, implementation planning, and eval design
 - giving AI systems stable vocabulary for AI engineering concepts
-- improving consistency across design, evaluation, governance, and operations tasks
+- supporting consistency checks across design, evaluation, governance, and operations tasks
 
-For best results, load only the portions relevant to the current task, then instruct the model to treat the Canon as governing reference material for analysis and design.
+For bounded context and traceable retrieval, load only the portions relevant to the current task, then instruct the model to treat the Canon as governing reference material for analysis and design.
 
 Example instruction:
 
-> Analyze, design, critique, or improve the requested AI system using **Stunspot’s Guide to AI Systems** as governing reference material, not decorative background reading. Begin by retrieving and applying the Guide’s vocabulary, doctrine, design patterns, failure modes, interface logic, evaluation standards, and operational assumptions as the frame through which the system is understood. Treat the Canon as a working engineering discipline: use it to sharpen definitions, expose hidden constraints, identify brittle abstractions, detect hallucination-prone or evaluation-weak components, and convert vague AI ambition into deployable system logic.
+> Analyze, design, critique, or improve the requested AI system using **Stunspot’s Guide to AI Systems** as governing reference material, not decorative background reading. Begin by retrieving and applying the Guide’s vocabulary, doctrine, design patterns, failure modes, interface logic, evaluation standards, and operational assumptions as the frame through which the system is understood. Distinguish canon-derived guidance from verified environment facts. When current primary sources, observed behavior, approved requirements, or applicable policy conflict with the Guide, those sources take priority and the conflict should be named.
 
 ---
 
@@ -213,7 +213,11 @@ Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Suggested plain-text citation:
 
-> Walker, Sam “stunspot.” *The AI Engineering Systems Canon: A Doctrinal Knowledge Base for High-Dimensional AI System Architecture*. Collaborative Dynamics.
+> Walker, Sam “stunspot.” *Stunspot’s Guide to AI Systems: The AI Engineering Systems Canon*. Collaborative Dynamics.
+
+For a reproducible citation, use a commit permalink, record the full commit SHA and access date, and use the `CITATION.cff` stored in that revision.
+
+Current-main original material is licensed under [CC BY 4.0](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md). Read the [copyright, attribution, and version notice](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md). Versioned archives may carry different metadata and license terms.
 
 ---
 
@@ -223,6 +227,12 @@ Suggested plain-text citation:
 .
 ├── README.md
 ├── LICENSE.md
+├── NOTICE.md
+├── CONTRIBUTING.md
+├── SUPPORT.md
+├── SECURITY.md
+├── scripts/
+│   └── check-docs.ps1
 ├── CITATION.cff
 ├── knowledge-packs/
 │   ├── by-volume/
@@ -231,6 +241,7 @@ Suggested plain-text citation:
 └── docs/
     ├── index.md
     ├── canon-map.md
+    ├── worked-example-refund-agent.md
     ├── knowledge-packs.md
     ├── how-to-use-this-canon.md
     ├── _config.yml
@@ -256,12 +267,16 @@ Suggested plain-text citation:
 
 ---
 
-## Disclaimer
+## Evidence and Limitations
 
-This corpus was constructed with a mix of GPT and Gemini Deep Research. Its specific nature severely mitigates against Deep Research's rare hallucination, and I have seen maybe 5 instances of such across dozens of similar knowledge bases, but errors ARE possible with AI. It is at least as reliable as a comparable 1600 page textbook written by humans and so far seems substantially more so.
+This canon was constructed through AI-assisted research and synthesis using GPT and Gemini Deep Research. That method supports broad synthesis; it does not make every statement correct, current, complete, or universally applicable.
 
-That said, I am not a software engineer or coder of any kind. I am a prompt engineer and AI operations expert. My skills are not in programming or KV cache optimization; they lie in knowing how to elicit superb results from the model and how to recognize and correct it when it has an error of operation. I cannot create a new architecture on my own. I *can* teach the model how to do it for me.
+Use the Guide as a working engineering reference and decision support—not as proof that a particular architecture, implementation, security control, legal interpretation, or operational choice is correct in your environment. For consequential decisions, verify applicable claims against current primary sources, executable behavior, and qualified domain review. If current evidence or observed behavior contradicts the canon, reality wins and the canon should be corrected.
 
-And now it can do so for you, as well.
+The `public_canon` status means that all 37 planned reports and the documented pack formats are present in this repository. It is not a claim of independently verified factual accuracy, benchmarked model improvement, comparative reliability, deployment safety, or suitability for a particular environment.
+
+The dependency-free [repository validation gate](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/scripts/check-docs.ps1) checks local Markdown targets, the canonical report count, fenced JSON syntax and completeness, exact canonical report bodies in each expected knowledge pack, the expected CC BY 4.0 license text, citation-mirror consistency, shared published-brand-image custody, and obvious packaging debris. Those checks establish structural and packaging integrity only; they do not establish factual correctness or measured model performance.
+
+Please [open a correction or source-quality issue](https://github.com/Stunspot/stunspots-guide-to-ai-systems/issues/new/choose) with the affected report, passage, and supporting evidence.
 
 --stunspot | ⟨🤩⨯📍⟩ and 💠‍🌐Nova

@@ -1,7 +1,7 @@
 name: Typo or clarity fix
 description: Report a typo, formatting problem, awkward passage, or small clarity issue.
 title: "Typo/clarity: "
-labels: ["copy", "clarity"]
+labels: ["documentation"]
 body:
   - type: markdown
     attributes:
@@ -11,7 +11,7 @@ body:
     id: file-path
     attributes:
       label: File path
-      description: Example: docs/volume-01/index.md
+      description: "Example: docs/volume-01/ai-eng-a-model-steering.md"
       placeholder: path/to/file.md
     validations:
       required: true

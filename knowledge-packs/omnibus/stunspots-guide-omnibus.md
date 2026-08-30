@@ -5179,9 +5179,9 @@ System choices must be formally documented to ensure long-term traceablity, comp
 
 Architects must complete this standardized record for every production model transition:
 
-```
 # **Model Decision Record (MDR):**
 
+```
 ## **1. Context and Problem Statement**
 
 * Describe the specific task graph node and its cognitive requirements.  
@@ -24339,7 +24339,7 @@ Strategic telemetry is the first-class observability discipline designed to reso
 | **Cost Attribution** | Mapping of resource consumption to tenant, user, session, workflow, model, tool, retrieval, parser, batch job, or incident. | Attributed Spend Ratio | Material spend is attributable or explicitly marked unknown/pending reconciliation. |
 | **Semantic Drift** | Shift in model behavior, grounding, style, refusal behavior, citation behavior, schema adherence, or policy compliance over time. | Drift Signal Ensemble | Drift is evaluated against calibrated baselines, not universal magic thresholds. |
 | **Behavioral Health** | State where outputs, citations, actions, costs, safety checks, retries, routing, and user-visible behavior remain within expected envelopes. | Behavioral Incident Rate | High-impact behavioral failures trigger containment, review, or release gates. |
-| **Green Dashboard Fallacy** | The diagnostic error of treating infrastructure health as sufficient evidence of AI-system health. | Hidden Failure Detection Rate |  Behavioral and semantic checks supplement infrastructure metrics. |
+| **Green Dashboard Fallacy** | The diagnostic error of treating infrastructure health as sufficient evidence of AI-system health. | Hidden Failure Detection Rate | Behavioral and semantic checks supplement infrastructure metrics. |
 | **Trace Redaction** | Removal, masking, hashing, or reference-only storage of sensitive payloads before telemetry reaches general observability systems. | Sensitive Payload Exposure Rate | Sensitive data exposure is blocked, minimized, or isolated through controlled references. |
 | **Observability SLO** | A service objective defined over behavioral, semantic, economic, or governance metrics. | SLO Compliance by Risk Class | SLOs are calibrated per workload, risk tier, and operational route. |## **The High-Dimensional AI Trace Model**
 
@@ -35122,15 +35122,20 @@ At the edges, it signs paperwork.
 
 **Stunspot’s Guide to AI Systems**  
 *The AI Engineering Systems Canon*  
-A comprehensive field manual for practical AI systems design.
+A model-loadable operating canon for production AI systems.
 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Official repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
+License: https://creativecommons.org/licenses/by/4.0/
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+Knowledge Pack Guide: https://stunspot.github.io/stunspots-guide-to-ai-systems/knowledge-packs.html
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
 Support the work: https://www.patreon.com/StunspotPrompting
+Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Unless otherwise stated, this work is licensed under **Creative Commons Attribution 4.0 International**  
 **CC BY 4.0**
