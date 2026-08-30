@@ -11,6 +11,6 @@ Covers choosing models by task profile, reasoning depth, context length, tool us
 Covers supervised fine-tuning, LoRA/QLoRA, preference tuning, domain adaptation, synthetic data generation, dataset design, adapter management, and distillation. Explains when adaptation improves behavior, when it merely overfits style, and when RAG or harness design would be cleaner.
 
 ### [AI-ENG-I — Regression Control: Model Registries, Rollouts & Behavioral Drift](./ai-eng-i-regression-control.md)
-Covers model registries, experiment tracking, artifact versioning, model cards, canary deploys, shadow testing, A/B tests, rollback procedures, and silent regression detection. Focuses on preserving production behavior as models, prompts, tools, corpora, and workflows evolve.
+Covers unified release custody for models, prompts, Skills, Augments, host adapters, tools, corpora, and workflows; lifecycle evidence; experiment tracking; canary and shadow testing; A/B tests; rollback; and silent regression detection. Behavior—not the most photogenic artifact—is the release.
 
 [← Back to Canon Map](../canon-map.md)

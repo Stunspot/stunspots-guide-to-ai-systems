@@ -38,7 +38,8 @@ The following standardized terms form the core vocabulary of the contract thinki
 | **Contract Surface** | Any distinct architectural seam where model outputs or inputs interface with structured systems, human users, external APIs, or storage. |
 | **Contract Stack** | The layered hierarchy of active agreements (from user expectations to deployment manifests) that must remain aligned to prevent silent system failures. |
 | **Schema Contract** | A programmatically enforced definition of output structure, typing, and constraints, typically implemented via constrained decoding at the token level.22 |
-| **Prompt Contract** | A versioned, testable deployment configuration that formalizes the task boundary, instruction hierarchy, and input/output expectations of a model step. |
+| **Prompt Artifact** | A versioned model-facing behavioral interface—language, examples, structure, and context frames—whose effects remain probabilistic and must be evaluated on its target runtime. |
+| **Prompt Contract** | An executable deployment agreement that binds a prompt artifact to its assembly rules, runtime adapter, model route, schemas, enforcement points, evaluation gate, and rollback target. |
 | **Retrieval Contract** | An agreement governing context injection, specifying source authority, permission filtering, freshness tolerances, and citation requirements.14 |
 | **Tool Contract** | A highly specific API interface that maps natural language intents to deterministic code execution, enforcing schema validation, auth, and idempotency.5 |
 | **Permission Contract** | A zero-trust authorization boundary that separates model-generated proposals from system-level action execution based on the underlying user's identity.6 |
@@ -120,7 +121,7 @@ A contract surface is any seam where probabilistic behavior touches structured s
 
 | Contract Surface | Purpose | Allowed Inputs | Expected Outputs | Owner | Enforcer | Validation | Default Breach Behavior | Evidence Boundary |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Prompt Contract** | Defines task, instruction hierarchy, allowed behavior, refusal behavior. | Typed variables, task state, approved context blocks. | Model request package and expected response mode. | Prompt / Product Owner | Prompt compiler / Gateway | Prompt unit tests, eval linkage, version checks. | Use last stable prompt or block route. | Prompt version, hash, route ID, input references. |
+| **Prompt Contract** | Binds a model-facing prompt artifact to deterministic assembly, route, enforcement, evaluation, and rollback requirements. | Versioned artifact, typed variables, approved context blocks, runtime adapter, route manifest. | Exact model request package plus validation and release metadata. | Prompt / Product Owner | Prompt compiler / Gateway / CI-CD | Hash checks, assembly tests, eval linkage, route compatibility, version checks. | Use last stable contract or block route. | Canonical and derivative hashes, contract version, route ID, input references, eval status. |
 | **Context Contract** | Controls what state enters the model. | User input, session state, retrieved context, system variables. | Permission-filtered context bundle. | Context Owner | Gateway / Context Builder | ACL/RLS, redaction, source allowlist, token budget. | Remove unauthorized context or abort. | Context manifest, source IDs, redaction record. |
 | **Schema Contract** | Makes output machine-readable. | Model output stream or structured decoding result. | Typed object or validation failure. | API / Schema Owner | Parser / Validator | JSON/schema validation, enum checks, required fields. | Retry once if safe; otherwise fail closed. | Schema version, validation result, error class. |
 | **Semantic Contract** | Checks whether field values make business sense. | Parsed object. | Semantically valid object or violation. | Domain Owner | Business-rule validator | Ranges, invariants, cross-field checks. | Reject or route to human. | Rule version, failed invariant, secure payload reference. |
@@ -140,71 +141,127 @@ A contract surface is any seam where probabilistic behavior touches structured s
 
 The inventory should be maintained as a registry, not as prose buried in a design doc. If a surface has no owner, it has no contract.
 
-## **Prompt Contract Specification**
+## **Prompt Artifact and Prompt Contract Specification**
 
-A prompt is not decorative prose or a venue for model coaxing; it is production code and must be engineered as versioned, testable, and deterministic configuration. Treating the model as the reliability layer is an architectural mistake.5 Instead, prompts must be written inside structured files (such as YAML, JSON, or TOML) that clearly outline the precise runtime conditions under which the model will execute.  
-The system context must also conform to a context contract. This contract specifies exactly what state enters the model, from where, and under what systemic authority.6 To prevent context bleed—which degrades model reasoning capacity by up to 90.2% when irrelevant data is carried across distinct tasks—sub-agents must be isolated by job function.5 Context isolation must be structurally enforced, ensuring that user data does not leak across session boundaries and system instructions remain shielded from malicious user manipulation.  
-The following Prompt Contract Template defines the schema and execution rules for a production-grade prompt configuration:
+A prompt is not decorative prose, but neither is it production code. It is a **versioned model-facing behavioral artifact** whose wording, examples, ordering, and form can change the probability of useful behavior without making that behavior deterministic. Research has found consequential format sensitivity in some models and tasks, while later work shows that rigid evaluation methods can overstate it.31,32 The engineering response is disciplined evaluation—not pretending natural language has acquired software semantics.
 
-```YAML  
-meta:  
-  name: "InvoiceExtractionContract"  
-  owner: "FinanceEngineeringGroup"  
-  version: "2.4.1"  
-  last_modified: "2026-03-15T09:30:00Z"  
-  linked_eval_suite: "eval_invoice_extraction_v2"  
-  rollback_target: "2.4.0"  
-  change_log: "Added tax identifier extraction field and updated failure escalation rules."
+Production systems therefore use a two-layer model:
 
-task_boundary:  
-  description: "Extract line-item billing information from raw unstructured text files."  
-  allowed_languages: ["en", "de", "fr"]  
-  max_input_length_characters: 50000  
-  instruction_hierarchy:  
-    system_directives: 1 # Highest priority, protected from user override  
-    formatting_rules: 2  
-    context_data: 3  
-    user_inputs: 4 # Evaluated as untrusted payload only
+| Layer | Artifact | Governs | Reliability Claim |
+| :---- | :---- | :---- | :---- |
+| **1. Model-Facing Behavioral Layer** | Canonical prompt body plus named runtime derivative. | Operating stance, governing distinctions, evidence posture, examples, collaboration behavior, recovery, and desired response form. | Probabilistic: behavior is measured across representative and adversarial cases. |
+| **2. Executable Deployment Layer** | Typed prompt contract and deployment manifest. | Exact artifact hashes, variable schemas, source admission, role mapping, model route, output schema, permissions, budgets, validation, eval gate, and rollback. | Deterministic where enforced by software: invalid configuration or boundary breach blocks, degrades, or rolls back. |
 
-input_assumptions:  
-  expected_variables:  
-    - name: "raw_invoice_text"  
-      type: "string"  
-      required: true  
-    - name: "client_id"  
-      type: "uuid"  
-      required: true  
-  context_sources:  
-    - name: "organization_billing_rules"  
-      origin: "postgres_db"  
-      freshness_tolerance_seconds: 86400
+The distinction is categorical. YAML can deterministically identify which prompt was assembled, which variables were admitted, which route received it, and which eval gate approved it. YAML cannot make the model's interpretation of the prompt deterministic. The contract governs **custody and execution around the artifact**; the artifact shapes **behavior inside the probabilistic core**.
 
-behavioral_constraints:  
-  allowed_behavior:  
-    - "Extract merchant name, total, subtotal, tax amounts, line-items, and invoice date."  
-    - "Perform currency code standardization using ISO-4217."  
-  forbidden_behavior:  
-    - "Do not calculate or infer missing values; report them as null."  
-    - "Do not append conversational text, explanations, or markdown commentary outside the structured schema."  
-  uncertainty_behavior:  
-    low_confidence_threshold: 0.85  
-    action: "Set extraction_confidence metric and populate low_confidence_fields array; do not omit the field."  
-  refusal_and_escalation:  
-    condition: "Text does not resemble an invoice or is written in an unsupported language."  
-    response_mode: "explicit_refusal"  
-    refusal_payload:  
-      error_code: "UNSUPPORTED_DOCUMENT_TYPE"  
-      message: "The provided document could not be identified as a valid invoice."  
-      escalate_to: "manual_review_queue"
+Official provider documentation publishes model-specific prompting and migration guidance, confirming that prompt behavior is runtime-dependent rather than a write-once universal configuration.33,34,35 A canonical semantic source should therefore remain distinct from runtime adapters. Each adapter records its parent, target model and API, changed passages or assembly rules, reason for change, evaluation evidence, and compatibility status.
 
-output_requirements:  
-  format: "json_schema"  
-  schema_reference: "invoice_extraction_schema_v3.json"  
-  evidence_and_citation:  
-    require_grounding: true  
-    citation_scope: "line_level"  
-    minimum_grounding_score: 0.90
+### **Prompt Artifact Requirements**
+
+| Requirement | Purpose |
+| :---- | :---- |
+| **Canonical source** | Preserves the authoritative behavioral design independently of provider syntax. |
+| **Behavioral intent** | States the outcome, stance, distinctions, evidence posture, discretion, and completion behavior the artifact is intended to evoke. |
+| **Runtime derivative record** | Makes provider- or model-specific adaptation explicit and reversible. |
+| **Exact content hash** | Identifies the artifact actually assembled at runtime. |
+| **Assembly fixtures** | Provide representative typed variables and context packets for deterministic rendering tests. |
+| **Behavioral evaluation** | Tests success, failure, sparse input, conflicting evidence, missing capability, authority boundaries, and apparent completion. |
+| **Known limits** | Records model/task conditions where the intended behavior is unproven or unreliable. |
+
+### **Prompt Contract Requirements**
+
+| Requirement | Deterministic Responsibility |
+| :---- | :---- |
+| **Artifact binding** | Resolve exact canonical and derivative IDs, versions, and hashes. |
+| **Typed inputs** | Reject missing, malformed, oversized, unauthorized, or stale variables before inference. |
+| **Context admission** | Select approved sources, apply permissions and redaction, and record provenance. |
+| **Message assembly** | Map content to provider roles and preserve declared ordering and delimiters. |
+| **Route binding** | Permit only model/runtime combinations covered by active evaluation evidence. |
+| **Boundary enforcement** | Bind schemas, permissions, budgets, tool contracts, and postcondition checks outside the prompt. |
+| **Release gate** | Block configurations without required evaluation, approval, or compatible dependency versions. |
+| **Rollback** | Restore the last stable prompt contract and artifact pair when runtime evidence breaches the gate. |
+
+The following template describes the executable layer. The canonical prompt body remains a separately versioned artifact rather than being flattened into configuration fields:
+
+```yaml
+prompt_contract:
+  contract_id: "invoice_extraction_prompt_contract"
+  owner: "FinanceEngineeringGroup"
+  version: "2.4.1"
+  risk_tier: "medium"
+
+  prompt_artifact:
+    canonical_source: "prompts/invoice-extraction/prompt.md"
+    canonical_version: "3.1.0"
+    canonical_sha256: "<sha256>"
+    behavioral_intent:
+      outcome: "Produce an evidence-linked invoice extraction proposal."
+      operating_stance: "Prefer explicit absence over invented values; preserve source wording for uncertain fields."
+      governing_distinctions:
+        - "missing is not zero"
+        - "extracted is not inferred"
+        - "schema-valid is not source-verified"
+      completion_condition: "All required fields are extracted, explicitly null, or routed for review."
+    runtime_derivative:
+      adapter_id: "invoice_extraction_openai_responses_v2"
+      target_route: "structured_extraction_current"
+      source: "prompts/invoice-extraction/adapters/openai-responses.md"
+      version: "2.0.0"
+      sha256: "<sha256>"
+      parent_version: "3.1.0"
+      transformation_record: "<change_record_id>"
+
+  assembly_contract:
+    developer_artifact: "runtime_derivative"
+    expected_variables:
+      - name: "raw_invoice_text"
+        type: "string"
+        required: true
+        maximum_characters: 50000
+        trust_class: "untrusted_data"
+      - name: "client_id"
+        type: "uuid"
+        required: true
+        trust_class: "authenticated_context"
+    context_sources:
+      - source_id: "organization_billing_rules"
+        origin: "postgres_db"
+        permission_filter: "client_id"
+        freshness_tolerance_seconds: 86400
+    render_fixture_suite: "invoice_prompt_render_v3"
+
+  deterministic_enforcement:
+    input_validator: "invoice_prompt_inputs_v2"
+    output_schema: "invoice_extraction_schema_v3.json"
+    grounding_verifier: "invoice_line_evidence_v2"
+    permission_contract: "invoice_review_read_only_v1"
+    resource_contract: "invoice_extraction_interactive_v1"
+    tool_execution: "disabled"
+    breach_behavior:
+      invalid_input: "reject_before_inference"
+      missing_evidence: "route_to_manual_review"
+      schema_failure: "single_bounded_repair_then_reject"
+
+  model_route_contract: "structured_extraction_current@4.2.0"
+  eval_gate:
+    suite: "eval_invoice_extraction_v3"
+    required_status: "pass"
+    report_hash: "<sha256>"
+    requalify_on:
+      - "canonical_prompt_change"
+      - "runtime_derivative_change"
+      - "model_or_api_change"
+      - "schema_or_retrieval_change"
+
+  release:
+    last_modified: "2026-03-15T09:30:00Z"
+    approval_record: "<approval_ref>"
+    rollback_target: "invoice_extraction_prompt_contract@2.4.0"
 ```
+
+Behavioral constraints may still include explicit negative invariants, especially for authority, sensitive data, or prohibited side effects. Their presence in the prompt tells the model how to behave; it does not enforce the boundary. Every consequential invariant must name its external enforcer or be labeled as probabilistic guidance.
+
+The context contract remains separate. It determines what state enters the model, from where, under whose authority, and with what provenance. Context isolation must be enforced by the runtime so data cannot leak across principals or tasks; XML labels and prose reminders may aid interpretation but are not isolation controls.
 
 ## **Schema Contract Model & Multi-Layer Validation**
 
@@ -755,6 +812,7 @@ deployment_manifest:
     workflow: "<workflow_id>"
     environment: "staging | production"
   components:
+    prompt_artifact: "<prompt_artifact_id>@<version>#<sha256>"
     prompt_contract: "<prompt_contract_id>@<version>"
     schema_contract: "<schema_contract_id>@<version>"
     retrieval_contract: "<retrieval_contract_id>@<version>"
@@ -1090,6 +1148,11 @@ Every probabilistic capability must cross deterministic boundaries before it can
 28. NeurIPS Poster SeCon-RAG: A Two-Stage Semantic Filtering and Conflict-Free Framework for Trustworthy RAG, accessed June 15, 2026, [https://neurips.cc/virtual/2025/poster/115589](https://neurips.cc/virtual/2025/poster/115589)  
 29. LLM Gateway Comparison 2025 - what I learned testing 5 options in production : r/AIQuality, accessed June 15, 2026, [https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/](https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/)  
 30. The Complete Guide to Using Pydantic for Validating LLM Outputs, accessed June 15, 2026, [https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/](https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/)
+31. Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design, ICLR 2024, [https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf](https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf)
+32. Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs, EMNLP 2025, [https://aclanthology.org/2025.emnlp-main.1006/](https://aclanthology.org/2025.emnlp-main.1006/)
+33. Model guidance - OpenAI API, accessed August 30, 2026, [https://developers.openai.com/api/docs/guides/latest-model](https://developers.openai.com/api/docs/guides/latest-model)
+34. Prompting best practices - Claude Platform Docs, accessed August 30, 2026, [https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+35. Prompt design strategies - Gemini API, accessed August 30, 2026, [https://ai.google.dev/gemini-api/docs/prompting-strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies)
 
 ---
 

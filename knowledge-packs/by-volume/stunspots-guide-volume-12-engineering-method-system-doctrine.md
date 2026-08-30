@@ -47,7 +47,8 @@ The following standardized terms form the core vocabulary of the contract thinki
 | **Contract Surface** | Any distinct architectural seam where model outputs or inputs interface with structured systems, human users, external APIs, or storage. |
 | **Contract Stack** | The layered hierarchy of active agreements (from user expectations to deployment manifests) that must remain aligned to prevent silent system failures. |
 | **Schema Contract** | A programmatically enforced definition of output structure, typing, and constraints, typically implemented via constrained decoding at the token level.22 |
-| **Prompt Contract** | A versioned, testable deployment configuration that formalizes the task boundary, instruction hierarchy, and input/output expectations of a model step. |
+| **Prompt Artifact** | A versioned model-facing behavioral interface—language, examples, structure, and context frames—whose effects remain probabilistic and must be evaluated on its target runtime. |
+| **Prompt Contract** | An executable deployment agreement that binds a prompt artifact to its assembly rules, runtime adapter, model route, schemas, enforcement points, evaluation gate, and rollback target. |
 | **Retrieval Contract** | An agreement governing context injection, specifying source authority, permission filtering, freshness tolerances, and citation requirements.14 |
 | **Tool Contract** | A highly specific API interface that maps natural language intents to deterministic code execution, enforcing schema validation, auth, and idempotency.5 |
 | **Permission Contract** | A zero-trust authorization boundary that separates model-generated proposals from system-level action execution based on the underlying user's identity.6 |
@@ -129,7 +130,7 @@ A contract surface is any seam where probabilistic behavior touches structured s
 
 | Contract Surface | Purpose | Allowed Inputs | Expected Outputs | Owner | Enforcer | Validation | Default Breach Behavior | Evidence Boundary |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Prompt Contract** | Defines task, instruction hierarchy, allowed behavior, refusal behavior. | Typed variables, task state, approved context blocks. | Model request package and expected response mode. | Prompt / Product Owner | Prompt compiler / Gateway | Prompt unit tests, eval linkage, version checks. | Use last stable prompt or block route. | Prompt version, hash, route ID, input references. |
+| **Prompt Contract** | Binds a model-facing prompt artifact to deterministic assembly, route, enforcement, evaluation, and rollback requirements. | Versioned artifact, typed variables, approved context blocks, runtime adapter, route manifest. | Exact model request package plus validation and release metadata. | Prompt / Product Owner | Prompt compiler / Gateway / CI-CD | Hash checks, assembly tests, eval linkage, route compatibility, version checks. | Use last stable contract or block route. | Canonical and derivative hashes, contract version, route ID, input references, eval status. |
 | **Context Contract** | Controls what state enters the model. | User input, session state, retrieved context, system variables. | Permission-filtered context bundle. | Context Owner | Gateway / Context Builder | ACL/RLS, redaction, source allowlist, token budget. | Remove unauthorized context or abort. | Context manifest, source IDs, redaction record. |
 | **Schema Contract** | Makes output machine-readable. | Model output stream or structured decoding result. | Typed object or validation failure. | API / Schema Owner | Parser / Validator | JSON/schema validation, enum checks, required fields. | Retry once if safe; otherwise fail closed. | Schema version, validation result, error class. |
 | **Semantic Contract** | Checks whether field values make business sense. | Parsed object. | Semantically valid object or violation. | Domain Owner | Business-rule validator | Ranges, invariants, cross-field checks. | Reject or route to human. | Rule version, failed invariant, secure payload reference. |
@@ -149,71 +150,127 @@ A contract surface is any seam where probabilistic behavior touches structured s
 
 The inventory should be maintained as a registry, not as prose buried in a design doc. If a surface has no owner, it has no contract.
 
-## **Prompt Contract Specification**
+## **Prompt Artifact and Prompt Contract Specification**
 
-A prompt is not decorative prose or a venue for model coaxing; it is production code and must be engineered as versioned, testable, and deterministic configuration. Treating the model as the reliability layer is an architectural mistake.5 Instead, prompts must be written inside structured files (such as YAML, JSON, or TOML) that clearly outline the precise runtime conditions under which the model will execute.  
-The system context must also conform to a context contract. This contract specifies exactly what state enters the model, from where, and under what systemic authority.6 To prevent context bleed—which degrades model reasoning capacity by up to 90.2% when irrelevant data is carried across distinct tasks—sub-agents must be isolated by job function.5 Context isolation must be structurally enforced, ensuring that user data does not leak across session boundaries and system instructions remain shielded from malicious user manipulation.  
-The following Prompt Contract Template defines the schema and execution rules for a production-grade prompt configuration:
+A prompt is not decorative prose, but neither is it production code. It is a **versioned model-facing behavioral artifact** whose wording, examples, ordering, and form can change the probability of useful behavior without making that behavior deterministic. Research has found consequential format sensitivity in some models and tasks, while later work shows that rigid evaluation methods can overstate it.31,32 The engineering response is disciplined evaluation—not pretending natural language has acquired software semantics.
 
-```YAML  
-meta:  
-  name: "InvoiceExtractionContract"  
-  owner: "FinanceEngineeringGroup"  
-  version: "2.4.1"  
-  last_modified: "2026-03-15T09:30:00Z"  
-  linked_eval_suite: "eval_invoice_extraction_v2"  
-  rollback_target: "2.4.0"  
-  change_log: "Added tax identifier extraction field and updated failure escalation rules."
+Production systems therefore use a two-layer model:
 
-task_boundary:  
-  description: "Extract line-item billing information from raw unstructured text files."  
-  allowed_languages: ["en", "de", "fr"]  
-  max_input_length_characters: 50000  
-  instruction_hierarchy:  
-    system_directives: 1 # Highest priority, protected from user override  
-    formatting_rules: 2  
-    context_data: 3  
-    user_inputs: 4 # Evaluated as untrusted payload only
+| Layer | Artifact | Governs | Reliability Claim |
+| :---- | :---- | :---- | :---- |
+| **1. Model-Facing Behavioral Layer** | Canonical prompt body plus named runtime derivative. | Operating stance, governing distinctions, evidence posture, examples, collaboration behavior, recovery, and desired response form. | Probabilistic: behavior is measured across representative and adversarial cases. |
+| **2. Executable Deployment Layer** | Typed prompt contract and deployment manifest. | Exact artifact hashes, variable schemas, source admission, role mapping, model route, output schema, permissions, budgets, validation, eval gate, and rollback. | Deterministic where enforced by software: invalid configuration or boundary breach blocks, degrades, or rolls back. |
 
-input_assumptions:  
-  expected_variables:  
-    - name: "raw_invoice_text"  
-      type: "string"  
-      required: true  
-    - name: "client_id"  
-      type: "uuid"  
-      required: true  
-  context_sources:  
-    - name: "organization_billing_rules"  
-      origin: "postgres_db"  
-      freshness_tolerance_seconds: 86400
+The distinction is categorical. YAML can deterministically identify which prompt was assembled, which variables were admitted, which route received it, and which eval gate approved it. YAML cannot make the model's interpretation of the prompt deterministic. The contract governs **custody and execution around the artifact**; the artifact shapes **behavior inside the probabilistic core**.
 
-behavioral_constraints:  
-  allowed_behavior:  
-    - "Extract merchant name, total, subtotal, tax amounts, line-items, and invoice date."  
-    - "Perform currency code standardization using ISO-4217."  
-  forbidden_behavior:  
-    - "Do not calculate or infer missing values; report them as null."  
-    - "Do not append conversational text, explanations, or markdown commentary outside the structured schema."  
-  uncertainty_behavior:  
-    low_confidence_threshold: 0.85  
-    action: "Set extraction_confidence metric and populate low_confidence_fields array; do not omit the field."  
-  refusal_and_escalation:  
-    condition: "Text does not resemble an invoice or is written in an unsupported language."  
-    response_mode: "explicit_refusal"  
-    refusal_payload:  
-      error_code: "UNSUPPORTED_DOCUMENT_TYPE"  
-      message: "The provided document could not be identified as a valid invoice."  
-      escalate_to: "manual_review_queue"
+Official provider documentation publishes model-specific prompting and migration guidance, confirming that prompt behavior is runtime-dependent rather than a write-once universal configuration.33,34,35 A canonical semantic source should therefore remain distinct from runtime adapters. Each adapter records its parent, target model and API, changed passages or assembly rules, reason for change, evaluation evidence, and compatibility status.
 
-output_requirements:  
-  format: "json_schema"  
-  schema_reference: "invoice_extraction_schema_v3.json"  
-  evidence_and_citation:  
-    require_grounding: true  
-    citation_scope: "line_level"  
-    minimum_grounding_score: 0.90
+### **Prompt Artifact Requirements**
+
+| Requirement | Purpose |
+| :---- | :---- |
+| **Canonical source** | Preserves the authoritative behavioral design independently of provider syntax. |
+| **Behavioral intent** | States the outcome, stance, distinctions, evidence posture, discretion, and completion behavior the artifact is intended to evoke. |
+| **Runtime derivative record** | Makes provider- or model-specific adaptation explicit and reversible. |
+| **Exact content hash** | Identifies the artifact actually assembled at runtime. |
+| **Assembly fixtures** | Provide representative typed variables and context packets for deterministic rendering tests. |
+| **Behavioral evaluation** | Tests success, failure, sparse input, conflicting evidence, missing capability, authority boundaries, and apparent completion. |
+| **Known limits** | Records model/task conditions where the intended behavior is unproven or unreliable. |
+
+### **Prompt Contract Requirements**
+
+| Requirement | Deterministic Responsibility |
+| :---- | :---- |
+| **Artifact binding** | Resolve exact canonical and derivative IDs, versions, and hashes. |
+| **Typed inputs** | Reject missing, malformed, oversized, unauthorized, or stale variables before inference. |
+| **Context admission** | Select approved sources, apply permissions and redaction, and record provenance. |
+| **Message assembly** | Map content to provider roles and preserve declared ordering and delimiters. |
+| **Route binding** | Permit only model/runtime combinations covered by active evaluation evidence. |
+| **Boundary enforcement** | Bind schemas, permissions, budgets, tool contracts, and postcondition checks outside the prompt. |
+| **Release gate** | Block configurations without required evaluation, approval, or compatible dependency versions. |
+| **Rollback** | Restore the last stable prompt contract and artifact pair when runtime evidence breaches the gate. |
+
+The following template describes the executable layer. The canonical prompt body remains a separately versioned artifact rather than being flattened into configuration fields:
+
+```yaml
+prompt_contract:
+  contract_id: "invoice_extraction_prompt_contract"
+  owner: "FinanceEngineeringGroup"
+  version: "2.4.1"
+  risk_tier: "medium"
+
+  prompt_artifact:
+    canonical_source: "prompts/invoice-extraction/prompt.md"
+    canonical_version: "3.1.0"
+    canonical_sha256: "<sha256>"
+    behavioral_intent:
+      outcome: "Produce an evidence-linked invoice extraction proposal."
+      operating_stance: "Prefer explicit absence over invented values; preserve source wording for uncertain fields."
+      governing_distinctions:
+        - "missing is not zero"
+        - "extracted is not inferred"
+        - "schema-valid is not source-verified"
+      completion_condition: "All required fields are extracted, explicitly null, or routed for review."
+    runtime_derivative:
+      adapter_id: "invoice_extraction_openai_responses_v2"
+      target_route: "structured_extraction_current"
+      source: "prompts/invoice-extraction/adapters/openai-responses.md"
+      version: "2.0.0"
+      sha256: "<sha256>"
+      parent_version: "3.1.0"
+      transformation_record: "<change_record_id>"
+
+  assembly_contract:
+    developer_artifact: "runtime_derivative"
+    expected_variables:
+      - name: "raw_invoice_text"
+        type: "string"
+        required: true
+        maximum_characters: 50000
+        trust_class: "untrusted_data"
+      - name: "client_id"
+        type: "uuid"
+        required: true
+        trust_class: "authenticated_context"
+    context_sources:
+      - source_id: "organization_billing_rules"
+        origin: "postgres_db"
+        permission_filter: "client_id"
+        freshness_tolerance_seconds: 86400
+    render_fixture_suite: "invoice_prompt_render_v3"
+
+  deterministic_enforcement:
+    input_validator: "invoice_prompt_inputs_v2"
+    output_schema: "invoice_extraction_schema_v3.json"
+    grounding_verifier: "invoice_line_evidence_v2"
+    permission_contract: "invoice_review_read_only_v1"
+    resource_contract: "invoice_extraction_interactive_v1"
+    tool_execution: "disabled"
+    breach_behavior:
+      invalid_input: "reject_before_inference"
+      missing_evidence: "route_to_manual_review"
+      schema_failure: "single_bounded_repair_then_reject"
+
+  model_route_contract: "structured_extraction_current@4.2.0"
+  eval_gate:
+    suite: "eval_invoice_extraction_v3"
+    required_status: "pass"
+    report_hash: "<sha256>"
+    requalify_on:
+      - "canonical_prompt_change"
+      - "runtime_derivative_change"
+      - "model_or_api_change"
+      - "schema_or_retrieval_change"
+
+  release:
+    last_modified: "2026-03-15T09:30:00Z"
+    approval_record: "<approval_ref>"
+    rollback_target: "invoice_extraction_prompt_contract@2.4.0"
 ```
+
+Behavioral constraints may still include explicit negative invariants, especially for authority, sensitive data, or prohibited side effects. Their presence in the prompt tells the model how to behave; it does not enforce the boundary. Every consequential invariant must name its external enforcer or be labeled as probabilistic guidance.
+
+The context contract remains separate. It determines what state enters the model, from where, under whose authority, and with what provenance. Context isolation must be enforced by the runtime so data cannot leak across principals or tasks; XML labels and prose reminders may aid interpretation but are not isolation controls.
 
 ## **Schema Contract Model & Multi-Layer Validation**
 
@@ -764,6 +821,7 @@ deployment_manifest:
     workflow: "<workflow_id>"
     environment: "staging | production"
   components:
+    prompt_artifact: "<prompt_artifact_id>@<version>#<sha256>"
     prompt_contract: "<prompt_contract_id>@<version>"
     schema_contract: "<schema_contract_id>@<version>"
     retrieval_contract: "<retrieval_contract_id>@<version>"
@@ -1099,6 +1157,11 @@ Every probabilistic capability must cross deterministic boundaries before it can
 28. NeurIPS Poster SeCon-RAG: A Two-Stage Semantic Filtering and Conflict-Free Framework for Trustworthy RAG, accessed June 15, 2026, [https://neurips.cc/virtual/2025/poster/115589](https://neurips.cc/virtual/2025/poster/115589)  
 29. LLM Gateway Comparison 2025 - what I learned testing 5 options in production : r/AIQuality, accessed June 15, 2026, [https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/](https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/)  
 30. The Complete Guide to Using Pydantic for Validating LLM Outputs, accessed June 15, 2026, [https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/](https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/)
+31. Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design, ICLR 2024, [https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf](https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf)
+32. Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs, EMNLP 2025, [https://aclanthology.org/2025.emnlp-main.1006/](https://aclanthology.org/2025.emnlp-main.1006/)
+33. Model guidance - OpenAI API, accessed August 30, 2026, [https://developers.openai.com/api/docs/guides/latest-model](https://developers.openai.com/api/docs/guides/latest-model)
+34. Prompting best practices - Claude Platform Docs, accessed August 30, 2026, [https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
+35. Prompt design strategies - Gemini API, accessed August 30, 2026, [https://ai.google.dev/gemini-api/docs/prompting-strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies)
 
 ---
 
@@ -1227,6 +1290,7 @@ AI SYSTEM DESIGN PATTERN TAXONOMY
    └── Human Review and Escalation Queue
 
 8. Platform Infrastructure
+   ├── Selective Capability Runtime
    ├── AI Gateway / Control Plane
    └── Evaluation and Shadow-Mode Pattern
 ```
@@ -1363,13 +1427,19 @@ Q18. Is the system a personal/team assistant with local context and low action a
         |
         +-- no  --> Q19
 
-Q19. Is the requirement infrastructure for model access, routing, policy, or cost control?
+Q19. Must the system select and progressively load reusable procedural capabilities at runtime?
         |
-        +-- yes --> [ AI Gateway / Control Plane ]
+        +-- yes --> [ Selective Capability Runtime ]
         |
         +-- no  --> Q20
 
-Q20. Is the requirement validating candidate models/prompts/routes without affecting users?
+Q20. Is the requirement infrastructure for model access, routing, policy, or cost control?
+        |
+        +-- yes --> [ AI Gateway / Control Plane ]
+        |
+        +-- no  --> Q21
+
+Q21. Is the requirement validating candidate models/prompts/routes without affecting users?
         |
         +-- yes --> [ Evaluation and Shadow-Mode Pattern ]
         |
@@ -1800,9 +1870,37 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Enables provider/model migration decisions. |
 | **Maturity Target** | Level 4–5. |
 
+### **17. Selective Capability Runtime Pattern**
+
+| Field | Specification |
+| :---- | :---- |
+| **Problem Class** | A model-facing system needs reusable procedural competence without placing every instruction, reference, example, and tool description into every context. |
+| **Best-Fit Use Cases** | Multi-domain assistants, governed agent runtimes, capability-and-evidence registries, and products that must select task-relevant Skills or procedural packages progressively. |
+| **No-Use Conditions** | One narrow static task is served by a small stable prompt; selection cannot be evaluated; package dependencies or executable reach cannot be contained. |
+| **User Surface** | Capability-and-evidence registry, task surface, package review view, run trace, and operator controls. |
+| **Architecture Shape** | Task and authority state → eligibility filter → metadata shortlist → capability-bearing artifact selection → progressive body/resource loading → model work → tool/action boundary → contribution evaluation and lineage. |
+| **Required Contracts** | Prompt, context, capability-bearing package, dependency, permission, tool, resource, eval, deployment, lineage, and rollback. |
+| **Human Authority** | Owners approve packages and high-consequence capability exposure; users or operators retain consequential action authority. |
+| **Model Route Strategy** | Route selection and capability selection are separate decisions; both require task- and risk-bounded evidence. |
+| **Retrieval / Context Strategy** | Load metadata for discovery, procedural bodies after selection, and referenced resources only at demonstrated need. Record selected and omitted artifacts. |
+| **Tool / Action Strategy** | Skill instructions may describe tool use but cannot grant executable authority. Tools remain independently permissioned, validated, and verified. |
+| **Core Evals** | Selection precision and recall, false activation, missed activation, task outcome, contribution delta, context cost, conflict handling, degraded behavior, security, and regression. |
+| **Telemetry** | Eligible package IDs, selected IDs and reasons, versions/hashes, load depth, context cost, dependency state, tool exposure, contribution and breach signals. |
+| **Audit / Evidence Boundary** | Canonical and derived package lineage, selection record, composition order, host adapter, evaluation result, approval, and rollback target. |
+| **Security Boundary** | Signed or verified sources, dependency inspection, instruction/data separation, least-privilege tools, sandboxed executable resources, and egress controls. |
+| **Primary Cost Drivers** | Registry search, additional context, package evaluation, dependency maintenance, and conflict resolution. |
+| **Failure Modes** | False or stale selection, context collision, hidden dependency, package drift, broad tool exposure, and invocation mistaken for success. |
+| **Anti-Patterns** | Loading the entire catalog; treating a package description as permission; calling an installed Skill healthy without behavioral evidence. |
+| **Degraded Mode** | Disable dynamic selection; use a minimal approved core or manual capability choice with no additional executable reach. |
+| **Adoption and Support** | Requires package ownership, review triggers, task vocabulary, support boundaries, and a visible way to report misrouting. |
+| **Sourcing / Exit** | Keep canonical package sources, metadata, resources, evals, and adapters portable and independently versioned. |
+| **Maturity Target** | Level 3–4; Level 5 when registry, evaluation, lineage, and retirement are platformized. |
+
+This runtime is not itself an Augment. A Skill is one possible procedural carrier. An Augment is the complete governed product architecture that may contain this runtime alongside interfaces, knowledge, tools, evidence, packaging, support, and delivery surfaces required for a real outcome.
+
 ## **Systemic Integration and Control Surfaces**
 
-Patterns become production architectures only when their controls are explicit. The matrices below define required contract packs, evaluation classes, telemetry/evidence boundaries, human authority, security boundaries, and cost drivers.
+Patterns become production architectures only when their controls are explicit. The following matrices define required contract packs, evaluation classes, telemetry/evidence boundaries, human authority, security boundaries, and cost drivers.
 
 ### **1. Pattern Control Pack Matrix**
 
@@ -1824,6 +1922,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **AI Gateway / Control Plane** | Route, vendor, permission, resource, deployment, observability, eval, policy. |
 | **Human Review Queue** | Escalation, evidence, reviewer role, override, audit, downstream validation. |
 | **Evaluation / Shadow Mode** | Eval, route, sample/data policy, candidate isolation, deployment, evidence. |
+| **Selective Capability Runtime** | Registry, eligibility, context, package, dependency, permission, tool, eval, lineage, rollback. |
 
 ### **2. Eval-by-Pattern Matrix**
 
@@ -1845,6 +1944,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **AI Gateway** | Route correctness, policy enforcement, latency overhead, cost control, failover safety. |
 | **Human Review Queue** | Reviewer agreement, queue latency, fatigue, false negatives, downstream correction. |
 | **Evaluation / Shadow Mode** | Candidate delta, regression, cost/latency delta, evaluator reliability, release decision quality. |
+| **Selective Capability Runtime** | Selection precision/recall, contribution delta, context cost, conflict handling, dependency health, regression. |
 
 ### **3. Telemetry and Evidence Boundary Matrix**
 
@@ -1866,6 +1966,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **AI Gateway** | Route, tokens, cost, latency, policy decision, errors. | Route manifest, policy version, vendor/SLA event, incident record. |
 | **Human Review Queue** | Queue age, reviewer action, correction, downstream result. | Proposal, evidence refs, reviewer decision, payload hash. |
 | **Evaluation / Shadow Mode** | Candidate output, eval score, cost/latency delta. | Eval report, sample version, manifest, release approval. |
+| **Selective Capability Runtime** | Eligibility set, selection reason, package/hash, load depth, context cost, dependency and contribution signals. | Canonical/derived lineage, composition order, adapter, approval, eval, rollback target. |
 
 Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry into an uncontrolled audit landfill.
 
@@ -1889,6 +1990,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **AI Gateway** | Platform owner controls route, policy, budget, and shutdown. |
 | **Human Review Queue** | Reviewer has veto/correction authority. |
 | **Evaluation / Shadow Mode** | Release owner approves production promotion. |
+| **Selective Capability Runtime** | Package owners approve artifacts; runtime policy controls exposure; users retain consequential action authority. |
 
 ### **5. Security Boundary Matrix**
 
@@ -1910,6 +2012,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **AI Gateway** | Key vault, route policy, DLP/egress, tenant separation, gateway HA. |
 | **Human Review Queue** | Reviewer RBAC, sensitive-data minimization, audit access controls. |
 | **Evaluation / Shadow Mode** | Candidate isolation, no side effects, mirrored-data policy. |
+| **Selective Capability Runtime** | Source and dependency provenance, instruction/data separation, sandboxed executables, scoped tool credentials, egress control. |
 
 ### **6. Cost Driver and Mitigation Matrix**
 
@@ -1931,6 +2034,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **AI Gateway** | Proxy scale, telemetry, cache, provider calls. | Sampling, budget enforcement, route optimization. |
 | **Human Review Queue** | Reviewer labor. | Better thresholds, prioritization, evidence UI, workflow redesign. |
 | **Evaluation / Shadow Mode** | Duplicate inference and eval cost. | Sampling, offline evals, candidate gating. |
+| **Selective Capability Runtime** | Registry search, context expansion, evals, dependency and conflict maintenance. | Progressive loading, eligibility pruning, cached metadata, package retirement. |
 
 ## **Degraded Mode Pattern Library**
 
@@ -1954,6 +2058,7 @@ Degraded modes are safe lower-capability states. They must preserve the system�
 | **AI Gateway / Control Plane** | Provider outage, policy failure, key compromise, routing anomaly. | Fail closed or use only approved fallback routes preserving contracts. | Unsafe provider routes and direct bypass. | Alert platform; recover after route/policy health check. |
 | **Human Review Queue** | Reviewer overload, queue tooling failure, evidence missing. | Hold items in staging; pause downstream writes. | Approval/commit. | Notify operations; recover after queue capacity/evidence restored. |
 | **Evaluation / Shadow Mode** | Shadow cost spike, candidate failure, data policy violation. | Disable candidate path; production path remains isolated. | Candidate evaluation traffic. | Alert release owner; recover after shadow policy/eval fix. |
+| **Selective Capability Runtime** | Registry unavailable, package trust unknown, dependency unhealthy, or selection confidence below threshold. | Use the minimal approved core or manual selection. | Dynamic package loading and added executable reach. | Preserve task state; recover after registry, provenance, dependency, and eval checks pass. |
 
 A degraded mode is not “use a weaker model and hope.” It is a controlled reduction in capability that preserves safety, authority, and evidence boundaries.
 
@@ -2125,6 +2230,7 @@ No-use conditions prevent pattern overreach. They do not always mean “never us
 | **AI Gateway / Control Plane** | One-off local toy prototype with no enterprise data or shared use. | Gateway overhead may exceed value. | Direct sandbox SDK with test credentials only. |
 | **Human Review Queue** | Task is low-risk, high-volume, and deterministically validated. | Review creates bottleneck and fatigue. | Automated validation with sampled audit. |
 | **Evaluation / Shadow Mode** | Production data cannot be mirrored safely or no evaluation metric exists. | Shadow path creates privacy risk or meaningless scores. | Offline eval with sanitized/representative data. |
+| **Selective Capability Runtime** | One small stable instruction surface is sufficient, or routing and package contribution cannot be evaluated. | Dynamic selection adds context, dependency, and misrouting risk without earned value. | Static governed prompt/workflow or manual package choice. |
 
 If the no-use condition is true, do not “prompt harder.” Change the architecture.
 
@@ -2737,7 +2843,8 @@ These "Anti-Mindsets" treat probabilistic systems as if they were simple, determ
 | Anti-Mindset | Primary Symptoms | Why It Is Tempting | Operational Failure Mode | Healthy Posture |
 | :---- | :---- | :---- | :---- | :---- |
 | **Demo Worship** | Standardizing core architecture based on a small set of successful prototype runs under optimal conditions. | Provides immediate progress signals; generates high interest and secures funding from leadership teams. | Complete system collapse when exposed to messy production payloads, retrieval noise, and edge cases. | Treat the demo as a highly fragile proof of concept; verify all system capabilities with robust evaluation suites. |
-| **Prompt Mysticism** | Treating prompt engineering as an art or magic, manually tweaking words without structured testing. | Requires zero engineering setup; provides immediate feedback loops on single local test inputs. | Extreme system fragility; prompt changes fix one bug while silently regressing dozens of other scenarios. | Treat prompts as versioned, strictly controlled system configuration files verified via regression testing. |
+| **Untested Prompt Folklore** | Treating isolated wording tricks, personas, delimiters, example counts, or placement rules as universal laws. | Produces immediate local wins and memorable advice without requiring controlled comparison. | A change fixes one case while silently regressing other tasks, models, context shapes, or authority boundaries. | Treat each prompt version as a runtime-specific behavioral intervention informed by accumulated field evidence; test content-matched alternatives, perturbations, boundary cases, and runtime adapters. |
+| **Prompt-as-Code Theater** | Writing exhaustive pseudo-programs in natural language and assuming detailed imperative form creates deterministic execution. | Looks rigorous, reviewable, and comfortingly familiar to software teams. | Rules collide, attention dilutes, semantic judgment becomes mechanical, and unenforced invariants still leak into output or action. | Compose the prompt as a probabilistic behavioral interface; put exact schemas, permissions, state transitions, and side-effect controls in the deterministic harness. |
 | **Benchmark Theology** | Assuming high ranks on public LLM leaderboards guarantee success in domain-specific workflows. | Simplifies vendor and model selection; avoids the hard engineering work of building custom evaluations. | Poor real-world performance; models fail to handle specific enterprise schemas, terminology, and workflows. | Build domain-specific evaluation suites; rank candidate models using real historical production telemetry. |
 | **Automation Maximalism** | Attempting to automate highly complex, open-ended workflows without human review boundaries. | Promises massive cost reduction and complete operational scale-out in a single project release. | High rates of silent failures, compliance violations, and severe brand damage when models fail silently. | Decompose workflows; automate low-risk, highly structured steps and use models to draft actions for human review. |
 | **Chatbox Monoculture** | Forcing all user interactions through free-form natural language chat interfaces. | Simplifies design tasks; leverages the popular, familiar design patterns of consumer AI products. | Extremely high user friction, search failures, high latency, and severe automation-bias patterns. | Use structured UI components; deploy chat only when handling high-entropy, highly ambiguous inputs. |
@@ -2764,6 +2871,7 @@ These maxims define the professional operating code of AI engineering.
 | **Human approval is not human judgment.** | Judgment requires evidence, time, authority, correction tools, and veto power. |
 | **Failure budget is not harm permission.** | A workflow that cannot tolerate error needs stronger gates or no AI. |
 | **Every model route is bounded.** | Routes are approved only for specific tasks, data classes, users, and risk tiers. |
+| **Every prompt version must earn runtime fitness.** | Let practitioner-proven doctrine seed the design; version the semantic source, distinguish runtime derivatives, and use retained evaluations to establish fitness for the specific model, adapter, task distribution, and release. |
 | **Every agent needs a stop condition.** | Unbounded loops become cost, latency, state, and safety failures. |
 | **Every tool action needs authorization and verification.** | The system must check permission before execution and confirm state after execution. |
 | **Every memory needs scope, provenance, and deletion.** | Persistent state must be permissioned, inspectable, and governed. |
@@ -2776,13 +2884,14 @@ These maxims define the professional operating code of AI engineering.
 
 ## **Professional Practices of AI Engineers**
 
-AI engineering is a professional discipline. It requires repeatable habits, not heroic prompt tinkering.
+AI engineering is a professional discipline. It requires repeatable habits, not heroic prompt tinkering or prose-shaped programming.
 
 | Practice | Daily Behavior | Durable Artifact | Failure Prevented |
 | :---- | :---- | :---- | :---- |
 | **Write Assumptions Explicitly** | State task, data, user, route, risk, cost, and failure assumptions before building. | Assumption log / decision record. | Hidden demo assumptions. |
 | **Decompose Before Automating** | Split workflows into deterministic, probabilistic, human, and no-AI steps. | Workflow decomposition map. | Over-automation. |
 | **Build Evals Before Scaling** | Create task-specific tests before broad rollout. | Eval suite / golden set. | Demo-to-production collapse. |
+| **Compose and Test Behavioral Interfaces** | Seed the useful stance, distinctions, evidence boundary, and completion condition; compare canonical and runtime-adapted forms under retained cases. | Versioned prompt source, derivative manifest, ablation record. | Prompt folklore, rule landfill, decorative persona, and prompt-as-code theater. |
 | **Test Messy and Hostile Conditions** | Include malformed input, missing data, conflicting sources, injection attempts, and edge cases. | Adversarial eval set. | Fragile prompt success. |
 | **Instrument What Matters, Minimize What Hurts** | Capture route, cost, validation, correction, and breach signals while redacting or referencing sensitive payloads. | Telemetry and evidence schema. | Blind operation or overcollection. |
 | **Use Deterministic Code Where Sufficient** | Prefer rules, SQL, forms, parsers, and APIs when exactness is required. | No-AI / deterministic design record. | RAG-as-database and model overreach. |
@@ -2807,7 +2916,7 @@ AI-ENG-AK is the operating philosophy that binds the AI Engineering Systems Cano
 
 | Canon Domain | Engineering Contribution | AK Mindset Commitment |
 | :---- | :---- | :---- |
-| **Prompt and Context Architecture** | Instruction hierarchy, context windows, memory, state, prompt configuration. | Treat prompts and context as versioned, bounded, testable system configuration. |
+| **Prompt and Context Architecture** | Behavioral interface, instruction hierarchy, context windows, memory, state, assembly, and runtime adapters. | Treat prompt bodies as versioned probabilistic artifacts governed by deterministic assembly, lineage, evaluation, and rollback. |
 | **Corpus Engineering** | Data provenance, metadata, document lifecycle, source authority. | Treat knowledge as governed infrastructure, not loose text dumped into a model. |
 | **Retrieval and Freshness** | Search, RAG, reranking, citation, source conflict, freshness. | Treat retrieved context as candidate evidence requiring verification. |
 | **Model Selection and Routing** | Model choice, capability profile, cost, route class, fallback. | Trust routes only inside evaluated task/data/risk boundaries. |

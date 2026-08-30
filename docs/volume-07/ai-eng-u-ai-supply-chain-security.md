@@ -63,7 +63,9 @@ The active AI supply chain must be modeled as a continuous, stateful execution m
 | **Quantized Variants** | Quantization compiler log | Tensor scale constraint check | Local Model Cache | Read-Only | Non-credentialed container | Loader error logs | Purge corrupt quantized file. |
 | **Tokenizers** | Signed vocabulary manifest | Exact match token count validation | Ingestion Parser | None | Sandbox container.2 | Tokenizer hash log.1 | Block tokenizer configuration; rebuild. |
 | **Model Configs** | Signed JSON configuration.11 | Attribute key allowlisting (CWE-1066).6 | Model Loader | Read-Only | Network-disabled loader | Config attribute mapping.6 | Quarantine config file; alert SecOps.1 |
-| **Prompt Templates** | Versioned Git commit history | Delimiter syntax check.2 | Prompt Compiler | Read-Only | Strict context delimiters.2 | Prompt template ID logging | Roll back prompt version in repository.2 |
+| **Prompt Templates** | Versioned Git commit history | Delimiter syntax check.2 | Prompt Compiler | Read-Only | Role-aware assembly plus independent permission and action gates; delimiters aid interpretation only.2 | Prompt template ID logging | Roll back prompt version in repository.2 |
+| **Skill Packages** | Canonical source, component manifest, owner, license, and distribution lineage. | Hash every instruction, reference, asset, supporting routine, and host adapter. | Context Assembly / Support Runtime | Read-Only by default | Progressive loading; executable components separately sandboxed. | Package, component, adapter, and selected-context hashes. | Disable distribution; unload context; quarantine executable component. |
+| **Augment Products and Distributions** | Governed product manifest, canonical source, included-component refs, distribution custody, support owner, and release evidence. | Product-manifest signature plus recursive component and distribution hash verification. | Product Runtime Boundary | Explicitly scoped | Isolate each parser, script, tool, plugin, and remote dependency by its actual risk. | Augment release, distribution, dependency, invocation, and outcome traces. | Suspend product route; revoke dependent tools; restore last verified distribution. |
 | **System Harness** | Immutable release tag.1 | Signature validation.28 | Host Core | Root (Harness) | MicroVM (gVisor/Firecracker) | Process monitoring syscall trace | Rebuild harness host container; isolate. |
 | **Training Datasets** | Signed source-authority cards.7 | Outlier and anomaly scanning.2 | Training pipeline | Read-Only | Network-disabled VM | Lineage hash in build manifest | Discard training run; scrub storage. |
 | **Fine-Tuning Datasets** | Tenant-scoped data registry.2 | PII/secrets redaction audit.2 | Training pipeline | Read-Only | Encrypted storage volume | Data card metadata schema.2 | Invalidate fine-tune adapters.2 |
@@ -521,17 +523,34 @@ Required controls:
 
 | Control | Purpose |
 | :--- | :--- |
-| **Signed manifests** | Tool capabilities and schemas are pinned to approved manifest hashes. |
+| **Signed manifests** | Tool operations and schemas are pinned to approved manifest hashes. |
 | **Executable allowlist** | Local process paths must match signed, approved binaries. |
 | **Argument validation** | Arguments are parsed as structured values, not shell strings. |
 | **No shell mediation** | Avoid `sh -c`, pipelines, command substitution, and dynamic shell evaluation. |
 | **Scoped credentials** | Tool credentials are minted per subject, tenant, action, resource, and expiry. |
-| **Capability diffing** | Tool schemas and scopes are compared against approved baselines before use. |
+| **Tool-surface diffing** | Tool schemas and scopes are compared against approved baselines before use. |
 | **Config integrity monitoring** | Local config files are watched for unauthorized edits. |
 | **Network egress policy** | Tool servers can reach only approved domains or internal services. |
 | **Audit trace** | Tool launch, manifest, args, credential scope, and policy decision are logged. |
 
 Incident examples are valuable because they show how small local-trust assumptions turn into credential theft or process execution. The durable control is simple: **tool configuration is executable policy and must be treated like code deployment.**
+
+## **Skill Package and Augment Distribution Trust Surfaces**
+
+A Skill package or Augment distribution is not one homogeneous trust object. Each is governed release material containing surfaces with radically different consequences. A signature proves which bytes arrived; it does not prove those bytes are safe, accurate, authorized, or useful. The Augment itself remains the end-to-end product architecture; its distributions, entry paths, Skills, and other components are the byte-level trust objects governed here.
+
+| Package Surface | Dominant Risk | Required Control | Authority Boundary |
+| :---- | :---- | :---- | :---- |
+| **Instruction Body** | Prompt injection, unsafe procedure, hidden scope expansion, misleading completion claims. | Source review, version/hash pinning, adversarial behavioral evals, explicit owner and retirement path. | Semantic text may shape behavior but cannot grant credentials, permissions, or approval. |
+| **References and Knowledge** | Stale, poisoned, mislicensed, overbroad, or cross-tenant material entering context. | Provenance, authority and freshness labels, access checks, selective loading, conflict handling, citation/evidence tests. | Reference content remains data unless promoted by a higher-authority control. |
+| **Scripts and Supporting Routines** | Arbitrary code execution, filesystem mutation, secret access, unsafe subprocesses, dependency compromise. | Code review, signed hashes, sandboxing, least privilege, egress limits, deterministic tests, tool-contract wrapping where invoked. | Package presence or textual instruction is never execution authorization. |
+| **Assets and Templates** | Active content, formula injection, unsafe placeholders, data leakage, malformed generated artifacts. | Format-aware sanitization, renderer isolation, fixture tests, output-sink validation, visual inspection where layout matters. | Templates constrain form; they do not confer runtime reach. |
+| **Plugins, Connectors, and Tool Servers** | Scope expansion, OAuth abuse, manifest drift, local process execution, untrusted tool output. | Signed manifests, tool-surface diffs, executable allowlists, scoped credentials, schema and observation contracts. | Tool eligibility and call authorization remain runtime decisions. |
+| **Remote Dependencies** | Mutable upstream behavior, unavailable services, silent model/tool changes, exfiltration, license or policy drift. | Provider pinning where possible, endpoint allowlists, contract tests, data-handling review, timeout/fallback policy, revocation path. | Remote availability does not lower local policy or evidence requirements. |
+| **Host Adapters and Derived Distributions** | Canonical drift, package truncation, wrong paths, host-specific privilege expansion. | Canonical-to-derived manifest comparison, adapter diff review, clean-host discovery and readiness tests, exact provenance. | Adapters may change mechanics only; they do not become an independent doctrinal authority. |
+| **Evaluation and Release Evidence** | Self-certification, stale claims, contaminated tests, unsupported compatibility badges. | Versioned eval inputs and rubrics, independent review where required, negative results, evidence timestamps, scoped claims. | Evidence supports only the artifact, host, version, and conditions actually exercised. |
+
+The shared **host qualification subset** must remain distinct: **created, installed, discoverable, statically ready, invoked, and behaviorally healthy**. Security posture can change at every transition. Static readiness does not prove safe invocation, and a healthy result on one host does not certify another distribution by osmosis. Packaging, eligibility, selection and loading, documentation, delivery, publication, and observed value remain separate states in the [public architecture crosswalk](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/docs/agents-skills-augments-tools-and-capabilities.md#state-claims-must-stay-separate).
 
 ## **Secrets Handling Model for AI Runtimes**
 
@@ -792,6 +811,13 @@ Prior to approving the production deployment of an AI system, the enterprise com
 * [ ] **MCP Process Whitelisting:** Local MCP server commands are restricted to a signed allowlist. Process execution arguments are validated and sanitized.23  
 * [ ] **Config Integrity Auditing:** Developer environments run file-monitoring agents checking ~/.claude.json or equivalent configurations for unauthorized proxy edits.31
 
+### **Skill Packages and Augment Distributions**
+
+* [ ] **Recursive Package Manifest:** Every Skill package and Augment distribution resolves to canonical source and pins instruction, reference, asset, script, plugin, remote-dependency, and host-adapter hashes.
+* [ ] **Separated Trust Review:** Semantic surfaces receive behavioral and provenance review; executable surfaces receive code, sandbox, credential, and egress review. Package-level approval cannot substitute for either.
+* [ ] **Lifecycle Evidence:** Installed, discoverable, statically ready, invoked, and behaviorally healthy states carry separate host- and version-specific evidence.
+* [ ] **Authority Non-Propagation:** No instruction, reference, package manifest, or prior invocation can mint tool authority or broaden active credentials.
+
 ### **Output Boundaries**
 
 * [ ] **Sink Parameterization:** All downstream command interpreters and database sinks consume model output strictly through parameterized interfaces or FSM-constrained schemas.1  
@@ -810,7 +836,7 @@ This report establishes supply-chain and execution-substrate security for models
 | **AI-ENG-H** | Model Adaptation | Fine-tune data lineage, adapter hashes, licensing, tenant scope. | Adapters require provenance, approval, compatibility checks, and rollback targets. |
 | **AI-ENG-I** | Regression Control | Release manifests, model/config/prompt/dependency versions. | Supply-chain changes must trigger regression gates and canary checks. |
 | **AI-ENG-L** | Serving Architecture | Loader isolation, cache scope, runtime images, GPU/runtime dependencies. | Serving routes must load only approved artifacts in constrained runtimes. |
-| **AI-ENG-M** | Agentic Orchestration | Tool-server availability, sandboxed execution, loop-aware dependency limits. | Agents may use only approved, scoped, observable tool surfaces. |
+| **AI-ENG-M** | Agentic Orchestration | Skill-package and Augment-product/distribution manifests, tool-server availability, sandboxed execution, loop-aware dependency limits. | Agents may load only approved procedural components and use only approved, scoped, observable tool surfaces. |
 | **AI-ENG-N** | Tool Contracts | Tool manifests, schemas, executable paths, scoped credentials. | Tool contracts require signed manifests and runtime authorization. |
 | **AI-ENG-O** | Action Verification | Output sink execution, tool results, post-action state. | Supply-chain-safe execution still requires state verification before completion claims. |
 | **AI-ENG-P** | Multimodal Understanding | Parser provenance, OCR engine versions, coordinate evidence artifacts. | Multimodal evidence must come from approved parsers and preserve trust labels. |
@@ -833,7 +859,7 @@ This report establishes supply-chain and execution-substrate security for models
 
 ### **I. Provenance Prior to Ingestion**
 
-No model, dataset, tokenizer, adapter, parser, dependency, tool server, or document should enter an active execution path unless the system can verify its origin, integrity, approval status, licensing constraints, and owner.
+No model, dataset, tokenizer, adapter, Skill package, Augment distribution or runtime entry path, parser, dependency, tool server, or document should enter an active execution path unless the system can verify its origin, integrity, approval status, licensing constraints, and owner.
 
 ### **II. Treat Models as Executable-Risk Artifacts**
 
@@ -849,7 +875,7 @@ Assume some artifact will eventually be compromised. High-risk loading, parsing,
 
 ### **V. Tool Configuration Is Code Deployment**
 
-MCP servers, plugins, connectors, and tool manifests define executable capability. Their command paths, schemas, scopes, and credentials must be signed, diffed, approved, and monitored like code.
+MCP servers, plugins, connectors, and tool manifests expose executable reach. Their command paths, schemas, scopes, and credentials must be signed, diffed, approved, and monitored like code.
 
 ### **VI. Credentials Must Be Brokered, Not Prompted**
 

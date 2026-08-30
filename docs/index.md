@@ -22,7 +22,7 @@ Its primary reader is the model. Its beneficiary is the human designing, buildin
 
 In an AI workspace, RAG pipeline, long-context session, agent memory layer, project knowledge base, or retrieval corpus, the Guide supplies structured doctrine, field vocabulary, decision frameworks, failure maps, design patterns, evaluation logic, and operational heuristics as a common frame for reasoning about the whole system.
 
-This is not an agent tutorial or a framework cookbook. Agentic systems are one layer of a broader production discipline spanning model steering, context architecture, corpus engineering, retrieval, model lifecycle, runtime mechanics, agents, tools, multimodal interfaces, security, resilience, evals, telemetry, governance, product architecture, and system doctrine.
+This is not an agent tutorial or a framework cookbook. Agentic systems are one layer of a broader production discipline spanning model steering, context architecture, corpus engineering, retrieval, model lifecycle, runtime mechanics, agents, Skills, Augments, tools, multimodal interfaces, security, resilience, evals, telemetry, governance, product architecture, and system doctrine.
 
 Human readers can use it as a field manual and architectural reference. Its deeper purpose is practical augmentation: supporting engineers, builders, prompt designers, product leads, and technical decision-makers as they turn vague AI ambition into precise, build-aware system decisions.
 
@@ -41,6 +41,8 @@ Browse the full library: [Gateway Repo](https://github.com/Stunspot/stunspots-gu
 ## Start Here
 
 - [Canon Map](./canon-map.md)
+- [Agents, Skills, Augments, Tools, and Capabilities](./agents-skills-augments-tools-and-capabilities.md)
+- [Worked Example — Same Task, Three Prompting Paradigms](./worked-example-promptcraft.md)
 - [Worked Example — A Refund Agent Without Giving the Model a Wallet](./worked-example-refund-agent.md)
 - [Knowledge Packs](./knowledge-packs.md)
 - [How to Use This Canon](./how-to-use-this-canon.md)

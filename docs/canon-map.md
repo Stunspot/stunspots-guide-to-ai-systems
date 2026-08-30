@@ -7,6 +7,8 @@
 
 ## Start Here
 
+- [Agents, Skills, Augments, Tools, and Capabilities](./agents-skills-augments-tools-and-capabilities.md)
+- [Worked Example — Same Task, Three Prompting Paradigms](./worked-example-promptcraft.md)
 - [Worked Example — A Refund Agent Without Giving the Model a Wallet](./worked-example-refund-agent.md)
 - [How to Use This Canon](./how-to-use-this-canon.md)
 - [Choose a Knowledge Pack](./knowledge-packs.md)
@@ -31,10 +33,10 @@
 *How models think, how meaning is steered, and how state becomes usable.*
 
 - [AI-ENG-A — Model Steering: Harness Engineering, Prompt Semantics & Adaptation Choice](./volume-01/ai-eng-a-model-steering.md)  
-  Moves beyond prompt engineering into systematic model steering. Covers prompt structure, harness design, instruction hierarchy, latent-space shaping, task framing, output contracts, and the strategic choice between prompting, RAG, memory, fine-tuning, distillation, and tool use.
+  Distills four years of bleeding-edge prompting practice into a systematic account of prompts as probabilistic behavioral interfaces inside a wider steering system. Covers performance seeds, semantic traction, operating stance, demonstrations, canonical sources and runtime adapters, harness design, evaluation, and the strategic choice among prompting, RAG, memory, adaptation, and tools.
 
 - [AI-ENG-B — Context Architecture: State Management & The Tenure Principle](./volume-01/ai-eng-b-context-architecture.md)  
-  Treats context as a managed state layer rather than a bag of semantically similar text. Covers session state, cross-session memory, belief-state design, scope isolation, named entity resolution, temporal validity, and stale-memory prevention.
+  Treats context as a managed state layer rather than a bag of semantically similar text. Covers session and persistent state, scope, authority, temporal validity, contradiction, context compilation, procedural capability loading, and selected/omitted assembly traces.
 
 - [AI-ENG-C — The Economic Physics of Inference: Tradeoffs, Cost Attribution & System Margins](./volume-01/ai-eng-c-economic-physics-of-inference.md)  
   Defines the physical and financial laws of AI systems. Covers the tradeoffs among latency, quality, reliability, cost, throughput, context size, model class, and infrastructure.
@@ -61,7 +63,7 @@
   Covers supervised fine-tuning, LoRA/QLoRA, preference tuning, domain adaptation, synthetic data generation, dataset design, adapter management, and distillation.
 
 - [AI-ENG-I — Regression Control: Model Registries, Rollouts & Behavioral Drift](./volume-03/ai-eng-i-regression-control.md)  
-  Covers model registries, experiment tracking, artifact versioning, model cards, canary deploys, shadow testing, A/B tests, rollback procedures, and silent regression detection.
+  Treats behavior as the release. Covers models, prompts, Skills, Augments, host adapters, tools, corpora, workflows, unified artifact manifests, lifecycle evidence, canary and shadow testing, rollback, and silent regression detection.
 
 ### [Volume 4 — Runtime Architecture and Inference Mechanics](./volume-04/)
 *How AI systems actually execute under physical, computational, and operational constraints.*
@@ -83,10 +85,10 @@
 *How static generators become actors, and how to keep them from becoming raccoons with API keys.*
 
 - [AI-ENG-M — Agentic Orchestration: Autonomy Boundaries, Loop Budgets & Termination](./volume-05/ai-eng-m-agentic-orchestration.md)  
-  Covers agent loops, planning, reflection, decomposition, memory use, tool selection, scratchpads, state machines, graph-based workflows, loop budgets, tool budgets, timeout policies, escalation triggers, and termination conditions.
+  Defines Agents, capabilities, Skills, Augments, Tools, Personas, Workflows, and Workers. Covers progressive capability loading, delegation and synthesis, multi-agent information gain, agent loops, state graphs, autonomy, budgets, cancellation, escalation, verification, and termination.
 
 - [AI-ENG-N — Tool Contracts: Function Calling, Schemas, Validation & Idempotency](./volume-05/ai-eng-n-tool-contracts.md)  
-  Covers tool interfaces, schema design, argument validation, retry logic, repair loops, deterministic wrappers, idempotency, side-effect control, transactional boundaries, confirmation gates, and safe execution patterns.
+  Distinguishes procedural carriers from executable affordances. Covers tool interfaces, schema design, argument validation, retry and repair, deterministic wrappers, idempotency, side-effect control, transactional boundaries, confirmation gates, and safe execution.
 
 - [AI-ENG-O — Action Verification: Planning, Execution, Observation & Recovery](./volume-05/ai-eng-o-action-verification.md)  
   Covers verifying that tools did what the model thinks they did. Includes post-action checks, state reconciliation, rollback paths, partial failure handling, compensating actions, tool-result grounding, and preventing hallucinated success.
@@ -117,7 +119,7 @@
   Covers prompt injection, indirect prompt injection, cross-user contamination, system prompt exposure, sensitive data leakage, retrieval poisoning, cache leakage, multi-tenant isolation, permission boundaries, and context separation in B2B environments.
 
 - [AI-ENG-U — AI Supply Chain Security: Models, Datasets, Dependencies & Tool Surfaces](./volume-07/ai-eng-u-ai-supply-chain-security.md)  
-  Covers model provenance, malicious artifacts, dataset poisoning, embedding poisoning, dependency risk, parser risk, plugin risk, tool-server risk, secrets handling, sandboxing, egress control, and output-handling vulnerabilities.
+  Covers model, dataset, Skill, Augment, plugin, adapter, dependency, parser, and tool-server provenance; separates semantic and executable package trust surfaces; and governs secrets, sandboxing, egress, revocation, and output handling.
 
 - [AI-ENG-V — Resource Abuse, Cost Bombs & Unbounded Consumption](./volume-07/ai-eng-v-resource-abuse-cost-bombs-unbounded-consumption.md)  
   Covers denial-of-wallet attacks, recursive agents, context flooding, retrieval flooding, tool-loop exhaustion, adversarial latency inflation, runaway batch jobs, quota exhaustion, and budget-aware containment systems.
@@ -145,10 +147,10 @@
   Covers LLM observability as a first-class engineering discipline. Includes traces, spans, tokens, latency, errors, retries, tool calls, retrieval events, routing decisions, cost attribution, semantic drift, and the Green Dashboard Fallacy.
 
 - [AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests](./volume-09/ai-eng-aa-evals-architecture.md)  
-  Covers task evals, retrieval evals, grounding evals, citation evals, tool-use evals, adversarial evals, golden sets, synthetic test generation, human review, LLM-as-judge limits, inter-rater reliability, and regression gates.
+  Covers task, Promptcraft, capability-selection, Augment-integration, collaboration, retrieval, grounding, citation, tool-use, agent, and adversarial evals; golden sets; human and judge reliability; cost per accepted outcome; and regression gates.
 
 - [AI-ENG-AB — Verification Artifacts: Auditability, Reproducibility & Evidence Trails](./volume-09/ai-eng-ab-verification-artifacts.md)  
-  Covers preserving the evidence needed to understand why a system answered or acted as it did. Includes prompt versions, model versions, retrieved chunks, tool calls, intermediate states, user edits, policy checks, output diffs, and replayable execution traces.
+  Preserves prompt, model, retrieval, tool, capability, Augment, delegation, synthesis, policy, state, and user-edit lineage so behavior can be audited, replayed at an honest level, and compared without exposing restricted content.
 
 ### [Volume 10 — Operations, Governance, and Lifecycle Management](./volume-10/)
 *How AI systems are maintained as living infrastructure rather than one-time builds.*
@@ -182,7 +184,7 @@
 *The cross-cutting principles that govern the entire canon.*
 
 - [AI-ENG-AI — Contract Thinking: Deterministic Edges Around Probabilistic Cores](./volume-12/ai-eng-ai-contract-thinking.md)  
-  Establishes contracts at every seam: prompts, schemas, tools, retrieval, permissions, costs, evals, model behavior, memory, deployment, and user expectations.
+  Separates probabilistic prompt artifacts from executable prompt contracts and establishes deterministic custody, assembly, schema, tool, retrieval, permission, cost, evaluation, deployment, and expectation boundaries.
 
 - [AI-ENG-AJ — AI System Design Patterns: Reference Architectures & Failure-Aware Blueprints](./volume-12/ai-eng-aj-ai-system-design-patterns.md)  
   Covers reusable architectures for copilots, research agents, support assistants, document intelligence, workflow automation, coding agents, analytics assistants, multimodal review systems, and enterprise knowledge systems.

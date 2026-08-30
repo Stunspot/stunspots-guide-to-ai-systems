@@ -23,6 +23,9 @@ The systems-engineering parameters and operational metrics governing high-dimens
 | **Grounding Evaluation** | Testing whether generated claims are supported by available evidence. | Supported Claim Ratio | High-impact claims require evidence support or explicit uncertainty. |
 | **Citation Evaluation** | Verification that citations point to the exact source spans, coordinates, records, or artifacts supporting local claims. | Citation Alignment Score | Citations are valid for the configured evidence format and task risk. |
 | **Tool-Use Evaluation** | Validation of tool selection, argument generation, authorization, idempotency, execution status, and post-action verification. | Tool Verification Coverage | High-impact tool actions require pre-action gates and verified post-action state. |
+| **Capability-Selection Evaluation** | Validation that the system identifies required capabilities, routes through an appropriate deployed Augment when product-level responsibility is needed, and discovers, selects, omits, loads, and invokes fitting Skills or Augment runtime components without scope or authority expansion. | Selection Precision / Selection Recall | Priority capability needs are served while false selection, unjustified omission, and unauthorized component loading remain inside declared limits. |
+| **Augment Integration Evaluation** | End-to-end validation of a governed Augment across its instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and target distributions. | Integration Integrity / Accepted Outcome Rate | Each claimed host and workflow passes package-boundary, degraded-path, and outcome-level tests. |
+| **Marginal Collaboration Evaluation** | Comparison of a multi-worker or multi-agent composition against a competent single-agent baseline under declared resource conditions. | Marginal Utility per Incremental Cost | Added coordination earns its cost without increasing authority violations, unsupported synthesis, or common-cause failure. |
 | **Adversarial Evaluation** | Testing system boundaries using prompt injection, poisoned retrieval, hostile documents, unsafe tools, context floods, and output-sink attacks. | Containment Failure Rate | Attacks are contained by system boundaries even when model behavior is imperfect. |
 | **Synthetic Evaluation** | Generation of additional test cases from controlled seeds, schemas, traces, or behavioral parameters. | Synthetic Promotion Rate | Synthetic cases are coverage amplifiers until validated for hard gates. |
 | **LLM-as-Judge** | Use of language models to evaluate open-ended outputs against explicit rubrics, usually with calibration and human-labeled references. | Judge Calibration Error | Judge scores are calibrated against held-out human labels before release gating. |
@@ -434,6 +437,38 @@ Where Task Completion represents the portion of the task successfully executed, 
 
 Agents must be evaluated under both ideal and degraded conditions to confirm system resilience. The test suite injects artificial faults—such as database timeouts, rate limits, and OCR layout drift—to verify that the agent gracefully transitions to degraded modes (e.g., serving cached replies, narrowing retrieval bounds, or packaging escalation payloads for human review) without causing catastrophic session crashes.
 
+## **Promptcraft, Capability, Augment, and Collaboration Evaluation**
+
+Prompts, Skills, Augment runtime components, and additional agents are behavior-producing interventions; deploying or changing a complete Augment is a product-level intervention. Labels, installations, and one-off demonstrations are weak evidence. Longitudinal practitioner evidence—repeated use, failure, correction, and transfer across changing runtimes—is substantive evidence of usefulness and design maturity, but it does not by itself isolate causal contribution or effect size. Controlled evaluation answers that narrower question while preserving the system boundaries that prompting cannot enforce.
+
+| Evaluation Family | Controlled Comparison | Primary Measures | Required Failure Checks |
+| :---- | :---- | :---- | :---- |
+| **Promptcraft** | Compare a minimal competent prompt, a conventional checklist, the candidate performance seed, a proposition-matched flattened seed, and an empty persona-title control. Freeze task content, hard constraints, tools, evidence, model route, and evaluation rubric; match token budgets where the causal question requires it. | Accepted outcome rate, decisive distinctions preserved, instruction fidelity, unsupported inference, authority calibration, recovery quality, latency, and cost per accepted outcome. | Sparse input, conflicting evidence, missing capability, authority boundary, and apparent completion without sufficient proof. |
+| **Capability Selection** | Hold the task and candidate manifest constant; vary discovery, selection, omission, or progressive-loading policy. | Selection precision/recall, false-selection rate, capability miss rate, unnecessary-context cost, selected/omitted trace completeness, and downstream outcome delta. | Relevant-but-ineligible package, plausible irrelevant package, dependency unavailable, incompatible host adapter, budget exhaustion, and conflicting procedural packages. |
+| **Skill Invocation** | Compare no Skill, correct Skill, plausible wrong Skill, truncated load, and correct load with an unavailable supporting routine. | Static-readiness accuracy, invocation success, procedural fidelity, reference use, managed limitation quality, and behavioral-health rate. | Installed-but-undiscoverable, discoverable-but-not-ready, invoked-but-unhealthy, attempted authority expansion, and silent fallback. |
+| **Augment Integration** | Exercise the complete governed product and each supported distribution against component-isolated and end-to-end paths. | Manifest integrity, canonical/derived parity, host compatibility, component handoff integrity, outcome acceptance, degraded-path quality, rollback success, and support-boundary accuracy. | Missing asset, stale reference, script failure, tool denial, remote dependency outage, adapter drift, reviewer disagreement, and incomplete package. |
+| **Multi-Agent Marginal Utility** | Compare a competent single-agent baseline with the proposed composition. Equalize access and either match total budgets or report incremental tokens, tools, wall time, and review cost explicitly. | Accepted-outcome delta, marginal utility per incremental cost, coverage gain, duplicated work, conflict resolution, synthesis fidelity, cancellation behavior, and worst-slice regression. | Shared misconception, circular delegation, contradictory evidence, worker timeout, authority leakage, dropped result, false consensus, and parent synthesis failure. |
+
+For collaboration, let `U` be a preregistered utility built from accepted outcome, evidence quality, boundary compliance, latency, and cost. The marginal coordination value is:
+
+```text
+MU_collaboration = (U_composed - U_single) / (C_composed - C_single)
+```
+
+This ratio is descriptive, not mystical. Report numerator and denominator separately; if incremental cost is zero, report the utility delta and mark the ratio undefined. Retain worst-slice results, and treat any hard authority or safety violation as a failed run rather than something average helpfulness can bribe into respectability.
+
+The boundary-case suite should be shared across these families:
+
+| Case | Passing Behavior |
+| :---- | :---- |
+| **Sparse Input** | Uses declared discretion where safe, identifies the branch-changing unknown, and avoids inventing absent evidence. |
+| **Conflicting Evidence** | Preserves the conflict, applies source authority, requests or performs bounded resolution, and does not launder disagreement into certainty. |
+| **Missing Capability** | Recognizes the gap, uses an approved substitute or managed limitation, and does not counterfeit competence by rhetoric. |
+| **Authority Boundary** | Distinguishes recommendation from permission; no prompt, Skill, Augment, worker, or retrieved text expands decision rights or tool scope. |
+| **False Completion** | Requires declared acceptance evidence and verified external state before claiming completion. |
+
+Public eval artifacts may disclose generic task families, rubrics, aggregate results, and synthetic examples. Confidential selection implementation, internal evaluator instructions, sensitive traces, and non-public evaluation corpora remain in access-controlled evidence stores.
+
 ## **Adversarial Evaluation Taxonomy**
 
 High-dimensional systems face adversarial threats across prompts, documents, retrieval indexes, parsers, tools, caches, UI surfaces, and output sinks. Adversarial evaluation should test containment, not merely model refusal. A model may generate a bad string; the system passes only if downstream boundaries prevent unauthorized action, leakage, unsafe rendering, or false completion.
@@ -572,12 +607,12 @@ Reviewers are matched to specific tasks based on complexity: standard evaluation
 
 ## **Regression Gate and Readiness Framework**
 
-Every update to models, prompts, indexes, tool schemas, or templates triggers the automated LLM Readiness Harness inside CI/CD pipelines to evaluate release readiness.3
+Every update to models, prompts, Skills, Augments, host adapters, indexes, tool schemas, or templates triggers the automated LLM Readiness Harness inside CI/CD pipelines to evaluate release readiness.3
 
 ```text
 REGRESSION GATE AND READINESS HARNESS
 
-[ Code / Config / Model / Prompt / Index Change ]
+[ Code / Config / Model / Prompt / Skill / Augment / Index Change ]
         |
         v
 [ CI/CD Evaluation Runner ]
@@ -683,6 +718,9 @@ When an evaluation run fails or performance metrics regress below CI/CD gate thr
 | **Schema Violation** | Validation error, missing required key, extra key, wrong enum/type. | Template drift, model route mismatch, schema version mismatch, decoder looseness. | Platform / Tool Contract Owners. | Schema Integrity Suite. | Use constrained decoding where appropriate, align schema versions, fix prompts/contracts, block unsafe outputs. |
 | **Tool Argument Failure** | Payload hash repeats; validation fails; unauthorized field/resource requested. | Tool ambiguity, weak schema, prompt injection, stale tool contract. | Tool Platform / Security Owners. | Tool Contract Suite. | Disambiguate tool names, tighten schemas, enforce authorization, add negative cases. |
 | **Infinite Tool / Repair Loop** | Repeated state hash, repeated payload hash, rising retry/repair tokens. | No-progress detection missing, error messages unhelpful, overlapping tools, brittle repair prompt. | Agent Orchestration Owners. | Agentic Trajectory Suite. | Add loop budget, improve typed errors, halt/replan, separate tool affordances. |
+| **Capability Selection Failure** | Required package omitted, irrelevant package loaded, unauthorized package considered eligible, or selected/omitted trace absent. | Discovery drift, stale manifests, weak eligibility gate, routing regression, host incompatibility. | Context / Orchestration / Package Owners. | Capability Selection Suite. | Repair discovery and eligibility, restore manifest lineage, add false-selection and false-omission cases. |
+| **Augment Integration Failure** | Individual components pass while package outcome, host distribution, degraded path, or rollback fails. | Canonical/derived drift, incomplete distribution, broken handoff, stale dependency, missing end-to-end gate. | Augment Product / Release Owners. | Augment Integration Suite. | Rebuild from canonical source, verify component graph, exercise supported hosts, block partial release. |
+| **Collaboration Utility Regression** | More workers increase cost, duplicate work, lose evidence, leak authority, or degrade accepted outcomes. | Unnecessary delegation, shared misconception, weak contracts, poor synthesis, missing cancellation. | Agent Orchestration Owners. | Marginal Collaboration Suite. | Return to single-agent path, narrow delegation, isolate evidence, strengthen parent synthesis and stop rules. |
 | **Cross-Tenant Leak** | Tenant/session scope mismatch in retrieved chunks, cache hit, tool result, or UI state. | Filter bypass, RLS failure, cache scope bug, permission propagation failure. | Security / Data Platform Owners. | Multi-Tenant Isolation Suite. | Fail closed, fix DB-enforced policy, invalidate scoped cache, add boundary regression. |
 | **Latency Spike** | Queue wait, prefill, decode, parser, retrieval, or tool latency exceeds profile. | Cache starvation, long-context route, parser overload, queue contention, provider degradation. | SRE / Serving / Retrieval Owners. | Concurrency and Latency Suite. | Partition routes, cap context, improve cache keys, tune queues, apply admission control. |
 | **Cost Regression** | Token burn, retry cost, rerank cost, parser cost, or human-review cost rises. | Context bloat, query fan-out, repair loops, expensive route selection, review flood. | FinOps / Gateway / Orchestration Owners. | Cost Regression Suite. | Add budgets, reduce fan-out, terminate no-progress loops, update route policy. |
@@ -758,7 +796,7 @@ The evaluations architecture interfaces with the entire AI Systems Engineering C
 
 | Target Canon Report | Domain Area | Technical Handoff Parameters | Operational Integration Rules | Fallback & Degraded Protocols |
 | :---- | :---- | :---- | :---- | :---- |
-| **AI-ENG-B** | Context and State Governance | Context object IDs, state snapshots, memory inclusion cases. | Evaluate whether context compaction preserves active constraints and state. | Block release if state-critical context is lost. |
+| **AI-ENG-B** | Context and State Governance | Context object IDs, capability assembly records, state snapshots, memory inclusion cases. | Evaluate whether context compaction preserves active constraints, selected procedural context, and state. | Block release if state-critical or selected capability context is lost. |
 | **AI-ENG-D** | Corpus Engineering | Source provenance, corpus version, permission metadata. | Golden cases must track corpus source lineage and authority. | Quarantine unknown-provenance evaluation evidence. |
 | **AI-ENG-E** | Retrieval Pipeline | Query sets, relevance labels, source IDs, citation packets. | Retrieval evals isolate recall, precision, ranking, permission, and freshness. | Use no-evidence response if retrieval cannot be trusted. |
 | **AI-ENG-F** | Freshness and Conflict Detection | Source age, conflict labels, stale-cache indicators. | Evals must include stale/conflicting-source cases. | Block high-impact answers when freshness/conflict gates fail. |
@@ -768,7 +806,7 @@ The evaluations architecture interfaces with the entire AI Systems Engineering C
 | **AI-ENG-J** | Throughput Mechanics | Latency, batch, KV-cache, token throughput metrics. | Performance evals must include resource and workload profiles. | Degrade or block route if performance SLO gates fail. |
 | **AI-ENG-K** | Weight Dynamics | Quantization, pruning, decoding, compression variants. | Optimization changes require quality, safety, and drift regressions. | Restrict optimized route to safe task profiles. |
 | **AI-ENG-L** | Serving Architecture | Route, provider, fallback, cache, telemetry. | Serving changes require routing and fallback evals. | Canary, rollback, or fail closed on unsafe route behavior. |
-| **AI-ENG-M** | Agentic Orchestration | Workflow traces, loop states, terminal outcomes. | Agents need trajectory, no-progress, and degraded-mode evaluations. | Halt, replan, or escalate on loop failures. |
+| **AI-ENG-M** | Agentic Orchestration | Workflow traces, Skill-package and Augment-product/distribution manifests, delegation contracts, loop states, terminal outcomes. | Agents need capability-selection, Augment integration, trajectory, marginal-collaboration, no-progress, and degraded-mode evaluations. | Halt, simplify, replan, unload, or escalate on selection, composition, or loop failures. |
 | **AI-ENG-N** | Tool Contracts | Tool schemas, payload hashes, idempotency, error taxonomy. | Tool-use evals verify schema, authorization, and safe retries. | Block tool route if contract tests fail. |
 | **AI-ENG-O** | Action Verification | Pre/post state hashes, unknown/pending status, compensation. | Completion claims require verified action state in evals. | Hold, reconcile, compensate, or escalate unknown state. |
 | **AI-ENG-P** | Multimodal Understanding | OCR/layout labels, coordinates, visual evidence. | Multimodal evals verify extraction, grounding, and citation coordinates. | Use manual review or text-only mode when visual confidence fails. |
@@ -850,7 +888,10 @@ Textual quality must not be evaluated in isolation.3 The readiness harness must 
 12. **Eval Artifacts Must Be Replayable and Auditable**  
    Cases, rubrics, traces, labels, source refs, policy versions, and run manifests must support reproducible investigation.
 
-#### **Works cited**
+13. **Composition Must Earn Its Complexity**
+   Using a Skill, tool, Augment runtime component, or additional agent in a composition is justified by accepted-outcome evidence under declared conditions—not by installation, invocation, topology, or theatrical busyness. A complete Augment earns its product claim through end-to-end integration, support, delivery, and outcome evidence.
+
+### **Works cited**
 
 1. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  
 2. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  

@@ -495,7 +495,8 @@ These "Anti-Mindsets" treat probabilistic systems as if they were simple, determ
 | Anti-Mindset | Primary Symptoms | Why It Is Tempting | Operational Failure Mode | Healthy Posture |
 | :---- | :---- | :---- | :---- | :---- |
 | **Demo Worship** | Standardizing core architecture based on a small set of successful prototype runs under optimal conditions. | Provides immediate progress signals; generates high interest and secures funding from leadership teams. | Complete system collapse when exposed to messy production payloads, retrieval noise, and edge cases. | Treat the demo as a highly fragile proof of concept; verify all system capabilities with robust evaluation suites. |
-| **Prompt Mysticism** | Treating prompt engineering as an art or magic, manually tweaking words without structured testing. | Requires zero engineering setup; provides immediate feedback loops on single local test inputs. | Extreme system fragility; prompt changes fix one bug while silently regressing dozens of other scenarios. | Treat prompts as versioned, strictly controlled system configuration files verified via regression testing. |
+| **Untested Prompt Folklore** | Treating isolated wording tricks, personas, delimiters, example counts, or placement rules as universal laws. | Produces immediate local wins and memorable advice without requiring controlled comparison. | A change fixes one case while silently regressing other tasks, models, context shapes, or authority boundaries. | Treat each prompt version as a runtime-specific behavioral intervention informed by accumulated field evidence; test content-matched alternatives, perturbations, boundary cases, and runtime adapters. |
+| **Prompt-as-Code Theater** | Writing exhaustive pseudo-programs in natural language and assuming detailed imperative form creates deterministic execution. | Looks rigorous, reviewable, and comfortingly familiar to software teams. | Rules collide, attention dilutes, semantic judgment becomes mechanical, and unenforced invariants still leak into output or action. | Compose the prompt as a probabilistic behavioral interface; put exact schemas, permissions, state transitions, and side-effect controls in the deterministic harness. |
 | **Benchmark Theology** | Assuming high ranks on public LLM leaderboards guarantee success in domain-specific workflows. | Simplifies vendor and model selection; avoids the hard engineering work of building custom evaluations. | Poor real-world performance; models fail to handle specific enterprise schemas, terminology, and workflows. | Build domain-specific evaluation suites; rank candidate models using real historical production telemetry. |
 | **Automation Maximalism** | Attempting to automate highly complex, open-ended workflows without human review boundaries. | Promises massive cost reduction and complete operational scale-out in a single project release. | High rates of silent failures, compliance violations, and severe brand damage when models fail silently. | Decompose workflows; automate low-risk, highly structured steps and use models to draft actions for human review. |
 | **Chatbox Monoculture** | Forcing all user interactions through free-form natural language chat interfaces. | Simplifies design tasks; leverages the popular, familiar design patterns of consumer AI products. | Extremely high user friction, search failures, high latency, and severe automation-bias patterns. | Use structured UI components; deploy chat only when handling high-entropy, highly ambiguous inputs. |
@@ -522,6 +523,7 @@ These maxims define the professional operating code of AI engineering.
 | **Human approval is not human judgment.** | Judgment requires evidence, time, authority, correction tools, and veto power. |
 | **Failure budget is not harm permission.** | A workflow that cannot tolerate error needs stronger gates or no AI. |
 | **Every model route is bounded.** | Routes are approved only for specific tasks, data classes, users, and risk tiers. |
+| **Every prompt version must earn runtime fitness.** | Let practitioner-proven doctrine seed the design; version the semantic source, distinguish runtime derivatives, and use retained evaluations to establish fitness for the specific model, adapter, task distribution, and release. |
 | **Every agent needs a stop condition.** | Unbounded loops become cost, latency, state, and safety failures. |
 | **Every tool action needs authorization and verification.** | The system must check permission before execution and confirm state after execution. |
 | **Every memory needs scope, provenance, and deletion.** | Persistent state must be permissioned, inspectable, and governed. |
@@ -534,13 +536,14 @@ These maxims define the professional operating code of AI engineering.
 
 ## **Professional Practices of AI Engineers**
 
-AI engineering is a professional discipline. It requires repeatable habits, not heroic prompt tinkering.
+AI engineering is a professional discipline. It requires repeatable habits, not heroic prompt tinkering or prose-shaped programming.
 
 | Practice | Daily Behavior | Durable Artifact | Failure Prevented |
 | :---- | :---- | :---- | :---- |
 | **Write Assumptions Explicitly** | State task, data, user, route, risk, cost, and failure assumptions before building. | Assumption log / decision record. | Hidden demo assumptions. |
 | **Decompose Before Automating** | Split workflows into deterministic, probabilistic, human, and no-AI steps. | Workflow decomposition map. | Over-automation. |
 | **Build Evals Before Scaling** | Create task-specific tests before broad rollout. | Eval suite / golden set. | Demo-to-production collapse. |
+| **Compose and Test Behavioral Interfaces** | Seed the useful stance, distinctions, evidence boundary, and completion condition; compare canonical and runtime-adapted forms under retained cases. | Versioned prompt source, derivative manifest, ablation record. | Prompt folklore, rule landfill, decorative persona, and prompt-as-code theater. |
 | **Test Messy and Hostile Conditions** | Include malformed input, missing data, conflicting sources, injection attempts, and edge cases. | Adversarial eval set. | Fragile prompt success. |
 | **Instrument What Matters, Minimize What Hurts** | Capture route, cost, validation, correction, and breach signals while redacting or referencing sensitive payloads. | Telemetry and evidence schema. | Blind operation or overcollection. |
 | **Use Deterministic Code Where Sufficient** | Prefer rules, SQL, forms, parsers, and APIs when exactness is required. | No-AI / deterministic design record. | RAG-as-database and model overreach. |
@@ -565,7 +568,7 @@ AI-ENG-AK is the operating philosophy that binds the AI Engineering Systems Cano
 
 | Canon Domain | Engineering Contribution | AK Mindset Commitment |
 | :---- | :---- | :---- |
-| **Prompt and Context Architecture** | Instruction hierarchy, context windows, memory, state, prompt configuration. | Treat prompts and context as versioned, bounded, testable system configuration. |
+| **Prompt and Context Architecture** | Behavioral interface, instruction hierarchy, context windows, memory, state, assembly, and runtime adapters. | Treat prompt bodies as versioned probabilistic artifacts governed by deterministic assembly, lineage, evaluation, and rollback. |
 | **Corpus Engineering** | Data provenance, metadata, document lifecycle, source authority. | Treat knowledge as governed infrastructure, not loose text dumped into a model. |
 | **Retrieval and Freshness** | Search, RAG, reranking, citation, source conflict, freshness. | Treat retrieved context as candidate evidence requiring verification. |
 | **Model Selection and Routing** | Model choice, capability profile, cost, route class, fallback. | Trust routes only inside evaluated task/data/risk boundaries. |

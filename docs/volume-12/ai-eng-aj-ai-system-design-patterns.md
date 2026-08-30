@@ -123,6 +123,7 @@ AI SYSTEM DESIGN PATTERN TAXONOMY
    └── Human Review and Escalation Queue
 
 8. Platform Infrastructure
+   ├── Selective Capability Runtime
    ├── AI Gateway / Control Plane
    └── Evaluation and Shadow-Mode Pattern
 ```
@@ -259,13 +260,19 @@ Q18. Is the system a personal/team assistant with local context and low action a
         |
         +-- no  --> Q19
 
-Q19. Is the requirement infrastructure for model access, routing, policy, or cost control?
+Q19. Must the system select and progressively load reusable procedural capabilities at runtime?
         |
-        +-- yes --> [ AI Gateway / Control Plane ]
+        +-- yes --> [ Selective Capability Runtime ]
         |
         +-- no  --> Q20
 
-Q20. Is the requirement validating candidate models/prompts/routes without affecting users?
+Q20. Is the requirement infrastructure for model access, routing, policy, or cost control?
+        |
+        +-- yes --> [ AI Gateway / Control Plane ]
+        |
+        +-- no  --> Q21
+
+Q21. Is the requirement validating candidate models/prompts/routes without affecting users?
         |
         +-- yes --> [ Evaluation and Shadow-Mode Pattern ]
         |
@@ -696,9 +703,37 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Enables provider/model migration decisions. |
 | **Maturity Target** | Level 4–5. |
 
+### **17. Selective Capability Runtime Pattern**
+
+| Field | Specification |
+| :---- | :---- |
+| **Problem Class** | A model-facing system needs reusable procedural competence without placing every instruction, reference, example, and tool description into every context. |
+| **Best-Fit Use Cases** | Multi-domain assistants, governed agent runtimes, capability-and-evidence registries, and products that must select task-relevant Skills or procedural packages progressively. |
+| **No-Use Conditions** | One narrow static task is served by a small stable prompt; selection cannot be evaluated; package dependencies or executable reach cannot be contained. |
+| **User Surface** | Capability-and-evidence registry, task surface, package review view, run trace, and operator controls. |
+| **Architecture Shape** | Task and authority state → eligibility filter → metadata shortlist → capability-bearing artifact selection → progressive body/resource loading → model work → tool/action boundary → contribution evaluation and lineage. |
+| **Required Contracts** | Prompt, context, capability-bearing package, dependency, permission, tool, resource, eval, deployment, lineage, and rollback. |
+| **Human Authority** | Owners approve packages and high-consequence capability exposure; users or operators retain consequential action authority. |
+| **Model Route Strategy** | Route selection and capability selection are separate decisions; both require task- and risk-bounded evidence. |
+| **Retrieval / Context Strategy** | Load metadata for discovery, procedural bodies after selection, and referenced resources only at demonstrated need. Record selected and omitted artifacts. |
+| **Tool / Action Strategy** | Skill instructions may describe tool use but cannot grant executable authority. Tools remain independently permissioned, validated, and verified. |
+| **Core Evals** | Selection precision and recall, false activation, missed activation, task outcome, contribution delta, context cost, conflict handling, degraded behavior, security, and regression. |
+| **Telemetry** | Eligible package IDs, selected IDs and reasons, versions/hashes, load depth, context cost, dependency state, tool exposure, contribution and breach signals. |
+| **Audit / Evidence Boundary** | Canonical and derived package lineage, selection record, composition order, host adapter, evaluation result, approval, and rollback target. |
+| **Security Boundary** | Signed or verified sources, dependency inspection, instruction/data separation, least-privilege tools, sandboxed executable resources, and egress controls. |
+| **Primary Cost Drivers** | Registry search, additional context, package evaluation, dependency maintenance, and conflict resolution. |
+| **Failure Modes** | False or stale selection, context collision, hidden dependency, package drift, broad tool exposure, and invocation mistaken for success. |
+| **Anti-Patterns** | Loading the entire catalog; treating a package description as permission; calling an installed Skill healthy without behavioral evidence. |
+| **Degraded Mode** | Disable dynamic selection; use a minimal approved core or manual capability choice with no additional executable reach. |
+| **Adoption and Support** | Requires package ownership, review triggers, task vocabulary, support boundaries, and a visible way to report misrouting. |
+| **Sourcing / Exit** | Keep canonical package sources, metadata, resources, evals, and adapters portable and independently versioned. |
+| **Maturity Target** | Level 3–4; Level 5 when registry, evaluation, lineage, and retirement are platformized. |
+
+This runtime is not itself an Augment. A Skill is one possible procedural carrier. An Augment is the complete governed product architecture that may contain this runtime alongside interfaces, knowledge, tools, evidence, packaging, support, and delivery surfaces required for a real outcome.
+
 ## **Systemic Integration and Control Surfaces**
 
-Patterns become production architectures only when their controls are explicit. The matrices below define required contract packs, evaluation classes, telemetry/evidence boundaries, human authority, security boundaries, and cost drivers.
+Patterns become production architectures only when their controls are explicit. The following matrices define required contract packs, evaluation classes, telemetry/evidence boundaries, human authority, security boundaries, and cost drivers.
 
 ### **1. Pattern Control Pack Matrix**
 
@@ -720,6 +755,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **AI Gateway / Control Plane** | Route, vendor, permission, resource, deployment, observability, eval, policy. |
 | **Human Review Queue** | Escalation, evidence, reviewer role, override, audit, downstream validation. |
 | **Evaluation / Shadow Mode** | Eval, route, sample/data policy, candidate isolation, deployment, evidence. |
+| **Selective Capability Runtime** | Registry, eligibility, context, package, dependency, permission, tool, eval, lineage, rollback. |
 
 ### **2. Eval-by-Pattern Matrix**
 
@@ -741,6 +777,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **AI Gateway** | Route correctness, policy enforcement, latency overhead, cost control, failover safety. |
 | **Human Review Queue** | Reviewer agreement, queue latency, fatigue, false negatives, downstream correction. |
 | **Evaluation / Shadow Mode** | Candidate delta, regression, cost/latency delta, evaluator reliability, release decision quality. |
+| **Selective Capability Runtime** | Selection precision/recall, contribution delta, context cost, conflict handling, dependency health, regression. |
 
 ### **3. Telemetry and Evidence Boundary Matrix**
 
@@ -762,6 +799,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **AI Gateway** | Route, tokens, cost, latency, policy decision, errors. | Route manifest, policy version, vendor/SLA event, incident record. |
 | **Human Review Queue** | Queue age, reviewer action, correction, downstream result. | Proposal, evidence refs, reviewer decision, payload hash. |
 | **Evaluation / Shadow Mode** | Candidate output, eval score, cost/latency delta. | Eval report, sample version, manifest, release approval. |
+| **Selective Capability Runtime** | Eligibility set, selection reason, package/hash, load depth, context cost, dependency and contribution signals. | Canonical/derived lineage, composition order, adapter, approval, eval, rollback target. |
 
 Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry into an uncontrolled audit landfill.
 
@@ -785,6 +823,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **AI Gateway** | Platform owner controls route, policy, budget, and shutdown. |
 | **Human Review Queue** | Reviewer has veto/correction authority. |
 | **Evaluation / Shadow Mode** | Release owner approves production promotion. |
+| **Selective Capability Runtime** | Package owners approve artifacts; runtime policy controls exposure; users retain consequential action authority. |
 
 ### **5. Security Boundary Matrix**
 
@@ -806,6 +845,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **AI Gateway** | Key vault, route policy, DLP/egress, tenant separation, gateway HA. |
 | **Human Review Queue** | Reviewer RBAC, sensitive-data minimization, audit access controls. |
 | **Evaluation / Shadow Mode** | Candidate isolation, no side effects, mirrored-data policy. |
+| **Selective Capability Runtime** | Source and dependency provenance, instruction/data separation, sandboxed executables, scoped tool credentials, egress control. |
 
 ### **6. Cost Driver and Mitigation Matrix**
 
@@ -827,6 +867,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **AI Gateway** | Proxy scale, telemetry, cache, provider calls. | Sampling, budget enforcement, route optimization. |
 | **Human Review Queue** | Reviewer labor. | Better thresholds, prioritization, evidence UI, workflow redesign. |
 | **Evaluation / Shadow Mode** | Duplicate inference and eval cost. | Sampling, offline evals, candidate gating. |
+| **Selective Capability Runtime** | Registry search, context expansion, evals, dependency and conflict maintenance. | Progressive loading, eligibility pruning, cached metadata, package retirement. |
 
 ## **Degraded Mode Pattern Library**
 
@@ -850,6 +891,7 @@ Degraded modes are safe lower-capability states. They must preserve the system�
 | **AI Gateway / Control Plane** | Provider outage, policy failure, key compromise, routing anomaly. | Fail closed or use only approved fallback routes preserving contracts. | Unsafe provider routes and direct bypass. | Alert platform; recover after route/policy health check. |
 | **Human Review Queue** | Reviewer overload, queue tooling failure, evidence missing. | Hold items in staging; pause downstream writes. | Approval/commit. | Notify operations; recover after queue capacity/evidence restored. |
 | **Evaluation / Shadow Mode** | Shadow cost spike, candidate failure, data policy violation. | Disable candidate path; production path remains isolated. | Candidate evaluation traffic. | Alert release owner; recover after shadow policy/eval fix. |
+| **Selective Capability Runtime** | Registry unavailable, package trust unknown, dependency unhealthy, or selection confidence below threshold. | Use the minimal approved core or manual selection. | Dynamic package loading and added executable reach. | Preserve task state; recover after registry, provenance, dependency, and eval checks pass. |
 
 A degraded mode is not “use a weaker model and hope.” It is a controlled reduction in capability that preserves safety, authority, and evidence boundaries.
 
@@ -1021,6 +1063,7 @@ No-use conditions prevent pattern overreach. They do not always mean “never us
 | **AI Gateway / Control Plane** | One-off local toy prototype with no enterprise data or shared use. | Gateway overhead may exceed value. | Direct sandbox SDK with test credentials only. |
 | **Human Review Queue** | Task is low-risk, high-volume, and deterministically validated. | Review creates bottleneck and fatigue. | Automated validation with sampled audit. |
 | **Evaluation / Shadow Mode** | Production data cannot be mirrored safely or no evaluation metric exists. | Shadow path creates privacy risk or meaningless scores. | Offline eval with sanitized/representative data. |
+| **Selective Capability Runtime** | One small stable instruction surface is sufficient, or routing and package contribution cannot be evaluated. | Dynamic selection adds context, dependency, and misrouting risk without earned value. | Static governed prompt/workflow or manual package choice. |
 
 If the no-use condition is true, do not “prompt harder.” Change the architecture.
 

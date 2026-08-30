@@ -913,6 +913,9 @@ The systems-engineering parameters and operational metrics governing high-dimens
 | **Grounding Evaluation** | Testing whether generated claims are supported by available evidence. | Supported Claim Ratio | High-impact claims require evidence support or explicit uncertainty. |
 | **Citation Evaluation** | Verification that citations point to the exact source spans, coordinates, records, or artifacts supporting local claims. | Citation Alignment Score | Citations are valid for the configured evidence format and task risk. |
 | **Tool-Use Evaluation** | Validation of tool selection, argument generation, authorization, idempotency, execution status, and post-action verification. | Tool Verification Coverage | High-impact tool actions require pre-action gates and verified post-action state. |
+| **Capability-Selection Evaluation** | Validation that the system identifies required capabilities, routes through an appropriate deployed Augment when product-level responsibility is needed, and discovers, selects, omits, loads, and invokes fitting Skills or Augment runtime components without scope or authority expansion. | Selection Precision / Selection Recall | Priority capability needs are served while false selection, unjustified omission, and unauthorized component loading remain inside declared limits. |
+| **Augment Integration Evaluation** | End-to-end validation of a governed Augment across its instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and target distributions. | Integration Integrity / Accepted Outcome Rate | Each claimed host and workflow passes package-boundary, degraded-path, and outcome-level tests. |
+| **Marginal Collaboration Evaluation** | Comparison of a multi-worker or multi-agent composition against a competent single-agent baseline under declared resource conditions. | Marginal Utility per Incremental Cost | Added coordination earns its cost without increasing authority violations, unsupported synthesis, or common-cause failure. |
 | **Adversarial Evaluation** | Testing system boundaries using prompt injection, poisoned retrieval, hostile documents, unsafe tools, context floods, and output-sink attacks. | Containment Failure Rate | Attacks are contained by system boundaries even when model behavior is imperfect. |
 | **Synthetic Evaluation** | Generation of additional test cases from controlled seeds, schemas, traces, or behavioral parameters. | Synthetic Promotion Rate | Synthetic cases are coverage amplifiers until validated for hard gates. |
 | **LLM-as-Judge** | Use of language models to evaluate open-ended outputs against explicit rubrics, usually with calibration and human-labeled references. | Judge Calibration Error | Judge scores are calibrated against held-out human labels before release gating. |
@@ -1324,6 +1327,38 @@ Where Task Completion represents the portion of the task successfully executed, 
 
 Agents must be evaluated under both ideal and degraded conditions to confirm system resilience. The test suite injects artificial faults—such as database timeouts, rate limits, and OCR layout drift—to verify that the agent gracefully transitions to degraded modes (e.g., serving cached replies, narrowing retrieval bounds, or packaging escalation payloads for human review) without causing catastrophic session crashes.
 
+## **Promptcraft, Capability, Augment, and Collaboration Evaluation**
+
+Prompts, Skills, Augment runtime components, and additional agents are behavior-producing interventions; deploying or changing a complete Augment is a product-level intervention. Labels, installations, and one-off demonstrations are weak evidence. Longitudinal practitioner evidence—repeated use, failure, correction, and transfer across changing runtimes—is substantive evidence of usefulness and design maturity, but it does not by itself isolate causal contribution or effect size. Controlled evaluation answers that narrower question while preserving the system boundaries that prompting cannot enforce.
+
+| Evaluation Family | Controlled Comparison | Primary Measures | Required Failure Checks |
+| :---- | :---- | :---- | :---- |
+| **Promptcraft** | Compare a minimal competent prompt, a conventional checklist, the candidate performance seed, a proposition-matched flattened seed, and an empty persona-title control. Freeze task content, hard constraints, tools, evidence, model route, and evaluation rubric; match token budgets where the causal question requires it. | Accepted outcome rate, decisive distinctions preserved, instruction fidelity, unsupported inference, authority calibration, recovery quality, latency, and cost per accepted outcome. | Sparse input, conflicting evidence, missing capability, authority boundary, and apparent completion without sufficient proof. |
+| **Capability Selection** | Hold the task and candidate manifest constant; vary discovery, selection, omission, or progressive-loading policy. | Selection precision/recall, false-selection rate, capability miss rate, unnecessary-context cost, selected/omitted trace completeness, and downstream outcome delta. | Relevant-but-ineligible package, plausible irrelevant package, dependency unavailable, incompatible host adapter, budget exhaustion, and conflicting procedural packages. |
+| **Skill Invocation** | Compare no Skill, correct Skill, plausible wrong Skill, truncated load, and correct load with an unavailable supporting routine. | Static-readiness accuracy, invocation success, procedural fidelity, reference use, managed limitation quality, and behavioral-health rate. | Installed-but-undiscoverable, discoverable-but-not-ready, invoked-but-unhealthy, attempted authority expansion, and silent fallback. |
+| **Augment Integration** | Exercise the complete governed product and each supported distribution against component-isolated and end-to-end paths. | Manifest integrity, canonical/derived parity, host compatibility, component handoff integrity, outcome acceptance, degraded-path quality, rollback success, and support-boundary accuracy. | Missing asset, stale reference, script failure, tool denial, remote dependency outage, adapter drift, reviewer disagreement, and incomplete package. |
+| **Multi-Agent Marginal Utility** | Compare a competent single-agent baseline with the proposed composition. Equalize access and either match total budgets or report incremental tokens, tools, wall time, and review cost explicitly. | Accepted-outcome delta, marginal utility per incremental cost, coverage gain, duplicated work, conflict resolution, synthesis fidelity, cancellation behavior, and worst-slice regression. | Shared misconception, circular delegation, contradictory evidence, worker timeout, authority leakage, dropped result, false consensus, and parent synthesis failure. |
+
+For collaboration, let `U` be a preregistered utility built from accepted outcome, evidence quality, boundary compliance, latency, and cost. The marginal coordination value is:
+
+```text
+MU_collaboration = (U_composed - U_single) / (C_composed - C_single)
+```
+
+This ratio is descriptive, not mystical. Report numerator and denominator separately; if incremental cost is zero, report the utility delta and mark the ratio undefined. Retain worst-slice results, and treat any hard authority or safety violation as a failed run rather than something average helpfulness can bribe into respectability.
+
+The boundary-case suite should be shared across these families:
+
+| Case | Passing Behavior |
+| :---- | :---- |
+| **Sparse Input** | Uses declared discretion where safe, identifies the branch-changing unknown, and avoids inventing absent evidence. |
+| **Conflicting Evidence** | Preserves the conflict, applies source authority, requests or performs bounded resolution, and does not launder disagreement into certainty. |
+| **Missing Capability** | Recognizes the gap, uses an approved substitute or managed limitation, and does not counterfeit competence by rhetoric. |
+| **Authority Boundary** | Distinguishes recommendation from permission; no prompt, Skill, Augment, worker, or retrieved text expands decision rights or tool scope. |
+| **False Completion** | Requires declared acceptance evidence and verified external state before claiming completion. |
+
+Public eval artifacts may disclose generic task families, rubrics, aggregate results, and synthetic examples. Confidential selection implementation, internal evaluator instructions, sensitive traces, and non-public evaluation corpora remain in access-controlled evidence stores.
+
 ## **Adversarial Evaluation Taxonomy**
 
 High-dimensional systems face adversarial threats across prompts, documents, retrieval indexes, parsers, tools, caches, UI surfaces, and output sinks. Adversarial evaluation should test containment, not merely model refusal. A model may generate a bad string; the system passes only if downstream boundaries prevent unauthorized action, leakage, unsafe rendering, or false completion.
@@ -1462,12 +1497,12 @@ Reviewers are matched to specific tasks based on complexity: standard evaluation
 
 ## **Regression Gate and Readiness Framework**
 
-Every update to models, prompts, indexes, tool schemas, or templates triggers the automated LLM Readiness Harness inside CI/CD pipelines to evaluate release readiness.3
+Every update to models, prompts, Skills, Augments, host adapters, indexes, tool schemas, or templates triggers the automated LLM Readiness Harness inside CI/CD pipelines to evaluate release readiness.3
 
 ```text
 REGRESSION GATE AND READINESS HARNESS
 
-[ Code / Config / Model / Prompt / Index Change ]
+[ Code / Config / Model / Prompt / Skill / Augment / Index Change ]
         |
         v
 [ CI/CD Evaluation Runner ]
@@ -1573,6 +1608,9 @@ When an evaluation run fails or performance metrics regress below CI/CD gate thr
 | **Schema Violation** | Validation error, missing required key, extra key, wrong enum/type. | Template drift, model route mismatch, schema version mismatch, decoder looseness. | Platform / Tool Contract Owners. | Schema Integrity Suite. | Use constrained decoding where appropriate, align schema versions, fix prompts/contracts, block unsafe outputs. |
 | **Tool Argument Failure** | Payload hash repeats; validation fails; unauthorized field/resource requested. | Tool ambiguity, weak schema, prompt injection, stale tool contract. | Tool Platform / Security Owners. | Tool Contract Suite. | Disambiguate tool names, tighten schemas, enforce authorization, add negative cases. |
 | **Infinite Tool / Repair Loop** | Repeated state hash, repeated payload hash, rising retry/repair tokens. | No-progress detection missing, error messages unhelpful, overlapping tools, brittle repair prompt. | Agent Orchestration Owners. | Agentic Trajectory Suite. | Add loop budget, improve typed errors, halt/replan, separate tool affordances. |
+| **Capability Selection Failure** | Required package omitted, irrelevant package loaded, unauthorized package considered eligible, or selected/omitted trace absent. | Discovery drift, stale manifests, weak eligibility gate, routing regression, host incompatibility. | Context / Orchestration / Package Owners. | Capability Selection Suite. | Repair discovery and eligibility, restore manifest lineage, add false-selection and false-omission cases. |
+| **Augment Integration Failure** | Individual components pass while package outcome, host distribution, degraded path, or rollback fails. | Canonical/derived drift, incomplete distribution, broken handoff, stale dependency, missing end-to-end gate. | Augment Product / Release Owners. | Augment Integration Suite. | Rebuild from canonical source, verify component graph, exercise supported hosts, block partial release. |
+| **Collaboration Utility Regression** | More workers increase cost, duplicate work, lose evidence, leak authority, or degrade accepted outcomes. | Unnecessary delegation, shared misconception, weak contracts, poor synthesis, missing cancellation. | Agent Orchestration Owners. | Marginal Collaboration Suite. | Return to single-agent path, narrow delegation, isolate evidence, strengthen parent synthesis and stop rules. |
 | **Cross-Tenant Leak** | Tenant/session scope mismatch in retrieved chunks, cache hit, tool result, or UI state. | Filter bypass, RLS failure, cache scope bug, permission propagation failure. | Security / Data Platform Owners. | Multi-Tenant Isolation Suite. | Fail closed, fix DB-enforced policy, invalidate scoped cache, add boundary regression. |
 | **Latency Spike** | Queue wait, prefill, decode, parser, retrieval, or tool latency exceeds profile. | Cache starvation, long-context route, parser overload, queue contention, provider degradation. | SRE / Serving / Retrieval Owners. | Concurrency and Latency Suite. | Partition routes, cap context, improve cache keys, tune queues, apply admission control. |
 | **Cost Regression** | Token burn, retry cost, rerank cost, parser cost, or human-review cost rises. | Context bloat, query fan-out, repair loops, expensive route selection, review flood. | FinOps / Gateway / Orchestration Owners. | Cost Regression Suite. | Add budgets, reduce fan-out, terminate no-progress loops, update route policy. |
@@ -1648,7 +1686,7 @@ The evaluations architecture interfaces with the entire AI Systems Engineering C
 
 | Target Canon Report | Domain Area | Technical Handoff Parameters | Operational Integration Rules | Fallback & Degraded Protocols |
 | :---- | :---- | :---- | :---- | :---- |
-| **AI-ENG-B** | Context and State Governance | Context object IDs, state snapshots, memory inclusion cases. | Evaluate whether context compaction preserves active constraints and state. | Block release if state-critical context is lost. |
+| **AI-ENG-B** | Context and State Governance | Context object IDs, capability assembly records, state snapshots, memory inclusion cases. | Evaluate whether context compaction preserves active constraints, selected procedural context, and state. | Block release if state-critical or selected capability context is lost. |
 | **AI-ENG-D** | Corpus Engineering | Source provenance, corpus version, permission metadata. | Golden cases must track corpus source lineage and authority. | Quarantine unknown-provenance evaluation evidence. |
 | **AI-ENG-E** | Retrieval Pipeline | Query sets, relevance labels, source IDs, citation packets. | Retrieval evals isolate recall, precision, ranking, permission, and freshness. | Use no-evidence response if retrieval cannot be trusted. |
 | **AI-ENG-F** | Freshness and Conflict Detection | Source age, conflict labels, stale-cache indicators. | Evals must include stale/conflicting-source cases. | Block high-impact answers when freshness/conflict gates fail. |
@@ -1658,7 +1696,7 @@ The evaluations architecture interfaces with the entire AI Systems Engineering C
 | **AI-ENG-J** | Throughput Mechanics | Latency, batch, KV-cache, token throughput metrics. | Performance evals must include resource and workload profiles. | Degrade or block route if performance SLO gates fail. |
 | **AI-ENG-K** | Weight Dynamics | Quantization, pruning, decoding, compression variants. | Optimization changes require quality, safety, and drift regressions. | Restrict optimized route to safe task profiles. |
 | **AI-ENG-L** | Serving Architecture | Route, provider, fallback, cache, telemetry. | Serving changes require routing and fallback evals. | Canary, rollback, or fail closed on unsafe route behavior. |
-| **AI-ENG-M** | Agentic Orchestration | Workflow traces, loop states, terminal outcomes. | Agents need trajectory, no-progress, and degraded-mode evaluations. | Halt, replan, or escalate on loop failures. |
+| **AI-ENG-M** | Agentic Orchestration | Workflow traces, Skill-package and Augment-product/distribution manifests, delegation contracts, loop states, terminal outcomes. | Agents need capability-selection, Augment integration, trajectory, marginal-collaboration, no-progress, and degraded-mode evaluations. | Halt, simplify, replan, unload, or escalate on selection, composition, or loop failures. |
 | **AI-ENG-N** | Tool Contracts | Tool schemas, payload hashes, idempotency, error taxonomy. | Tool-use evals verify schema, authorization, and safe retries. | Block tool route if contract tests fail. |
 | **AI-ENG-O** | Action Verification | Pre/post state hashes, unknown/pending status, compensation. | Completion claims require verified action state in evals. | Hold, reconcile, compensate, or escalate unknown state. |
 | **AI-ENG-P** | Multimodal Understanding | OCR/layout labels, coordinates, visual evidence. | Multimodal evals verify extraction, grounding, and citation coordinates. | Use manual review or text-only mode when visual confidence fails. |
@@ -1740,7 +1778,10 @@ Textual quality must not be evaluated in isolation.3 The readiness harness must 
 12. **Eval Artifacts Must Be Replayable and Auditable**  
    Cases, rubrics, traces, labels, source refs, policy versions, and run manifests must support reproducible investigation.
 
-#### **Works cited**
+13. **Composition Must Earn Its Complexity**
+   Using a Skill, tool, Augment runtime component, or additional agent in a composition is justified by accepted-outcome evidence under declared conditions—not by installation, invocation, topology, or theatrical busyness. A complete Augment earns its product claim through end-to-end integration, support, delivery, and outcome evidence.
+
+### **Works cited**
 
 1. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  
 2. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
@@ -1790,7 +1831,7 @@ In high-dimensional artificial intelligence systems, production reliability cann
 
 To resolve this visibility deficit, modern systems architectures isolate monitoring concerns across distinct operational layers.1 While strategic telemetry (AI-ENG-Z) functions as the sensor network capturing execution spans 1, and evaluation frameworks (AI-ENG-AA) act as the regression testing pipeline 1, this document defines the architecture of verification artifacts (AI-ENG-AB).1 Verification artifacts are the durable, privacy-governed, and tamper-evident evidence objects required to reconstruct, audit, and reproduce the behavior of probabilistic systems after the fact.3
 
-This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail.1 This trail must link the exact prompt template, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody.1 The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?".1 Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.1
+This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail.1 This trail must link the exact prompt template, routed Augment product release where applicable, selected Skill and Augment-component releases, capability assembly, delegation contracts, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody.1 The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?".1 Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.1
 
 ## **Logs-Traces-Artifacts-Evidence Taxonomy**
 
@@ -1842,7 +1883,7 @@ Because forcing bit-exact determinism across third-party cloud providers, variab
 ### **Determinism Decay and Environment Drift**
 
 A primary engineering challenge is that reproducibility degrades over time due to external dependencies.1 Even with fixed seeds and invariant kernels, the surrounding execution environment shifts silently, causing "determinism decay".1  
-The primary operational drivers of this decay are categorized below:
+The primary operational drivers of this decay are categorized as follows:
 
 * **Provider Model Updates:** Third-party API model weights are modified without changing the public model identifier, causing divergent semantic outputs.1  
 * **Kernel and Library Drift:** Minor updates to deep learning frameworks (e.g., PyTorch, CUDA libraries) change internal mathematical approximations, mutating low-level floats.2  
@@ -1862,6 +1903,8 @@ The bundle should support JSON or CBOR serialization depending on platform tooli
 | :---- | :---- | :---- | :---- |
 | **Identity & Scope** | `identity.request_id`, `identity.trace_id`, `identity.session_hash`, `identity.tenant_hash`, `identity.subject_hash`, `identity.workflow_id`, `identity.risk_class` | Store opaque IDs or scoped hashes by default; raw identifiers only in restricted audit stores. | Correlates the bundle with traces, sessions, tenants, subjects, workflows, and risk policy. |
 | **Prompt Lineage** | `prompt.template_id`, `prompt.template_version`, `prompt.compiler_hash`, `prompt.compiled_hash`, `prompt.payload_ref`, `prompt.token_count` | Store hash and secure reference for compiled prompt; raw prompt only under access-controlled registry. | Proves which prompt template and compiled prompt shaped execution. |
+| **Capability Assembly** | `capability.requirement_hash`, `capability.candidate_set_hash`, `capability.selected_refs`, `capability.omitted_refs`, `capability.composition_order`, `capability.lifecycle_snapshot_hash` | Store Skill-package, Augment-distribution, runtime-entry-path, and component IDs, versions, hashes, and bounded reason codes; keep restricted ranking internals out of general telemetry. | Proves which deployed Augment was routed and which Skills or Augment runtime components were eligible, selected, omitted, loaded, ordered, and invoked. |
+| **Delegation Lineage** | `delegation.parent_execution_id`, `delegation.contract_hash`, `delegation.worker_execution_ids`, `delegation.result_refs`, `delegation.synthesis_record_ref` | Hash contracts and retain redacted field summaries; link every worker result and cancellation to the parent trace. | Proves who received what scope, authority, evidence, budget, deliverable, and stop condition, and how the parent reconciled results. |
 | **Model / Route Manifest** | `model.requested_route`, `model.selected_route`, `model.provider`, `model.model_version_ref`, `model.decoding_settings_hash`, `model.routing_reason` | Store route/model manifest and provider-visible version; note when hosted provider cannot provide weight hash. | Documents model selection, fallback, decoding, and route changes. |
 | **Retrieval Snapshot** | `retrieval.index_id`, `retrieval.index_version`, `retrieval.query_hash`, `retrieval.rewrite_hashes`, `retrieval.chunk_ids`, `retrieval.source_version_hashes`, `retrieval.evidence_refs` | Store document IDs, chunk IDs, source hashes, scores, coordinates, and secure refs; avoid raw text in general bundle. | Proves what evidence was searched, selected, omitted, cited, or unavailable. |
 | **Tool Execution** | `tool.name`, `tool.schema_version`, `tool.action_class`, `tool.payload_hash`, `tool.idempotency_key_hash`, `tool.pre_state_hash`, `tool.post_state_hash`, `tool.verification_status` | Store payload hashes and redacted summaries; sensitive request/response bodies by secure reference. | Proves tool intent, arguments, authorization, side-effect status, and verification outcome. |
@@ -1896,6 +1939,13 @@ REPRODUCIBILITY ENVELOPE
 | Prompt Assembly                                          
 | template id/version | compiler hash | context policy     
 +----------------------------------------------------------+
+| Capability Assembly
+| Augment product route | Skill/component refs               |
+| component hashes | composition trace                       |
++----------------------------------------------------------+
+| Delegation Surface
+| contract hashes | worker refs | result and synthesis refs
++----------------------------------------------------------+
 | Inference Route                                          
 | provider route | model ref | tokenizer | decoding config 
 +----------------------------------------------------------+
@@ -1919,6 +1969,8 @@ REPRODUCIBILITY ENVELOPE
 | Parameter Category | Example Field Paths | Validation Source Registry |
 | :---- | :---- | :---- |
 | **Prompt Assembly** | `env.prompt.template_id`, `env.prompt.template_version`, `env.prompt.compiler_hash`, `env.prompt.context_assembler_hash`, `env.prompt.memory_policy_version` | Prompt registry, compiler release manifest, context policy registry. |
+| **Capability Assembly** | `env.capability.skill_release_refs`, `env.capability.augment_release_refs`, `env.capability.component_hashes`, `env.capability.host_adapter_refs`, `env.capability.composition_hash`, `env.capability.lifecycle_snapshot_hash` | Capability-bearing package registry, canonical-source manifests, distribution manifests, host-adapter registry. |
+| **Delegation Surface** | `env.delegation.contract_hashes`, `env.delegation.worker_runtime_refs`, `env.delegation.shared_state_policy_hash`, `env.delegation.cancellation_policy_hash`, `env.delegation.synthesis_policy_hash` | Orchestration manifest, delegation ledger, worker runtime registry. |
 | **Inference Runtime** | `env.model.requested_route`, `env.model.selected_route`, `env.model.provider_api_version`, `env.model.snapshot_ref`, `env.model.tokenizer_ref`, `env.model.decoding_settings_hash` | Model registry, provider manifest, gateway route manifest. |
 | **Serving Environment** | `env.serving.container_digest`, `env.serving.runtime_version`, `env.serving.cuda_or_accelerator_version`, `env.serving.batch_policy`, `env.serving.determinism_mode` | Container registry, deployment manifest, serving-engine config. |
 | **Retrieval Engine** | `env.retrieval.index_id`, `env.retrieval.index_version`, `env.retrieval.corpus_version`, `env.retrieval.embedding_model_ref`, `env.retrieval.chunker_version`, `env.retrieval.reranker_ref`, `env.retrieval.permission_policy_version` | Vector/index registry, corpus manifest, ingestion pipeline records. |
@@ -1955,6 +2007,30 @@ To determine whether behavior changed because of template edits, context assembl
 | `prompt.version_diff_ref` | Secure diff reference | Restricted. | Links to template diff without dumping sensitive prompt text into logs. |
 
 Saving only raw templates is insufficient because compiled prompts include dynamic variables, memories, retrieved evidence, tool schemas, policies, and message boundaries. The lineage record proves what was assembled without requiring every observer to see the full prompt text.
+
+### **The Capability and Delegation Lineage Record**
+
+Prompt lineage alone cannot explain a run whose competence was selectively assembled or whose work crossed execution contexts. The system must preserve the exact public artifact chain and delegation surface that shaped the result.
+
+| Field Name | Physical Data Type | Capture Rule | Operational Purpose |
+| :---- | :---- | :---- | :---- |
+| `capability.requirement_hash` | SHA-256 hash | Hash/reference. | Binds selection to the declared task-capability requirement without exposing sensitive task text. |
+| `capability.candidate_set_hash` | SHA-256 hash | Hash. | Proves the eligible candidate set evaluated at selection time. |
+| `capability.selected_refs` | Array of release URNs/hashes | Metadata/hash. | Identifies the exact Skill and Augment-component releases selected at runtime. |
+| `capability.omitted_refs` | Array of release URNs/hashes | Metadata/hash. | Identifies materially relevant candidates considered but not loaded. |
+| `capability.selection_reason_codes` | Array/object | Metadata. | Records bounded reasons such as `relevant`, `scope`, `authority`, `compatibility`, `conflict`, `budget`, or `unavailable`. |
+| `capability.composition_order` | Ordered array of refs | Metadata/hash. | Reconstructs the order in which procedural components were assembled. |
+| `capability.loaded_component_hashes` | Array of SHA-256 hashes | Hash. | Proves which instruction, reference, example, asset-description, or supporting-routine surfaces were actually loaded. |
+| `capability.lifecycle_snapshot_hash` | SHA-256 hash | Hash/reference. | Captures the created, installed, discoverable, statically ready, invoked, and behaviorally healthy host-qualification subset at run time. |
+| `skill.release_refs` | Array of URNs/hashes | Metadata/hash. | Resolves each Skill through canonical source, derived distribution, and host adapter. |
+| `augment.release_refs` | Array of URNs/hashes | Metadata/hash. | Resolves each Augment product manifest, distribution, included component set, and host adapter. |
+| `delegation.parent_execution_id` | Opaque ID/hash | Metadata/hash. | Links child work to the accountable parent execution. |
+| `delegation.contract_hash` | SHA-256 hash | Hash/reference. | Binds objective, scope, authority, evidence boundary, deliverable, budget, and stop condition. |
+| `delegation.worker_execution_ids` | Array of opaque IDs/hashes | Metadata/hash. | Identifies every worker execution, including failed and cancelled branches. |
+| `delegation.result_refs` | Array of secure references | Reference. | Links returned artifacts, evidence packets, status, and unresolved gaps. |
+| `delegation.synthesis_record_ref` | Secure reference/hash | Restricted. | Records accepted, rejected, conflicting, or superseded worker contributions and the parent’s final reconciliation. |
+
+Exact lineage does not require disclosing protected selection logic. Evidence records preserve externally inspectable inputs, versions, public reason codes, decisions, and outcomes while restricted implementation remains in its governed source and evidence stores.
 
 ### **The Model and Route Manifest**
 
@@ -2149,6 +2225,7 @@ A replay package contains:
 * **Trace Graph:** Parent-child spans and timing relationships.
 * **Verification Bundle:** Signed evidence record for the run.
 * **Reproducibility Envelope:** Prompt, model, retrieval, policy, tool, and runtime state.
+* **Capability and Delegation Manifest:** Routed Augment product release, exact Skill and Augment-component releases, loaded component hashes, composition trace, delegation contracts, worker refs, and synthesis record.
 * **Dependency Manifest:** Container digests, package locks, runtime versions, and feature flags.
 * **Tool Mocks:** Signed, recorded responses or deterministic simulators.
 * **Payload Vault References:** Secure references to redacted or raw payloads where permitted.
@@ -2422,7 +2499,7 @@ EVIDENCE STORAGE LIFECYCLE
 +----------------------------------------------------------+
 ```
 
-The operational profiles, retrieval expectations, and redundancy targets of these storage tiers are specified below:
+The operational profiles, retrieval expectations, and redundancy targets of these storage tiers are specified in the following table:
 
 | Storage Tier | Retention Window | Retrieval Expectation | Storage Pattern | Encryption and Access | Typical Contents |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -2432,7 +2509,7 @@ The operational profiles, retrieval expectations, and redundancy targets of thes
 | **Forensic Vault** | Incident-scoped retention window or legal-hold period. | Fast during incident, policy-controlled afterward. | Segregated forensic storage with restricted access and enhanced logging. | Security/legal approval, immutable access logs, strict retention review. | Attack traces, compromised sessions, break-glass records, raw payloads when justified. |
 | **Hash-Only Archive** | Long-lived integrity reference. | Lightweight lookup. | Metadata ledger or content-addressed hash registry. | Lower exposure than payload stores but still access controlled. | Content hashes, chain hashes, artifact IDs, deletion tombstones, proof-of-existence records. |
 
-Evidence indexes should be searchable through authorized metadata views across keys such as `trace_id`, `artifact_id`, `workflow_id`, `prompt_version`, `model_route`, `document_id`, `tool_call_id`, `approval_request_id`, and `final_output_hash`. Raw `tenant_id`, `session_id`, and user identifiers should be avoided in broad indexes; use scoped hashes or access-controlled identity joins.
+Evidence indexes should be searchable through authorized metadata views across keys such as `trace_id`, `artifact_id`, `workflow_id`, `prompt_version`, `skill_release_ref`, `augment_release_ref`, `delegation_contract_hash`, `worker_execution_id`, `model_route`, `document_id`, `tool_call_id`, `approval_request_id`, and `final_output_hash`. Raw `tenant_id`, `session_id`, and user identifiers should be avoided in broad indexes; use scoped hashes or access-controlled identity joins.
 
 Storage policy must also support:
 
@@ -2462,7 +2539,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 | **AI-ENG-J** | Throughput Mechanics | Token metrics, latency spans, serving-envelope data, queue and batch policy. | Performance regressions must be tied to reproducibility envelopes and serving conditions. |
 | **AI-ENG-K** | Weight Dynamics | Quantization/compression manifests, runtime kernel settings, model snapshots. | Optimization-induced behavior changes require route and model-state evidence. |
 | **AI-ENG-L** | Serving Architecture | Provider manifest, route manifest, cache state, fallback path, deployment hash. | Serving decisions must be reconstructable from route and environment artifacts. |
-| **AI-ENG-M** | Agentic Orchestration | State ledger, plan graph refs, loop counters, branch/retry records. | Agent failures require trajectory evidence without exposing hidden reasoning. |
+| **AI-ENG-M** | Agentic Orchestration | Capability assembly record, routed Augment product release, Skill and Augment-component refs, delegation contracts, state ledger, worker result refs, loop counters, and synthesis record. | Agent failures require exact selection, composition, delegation, and trajectory evidence without exposing hidden reasoning or private routing machinery. |
 | **AI-ENG-N** | Tool Contracts | Tool schema versions, payload hashes, authorization records, idempotency hashes. | Tool calls must be auditable from planned call through verified post-action state. |
 | **AI-ENG-O** | Action Verification | Pre/post state hashes, action ledger, verification status, compensation refs. | Completion claims require state-backed verification artifacts. |
 | **AI-ENG-P** | Multimodal Understanding | Parser manifests, OCR/layout refs, coordinates, media hashes, evidence regions. | Visual/document claims must bind to source coordinates or secure evidence refs. |
@@ -2496,7 +2573,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
    Exact replay, constrained replay, semantic replay, counterfactual replay, forensic replay, and audit-only verification serve different purposes. Do not promise bit-exact reproduction when the environment cannot support it.
 
 5. **The Reproducibility Unit Is the Whole Runtime**  
-   Model ID alone is not enough. Prompt compiler, retrieval index, policy bundle, route manifest, tool schema, feature flags, cache state, and deployment environment all shape behavior.
+   Model ID alone is not enough. Prompt compiler, routed Augment product release, Skill and Augment-component releases, capability composition, delegation surface, retrieval index, policy bundle, route manifest, tool schema, feature flags, cache state, and deployment environment all shape behavior.
 
 6. **Hidden Reasoning Is Not an Audit Primitive**  
    Preserve decisions, state transitions, prompts, evidence, policy checks, tool calls, and outputs. Do not require private chain-of-thought capture to explain system behavior.
@@ -2519,7 +2596,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 12. **Verification Infrastructure Is Governance Infrastructure**  
    If the system cannot prove what happened, it cannot be governed. If it cannot be governed, it should not be trusted with consequential autonomy.
 
-#### **Works cited**
+### **Works cited**
 
 1. AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests  
 2. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  

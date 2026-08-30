@@ -20,6 +20,8 @@ Use the Guide in one of these ways:
 | Use Case | Best Format |
 |---|---|
 | Reading and browsing the canon | [`/docs/`](./) |
+| Understanding Agents, Skills, Augments, Tools, and Capabilities | [Architecture crosswalk](./agents-skills-augments-tools-and-capabilities.md) |
+| Comparing conventional, prompt-as-code, and performance-seeded prompting | [Promptcraft worked example](./worked-example-promptcraft.md) |
 | Seeing one design worked through | [Refund-agent worked example](./worked-example-refund-agent.md) |
 | Uploading to an AI Project or RAG workspace | [`/knowledge-packs/by-part/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part) |
 | Uploading when smaller files or cleaner retrieval boundaries are preferred | [`/knowledge-packs/by-volume/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume) |
@@ -106,10 +108,10 @@ Load the smallest useful unit:
 
 | Task | Suggested Loading |
 |---|---|
-| Prompting / model steering | [Volume 1](./volume-01/) |
+| Prompting / model steering | [Volume 1](./volume-01/) and the [Promptcraft worked example](./worked-example-promptcraft.md) |
 | RAG / knowledge systems | [Volumes 1–2](./canon-map.md#volume-1--the-informationalepistemic-layer) |
 | Model selection or serving | [Volumes 1](./volume-01/), [3](./volume-03/), [4](./volume-04/) |
-| Agents and tool use | [Volumes 1](./volume-01/), [5](./volume-05/), [7](./volume-07/), [9](./volume-09/) |
+| Agents, Skills, Augments, and tool use | Start with the [architecture crosswalk](./agents-skills-augments-tools-and-capabilities.md), then use [Volumes 1](./volume-01/), [5](./volume-05/), [7](./volume-07/), and [9](./volume-09/) |
 | Multimodal systems | [Volumes 6](./volume-06/), [8](./volume-08/), [9](./volume-09/) |
 | Security and failure analysis | [Volumes 7](./volume-07/), [9](./volume-09/), [10](./volume-10/) |
 | Product and adoption | [Volumes 8](./volume-08/) and [11](./volume-11/) |
@@ -149,7 +151,7 @@ If a platform accepts the omnibus and still retrieves the correct report precise
 
 When loading the Guide into an AI system, give the model a clear usage frame:
 
-> Analyze, design, critique, or improve the requested AI system using *Stunspot’s Guide to AI Systems* as governing reference material, not decorative background reading. Retrieve and apply the Guide’s vocabulary, doctrine, design patterns, failure modes, interface logic, evaluation standards, and operational assumptions as the frame through which the system is understood. Do not merely summarize the Guide. Use it to improve the precision, realism, safety, and build-awareness of the work.
+> Enter the requested AI system as an architecture: probabilistic cognition operating inside deterministic state, authority, evidence, and action boundaries. Use *Stunspot’s Guide to AI Systems* as the governing design frame. Name the outcome; retrieve only the reports the task needs; preserve the canon’s decisive distinctions; separate model judgment from code, policy, permission, and tool execution; choose the least sufficient mechanism; and map each recommendation to the failure it contains and the evidence that would reverse it. Produce the requested design, diagnosis, critique, or decision—not a summary of the Guide. Ask only when an unknown changes the architecture or consequence; otherwise make a bounded assumption and mark it. Keep completion honest: a plausible design remains proposed until its decisive claims have been observed or tested.
 
 Add this evidence rule for consequential work:
 
@@ -164,3 +166,7 @@ For human reading paths, start with the [Canon Map](./canon-map.md).
 For upload formats, start with the [Knowledge Packs](./knowledge-packs.md) page.
 
 To see the doctrine applied without a paid model run, read [A Refund Agent Without Giving the Model a Wallet](./worked-example-refund-agent.md).
+
+To distinguish the capability layers, read [Agents, Skills, Augments, Tools, and Capabilities](./agents-skills-augments-tools-and-capabilities.md).
+
+To inspect Promptcraft as a testable design discipline rather than a bag of wording tricks, read [Same Task, Three Prompting Paradigms](./worked-example-promptcraft.md).

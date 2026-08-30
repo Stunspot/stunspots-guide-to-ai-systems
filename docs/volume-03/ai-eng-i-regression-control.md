@@ -3,9 +3,12 @@
 ## **The Behavioral Paradigm of Release Engineering**
 
 In classical software engineering, the release process is built around deterministic constraints.1 Code artifacts—whether compiled binaries, container images, or specific Git commits—are evaluated using exact-match assertions where an input x yields a predictable, reproducible output y.1 If the codebase compiles and the unit tests pass, the operational behavior of the system under production load can be predicted with high confidence.1  
-In high-dimensional artificial intelligence systems, this deterministic release model collapses.1 The behavior experienced by the end-user is produced not by a single monolithic code repository, but by a complex, non-deterministic runtime bundle: model weights, LoRA adapters, system prompts, vector database indices, external tool schemas, dynamic context compilers, and routing policies.1 A change to any single component in this stack can fundamentally alter the system’s behavioral output.1  
+In high-dimensional artificial intelligence systems, this deterministic release model collapses.1 The behavior experienced by the end-user is produced not by a single monolithic code repository, but by a complex, non-deterministic runtime bundle: model weights, LoRA adapters, system prompts, Skills, Augment runtime components and entry paths, vector database indices, external tool schemas, dynamic context compilers, and routing policies.1 A change to any single component in this stack can fundamentally alter the system’s behavioral output.1
+
 This reality establishes the foundational doctrine of regression control:  
-**Behavior is the production artifact. Models, prompts, tools, corpora, adapters, workflows, and policies are only the components that produce it. Regression control exists to preserve, compare, and recover intended behavior as those components change.**  
+
+**Behavior is the production artifact. Models, prompts, Skills, Augment runtime components, tools, corpora, adapters, workflows, and policies are only the components that produce it; an Augment remains the governed product architecture that owns the end-to-end outcome. Regression control exists to preserve, compare, and recover intended behavior as those components change.**
+
 Under this paradigm, the operational question shifts from "Which model version is currently deployed?" to "What complete artifact bundle produced this specific runtime behavior, how does it compare to our trusted baseline, and what explicit rollback path restores compliance when a component drifts?".1  
 In probabilistic systems, technical availability is a necessary but insufficient metric for production health.2 An AI system can maintain perfect infrastructure uptime, return valid HTTP 200 responses, and execute within latency SLAs while suffering from complete semantic failure.2 This phenomenon is defined as **silent regression**: a failure mode where the system remains technically operational and syntactically valid while its semantic accuracy, instruction compliance, or safety alignment degrades.5
 
@@ -88,6 +91,9 @@ The **Unified AI Artifact Registry Model** is a centralized, version-controlled 
 | **Steering Layers** | System Instructions 12 | instruction_text, target_persona_metadata, refusal_behavior_rules_json, pii_masking_rules.1 | MLflow Prompt Registry with double-brace variables {{variable_name}}.12 | Automated red-teaming checks and system prompt injection vulnerability evaluations.4 |
 | **Steering Layers** | Prompt Templates 12 | template_string, input_variables_schema (JSON Schema), parser_contract_id.6 | Git-tracked prompt catalogs or Databricks prompt tables linked to Unity Catalog.12 | Execution of offline syntax checks and verification of input-variable parsing. |
 | **Steering Layers** | Few-Shot Datasets | dataset_hash, example_pairs_list (JSONB), selection_policy_type (e.g., KNN cosine similarity). | DVC (Data Version Control) linked to Snowflake or Delta Lake tables.13 | Verification of semantic balance, input distribution alignment, and token budget bounds. |
+| **Capability-Bearing Packages** | Skills | skill_id, semantic_version, canonical_source_hash, distribution_hash, host_adapter_hash, component_manifest_hash, compatibility_claims, evaluation_signature. | Canonical source registry plus immutable, host-specific distributions. | Package integrity, host discovery, static readiness, selection-boundary tests, and task-specific behavioral evaluation. |
+| **Capability Products** | Augments | augment_id, semantic_version, product_manifest_hash, included_component_refs, supported_runtime_paths, distribution_refs, support_policy_ref, evaluation_signature. | Governed product registry with signed release manifests and separately validated distributions. | Product-boundary review, dependency and distribution verification, end-to-end outcome evaluation, degraded-path testing, and rollback rehearsal. |
+| **Runtime Adaptation** | Host Adapters | adapter_id, target_host, canonical_release_ref, adapter_hash, compatibility_range, generated_from_ref. | Host-specific package registry linked back to canonical source and release. | Structural validation, discovery probe, host-contract tests, and proof that adapter changes do not silently rewrite canonical doctrine. |
 | **Execution Tooling** | Tool Schemas 1 | function_name, parameter_definitions_schema (JSON Schema), auth_policy_id.19 | Schema registries (Confluent/GitLab) integrated with prompt compiler plugins.6 | Strict parser verification checks against OpenAI/Anthropic tool formats.19 |
 | **Execution Tooling** | Programmatic Validators 1 | validator_code_hash, validation_rules_json (e.g., Pydantic model configurations), self_healing_retry_limit.6 | Version-controlled microservices or internal packages (e.g., Instructor/Zod libraries).6 | Static analysis of runtime execution paths and verification of fallback loops.2 |
 | **Retrieval Architecture** | Embedding Models 1 | embedding_model_urn, output_vector_dimensionality, distance_metric (e.g., Cosine/Euclidean).24 | Centralized model registries, versioned alongside search services.13 | Evaluation of embedding coordinates on reference domain benchmarks. |
@@ -98,6 +104,18 @@ The **Unified AI Artifact Registry Model** is a centralized, version-controlled 
 | **System Routing** | Safety Policies 1 | moderation_rules_urn, pii_scrubbing_regex_list, jailbreak_defense_model_id.1 | Security configuration engines (e.g., NeMo Guardrails configuration repos). | Multi-turn red-teaming simulations and regulatory compliance evaluations.4 |
 | **Execution Context** | Memory Policies | memory_ttl_seconds, summarization_prompt_template_id, state_vector_keys.3 | Redis or DynamoDB state-store schema tracking tables. | Leak evaluations, verification of session privacy boundaries, and cost checks.1 |
 | **Execution Context** | Decoding Parameters | temperature (T), top_p, presence_penalty, frequency_penalty, seed.9 | Declarative YAML configurations deployed alongside the release manifest.6 | Entropy checking over benchmark query sets to ensure predictable outputs. |
+
+### **Capability-Bearing Artifact Custody and Lifecycle**
+
+Skills are behavior-producing release artifacts. An Augment is the complete governed product architecture; its manifest, distributions, host adapters, runtime entry paths, Skills, and other components are the artifacts that may be installed, selected, loaded, invoked, hashed, or rolled back. A Skill is a versioned, selectively loadable procedural-context package that shapes competence but grants no authority. Neither a Skill nor an Augment distribution is validated merely because its files exist.
+
+| Custody Layer | Function | Release Rule |
+| :---- | :---- | :---- |
+| **Canonical Source** | Authoritative maintainable body, component manifest, provenance, and release intent. | Edited under source custody; every distribution must resolve back to its exact version and hash. |
+| **Derived Distribution** | Immutable package generated for a target product channel or host family. | Regenerated from canonical source, hash-compared, independently validated, and never treated as a second authoring authority. |
+| **Host Adapter** | Thin host-specific discovery, metadata, path, or invocation surface. | Declares target host and compatibility; may adapt mechanics but must not silently alter canonical behavioral doctrine. |
+
+The shared **host qualification subset** is **created -> installed -> discoverable -> statically ready -> invoked -> behaviorally healthy**. These states are evidence claims, not synonyms. `installed` proves placement, `discoverable` proves the host can find the artifact, `statically ready` proves required files and dependencies pass non-executing checks, `invoked` proves a runtime attempted to use its declared entry path, and `behaviorally healthy` requires outcome-level evidence under declared conditions. This subset does not replace packaging, eligibility, selection and loading, documentation, delivery, publication, or observed-value states; see [Agents, Skills, Augments, Tools, and Capabilities](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/docs/agents-skills-augments-tools-and-capabilities.md#state-claims-must-stay-separate). Release manifests should record the highest proven state per distribution and host, along with the evidence reference and observation time.
 
 ## **The AI System Release Manifest**
 
@@ -121,6 +139,7 @@ Without this manifest, rollback is impossible.2 Rolling back model weights while
     "artifact_dependency_graph",
     "cognitive_core",
     "steering_layers",
+    "capability_packages",
     "retrieval_architecture",
     "execution_tooling",
     "context_and_memory",
@@ -266,6 +285,29 @@ Without this manifest, rollback is impossible.2 Rolling back model weights while
         "prompt_template_urn": { "type": "string" },
         "few_shot_dataset_hash": {
           "type": ["string", "null"],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        }
+      }
+    },
+    "capability_packages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skill_release_refs", "augment_release_refs", "host_adapter_refs", "lifecycle_snapshot_hash"],
+      "properties": {
+        "skill_release_refs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "augment_release_refs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "host_adapter_refs": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "lifecycle_snapshot_hash": {
+          "type": "string",
           "pattern": "^sha256:[a-f0-9]{64}$"
         }
       }
@@ -567,6 +609,11 @@ Because the components of an AI system are highly interconnected, changes do not
 |     -> simulate route distribution and cost-per-success
 |     -> verify fallback chains and fail-open/fail-closed behavior
 |     -> monitor live route skew during rollout
+|
+|   Skill package, Augment product/distribution/component, or host-adapter change
+|     -> verify canonical-source, distribution, adapter, and component-manifest lineage
+|     -> rerun discovery, static-readiness, invocation-boundary, and target-outcome evals
+|     -> rebuild every affected distribution and block partial-package rollback states
 +--------------------------------------------------------------------------------+
 | Doctrine:                                                                      |
 |   Dependency graphs should explain behavioral blast radius, not merely draw    |
@@ -991,7 +1038,7 @@ When a regression gate or live observability monitor triggers a rollback alarm, 
 1. **Fail-Open (Graceful Degradation)**: Used in customer-facing conversational or creative systems with high failure tolerance.41 The platform automatically routes traffic to a cheaper, highly stable model or disables secondary tools, preserving availability at the cost of lower intelligence.1  
 2. **Fail-Closed (Immediate Containment)**: Required in security, financial extraction, or clinical workflows.7 The system halts execution, returns structured errors, and flags cases for immediate human review.7
 
-The playbook below maps specific production failure modes to target artifacts, operational metrics, and automated recovery actions:
+The following playbook maps specific production failure modes to target artifacts, operational metrics, and automated recovery actions:
 
 | Production Regression Symptom | Root Cause Artifacts | Diagnostic Metric | Immediate Recovery Action | Post-Rollback Validation |
 | :---- | :---- | :---- | :---- | :---- |
@@ -1163,7 +1210,7 @@ To manage deployment risk, AI platforms must enforce automated regression gates 
 
 ## **Evaluation and Observability Guidance**
 
-To maintain high-dimensional system health, platform metrics must monitor both pre-deployment evaluations and live runtime telemetry.4 The table below defines the core metrics used to track and govern regression control:
+To maintain high-dimensional system health, platform metrics must monitor both pre-deployment evaluations and live runtime telemetry.4 The following table defines the core metrics used to track and govern regression control:
 
 | System Health Metric | Mathematical Formulation | Target Threshold | Telemetry Data Source | Operational Importance |
 | :---- | :---- | :---- | :---- | :---- |
@@ -1203,7 +1250,7 @@ To guide platform decisions and ensure system stability, organizations must adhe
 
 ### **I. The Behavior is the Release**
 
-In high-dimensional AI systems, code commits are only a single variable. The operational behavior produced by the integrated runtime bundle (models, prompts, retrieval indices, tool schemas) is the actual release artifact.1
+In high-dimensional AI systems, code commits are only a single variable. The operational behavior produced by the integrated runtime bundle (models, prompts, Skills, Augment runtime components and entry paths, retrieval indices, tool schemas) is the actual release artifact.1
 
 ### **II. Technical Availability is Insufficient**
 
@@ -1215,7 +1262,7 @@ Global benchmark improvements frequently hide severe capability regressions on s
 
 ### **IV. Rollbacks Must Be Atomic and Artifact-Complete**
 
-Rolling back a model weight in isolation while leaving system prompts, vector indices, or tool schemas unchanged creates mismatched configuration states, exacerbating outages.1 Rollback operations must recover the entire verified release manifest.2
+Rolling back a model weight in isolation while leaving system prompts, Skill or Augment distributions, host adapters, vector indices, or tool schemas unchanged creates mismatched configuration states, exacerbating outages.1 Rollback operations must recover the entire verified release manifest.2
 
 ### **V. Contract Testing is Mandatory for Probabilistic Dependencies**
 

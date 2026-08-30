@@ -6,7 +6,7 @@ In high-dimensional artificial intelligence systems, production reliability cann
 
 To resolve this visibility deficit, modern systems architectures isolate monitoring concerns across distinct operational layers.1 While strategic telemetry (AI-ENG-Z) functions as the sensor network capturing execution spans 1, and evaluation frameworks (AI-ENG-AA) act as the regression testing pipeline 1, this document defines the architecture of verification artifacts (AI-ENG-AB).1 Verification artifacts are the durable, privacy-governed, and tamper-evident evidence objects required to reconstruct, audit, and reproduce the behavior of probabilistic systems after the fact.3
 
-This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail.1 This trail must link the exact prompt template, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody.1 The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?".1 Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.1
+This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail.1 This trail must link the exact prompt template, routed Augment product release where applicable, selected Skill and Augment-component releases, capability assembly, delegation contracts, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody.1 The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?".1 Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.1
 
 ## **Logs-Traces-Artifacts-Evidence Taxonomy**
 
@@ -58,7 +58,7 @@ Because forcing bit-exact determinism across third-party cloud providers, variab
 ### **Determinism Decay and Environment Drift**
 
 A primary engineering challenge is that reproducibility degrades over time due to external dependencies.1 Even with fixed seeds and invariant kernels, the surrounding execution environment shifts silently, causing "determinism decay".1  
-The primary operational drivers of this decay are categorized below:
+The primary operational drivers of this decay are categorized as follows:
 
 * **Provider Model Updates:** Third-party API model weights are modified without changing the public model identifier, causing divergent semantic outputs.1  
 * **Kernel and Library Drift:** Minor updates to deep learning frameworks (e.g., PyTorch, CUDA libraries) change internal mathematical approximations, mutating low-level floats.2  
@@ -78,6 +78,8 @@ The bundle should support JSON or CBOR serialization depending on platform tooli
 | :---- | :---- | :---- | :---- |
 | **Identity & Scope** | `identity.request_id`, `identity.trace_id`, `identity.session_hash`, `identity.tenant_hash`, `identity.subject_hash`, `identity.workflow_id`, `identity.risk_class` | Store opaque IDs or scoped hashes by default; raw identifiers only in restricted audit stores. | Correlates the bundle with traces, sessions, tenants, subjects, workflows, and risk policy. |
 | **Prompt Lineage** | `prompt.template_id`, `prompt.template_version`, `prompt.compiler_hash`, `prompt.compiled_hash`, `prompt.payload_ref`, `prompt.token_count` | Store hash and secure reference for compiled prompt; raw prompt only under access-controlled registry. | Proves which prompt template and compiled prompt shaped execution. |
+| **Capability Assembly** | `capability.requirement_hash`, `capability.candidate_set_hash`, `capability.selected_refs`, `capability.omitted_refs`, `capability.composition_order`, `capability.lifecycle_snapshot_hash` | Store Skill-package, Augment-distribution, runtime-entry-path, and component IDs, versions, hashes, and bounded reason codes; keep restricted ranking internals out of general telemetry. | Proves which deployed Augment was routed and which Skills or Augment runtime components were eligible, selected, omitted, loaded, ordered, and invoked. |
+| **Delegation Lineage** | `delegation.parent_execution_id`, `delegation.contract_hash`, `delegation.worker_execution_ids`, `delegation.result_refs`, `delegation.synthesis_record_ref` | Hash contracts and retain redacted field summaries; link every worker result and cancellation to the parent trace. | Proves who received what scope, authority, evidence, budget, deliverable, and stop condition, and how the parent reconciled results. |
 | **Model / Route Manifest** | `model.requested_route`, `model.selected_route`, `model.provider`, `model.model_version_ref`, `model.decoding_settings_hash`, `model.routing_reason` | Store route/model manifest and provider-visible version; note when hosted provider cannot provide weight hash. | Documents model selection, fallback, decoding, and route changes. |
 | **Retrieval Snapshot** | `retrieval.index_id`, `retrieval.index_version`, `retrieval.query_hash`, `retrieval.rewrite_hashes`, `retrieval.chunk_ids`, `retrieval.source_version_hashes`, `retrieval.evidence_refs` | Store document IDs, chunk IDs, source hashes, scores, coordinates, and secure refs; avoid raw text in general bundle. | Proves what evidence was searched, selected, omitted, cited, or unavailable. |
 | **Tool Execution** | `tool.name`, `tool.schema_version`, `tool.action_class`, `tool.payload_hash`, `tool.idempotency_key_hash`, `tool.pre_state_hash`, `tool.post_state_hash`, `tool.verification_status` | Store payload hashes and redacted summaries; sensitive request/response bodies by secure reference. | Proves tool intent, arguments, authorization, side-effect status, and verification outcome. |
@@ -112,6 +114,13 @@ REPRODUCIBILITY ENVELOPE
 | Prompt Assembly                                          
 | template id/version | compiler hash | context policy     
 +----------------------------------------------------------+
+| Capability Assembly
+| Augment product route | Skill/component refs               |
+| component hashes | composition trace                       |
++----------------------------------------------------------+
+| Delegation Surface
+| contract hashes | worker refs | result and synthesis refs
++----------------------------------------------------------+
 | Inference Route                                          
 | provider route | model ref | tokenizer | decoding config 
 +----------------------------------------------------------+
@@ -135,6 +144,8 @@ REPRODUCIBILITY ENVELOPE
 | Parameter Category | Example Field Paths | Validation Source Registry |
 | :---- | :---- | :---- |
 | **Prompt Assembly** | `env.prompt.template_id`, `env.prompt.template_version`, `env.prompt.compiler_hash`, `env.prompt.context_assembler_hash`, `env.prompt.memory_policy_version` | Prompt registry, compiler release manifest, context policy registry. |
+| **Capability Assembly** | `env.capability.skill_release_refs`, `env.capability.augment_release_refs`, `env.capability.component_hashes`, `env.capability.host_adapter_refs`, `env.capability.composition_hash`, `env.capability.lifecycle_snapshot_hash` | Capability-bearing package registry, canonical-source manifests, distribution manifests, host-adapter registry. |
+| **Delegation Surface** | `env.delegation.contract_hashes`, `env.delegation.worker_runtime_refs`, `env.delegation.shared_state_policy_hash`, `env.delegation.cancellation_policy_hash`, `env.delegation.synthesis_policy_hash` | Orchestration manifest, delegation ledger, worker runtime registry. |
 | **Inference Runtime** | `env.model.requested_route`, `env.model.selected_route`, `env.model.provider_api_version`, `env.model.snapshot_ref`, `env.model.tokenizer_ref`, `env.model.decoding_settings_hash` | Model registry, provider manifest, gateway route manifest. |
 | **Serving Environment** | `env.serving.container_digest`, `env.serving.runtime_version`, `env.serving.cuda_or_accelerator_version`, `env.serving.batch_policy`, `env.serving.determinism_mode` | Container registry, deployment manifest, serving-engine config. |
 | **Retrieval Engine** | `env.retrieval.index_id`, `env.retrieval.index_version`, `env.retrieval.corpus_version`, `env.retrieval.embedding_model_ref`, `env.retrieval.chunker_version`, `env.retrieval.reranker_ref`, `env.retrieval.permission_policy_version` | Vector/index registry, corpus manifest, ingestion pipeline records. |
@@ -171,6 +182,30 @@ To determine whether behavior changed because of template edits, context assembl
 | `prompt.version_diff_ref` | Secure diff reference | Restricted. | Links to template diff without dumping sensitive prompt text into logs. |
 
 Saving only raw templates is insufficient because compiled prompts include dynamic variables, memories, retrieved evidence, tool schemas, policies, and message boundaries. The lineage record proves what was assembled without requiring every observer to see the full prompt text.
+
+### **The Capability and Delegation Lineage Record**
+
+Prompt lineage alone cannot explain a run whose competence was selectively assembled or whose work crossed execution contexts. The system must preserve the exact public artifact chain and delegation surface that shaped the result.
+
+| Field Name | Physical Data Type | Capture Rule | Operational Purpose |
+| :---- | :---- | :---- | :---- |
+| `capability.requirement_hash` | SHA-256 hash | Hash/reference. | Binds selection to the declared task-capability requirement without exposing sensitive task text. |
+| `capability.candidate_set_hash` | SHA-256 hash | Hash. | Proves the eligible candidate set evaluated at selection time. |
+| `capability.selected_refs` | Array of release URNs/hashes | Metadata/hash. | Identifies the exact Skill and Augment-component releases selected at runtime. |
+| `capability.omitted_refs` | Array of release URNs/hashes | Metadata/hash. | Identifies materially relevant candidates considered but not loaded. |
+| `capability.selection_reason_codes` | Array/object | Metadata. | Records bounded reasons such as `relevant`, `scope`, `authority`, `compatibility`, `conflict`, `budget`, or `unavailable`. |
+| `capability.composition_order` | Ordered array of refs | Metadata/hash. | Reconstructs the order in which procedural components were assembled. |
+| `capability.loaded_component_hashes` | Array of SHA-256 hashes | Hash. | Proves which instruction, reference, example, asset-description, or supporting-routine surfaces were actually loaded. |
+| `capability.lifecycle_snapshot_hash` | SHA-256 hash | Hash/reference. | Captures the created, installed, discoverable, statically ready, invoked, and behaviorally healthy host-qualification subset at run time. |
+| `skill.release_refs` | Array of URNs/hashes | Metadata/hash. | Resolves each Skill through canonical source, derived distribution, and host adapter. |
+| `augment.release_refs` | Array of URNs/hashes | Metadata/hash. | Resolves each Augment product manifest, distribution, included component set, and host adapter. |
+| `delegation.parent_execution_id` | Opaque ID/hash | Metadata/hash. | Links child work to the accountable parent execution. |
+| `delegation.contract_hash` | SHA-256 hash | Hash/reference. | Binds objective, scope, authority, evidence boundary, deliverable, budget, and stop condition. |
+| `delegation.worker_execution_ids` | Array of opaque IDs/hashes | Metadata/hash. | Identifies every worker execution, including failed and cancelled branches. |
+| `delegation.result_refs` | Array of secure references | Reference. | Links returned artifacts, evidence packets, status, and unresolved gaps. |
+| `delegation.synthesis_record_ref` | Secure reference/hash | Restricted. | Records accepted, rejected, conflicting, or superseded worker contributions and the parent’s final reconciliation. |
+
+Exact lineage does not require disclosing protected selection logic. Evidence records preserve externally inspectable inputs, versions, public reason codes, decisions, and outcomes while restricted implementation remains in its governed source and evidence stores.
 
 ### **The Model and Route Manifest**
 
@@ -365,6 +400,7 @@ A replay package contains:
 * **Trace Graph:** Parent-child spans and timing relationships.
 * **Verification Bundle:** Signed evidence record for the run.
 * **Reproducibility Envelope:** Prompt, model, retrieval, policy, tool, and runtime state.
+* **Capability and Delegation Manifest:** Routed Augment product release, exact Skill and Augment-component releases, loaded component hashes, composition trace, delegation contracts, worker refs, and synthesis record.
 * **Dependency Manifest:** Container digests, package locks, runtime versions, and feature flags.
 * **Tool Mocks:** Signed, recorded responses or deterministic simulators.
 * **Payload Vault References:** Secure references to redacted or raw payloads where permitted.
@@ -638,7 +674,7 @@ EVIDENCE STORAGE LIFECYCLE
 +----------------------------------------------------------+
 ```
 
-The operational profiles, retrieval expectations, and redundancy targets of these storage tiers are specified below:
+The operational profiles, retrieval expectations, and redundancy targets of these storage tiers are specified in the following table:
 
 | Storage Tier | Retention Window | Retrieval Expectation | Storage Pattern | Encryption and Access | Typical Contents |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -648,7 +684,7 @@ The operational profiles, retrieval expectations, and redundancy targets of thes
 | **Forensic Vault** | Incident-scoped retention window or legal-hold period. | Fast during incident, policy-controlled afterward. | Segregated forensic storage with restricted access and enhanced logging. | Security/legal approval, immutable access logs, strict retention review. | Attack traces, compromised sessions, break-glass records, raw payloads when justified. |
 | **Hash-Only Archive** | Long-lived integrity reference. | Lightweight lookup. | Metadata ledger or content-addressed hash registry. | Lower exposure than payload stores but still access controlled. | Content hashes, chain hashes, artifact IDs, deletion tombstones, proof-of-existence records. |
 
-Evidence indexes should be searchable through authorized metadata views across keys such as `trace_id`, `artifact_id`, `workflow_id`, `prompt_version`, `model_route`, `document_id`, `tool_call_id`, `approval_request_id`, and `final_output_hash`. Raw `tenant_id`, `session_id`, and user identifiers should be avoided in broad indexes; use scoped hashes or access-controlled identity joins.
+Evidence indexes should be searchable through authorized metadata views across keys such as `trace_id`, `artifact_id`, `workflow_id`, `prompt_version`, `skill_release_ref`, `augment_release_ref`, `delegation_contract_hash`, `worker_execution_id`, `model_route`, `document_id`, `tool_call_id`, `approval_request_id`, and `final_output_hash`. Raw `tenant_id`, `session_id`, and user identifiers should be avoided in broad indexes; use scoped hashes or access-controlled identity joins.
 
 Storage policy must also support:
 
@@ -678,7 +714,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 | **AI-ENG-J** | Throughput Mechanics | Token metrics, latency spans, serving-envelope data, queue and batch policy. | Performance regressions must be tied to reproducibility envelopes and serving conditions. |
 | **AI-ENG-K** | Weight Dynamics | Quantization/compression manifests, runtime kernel settings, model snapshots. | Optimization-induced behavior changes require route and model-state evidence. |
 | **AI-ENG-L** | Serving Architecture | Provider manifest, route manifest, cache state, fallback path, deployment hash. | Serving decisions must be reconstructable from route and environment artifacts. |
-| **AI-ENG-M** | Agentic Orchestration | State ledger, plan graph refs, loop counters, branch/retry records. | Agent failures require trajectory evidence without exposing hidden reasoning. |
+| **AI-ENG-M** | Agentic Orchestration | Capability assembly record, routed Augment product release, Skill and Augment-component refs, delegation contracts, state ledger, worker result refs, loop counters, and synthesis record. | Agent failures require exact selection, composition, delegation, and trajectory evidence without exposing hidden reasoning or private routing machinery. |
 | **AI-ENG-N** | Tool Contracts | Tool schema versions, payload hashes, authorization records, idempotency hashes. | Tool calls must be auditable from planned call through verified post-action state. |
 | **AI-ENG-O** | Action Verification | Pre/post state hashes, action ledger, verification status, compensation refs. | Completion claims require state-backed verification artifacts. |
 | **AI-ENG-P** | Multimodal Understanding | Parser manifests, OCR/layout refs, coordinates, media hashes, evidence regions. | Visual/document claims must bind to source coordinates or secure evidence refs. |
@@ -712,7 +748,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
    Exact replay, constrained replay, semantic replay, counterfactual replay, forensic replay, and audit-only verification serve different purposes. Do not promise bit-exact reproduction when the environment cannot support it.
 
 5. **The Reproducibility Unit Is the Whole Runtime**  
-   Model ID alone is not enough. Prompt compiler, retrieval index, policy bundle, route manifest, tool schema, feature flags, cache state, and deployment environment all shape behavior.
+   Model ID alone is not enough. Prompt compiler, routed Augment product release, Skill and Augment-component releases, capability composition, delegation surface, retrieval index, policy bundle, route manifest, tool schema, feature flags, cache state, and deployment environment all shape behavior.
 
 6. **Hidden Reasoning Is Not an Audit Primitive**  
    Preserve decisions, state transitions, prompts, evidence, policy checks, tool calls, and outputs. Do not require private chain-of-thought capture to explain system behavior.
@@ -735,7 +771,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 12. **Verification Infrastructure Is Governance Infrastructure**  
    If the system cannot prove what happened, it cannot be governed. If it cannot be governed, it should not be trusted with consequential autonomy.
 
-#### **Works cited**
+### **Works cited**
 
 1. AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests  
 2. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  

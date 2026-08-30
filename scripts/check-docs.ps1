@@ -142,6 +142,8 @@ try {
         'docs/how-to-use-this-canon.md',
         'docs/canon-map.md',
         'docs/knowledge-packs.md',
+        'docs/agents-skills-augments-tools-and-capabilities.md',
+        'docs/worked-example-promptcraft.md',
         'docs/worked-example-refund-agent.md',
         'docs/assets/brand/stunspots-guide-readme-hero.png',
         'docs/assets/brand/stunspots-guide-pages-hero.png',

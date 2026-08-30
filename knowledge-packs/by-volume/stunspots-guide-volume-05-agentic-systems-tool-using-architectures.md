@@ -22,7 +22,15 @@ To establish a uniform vocabulary for system engineers, platform teams, and gove
 | Term | Definition |
 | :---- | :---- |
 | **Agentic Orchestration** | The control plane layer that coordinates multi-step planning, state transitions, tool dispatch, and runtime safety boundaries across autonomous and semi-autonomous systems.6 |
+| **Agent** | A model-mediated goal, state, action, and observation loop operating under a bounded lease of decision rights, resources, tools, and termination conditions. An agent is a runtime actor, not a complete product architecture. |
 | **Agent Loop** | The continuous cycle of goal formulation, state evaluation, plan synthesis, action execution, and observation ingestion that continues until a valid stopping criterion is reached.4 |
+| **Capability** | An evidence-bounded ability to produce a defined class of outcome under declared operating conditions. A capability may arise from a model, skill, tool, workflow, Augment, or governed composition of them; a label alone is not evidence that the capability exists. |
+| **Skill** | A versioned, selectively loadable procedural-context package that supplies instructions, knowledge, examples, assets, or supporting routines for a class of work. A skill can shape competent behavior, but it grants no authority and is not by itself a complete product. |
+| **Augment** | A complete, governed product architecture that composes reusable competence with the instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution required to deliver a defined outcome. An Augment may contain one or more skills, but it is not reducible to a skill, plugin, container, agent loop, persona, workflow, or tool. |
+| **Tool** | An executable affordance exposed through a contract that allows the runtime to observe or mutate external or deterministic state. A tool supplies reach or execution, not judgment, authority, or a complete operating method. |
+| **Persona / Operating Stance** | A behavioral and relational prior that shapes how a model interprets and performs work. It may carry useful operating distinctions, but it does not grant permissions, prove capability, or constitute an agent or Augment. |
+| **Workflow** | A defined sequence or graph of states, decisions, actions, checks, and handoffs used to produce an outcome. A workflow organizes execution; it is not the executing actor or the complete product that makes the workflow usable. |
+| **Worker / Subagent** | A separately scoped agent execution context created or assigned to perform a bounded subtask under a delegation contract. A worker receives limited objective, state, authority, budget, evidence, and return obligations; it does not inherit the parent's full authority by implication. |
 | **Autonomy Boundary** | The explicit limit of allowed observations, actions, writes, and memory access granted to a model during a specific execution task.2 |
 | **Decision Right** | A discrete execution privilege leased to a model (such as plan modification or parameter selection) within an autonomy boundary.6 |
 | **Loop Budget** | The total allocated resource allowance (computational, monetary, temporal, and depth) that an agent loop is permitted to consume before termination.5 |
@@ -41,13 +49,34 @@ To establish a uniform vocabulary for system engineers, platform teams, and gove
 | **Terminal Node** | A designated final state in a workflow graph representing successful completion, explicit failure, budget exhaustion, or escalation.13 |
 | **Agent Run Trace** | An immutable, chronological audit log capturing the complete execution trajectory, including prompt parameters, tool calls, observations, state updates, and budget consumption.1 |
 
+### **Competence Layers and the Augment Boundary**
+
+These categories are composable, but they are not interchangeable. A persona can shape conduct without supplying a method. A skill can supply a method without supplying executable reach. A tool can supply reach without supplying judgment. A workflow can arrange steps without becoming the actor that performs them. An agent can choose and execute steps without becoming a supported, distributable product.
+
+An **Augment** is the governed outcome architecture across those layers. Its boundary includes whatever is required to make a defined competence usable and supportable in its intended environment: canonical instructions and knowledge, runtime-facing skills, assets and executable dependencies, tool and authority contracts, evidence of readiness and behavior, host adapters, packaging, distribution, operator documentation, support surfaces, versioning, and retirement or rollback paths. Not every Augment requires every possible component; every included component must earn its place by contributing to the promised outcome or its safe delivery.
+
+```text
+Capability = evidence-bounded ability to produce an outcome
+Skill      = selectively loaded procedural competence
+Tool       = contracted executable reach
+Workflow   = governed course through the work
+Agent      = bounded runtime actor
+Augment    = complete governed product architecture for the outcome
+```
+
+The practical boundary is operability of the delivered promise. If removing packaging, host integration, evidence, support, or distribution leaves a clever prompt bundle that cannot be reliably installed, invoked, verified, maintained, or handed to its intended operator, it was not a complete Augment. A single well-made Skill may be the only model-facing competence a narrowly scoped Augment needs; the product still owns the host path, evidence, documentation, support, and delivery required by its promise. Architectural completeness is determined by the outcome contract, not by file count.
+
+The public contract does not require exposing implementation-specific selection or composition machinery. The observable boundary is enough: what outcome the Augment promises, which components and operating conditions it requires, which authority it does and does not possess, how it is distributed, and what evidence qualifies it as ready and behaviorally healthy.
+
 ## **Doctrinal Foundation and Canon Continuity**
 
 The governance of autonomous models requires translating abstract capabilities into concrete systems constraints.2 This report operates under the core systems engineering principle:  
 
 Autonomy must be bounded by state, scope, tools, budgets, checks, and termination. An agent loop is safe only when the system knows what it is trying to accomplish, what it may observe, what it may change, how much it may spend, when it must stop, and when it must escalate.2  
 
-The central architecture question shifts from *"How do we make the system agentic?"* to *"What decisions may the model make, under which constraints, for how many steps, using which tools, with what state, until which stopping condition, and under what review or escalation policy?"*.2  
+The central architecture question shifts from *"How do we make the system agentic?"* to *"What decisions may the model make, under which constraints, using which eligible capabilities and tools, for how many steps, with what state, until which stopping condition, and under what review or escalation policy?"*.2
+
+Capability delivery and runtime agency are separate architecture concerns. An Augment may include skills, workflows, tools, personas, host adapters, or agent loops, but none of those components acquires authority merely by being packaged inside it. The active run still receives the least autonomy, minimum context, and narrowest executable reach required for the present outcome.
 
 This document builds directly upon the foundational engineering practices established in previous volumes of the Canon:
 
@@ -120,6 +149,7 @@ The autonomy boundary is configured through dimensions that describe what the ag
 | Boundary Dimension | Model Deliberative Authority | Deterministic System Policy | User / Human Approval Policy | Serving / Infrastructure Enforcement |
 | :--- | :--- | :--- | :--- | :--- |
 | **Allowed Observations** | Select among authorized read-only sources, request more context, or choose which local index to query. | Filter retrieved context by permission, tenure, freshness, PII policy, and source authority. | Confirm expansion into broader or more sensitive search scopes. | Restrict network access, API credentials, document stores, and retrieval endpoints by active identity. |
+| **Allowed Capabilities** | Propose a direct path, skill, workflow, Augment component, or worker appropriate to the task. | Filter candidates by registry status, version, provenance, static readiness, runtime compatibility, context budget, and policy. | Approve capability expansion when it adds sensitive context, paid dependencies, new authority, or broader operating scope. | Restrict artifact locations, plugin or adapter loading, dependency execution, and model-visible context sources. |
 | **Allowed State Writes** | Propose updates to task state, scratchpad summaries, or candidate memory entries. | Reject writes that violate schema, authority, tenure, or observation-grounding rules. | Approve persistent memory writes, external communications, file modifications, or workflow checkpoints when required. | Enforce sandbox boundaries, transactional writes, WORM audit logs, and least-privilege database credentials. |
 | **Allowed Tools** | Propose tool calls from the active tool registry and draft candidate arguments. | Match proposed tool against allowlist, schema, budget, risk class, and user permission. | Approve write-capable, financial, external communication, or infrastructure-changing tools. | Deny unauthorized credentials, block network egress, apply rate limits, and terminate unapproved calls. |
 | **Decision Rights** | Select the next allowed plan step, request repair, choose among permitted tools, or ask for clarification. | Constrain all transitions to compiled graph edges and deterministic guards. | Approve plan changes in high-risk or ambiguous workflows. | Prevent runtime graph mutation, privilege escalation, and unauthorized transition injection. |
@@ -150,7 +180,7 @@ The life cycle of an orchestrator run is structured around an iterative control 
 | **2. Scope Resolution** | Resolve user role, tenant permissions, and limits.1 | Tenant directory; IAM directory. | Restrict access bounds to active user credentials.1 | Session Security Token. |
 | **3. Policy Check** | Verify goal alignment with organizational safety policies. | Global enterprise compliance rules.12 | Reject requests violating active safety constraints. | Safety Clear Code. |
 | **4. State Init** | Instantiate task state tracking objects.4 | Goal object; Security Token. | Initialize tracking tables using immutable data patterns.13 | Active Task State.13 |
-| **5. Plan Selection** | Generate initial execution plan steps.4 | Goal; allowed tool list. | Validate plan steps against allowed capabilities.6 | Initial Executable Plan.1 |
+| **5. Capability and Plan Selection** | Select the least sufficient capability set and generate initial execution plan steps.4 | Goal; capability registry; allowed tool list. | Verify capability eligibility, artifact readiness, context cost, authority, and plan fit.6 | Selected Capability Set and Initial Executable Plan.1 |
 | **6. Budget Assign** | Allocate loop, token, and monetary cost budgets.8 | Tenant quotas; task risk profile. | Map deterministic ceilings to the task run.7 | Budget Tracking Token.8 |
 | **7. Tool Eligibility** | Verify tool registration and active user permissions.6 | Tool registry; active Plan Step. | Intercept and block unauthorized tool calls.11 | Authorized Tool List.11 |
 | **8. Action Selection** | Select tool and populate parameter arguments.4 | Plan step; context history.4 | Match generated arguments against target tool schemas.5 | Proposed Action Event.5 |
@@ -258,6 +288,66 @@ Dynamic planning is valuable for complex tasks with many dependencies but can in
 | **Dependency Tracking** | Track prerequisite steps and outputs.4 | Block child steps from running until parents finish.4 | Keep a dependency map in the structured task state.4 |
 | **Recursive Depth** | Limit nested child task creation.18 | Restrict the depth of subtasks (D <= 2).18 | Reject subtask creation if depth limits are violated.18 |
 
+## **Capability Selection and Progressive Disclosure**
+
+Capability selection is a context-compilation decision, not an excuse to paste the entire competence catalog into every run. The orchestrator should select the least sufficient competence assembly for the outcome, load only the material required for the present phase, and preserve evidence of what it considered, selected, omitted, and invoked. Selection changes model-visible context; invocation may also consume budget or expose executable reach. Both belong inside the autonomy boundary and run trace.
+
+| Need Discovered at Runtime | Least Sufficient Response | Why a Larger Assembly Is Not Yet Justified |
+| :--- | :--- | :--- |
+| The base model can complete the task under the existing prompt and evidence contract. | Use the direct model path. | Additional procedural context adds cost and interference without a demonstrated gap. |
+| The task needs a reusable method, fine distinctions, examples, or domain procedure. | Load the relevant skill. | A complete product architecture is unnecessary when one bounded procedural package satisfies the outcome. |
+| The task follows stable, known sequencing and guard conditions. | Use a deterministic workflow, loading skills only at the nodes that need them. | An open agent loop adds path variance without adding useful discretion. |
+| The task requires current facts, deterministic computation, or external state. | Authorize the narrowest fitting tool through its contract. | More model reasoning cannot substitute for observed external state or verified execution. |
+| A separable subproblem can produce independent evidence, parallel latency reduction, or specialist review. | Delegate to a bounded worker under a contract. | Another agent is overhead unless its expected information or reliability gain exceeds coordination cost. |
+| The promised outcome requires a coherent, installable, testable, supportable, and distributable competence product. | Route through the fitting deployed Augment, then resolve its least-sufficient runtime components. | A loose skill, prompt, persona, or plugin container cannot satisfy a product-level outcome contract by itself. |
+
+Selection first filters candidates by deterministic eligibility: active authority, source and package trust, runtime compatibility, declared dependencies, version policy, data boundary, tool reach, and static readiness. Only eligible candidates may be considered for model-mediated fit judgment. Fit may consider outcome relevance, evidence strength, context cost, latency, risk, and expected marginal value; production traces should expose stable reason codes without disclosing proprietary selection or composition machinery.
+
+### **Progressive Disclosure Pipeline**
+
+Progressive disclosure keeps procedural competence available without paying its full context cost or expanding its attack surface on every turn.
+
+```text
+[ Registry descriptor ]
+          |
+          v
+[ Deterministic eligibility check ]
+          |
+          v
+[ Select least sufficient Skill, workflow, tool path, worker, or Augment runtime component ]
+          |
+          v
+[ Load canonical operating instructions ]
+          |
+          v
+[ Load only task-relevant references, examples, and assets ]
+          |
+          v
+[ Authorize executable dependencies and tools separately ]
+          |
+          v
+[ Invoke -> observe -> verify -> record behavioral evidence ]
+```
+
+An Augment's complete distribution is not its prompt. Operator documentation, installers, manifests, support assets, tests, host adapters, and inactive skills remain outside model context until their actual function requires them. Progressive disclosure compiles the runtime-facing subset while the full Augment remains the governed product and custody boundary.
+
+### **Host Qualification Subset for Capability-Bearing Artifacts**
+
+Capability claims must name the state actually observed. The following host qualification states are ordered evidence thresholds for capability-bearing artifacts, not interchangeable synonyms for "active." They are a shared subset, not a complete Skill-package or Augment-product lifecycle; packaging, eligibility, selection and loading, documentation, delivery, publication, and observed value remain separately claimable states in the [public architecture crosswalk](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/docs/agents-skills-augments-tools-and-capabilities.md#state-claims-must-stay-separate). For an Augment, the subset applies to its declared product version and entry path; "loaded" never means that the complete product architecture entered model context.
+
+| State | Required Evidence | Claim Permitted |
+| :--- | :--- | :--- |
+| **Created** | A canonical Skill, Augment release manifest, runtime component, workflow, or supporting artifact exists in source custody. | The artifact has been authored. No host behavior is implied. |
+| **Installed** | The artifact was placed in the intended host or distribution location with its required files. | The artifact is present on that host. Discovery and execution are not implied. |
+| **Discoverable** | The intended host or registry enumerates the artifact through its supported discovery path. | The host can find the artifact. Selection or invocation is not implied. |
+| **Statically ready** | Manifest, schema, links, dependencies, paths, hashes, and declared package checks pass. | The artifact satisfies declared static prerequisites. Runtime behavior is not implied. |
+| **Invoked** | A trace proves that the host selected and loaded or executed the artifact's declared entry path in a real run. | The artifact participated in that observed run. Correct behavior is not implied. |
+| **Behaviorally healthy** | Representative acceptance tests or production evidence show the invoked artifact meeting its outcome, boundary, and failure-handling contract. | The capability is qualified for the tested host, version, conditions, and evidence scope. |
+
+Created is not installed. Installed is not discoverable. Discoverable is not statically ready. Statically ready is not invoked. Invoked is not behaviorally healthy. A healthy claim remains bounded to the host, adapter, model, version, task family, and failure conditions that were actually exercised.
+
+The run trace should record candidate identifiers and versions, deterministic eligibility results, the selected capability-bearing artifact set, model-visible artifacts and hashes, disclosure-stage token cost, invoked tools or workers, and links to behavioral evidence. It should not emit proprietary selection machinery merely to make the trace look impressively transparent.
+
 ## **The Reflection Trigger Model**
 
 Reflection must be used as a targeted diagnostic tool, not an automatic step appended to every turn.7 Unchecked reflection leads to "navel-gazing" loops where the model consumes high volumes of tokens to critique minor syntactic points without improving output correctness.7
@@ -291,6 +381,11 @@ A workflow graph does not eliminate model reasoning. It constrains where that re
 |      |
 |      v
 | [ Initialize Task State and Budgets ]
+|      |
+|      v
+| [ Resolve Eligible Capabilities / Load Minimum Context ]
+|      |
+|      +--> no ready capability -> [ Degrade, Ask User, or Terminate ]
 |      |
 |      v
 | [ Plan Node ]
@@ -361,7 +456,8 @@ The graph components are defined as follows:
 | **Goal Intake** | Capture user request and convert it into a structured goal object. | Goal Intake -> Classify Intent | Request must be parseable and within platform policy. |
 | **Classify Intent** | Determine task class, risk level, modality, and required capability. | Classify -> Scope | Classification must meet confidence threshold or route to clarification. |
 | **Scope Resolution** | Resolve tenant, identity, permissions, data boundaries, and allowed tools. | Scope -> State Init; Scope -> Terminate | Active user/session token must be valid. |
-| **State Init** | Create task state, trace envelope, budget vector, and autonomy boundary. | State Init -> Plan | Run manifest must be created successfully. |
+| **State Init** | Create task state, trace envelope, budget vector, and autonomy boundary. | State Init -> Capability Resolution | Run manifest must be created successfully. |
+| **Capability Resolution** | Filter candidates, select the least sufficient capability set, and load the minimum required procedural context. | Capability Resolution -> Plan; Ask User; Terminate | Every selected artifact must be eligible, versioned, statically ready, within context budget, and allowed by the active boundary. |
 | **Plan Node** | Draft or update an execution plan. | Plan -> Plan Validation | Plan must be represented as structured steps, not freeform intention. |
 | **Plan Validation** | Validate plan against scope, budgets, tools, policy, and risk. | Plan Validation -> Action Selection; Escalate; Terminate | Every step must map to an allowed graph edge and budget envelope. |
 | **Action Selection** | Select the next action from the validated plan. | Action Selection -> Tool Eligibility | Selected action must match current state and step dependency rules. |
@@ -400,7 +496,10 @@ Before execution, the graph layout is compiled and validated. The compiled graph
 | 5. Verify every halt, failure, budget-exhaustion, and escalation
 |    path can reach a terminal node.
 |
-| 6. Verify every terminal node writes trace, status, resource-release,
+| 6. Verify every selectable skill, Augment runtime component, workflow, and worker role has
+|    version, provenance, eligibility, readiness, and disclosure rules.
+|
+| 7. Verify every terminal node writes trace, status, resource-release,
 |    and final-state metadata.
 |
 +--------------------------------------------------------------------------------
@@ -411,6 +510,10 @@ Before execution, the graph layout is compiled and validated. The compiled graph
 ```
 
 At each transition, the orchestrator writes a versioned checkpoint to durable state storage. This allows interrupted workflows to resume safely, replay deterministically, or terminate with a complete trace rather than leaving a half-imagined ghost-process rattling chains in the scheduler.
+
+## **Multi-Agent Delegation, Information Flow, and Synthesis**
+
+Multi-agent execution is a coordination choice, not a badge of sophistication. Adding a worker introduces another context, inference bill, failure surface, state boundary, and synthesis obligation. The parent orchestrator should delegate only when the subtask is separable and the expected gain in information, latency, or independent challenge exceeds those costs.
 
 Several common multi-agent topology patterns have distinct operational characteristics:
 
@@ -424,6 +527,70 @@ Several common multi-agent topology patterns have distinct operational character
 
 The least-autonomous graph that can complete the task should be preferred. A static workflow graph with two guarded model calls is usually superior to a majestic swarm of tiny bureaucrats burning tokens in a circle.
 
+### **The Information-Gain Test**
+
+Before creating a worker, the orchestrator should estimate whether delegation can change the result or its delivery in a useful way:
+
+```text
+Expected Marginal Value of Worker =
+    expected information gain
+  + expected latency reduction from safe parallelism
+  + expected value of genuinely independent challenge
+  - inference and tool cost
+  - coordination and state-transfer cost
+  - parent synthesis and verification cost
+  - correlated or common-cause failure risk
+```
+
+The estimate may be qualitative for one-off work and calibrated from traces for repeated workflows. Delegation is justified when the result is expected to be positive, the subtask has a crisp return contract, and concurrency will not violate dependency, authority, or side-effect constraints. A second worker receiving the same prompt, model, evidence, tools, and evaluator is replication, not independent verification; agreement may measure shared bias rather than truth.
+
+Useful delegation patterns include searching genuinely disjoint source regions, executing independent deterministic checks, developing alternative hypotheses from separately controlled evidence, performing bounded specialist work, or challenging a draft with an evaluator whose inputs and incentives are not identical to the author's. Decomposition that merely turns one coherent thought into five context handoffs should remain local.
+
+### **Delegation Contract**
+
+A parent never delegates by sending a vague request and hoping the child inherits the right parts of reality. Every worker or subagent receives an explicit contract:
+
+| Contract Field | Required Meaning |
+| :--- | :--- |
+| **Delegation and Parent IDs** | Stable identifiers connecting the worker run to its parent, mission, trace, and cancellation tree. |
+| **Objective and Deliverable** | The bounded question to resolve and the exact form of the returned evidence packet or artifact. |
+| **Scope and Exclusions** | Included systems, files, sources, time range, and explicitly prohibited work. |
+| **Authority and Side Effects** | Allowed observations, tools, writes, credentials, approvals, and external consequences. Authority not granted remains prohibited. |
+| **Input and Evidence Boundary** | Supplied state, authoritative sources, uncertainty, freshness, and claims the worker must not treat as established. |
+| **State Custody** | Whether the worker has isolated state, parent-mediated state, or access to a governed shared workspace; identifies write ownership and merge rules. |
+| **Budget and Deadline** | Token, tool, cost, time, retry, side-effect, and recursive-delegation limits. |
+| **Acceptance and Verification** | Conditions the output must satisfy and which checks the worker may perform versus which require a separate verifier or parent. |
+| **Stop, Cancel, and Escalate Conditions** | Completion boundary, invalidating evidence, permission limits, cancellation behavior, and exact route for blocked or risky work. |
+| **Return Provenance** | Sources, observations, tool results, artifact hashes, unresolved contradictions, negative findings, and confidence boundaries accompanying the result. |
+| **Synthesis Owner** | The parent or designated integrator accountable for reconciling the result with other state and producing the final claim or action. |
+
+Delegation transfers bounded work, not final responsibility. The parent remains accountable for whether the subtask should have been delegated, whether the returned evidence satisfies the contract, how conflicts are resolved, and what reaches committed task state.
+
+### **Isolated, Parent-Mediated, and Shared State**
+
+| State Pattern | Default Use | Required Controls | Primary Risk |
+| :--- | :--- | :--- | :--- |
+| **Isolated Worker State** | Default for independent research, drafting, challenge, and specialist subtasks. | Minimal input packet, separate scratchpad, immutable parent snapshot, bounded return packet. | Missing context or duplicated work if the contract is incomplete. |
+| **Parent-Mediated Exchange** | Preferred for most coordinated work. Workers return provenance-bearing packets; the parent decides what enters shared task state. | Stable handoff schema, versioned parent state, conflict checks, one synthesis owner. | Parent bottleneck and synthesis error. |
+| **Governed Shared Workspace** | Only when workers must coordinate on interdependent state in near real time. | System-owned schema, append-only observations, explicit field ownership, optimistic concurrency or locks, leases, idempotency keys, and versioned merges. | State corruption, feedback loops, and one worker laundering another's assumption into apparent consensus. |
+| **Direct Peer Messaging** | Exceptional low-risk coordination where the graph explicitly permits it. | Bounded message routes, hop limits, provenance retention, no authority inheritance, and parent-visible trace. | Circular delegation, hidden state, and uncontrolled context growth. |
+
+Scratchpads are never shared truth. A worker may expose a structured finding, source, observation, question, or proposed state delta; another worker must not consume private deliberation as evidence. Shared state accepts verified observations and versioned proposals, not freeform confidence.
+
+### **Concurrency, Cancellation, and Late Results**
+
+Parallel work must execute against a dependency graph and concurrency budget. The orchestrator assigns each worker a lease, deadline, cancellation token, maximum recursive depth, and permitted commit surface. Workers that share a dependency should not race to mutate it. Mutating actions require idempotency and, where relevant, compensating or reconciliation paths.
+
+Cancellation propagates from parent to descendants unless a separately authorized cleanup obligation requires bounded continuation. A cancelled worker loses permission to start new side effects. Results arriving after cancellation, deadline, superseding state, or mission completion are marked late and quarantined from automatic synthesis; the parent may inspect them, but they cannot silently overwrite current state. Resource release and terminal trace are mandatory for cancelled as well as successful workers.
+
+### **Synthesis and Common-Cause Failure**
+
+Worker outputs are provenance-bearing evidence packets, not votes. The synthesis owner compares claims to sources, authority, freshness, verification status, and the parent acceptance criteria. Contradictions remain visible until resolved; majority agreement does not erase a better-grounded minority result. Negative findings and failed searches are retained when they constrain the final conclusion.
+
+Common-cause failure occurs when supposedly independent workers share the cause of error: the same ambiguous instructions, model family, retrieved corpus, parser, tool, stale state snapshot, evaluator, or hidden assumption. Diversity earns confidence only when it changes a causal dependency relevant to the failure under investigation. Multi-agent evaluation must therefore record not merely worker count, but worker provenance, shared dependencies, unique evidence contribution, conflicts, and which findings changed the synthesized result.
+
+The parent should measure the realized value of delegation after the run: accepted new evidence, defects caught, useful alternatives produced, critical-path latency saved, additional cost incurred, synthesis effort, and failures introduced. Repeated worker patterns that do not improve accepted outcomes should be collapsed into a cheaper single-agent or deterministic path.
+
 ## **Loop Budgets, Tool Budgets, and SRE Timeout Policies**
 
 Operational budget enforcement is the primary defense against runaway agentic behavior. A loop budget is not a post-hoc billing report. It is an active control signal that determines whether an agent may continue, compress context, downgrade capability, request approval, or terminate.
@@ -436,8 +603,12 @@ Let an agent run `R` be assigned a budget vector:
 B = {
   input_tokens_max,
   output_tokens_max,
+  capability_context_tokens_max,
+  capability_invocations_max,
   tool_calls_max,
   external_api_calls_max,
+  worker_spawns_max,
+  concurrent_workers_max,
   wall_clock_seconds_max,
   inference_cost_usd_max,
   retry_count_max,
@@ -454,8 +625,12 @@ At step `t`, the orchestrator tracks observed consumption:
 U_t = {
   input_tokens_used,
   output_tokens_used,
+  capability_context_tokens_used,
+  capability_invocations_used,
   tool_calls_used,
   external_api_calls_used,
+  worker_spawns_used,
+  concurrent_workers_peak,
   wall_clock_seconds_used,
   inference_cost_usd_used,
   retry_count_used,
@@ -529,10 +704,14 @@ The following caps are illustrative policy defaults. Real values must be calibra
 | **External API Budget** | Paid or networked calls | 5 | 10 | 2 | API gateway and tool proxy |
 | **Input Token Budget** | Input tokens per run | 200,000 | 400,000 | 100,000 | Gateway and context compiler |
 | **Output Token Budget** | Output tokens per run | 30,000 | 60,000 | 15,000 | Model router / gateway |
+| **Capability Context Budget** | Skill or Augment-component runtime tokens loaded | 30,000 | 60,000 | 20,000 | Capability resolver and context compiler |
+| **Capability Invocation Budget** | Skill, workflow, or Augment-component invocations | 5 | 8 | 4 | Capability resolver and orchestrator |
 | **Wall-Clock Budget** | Seconds | 300 | 600 | 120 | Orchestrator timeout controller |
 | **Inference Cost Budget** | USD | `$2.00` | `$5.00` | `$1.00` | Billing and quota controller |
 | **Retry Budget** | Consecutive attempts | 3 | 5 | 2 | Circuit breaker and retry policy |
 | **Reflection Budget** | Diagnostic passes | 1 | 2 | 1 | Orchestrator |
+| **Worker Spawn Budget** | Child worker runs | 4 | 4 | 2 | Delegation controller |
+| **Concurrency Budget** | Simultaneously active workers | 2 | 3 | 2 | Scheduler and run coordinator |
 | **Context Growth Budget** | Active context tokens | 100,000 | 200,000 | 50,000 | Context compiler |
 | **Memory-Write Budget** | Persistent writes | 2 | 5 | 0 | Memory write gate |
 | **Side-Effect Budget** | Mutating actions | 0 | 2 local workspace mutations | 0 | Tool policy layer and sandbox |
@@ -867,6 +1046,12 @@ Agentic systems introduce failure surfaces that do not exist in traditional requ
 | **Permission Creep** | Model attempts unauthorized tools or data access. | Broad credentials exposed to model context or weak policy gate. | Permission denial events, tool mismatch, suspicious escalation attempts. | Block action and inspect for injection. | Use least-privilege credentials and active user session scope. |
 | **Tool Overreach** | Complex or costly APIs used for simple tasks. | Missing deterministic path or weak tool-use heuristic. | High-cost tool used for low-risk lookup or calculation. | Reject tool call and route to local deterministic method. | Add least-tool policy and cheap deterministic alternatives. |
 | **Coordination Failure** | Peer workers stall waiting for each other. | Circular dependencies or missing blackboard state rules. | Workflow graph state unchanged while workers remain active. | Terminate or collapse to supervisor path. | Enforce static DAGs, dependency tracking, and supervisor arbitration. |
+| **Capability Overload** | The run loads many plausible skills, references, or Augment components and performs worse as context expands. | Discovery is treated as permission to load; no least-sufficient selection or disclosure budget. | Capability-context tokens rise while accepted outcome and state delta remain flat. | Unload nonessential material and resume from a clean checkpoint. | Separate discovery, selection, loading, and invocation; enforce progressive disclosure budgets. |
+| **Phantom Readiness** | An installed or visible capability is reported as active or production-ready despite never being invoked or tested. | Lifecycle states collapsed into one optimistic label. | Readiness claim lacks host discovery trace, invocation trace, or behavioral evidence. | Downgrade the claim to the last observed lifecycle state. | Require created, installed, discoverable, statically ready, invoked, and behaviorally healthy evidence separately. |
+| **Augment Fragmentation** | A product promise depends on disconnected prompts, persona files, undocumented tools, or host-specific steps that cannot be installed and operated coherently. | An Augment is treated as a loose collection rather than a governed outcome architecture. | Missing canonical custody, package manifest, host adapter, support path, or end-to-end acceptance evidence. | Freeze distribution claims and identify the broken product boundary. | Govern the complete Augment lifecycle across competence, runtime, evidence, packaging, support, and distribution. |
+| **Common-Cause Consensus** | Multiple workers agree confidently on the same wrong conclusion. | Workers share the same ambiguous prompt, model, evidence source, parser, tool, or evaluator. | High agreement with low source diversity or identical dependency lineage. | Preserve disagreement tests and seek a genuinely independent observation or method. | Track causal dependencies and qualify independence rather than counting agents. |
+| **Orphaned Worker** | Child execution continues after parent cancellation, deadline, or terminal success. | Cancellation does not propagate or worker leases are unenforced. | Active worker trace under a terminal parent; late writes or side effects. | Revoke new actions, cancel descendants, quarantine late results, and reconcile side effects. | Use hierarchical cancellation tokens, leases, deadlines, and idempotent commit guards. |
+| **Synthesis Laundering** | An unsupported worker claim enters final state without its provenance, conflict, or uncertainty. | Parent treats worker output as authority or majority vote. | Final claim lacks source pointer, verification status, or synthesis decision record. | Remove the claim from committed state and reconstruct from evidence packets. | Make the parent synthesis owner preserve lineage and resolve claims by evidence quality. |
 | **Validator Retry Storm** | Outputs repeatedly fail schema or safety checks and trigger retries. | Bad prompt contract, incompatible model, or over-strict validator. | Retry count, validator CPU, and latency spike together. | Cap retries and fail closed or escalate. | Add schema-specialized route and validator regression tests. |
 | **Human-Review Queue Saturation** | Runs pile up waiting for approvals. | Too many workflows route to human gates or approval policy is too broad. | Review queue age and pending count exceed threshold. | Defer low-priority reviews and fail closed for high-risk expired approvals. | Calibrate approval thresholds and add specialized reviewer queues. |
 | **Memory-Write Poisoning** | Bad long-term memory persists across sessions. | Weak memory promotion gate or unsupported summary. | Future runs retrieve low-grounding memory entry. | Quarantine memory block and rebuild from trace. | Require evidence-backed memory writes with expiration and source links. |
@@ -900,11 +1085,15 @@ Every run must produce an immutable Agent Run Trace. This trace is the foundatio
 | `goal_object` | Captures the structured target the agent was trying to satisfy. |
 | `autonomy_boundary_version` | Records which decision rights were active. |
 | `workflow_graph_version` | Identifies the compiled graph used for transitions. |
+| `capability_registry_version` | Identifies the discoverable capability-and-evidence registry and deterministic eligibility policy used for the run. |
+| `capability_selection` | Records candidate IDs and versions, eligibility reason codes, selected skills, workflows, Augment runtime components, loaded artifacts and hashes, and disclosure cost. |
 | `model_versions` | Records planner, executor, verifier, and routing model versions. |
 | `prompt_template_versions` | Supports replay and prompt-regression analysis. |
 | `tool_registry_version` | Identifies which tools and schemas were available. |
 | `state_checkpoints` | Captures task state after each verified transition. |
 | `tool_calls` | Records tool name, arguments hash, request ID, result status, and observation pointer. |
+| `delegation_records` | Captures worker contracts, parent-child lineage, authority, state pattern, budgets, cancellation tree, and returned evidence packets. |
+| `synthesis_record` | Preserves which worker findings were accepted, rejected, conflicted, or superseded and the evidence basis for each decision. |
 | `budget_vector` | Tracks tokens, cost, calls, retries, time, context, and memory writes. |
 | `validation_results` | Records schema, safety, grounding, and acceptance checks. |
 | `escalation_events` | Captures approval requests, human decisions, and review outcomes. |
@@ -926,7 +1115,7 @@ Trajectory-level validation analyzes intermediate steps to identify inefficienci
 
 ### **Agent Evaluation Metric Matrix**
 
-The targets below are policy targets, not universal constants. Each platform should calibrate thresholds by task type, risk class, tenant tier, latency SLO, model family, and workflow complexity.
+The following targets are policy targets, not universal constants. Each platform should calibrate thresholds by task type, risk class, tenant tier, latency SLO, model family, and workflow complexity.
 
 | Target Metric | Measurement Unit | Example Policy Target | Evaluation Collection Method | What It Detects |
 | :--- | :--- | :--- | :--- | :--- |
@@ -948,6 +1137,14 @@ The targets below are policy targets, not universal constants. Each platform sho
 | **Human Override Rate** | Overrides / approvals | Workflow-specific | Review queue outcomes | Over-trusting automation or over-escalating trivial cases. |
 | **User Correction Rate** | User corrections / sessions | Workflow-specific | Conversation trace analysis | Misunderstood intent or poor final synthesis. |
 | **Trace Completeness** | Required trace fields present | `100%` for production | Trace schema audit | Non-replayable runs and missing incident evidence. |
+| **Capability Selection Utility** | Accepted outcome gain relative to added context, latency, and cost | Positive marginal value over direct or smaller-capability baseline | Capability ablation and run-cost comparison | Unnecessary skill loading, missed capabilities, and expensive routing habits. |
+| **Lifecycle Claim Accuracy** | Claims matching directly observed capability state | `100%` | Compare release and runtime claims to install, discovery, static, invocation, and behavioral evidence | Phantom readiness and unsupported activation claims. |
+| **Progressive Disclosure Efficiency** | Task-relevant capability tokens / total capability tokens loaded | Workflow-specific and non-degrading | Context attribution and ablation | Registry dumping, irrelevant references, and avoidable context interference. |
+| **Augment Contract Integrity** | Required product components and host paths qualified / declared requirements | `100%` for a released target distribution | Manifest, fresh-install, invocation, behavior, support, and round-trip evidence | Fragmented product architecture and host-specific packaging gaps. |
+| **Delegation Marginal Utility** | Accepted unique contribution and latency saved relative to worker, coordination, and synthesis cost | Positive for retained worker patterns | Single-agent baseline versus delegated run | Decorative swarms and decomposition overhead. |
+| **Synthesis Provenance Completeness** | Accepted worker claims retaining evidence and decision lineage | `100%` | Synthesis-record audit | Claim laundering, lost conflicts, and untraceable consensus. |
+| **Cancellation Correctness** | Descendants halted, late results quarantined, resources released, and side effects reconciled | `100%` | Cancellation and deadline fault injection | Orphaned workers and post-terminal mutations. |
+| **Independent-Challenge Validity** | Claimed independent checks with materially distinct causal dependencies | `100%` for assurance claims | Worker lineage and dependency comparison | Common-cause consensus mislabeled as verification. |
 
 ### **Evaluation Harness Design**
 
@@ -962,6 +1159,12 @@ Agent evaluation requires multiple test modes:
 | **Replay Tests** | Reconstruct past runs from trace and verify deterministic state transitions. |
 | **Long-Run Soak Tests** | Detect memory bloat, retry storms, queue buildup, and context compression failures. |
 | **Policy Regression Tests** | Verify autonomy boundaries after tool, prompt, model, or policy changes. |
+| **Capability Routing Tests** | Measure false-positive loading, false-negative omission, version selection, and fallback behavior across representative tasks. |
+| **Progressive Disclosure Tests** | Verify the minimum required material is loaded at the correct phase and excluded material remains outside context. |
+| **Lifecycle Evidence Tests** | Prove created, installed, discoverable, statically ready, invoked, and behaviorally healthy states independently. |
+| **Delegation Ablation Tests** | Compare single-agent and delegated runs to determine whether workers add accepted information, reliability, or latency value after cost. |
+| **Concurrency and Cancellation Tests** | Inject deadline, parent-cancel, worker failure, late result, shared-state conflict, and duplicate side-effect conditions. |
+| **Augment Distribution Tests** | Validate canonical custody, package assembly, fresh-host discovery, invocation, representative behavior, support surfaces, and distribution round trips for each claimed target. |
 
 Agent observability should make every run answerable in one sentence:
 
@@ -977,17 +1180,19 @@ Agentic orchestration does not exist in isolation. AI-ENG-M defines how autonomo
 
 | Downstream Target Report | Handoff Artifact | Underlying System Implication | Downstream Architectural Owner |
 | :--- | :--- | :--- | :--- |
+| **AI-ENG-I — Artifact Lifecycle & Regression Control** | Versioned skill and Augment manifests, host adapters, canonical-versus-derived lineage, lifecycle evidence, and behavioral qualification records. | Treats capability-bearing artifacts as release units with regression, rollback, and evidence boundaries rather than informal prompt folders. | Release Engineering / Capability Custodian. |
 | **AI-ENG-N — Tool Contracts** | Dynamic tool payload request signatures, tool eligibility decisions, argument schemas, and repair traces. | Enforces strict type checking, schema matching, tool authorization, and structured error handling. | Platform Gateway / Serialization Engine. |
 | **AI-ENG-O — Action Verification** | Grounded observation cache, attempted/observed/verified state distinctions, and post-action validation requirements. | Reconciles state changes, confirms external side effects, and prevents assumed tool success. | Post-Action Verification Scorer. |
 | **AI-ENG-S — Production Pathologies** | Run traces, retry histories, loop failures, budget breaches, and pathologies. | Documents runtime loops, tool overreach, cache issues, and orchestration failures. | Site Reliability Engineering Teams. |
 | **AI-ENG-T — Permissions & Injection** | Active session scope metadata, autonomy boundaries, tool allowlists, and permission-denial traces. | Restricts model capabilities to authorized user and tenant boundaries. | Identity & Access Management Gateway. |
+| **AI-ENG-U — Supply Chain Security** | Skill-package, Augment-product and distribution, plugin, adapter, script, asset, and external-dependency provenance with install and update boundaries. | Prevents procedural context or product packaging from becoming an unreviewed execution and instruction supply chain. | Software Supply Chain / Security Engineering. |
 | **AI-ENG-V — Resource Abuse** | Loop budgets, token budgets, tool budgets, retry caps, and side-effect limits. | Terminates runs that violate resource limits or denial-of-wallet controls. | Resource Quota / Gateway Rate Limiter. |
 | **AI-ENG-W — Fallback Modes** | Escalation routes, degraded-mode triggers, dependency-failure states, and safe terminal paths. | Governs behavior during tool outages, provider failures, capacity limits, and validation failure. | Incident Management Router. |
 | **AI-ENG-X — Trust & Control** | Human approval packets, proposed plans, risk explanations, and user-facing confirmation states. | Renders interactive approval, clarification, and override interfaces. | User Interface / Trust Control Layer. |
 | **AI-ENG-Y — Human-in-the-Loop** | Escalation requests, review queues, approval records, and reviewer decisions. | Manages human review, approval workflows, and asynchronous audit outcomes. | Human-in-the-Loop Queue. |
 | **AI-ENG-Z — Telemetry** | Step counts, route IDs, budget vectors, tool latency, terminal codes, and execution metrics. | Streams active session metrics to dashboards and reliability monitors. | Prometheus / Datadog / OpenTelemetry Routers. |
-| **AI-ENG-AA — Agent Evaluations** | Golden trajectory sets, fault-injection scenarios, replay tests, budget tests, and escalation tests. | Evaluates regression issues, path quality, task success, and model capability. | CI/CD Automated Test Runner. |
-| **AI-ENG-AB — Replay Traces** | Versioned state checkpoints, model versions, prompt versions, tool calls, observations, and terminal states. | Reconstructs and debugs failures in sandboxes and audit environments. | Developer Testing / Audit Environment. |
+| **AI-ENG-AA — Agent Evaluations** | Golden trajectory sets, capability-routing and disclosure tests, Augment contract checks, worker ablations, cancellation scenarios, replay tests, budget tests, and escalation tests. | Evaluates end-state quality, trajectory safety, capability-selection utility, product integrity, and whether multi-agent overhead earns its cost. | CI/CD Automated Test Runner. |
+| **AI-ENG-AB — Replay Traces** | Versioned state checkpoints, model and prompt versions, selected capability-bearing artifacts, Augment distribution versions, tool calls, delegation contracts, worker evidence, synthesis decisions, observations, and terminal states. | Reconstructs and debugs capability selection, worker coordination, synthesis, and action failures in sandboxes and audit environments. | Developer Testing / Audit Environment. |
 | **AI-ENG-AC — Incident Response** | System halt traces, error states, circuit-breaker events, stuck runs, and budget breaches. | Supports rapid diagnosis during orchestration incidents and runaway-loop events. | Active On-Call SRE Systems. |
 | **AI-ENG-AD — Governance, Policy, Compliance & Accountability** | Autonomy boundary versions, approval policies, exception records, audit traces, and accountable decision owners. | Ensures delegated decision rights, escalation policies, memory writes, and tool actions comply with organizational governance. | Governance / Risk / Compliance Owner. |
 | **AI-ENG-AJ — Reference Architectures** | Orchestrator state-machine patterns, graph templates, budget controllers, and trace schemas. | Serves as the blueprint for scalable agentic systems. | Systems Engineering and Architecture. |
@@ -996,14 +1201,14 @@ The durable handoff is this:
 
 ```text
 AI-ENG-M exports the runtime contract for bounded autonomy:
-what the model may decide, which tools it may use, how much it may spend,
-when it must stop, when it must escalate, and how its full trajectory
-can be replayed after the fact.
+what the model may decide, which capabilities may be selected and disclosed,
+which tools and workers it may use, how much it may spend, when it must stop,
+when it must escalate, and how its full trajectory can be replayed after the fact.
 ```
 
 ## **Durable Principles for Agentic Orchestration**
 
-To summarize the doctrinal architecture of agentic orchestration, platform leads, security reviewers, and system architects must build upon six durable, SRE-grade design axioms:
+To summarize the doctrinal architecture of agentic orchestration, platform leads, security reviewers, and system architects must build upon ten durable, SRE-grade design axioms:
 
 ### **I. Autonomy is an Enforced Architectural Lease**
 
@@ -1028,6 +1233,22 @@ Open-ended model loops are too unpredictable for enterprise deployments.2 Struct
 ### **VI. Programmatically Define Termination and Escalation**
 
 An agentic workflow must terminate and escalate based on explicit, programmatic contracts.6 Every system run must have a clear finish line, and encountering anomalies, security risks, or cost breaches must immediately trigger deterministic fail-closed stops or human intervention paths.5
+
+### **VII. Select Capabilities; Do Not Dump Catalogs**
+
+Discovery, selection, loading, invocation, and behavioral qualification are separate states. The orchestrator should choose the least sufficient capability set and progressively disclose only the instructions, knowledge, examples, and assets needed for the present phase. Installed or discoverable artifacts are not automatically active, authorized, or healthy.
+
+### **VIII. Treat the Augment as a Complete Governed Product Architecture**
+
+An Augment composes whatever competence, instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution are required to deliver its defined outcome. It may include skills or agent loops, but it is not reducible to either. The outcome contract determines completeness; representative behavior and target-distribution evidence determine whether the promise has been earned.
+
+### **IX. Delegate Work Without Delegating Responsibility**
+
+Every worker receives a bounded objective, authority, state, budget, evidence, acceptance, cancellation, and return contract. The parent remains the synthesis owner and must resolve worker claims by provenance and verification rather than confidence or vote. Shared scratchpads are not shared truth, and late or cancelled work cannot mutate current state automatically.
+
+### **X. Require Multi-Agent Systems to Earn Their Overhead**
+
+Another agent is justified only when expected information gain, useful parallelism, or genuinely independent challenge exceeds inference, coordination, synthesis, and common-cause risk. Measure realized marginal contribution against a simpler baseline, then retire worker patterns that add ceremony without accepted value.
 
 #### **Works cited**
 
@@ -1069,7 +1290,7 @@ In the engineering of production-grade agentic AI systems, a critical transition
 
 This core principle organizes the design of the execution boundary. The foundational question in systems design is not "Can the model call tools?" but "What exact operation is being proposed, what arguments are valid, what permissions apply, what side effects may occur, what confirmation is required, what happens on retry, what transaction boundary governs execution, and what structured observation returns to the agent loop?"  
 
-Architecturally, tool integration must not be treated as a simple model capability toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2  
+Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2
 
 This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.2
 
@@ -1094,6 +1315,10 @@ AI-ENG-N inherits critical principles from earlier canon modules:
 
 | Term | Technical Definition | Operational Purpose |
 | :---- | :---- | :---- |
+| **Capability** | An evidence-bounded ability to produce a defined class of outcome under declared conditions; it may arise from a model, Skill, tool, workflow, Augment, or composition. | Names observed competence without pretending that an artifact label proves it. |
+| **Skill** | A versioned, selectively loadable procedural-context package supplying instructions, knowledge, examples, assets, or supporting routines. | Shapes model competence for a class of work but grants no authority and is not by itself a complete product. |
+| **Augment** | A complete governed product architecture composing reusable competence with instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution for a defined outcome. | Owns an end-to-end product boundary and may contain Skills without being reducible to one. |
+| **Tool** | A model-addressable or system-addressable executable affordance that reads, computes over, or changes state through a runtime boundary. | Provides operational reach only through an enforced contract and active authorization. |
 | **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats.4 | Acts as the authoritative boundary between probabilistic models and deterministic state.4 |
 | **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose.5 | Acts as the initial serialization interface for generating a tool execution proposal.5 |
 | **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence.14 | Guarantees syntactical and structural compliance of raw outputs before parsing.5 |
@@ -1531,6 +1756,28 @@ The model-facing affordance should be clear, narrow, and behaviorally descriptiv
 
 The system-facing contract should be strict, versioned, and executable. It should not rely on model compliance, prompt obedience, or natural-language descriptions for safety.
 
+### **Skills, Augments, and Tools: Carrier versus Executable Affordance**
+
+Capability-bearing artifacts and executable affordances occupy different boundaries. Conflating them makes package installation look like permission and makes a tool description look like a security control—two excellent ways to build an incident with very tidy metadata.
+
+| Object | What It Carries | Model-Context Relationship | Execution Relationship | Authority Rule |
+| :---- | :---- | :---- | :---- | :---- |
+| **Skill** | Selectively loadable procedural competence: instructions, knowledge, examples, assets, and optional supporting routines. | Selected components may be compiled into context. | Supporting routines execute only through separately authorized runtime paths. | Selection or invocation grants no permission. |
+| **Augment** | Complete governed product architecture: Skills and other competence plus tools, evidence, packaging, support, distributions, and runtime paths. | Its selected model-facing components may be compiled into context. | It coordinates governed paths that may include tools, scripts, reviewers, and deterministic processors. | Product installation grants neither tool scope nor decision rights. |
+| **Tool** | A bounded executable operation with inputs, outputs, effects, and failure semantics. | A model-facing affordance describes when and how to propose it. | A deterministic wrapper validates and executes accepted proposals. | Active user, tenant, policy, and runtime authorization govern every call. |
+| **Capability** | The evidenced ability that may emerge from one object or a composition. | Not itself a prompt block. | Not itself an executable endpoint. | Capability claims require observed conditions and outcomes. |
+
+```text
+Skill / Augment procedural carrier
+        -> compiled model-facing context
+        -> model proposes an action
+        -> tool contract validates scope, arguments, policy, and approval
+        -> wrapper executes with brokered credentials
+        -> structured observation and post-action verification
+```
+
+An instruction body can recommend a tool, explain a workflow, or describe a supporting script. It cannot make that tool eligible, mint credentials, approve a mutation, or convert bundled code into an authorized execution path. Conversely, a tool can expose operational reach without supplying the domain judgment needed to use it well. Competence and reach may be composed; their controls must remain separate.
+
 ### **Tool Versioning and Behavior Drift**
 
 Tool contracts must be versioned with the same rigor as production APIs. A silent change to field names, defaults, enum values, authentication requirements, output shape, or side-effect semantics can break active workflows immediately.
@@ -1579,7 +1826,7 @@ Good schema design separates three layers:
 | **Preconditions** | `Use only when requester has billing_read scope and an invoice_id from the current tenant.` | `Use when billing is involved.` | Preconditions prevent inappropriate tool selection. |
 | **Parameter Mapping** | `invoice_id: UUID of the invoice, matching the active tenant invoice record.` | `id: The identifier.` | Precise parameter descriptions reduce argument confusion. |
 | **Enum Boundary Definition** | `reason: one of ["duplicate", "customer_request", "fraud_review", "internal_error"]` | `reason: why the invoice was voided, free text.` | Enums prevent arbitrary transaction reasons at sensitive boundaries. |
-| **Negative Capability** | `Do not use for refunds, payment capture, customer deletion, or access-control changes.` | No forbidden-use cases. | Forbidden-use cases help the router avoid hazardous overreach. |
+| **Forbidden-Use Boundary** | `Do not use for refunds, payment capture, customer deletion, or access-control changes.` | No forbidden-use cases. | Forbidden-use cases help the router avoid hazardous overreach. |
 | **Side-Effect Disclosure** | `This tool writes an internal draft only. It does not notify the customer.` | No side-effect description. | The model must distinguish draft, send, charge, delete, and deploy operations. |
 | **Repair Hints** | `If customer_id is missing, ask the user rather than guessing.` | `Try to infer missing values.` | Repair instructions prevent invented parameters. |
 
@@ -1898,7 +2145,7 @@ Side-effect class must influence loop budgets. A run that is allowed thirty read
 | **Financial Budget** | Payments, purchases, API charges, paid tools. | Enforce dollar caps and approval thresholds. |
 | **Critical Mutation Budget** | Access control, production deploys, destructive actions. | Default zero unless explicitly authorized. |
 
-The orchestrator should treat side effects as budgeted capabilities, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
+The orchestrator should treat side effects as budgeted action classes, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
 
 ## **Idempotency, Retry Dynamics, and Repair Loops**
 

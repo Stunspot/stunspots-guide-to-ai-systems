@@ -8,7 +8,7 @@ In the engineering of production-grade agentic AI systems, a critical transition
 
 This core principle organizes the design of the execution boundary. The foundational question in systems design is not "Can the model call tools?" but "What exact operation is being proposed, what arguments are valid, what permissions apply, what side effects may occur, what confirmation is required, what happens on retry, what transaction boundary governs execution, and what structured observation returns to the agent loop?"  
 
-Architecturally, tool integration must not be treated as a simple model capability toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2  
+Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2
 
 This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.2
 
@@ -33,6 +33,10 @@ AI-ENG-N inherits critical principles from earlier canon modules:
 
 | Term | Technical Definition | Operational Purpose |
 | :---- | :---- | :---- |
+| **Capability** | An evidence-bounded ability to produce a defined class of outcome under declared conditions; it may arise from a model, Skill, tool, workflow, Augment, or composition. | Names observed competence without pretending that an artifact label proves it. |
+| **Skill** | A versioned, selectively loadable procedural-context package supplying instructions, knowledge, examples, assets, or supporting routines. | Shapes model competence for a class of work but grants no authority and is not by itself a complete product. |
+| **Augment** | A complete governed product architecture composing reusable competence with instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution for a defined outcome. | Owns an end-to-end product boundary and may contain Skills without being reducible to one. |
+| **Tool** | A model-addressable or system-addressable executable affordance that reads, computes over, or changes state through a runtime boundary. | Provides operational reach only through an enforced contract and active authorization. |
 | **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats.4 | Acts as the authoritative boundary between probabilistic models and deterministic state.4 |
 | **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose.5 | Acts as the initial serialization interface for generating a tool execution proposal.5 |
 | **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence.14 | Guarantees syntactical and structural compliance of raw outputs before parsing.5 |
@@ -470,6 +474,28 @@ The model-facing affordance should be clear, narrow, and behaviorally descriptiv
 
 The system-facing contract should be strict, versioned, and executable. It should not rely on model compliance, prompt obedience, or natural-language descriptions for safety.
 
+### **Skills, Augments, and Tools: Carrier versus Executable Affordance**
+
+Capability-bearing artifacts and executable affordances occupy different boundaries. Conflating them makes package installation look like permission and makes a tool description look like a security control—two excellent ways to build an incident with very tidy metadata.
+
+| Object | What It Carries | Model-Context Relationship | Execution Relationship | Authority Rule |
+| :---- | :---- | :---- | :---- | :---- |
+| **Skill** | Selectively loadable procedural competence: instructions, knowledge, examples, assets, and optional supporting routines. | Selected components may be compiled into context. | Supporting routines execute only through separately authorized runtime paths. | Selection or invocation grants no permission. |
+| **Augment** | Complete governed product architecture: Skills and other competence plus tools, evidence, packaging, support, distributions, and runtime paths. | Its selected model-facing components may be compiled into context. | It coordinates governed paths that may include tools, scripts, reviewers, and deterministic processors. | Product installation grants neither tool scope nor decision rights. |
+| **Tool** | A bounded executable operation with inputs, outputs, effects, and failure semantics. | A model-facing affordance describes when and how to propose it. | A deterministic wrapper validates and executes accepted proposals. | Active user, tenant, policy, and runtime authorization govern every call. |
+| **Capability** | The evidenced ability that may emerge from one object or a composition. | Not itself a prompt block. | Not itself an executable endpoint. | Capability claims require observed conditions and outcomes. |
+
+```text
+Skill / Augment procedural carrier
+        -> compiled model-facing context
+        -> model proposes an action
+        -> tool contract validates scope, arguments, policy, and approval
+        -> wrapper executes with brokered credentials
+        -> structured observation and post-action verification
+```
+
+An instruction body can recommend a tool, explain a workflow, or describe a supporting script. It cannot make that tool eligible, mint credentials, approve a mutation, or convert bundled code into an authorized execution path. Conversely, a tool can expose operational reach without supplying the domain judgment needed to use it well. Competence and reach may be composed; their controls must remain separate.
+
 ### **Tool Versioning and Behavior Drift**
 
 Tool contracts must be versioned with the same rigor as production APIs. A silent change to field names, defaults, enum values, authentication requirements, output shape, or side-effect semantics can break active workflows immediately.
@@ -518,7 +544,7 @@ Good schema design separates three layers:
 | **Preconditions** | `Use only when requester has billing_read scope and an invoice_id from the current tenant.` | `Use when billing is involved.` | Preconditions prevent inappropriate tool selection. |
 | **Parameter Mapping** | `invoice_id: UUID of the invoice, matching the active tenant invoice record.` | `id: The identifier.` | Precise parameter descriptions reduce argument confusion. |
 | **Enum Boundary Definition** | `reason: one of ["duplicate", "customer_request", "fraud_review", "internal_error"]` | `reason: why the invoice was voided, free text.` | Enums prevent arbitrary transaction reasons at sensitive boundaries. |
-| **Negative Capability** | `Do not use for refunds, payment capture, customer deletion, or access-control changes.` | No forbidden-use cases. | Forbidden-use cases help the router avoid hazardous overreach. |
+| **Forbidden-Use Boundary** | `Do not use for refunds, payment capture, customer deletion, or access-control changes.` | No forbidden-use cases. | Forbidden-use cases help the router avoid hazardous overreach. |
 | **Side-Effect Disclosure** | `This tool writes an internal draft only. It does not notify the customer.` | No side-effect description. | The model must distinguish draft, send, charge, delete, and deploy operations. |
 | **Repair Hints** | `If customer_id is missing, ask the user rather than guessing.` | `Try to infer missing values.` | Repair instructions prevent invented parameters. |
 
@@ -837,7 +863,7 @@ Side-effect class must influence loop budgets. A run that is allowed thirty read
 | **Financial Budget** | Payments, purchases, API charges, paid tools. | Enforce dollar caps and approval thresholds. |
 | **Critical Mutation Budget** | Access control, production deploys, destructive actions. | Default zero unless explicitly authorized. |
 
-The orchestrator should treat side effects as budgeted capabilities, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
+The orchestrator should treat side effects as budgeted action classes, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
 
 ## **Idempotency, Retry Dynamics, and Repair Loops**
 
