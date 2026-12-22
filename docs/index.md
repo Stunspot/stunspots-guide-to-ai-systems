@@ -40,6 +40,7 @@ Browse the full library: [Gateway Repo](https://github.com/Stunspot/stunspots-gu
 
 ## Start Here
 
+- [Latest Release (`v1.1`)](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest)
 - [Canon Map](./canon-map.md)
 - [Agents, Skills, Augments, Tools, and Capabilities](./agents-skills-augments-tools-and-capabilities.md)
 - [Worked Example — Same Task, Three Prompting Paradigms](./worked-example-promptcraft.md)
@@ -50,16 +51,18 @@ Browse the full library: [Gateway Repo](https://github.com/Stunspot/stunspots-gu
 
 ## Knowledge Packs
 
-For AI Projects, RAG systems, NotebookLM-style tools, and long-context workspaces, start with the bundled knowledge packs.
+For AI Projects, RAG systems, NotebookLM-style tools, and long-context workspaces, start with the bundled knowledge packs (or grab the [latest release ZIP](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) without using Git).
 
-| Pack | Files | Best Use | Link |
-|---|---:|---|---|
-| **By Part** | 5 | Recommended default. Broad coverage with low file count. | [Open By Part pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part) |
-| **By Volume** | 12 | Smaller files and cleaner retrieval boundaries. | [Open By Volume pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume) |
-| **Omnibus** | 1 | Full canon in one file for archival, local search, or systems that handle large single-file sources well. | [Open Omnibus](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus) |
-| **Source Reports** | 37 | Best for cloning, precise indexing, citation, editing, and source navigation. | [Open Canon Map](./canon-map.md) |
+| Pack | Files & Size | Best Use | Link |
+|---|---|---|---|
+| **By Part** | 5 (`452 KB–1.06 MB`, `2.98 MB` total) | Recommended default. Broad coverage with low file count. | [Open By Part pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part) |
+| **By Volume** | 12 (`200–371 KB`, `2.98 MB` total) | Smaller files and cleaner retrieval boundaries. | [Open By Volume pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume) |
+| **Omnibus** | 1 (`2.97 MB`) | Full canon in one file for archival, local search, or systems that handle large single-file sources well. | [Open Omnibus](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus) |
+| **Source Reports** | 37 (`docs/volume-01`–`12`) | Best for cloning, precise indexing, citation, editing, and source navigation. | [Open Canon Map](./canon-map.md) |
 
 Most users should start with the **By Part** pack. It preserves the canon’s structure while avoiding both extremes: one giant file or 37 separate reports.
+
+**Quick verification & recovery:** After uploading, test retrieval with a concrete prompt such as *"Design a customer refund agent that cannot execute unauthorized payouts"* and confirm the answer separates model judgment from code-enforced tool contracts and post-action verification (`AI-ENG-N`, `AI-ENG-O`). If an upload is rejected, retrieval feels diffuse, or responses become verbose canon summaries, step down from **Omnibus** → **By Part** → **By Volume** → 1–2 relevant reports and follow the [Reliable Use Loop](./how-to-use-this-canon.md#a-reliable-use-loop).
 
 ---
 

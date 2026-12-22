@@ -14,12 +14,14 @@ Before upload, check the platform’s current file-size, file-count, retention, 
 
 ## Pack Types
 
-| Pack | Files | Best Use | Link |
-|---|---:|---|---|
-| **By Part** | 5 | Recommended default. Good broad coverage with low file count. | [Open By Part pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part) |
-| **By Volume** | 12 | Use when you want smaller files and cleaner retrieval boundaries. | [Open By Volume pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume) |
-| **Omnibus** | 1 | Use for archival, local search, local models, or platforms that handle large single-file knowledge sources well. | [Open Omnibus](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus) |
-| **Source Reports** | 37 | Best for cloning the repo, precise indexing, citation, editing, and source navigation. | [Open Canon Map](./canon-map.md) |
+Download individual files from the links in this table, or grab the complete repository archive from the [latest GitHub release](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) (no Git required).
+
+| Pack | Files & Size | Best Use | Link |
+|---|---|---|---|
+| **By Part** | 5 (`452 KB–1.06 MB`, `2.98 MB` total) | Recommended default. Good broad coverage with low file count. | [Open By Part pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part) |
+| **By Volume** | 12 (`200–371 KB`, `2.98 MB` total) | Use when you want smaller files and cleaner retrieval boundaries. | [Open By Volume pack](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-volume) |
+| **Omnibus** | 1 (`2.97 MB`) | Use for archival, local search, local models, or platforms that handle large single-file knowledge sources well. | [Open Omnibus](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/omnibus) |
+| **Source Reports** | 37 (`docs/volume-01`–`12`) | Best for cloning the repo, precise indexing, citation, editing, and source navigation. | [Open Canon Map](./canon-map.md) |
 
 ## Use and Recovery
 
