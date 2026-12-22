@@ -1,22 +1,22 @@
 # AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability
 
-## **Doctrinal Foundations: The Executable AI Operating System**
+## Doctrinal Foundations: The Executable AI Operating System
 
-In high-dimensional artificial intelligence systems, production reliability cannot be governed by traditional application performance monitoring (APM) paradigms or static, post-hoc compliance checklists.1 Traditional web software assumes a deterministic relationship between code, infrastructure state, and output.1 In contrast, architectures driven by probabilistic large language models (LLMs) and multi-agent loops introduce non-deterministic, behavioral failures where backend services return successful HTTP 200 statuses while simultaneously generating factually false advice, leaking cross-tenant data, fabricating API calls, or bypassing security boundaries.1 This divergence establishes the "Green Dashboard Fallacy": the erroneous and high-risk assumption that an AI system is operating correctly simply because its servers, databases, and APIs are online and responsive.1  
-To bridge this visibility and control deficit, modern organizations must deploy a structured **Governance Architecture** designed as the practical operating system for organizational AI control.1 This architecture enforces a rigorous, system-integrated governing doctrine: **AI governance must be lightweight where risk is low, strict where consequences are high, and executable everywhere**.5 Policies, risk classifications, approvals, audit trails, and data rules must be attached directly to production environments, active codebases, and live database transactions—never left to float serenely above production as abstract, unexecutable ethical principles.1 The fundamental metric of organizational safety is not the presence of a "Responsible AI" PDF, but the programmatic capability to identify, isolate, audit, and prove the compliance of every model, tool, dataset, and state mutation in real time.1
+In high-dimensional artificial intelligence systems, production reliability cannot be governed by traditional application performance monitoring (APM) paradigms or static, post-hoc compliance checklists. Traditional web software assumes a deterministic relationship between code, infrastructure state, and output. In contrast, architectures driven by probabilistic large language models (LLMs) and multi-agent loops introduce non-deterministic, behavioral failures where backend services return successful HTTP 200 statuses while simultaneously generating factually false advice, leaking cross-tenant data, fabricating API calls, or bypassing security boundaries. This divergence establishes the "Green Dashboard Fallacy": the erroneous and high-risk assumption that an AI system is operating correctly simply because its servers, databases, and APIs are online and responsive.  
+To bridge this visibility and control deficit, modern organizations must deploy a structured **Governance Architecture** designed as the practical operating system for organizational AI control. This architecture enforces a rigorous, system-integrated governing doctrine: **AI governance must be lightweight where risk is low, strict where consequences are high, and executable everywhere**. Policies, risk classifications, approvals, audit trails, and data rules must be attached directly to production environments, active codebases, and live database transactions—never left to float serenely above production as abstract, unexecutable ethical principles. The fundamental metric of organizational safety is not the presence of a "Responsible AI" PDF, but the programmatic capability to identify, isolate, audit, and prove the compliance of every model, tool, dataset, and state mutation in real time.
 
-## **Unified Frameworks: NIST AI RMF 1.0 and ISO/IEC 42001 Integration**
+## Unified Frameworks: NIST AI RMF 1.0 and ISO/IEC 42001 Integration
 
-A high-assurance governance system must map its internal technical controls directly to established international standards.7 This synchronization is achieved by unifying the process-oriented lifecycle of the **NIST AI Risk Management Framework (AI RMF 1.0)** with the formal, auditable requirements of the **ISO/IEC 42001 Artificial Intelligence Management System (AIMS)**.9
+A high-assurance governance system must map its internal technical controls directly to established international standards. This synchronization is achieved by unifying the process-oriented lifecycle of the **NIST AI Risk Management Framework (AI RMF 1.0)** and its companion **Generative Artificial Intelligence Profile (NIST AI 600-1)** with the formal, auditable requirements of the **ISO/IEC 42001:2023 Artificial Intelligence Management System (AIMS)**.
 
-### **The NIST AI RMF Core Functions**
+### The NIST AI RMF Core Functions
 
-The NIST AI RMF Core divides risk management into four continuous, non-linear functions 11:
+The NIST AI RMF Core divides risk management into four continuous, non-linear functions:
 
-* **Govern:** Instills a culture of risk awareness, establishes legal and regulatory registries, allocates resources, and defines organizational accountability.7 It functions as a cross-cutting framework that structures and authorizes the other three functions.11  
-* **Map:** Captures the situational context of each AI system, documenting its intended purpose, potential benefits, operational boundaries, and context-specific limitations.7  
-* **Measure:** Employs quantitative and qualitative evaluations (such as tracking accuracy, measuring bias, and auditing citations) to benchmark risks and track behavioral regressions over time.7  
-* **Manage:** Allocates risk-treatment resources to mapped and measured exposures, enabling automated recovery, incident response, or system deactivation when anomalies exceed thresholds.7
+* **Govern:** Instills a culture of risk awareness, establishes legal and regulatory registries, allocates resources, and defines organizational accountability. It functions as a cross-cutting framework that structures and authorizes the other three functions.  
+* **Map:** Captures the situational context of each AI system, documenting its intended purpose, potential benefits, operational boundaries, and context-specific limitations.  
+* **Measure:** Employs quantitative and qualitative evaluations (such as tracking accuracy, measuring bias, and auditing citations) to benchmark risks and track behavioral regressions over time.  
+* **Manage:** Allocates risk-treatment resources to mapped and measured exposures, enabling automated recovery, incident response, or system deactivation when anomalies exceed thresholds.
 
 ```text
 NIST AI RMF + ISO/IEC 42001 GOVERNANCE LOOP
@@ -57,11 +57,11 @@ Rule:
   owners, release gates, and runtime enforcement points.
 ```
 
-### **ISO/IEC 42001 (AIMS) and the Statement of Applicability**
+### ISO/IEC 42001 (AIMS) and the Statement of Applicability
 
-While NIST outlines the necessary operational process, ISO/IEC 42001 translates these activities into a set of 38 normative controls organized across nine Annex A control domains, which must be documented within a formal **Statement of Applicability (SoA)**.8 The SoA acts as the primary contract between the organization's technical practices and compliance auditors, documenting the explicit rationale for including or excluding specific controls, detail-mapping their implementation status, and providing pointers to active software verifications.8
+While NIST outlines the necessary operational process, ISO/IEC 42001 translates these activities into a set of 38 reference controls organized across nine Annex A control domains (A. through A.), which must be documented within a formal **Statement of Applicability (SoA)**. The SoA acts as the primary contract between the organization's technical practices and compliance auditors, documenting the explicit rationale for including or excluding specific controls, detail-mapping their implementation status, and providing pointers to active software verifications.
 
-### **Control Mapping and Suggested Audit Artifacts**
+### Control Mapping and Suggested Audit Artifacts
 
 To satisfy NIST AI RMF and ISO/IEC 42001 together, organizations should map governance functions to implementation controls and audit evidence. The purpose of this map is not to prove compliance by collecting more paper. It is to connect obligations to owners, systems, runtime controls, and verifiable evidence.
 
@@ -75,13 +75,13 @@ To satisfy NIST AI RMF and ISO/IEC 42001 together, organizations should map gove
 
 Audit evidence should be proportional to risk. A low-risk internal summarizer does not need the same evidence package as a high-impact credit, medical, employment, financial, safety, or regulated decision-support system.
 
-## **Policy-as-Code (PaC) and Centralized API Gateways**
+## Policy-as-Code (PaC) and Centralized API Gateways
 
-Relying on system prompts or inline instructions to enforce system rules introduces severe security vulnerabilities.1 When language models are confronted with long contexts, conversational histories, or adversarial inputs, their attention is diluted, causing them to bypass prompt-level restrictions.1 This failure mode makes "Compliance at the Point of Change" (CAPOC) a non-negotiable architectural paradigm: **compliance rules must be written as declarative, machine-readable code, managed within version-controlled repositories, and programmatically evaluated before any build is merged or action executed**.19
+Relying on system prompts or inline instructions to enforce system rules introduces severe security vulnerabilities. When language models are confronted with long contexts, conversational histories, or adversarial inputs, their attention is diluted, causing them to bypass prompt-level restrictions. This failure mode makes "Compliance at the Point of Change" (CAPOC) a non-negotiable architectural paradigm: **compliance rules must be written as declarative, machine-readable code, managed within version-controlled repositories, and programmatically evaluated before any build is merged or action executed**.
 
-### **Decoupling Policy from Application Code via Gateways**
+### Decoupling Policy from Application Code via Gateways
 
-By routing all model transactions through a centralized, budget-aware **AI Agent Gateway**, organizations decouple authorization logic from application code, preventing developers from bypassing compliance gates.6 The gateway functions as an application-layer firewall that intercepts intent, validates input schemas, checks user credentials, and externalizes access decisions to **Open Policy Agent (OPA)** before sending the query to upstream providers.18
+By routing all model transactions through a centralized, budget-aware **AI Agent Gateway**, organizations decouple authorization logic from application code, preventing developers from bypassing compliance gates. The gateway functions as an application-layer firewall that intercepts intent, validates input schemas, checks user credentials, and externalizes access decisions to **Open Policy Agent (OPA)** before sending the query to upstream providers.
 
 ```text
 POLICY-AS-CODE AI GATEWAY FLOW
@@ -121,14 +121,14 @@ POLICY-AS-CODE AI GATEWAY FLOW
 
 The gateway is the policy enforcement point. The model may propose an action, but the gateway decides whether the action is allowed, requires review, must degrade, or must fail closed.
 
-To streamline this workflow, modern setups integrate tools like **AICertify** and **Gopal**.22 AICertify automatically collects and generates the required input context (such as model versions, token metrics, and security hashes), while Gopal provides the domain-specific Rego policies that OPA evaluates.22 This integration ensures that AI-specific metrics can be audited using the same Policy-as-Code infrastructure that governs traditional cloud deployments.22
+To streamline this workflow, modern setups integrate tools like **AICertify** and **Gopal**. AICertify automatically collects and generates the required input context (such as model versions, token metrics, and security hashes), while Gopal provides the domain-specific Rego policies that OPA evaluates. This integration ensures that AI-specific metrics can be audited using the same Policy-as-Code infrastructure that governs traditional cloud deployments.
 
-### **The Validation Gap: Testing Against Real Artifacts**
+### The Validation Gap: Testing Against Real Artifacts
 
-A persistent bottleneck in Policy-as-Code adoption is the "validation gap"—where security teams write OPA policies that check syntax correctly but crash production environments because they cannot test the rules against real software artifacts before they ship.23 To resolve this, platform engineering teams deploy the **JFrog AppTrust PaC Playground**.23  
-This playground allows AppSec leads to load actual binaries and Software Bills of Materials (SBOMs) from their system of record and run dry-runs of newly drafted Rego policies against historical artifacts.23 This prevents policies from blocking legitimate releases due to missing context variables, turning continuous governance from a development blocker into a secure business enabler.23
+A persistent bottleneck in Policy-as-Code adoption is the "validation gap"—where security teams write OPA policies that check syntax correctly but crash production environments because they cannot test the rules against real software artifacts before they ship. To resolve this, platform engineering teams deploy the **JFrog AppTrust PaC Playground**.  
+This playground allows AppSec leads to load actual binaries and Software Bills of Materials (SBOMs) from their system of record and run dry-runs of newly drafted Rego policies against historical artifacts. This prevents policies from blocking legitimate releases due to missing context variables, turning continuous governance from a development blocker into a secure business enabler.
 
-### **Production-Grade Rego Policy for AI Gateway Authorization**
+### Production-Grade Rego Policy for AI Gateway Authorization
 
 The following Rego policy illustrates how an AI gateway can enforce tenant scope, RBAC, budget ceilings, approval requirements, and artifact integrity before a model-generated tool action is dispatched.
 
@@ -294,13 +294,13 @@ deny_reason := "approval_required" {
 
 This policy does not rely on the model to decide whether an action is safe. The model proposes; the gateway evaluates; the policy engine returns an auditable decision.
 
-## **Runtime Governance for Agentic Systems**
+## Runtime Governance for Agentic Systems
 
 Policy-as-code and release gates are necessary, but agentic systems also need runtime governance. A model can generate valid-looking actions that become unsafe only after state changes, streaming outputs, tool latency, partial commits, cost accumulation, or human-review uncertainty. Governance must therefore attach constraints directly to the agent loop.
 
 One useful pattern is **SARC-style runtime governance**, where system state, action space, reward/optimization pressure, and constraints are modeled explicitly. SARC should be treated as a reference pattern, not a single mandatory framework. The durable principle is broader: constraints must be executable, traceable, and enforced at the correct physical point in the workflow.
 
-### **Constraint Specification Model**
+### Constraint Specification Model
 
 A runtime governance constraint can be represented as:
 
@@ -351,7 +351,7 @@ RUNTIME GOVERNANCE LOOP
 +-------------------------------+
 ```
 
-### **The Four Runtime Enforcement Points**
+### The Four Runtime Enforcement Points
 
 | Enforcement Point | When It Runs | Best For | Example Response |
 | :---- | :---- | :---- | :---- |
@@ -360,13 +360,13 @@ RUNTIME GOVERNANCE LOOP
 | **Post-Action Auditor** | After an action returns, before the model or UI claims completion. | Source-of-record verification, partial commit detection, actual cost, consistency with requested action. | Mark verified, hold unknown state, reconcile, compensate, or correct user status. |
 | **Escalation Router** | Whenever a hard or reviewable constraint requires human judgment. | High-impact actions, low confidence, policy exceptions, contested outcomes, regulatory review. | Freeze workflow, package evidence, route to human review, preserve state. |
 
-### **Specification-Trace Correspondence**
+### Specification-Trace Correspondence
 
 Runtime governance should provide specification-trace correspondence: for each consequential action in the trace, an auditor should be able to identify which constraints applied, where they were evaluated, what decision they produced, and what response occurred.
 
 This is an auditability property, not a mystical proof spell. The system proves governance by preserving policy versions, decision IDs, trace IDs, state hashes, secure payload references, approval records, and action outcomes.
 
-### **Constraint Enforcement Manifest**
+### Constraint Enforcement Manifest
 
 | Constraint ID | Source | Class | Predicate | Enforcement Point | Response | Recovery Semantics |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -376,10 +376,10 @@ This is an auditability property, not a mystical proof spell. The system proves 
 | **C_INTEGRITY_04** | Financial / operational integrity policy. | Hard boundary. | Post-action state matches expected source-of-record predicate. | Post-Action Auditor. | Hold unknown state or block success claim. | Reconcile, compensate, forward recover, or escalate. |
 | **C_LOGGING_05** | Audit and retention policy. | Hard boundary for high-impact actions. | Required trace, policy, and action-ledger metadata were written. | Post-Action Auditor. | Freeze workflow and route to operations review. | Retry audit write if safe; otherwise hold and escalate. |
 
-## **Dual-Control "Maker-Checker" Ledger Architecture**
+## Dual-Control "Maker-Checker" Ledger Architecture
 
-When AI systems act as the "Makers" of financial or administrative changes—such as proposing loan disbursals, generating payments, or updating security parameters—traditional, single-user database writes create significant risks of fraud, compromise, or error.3 To enforce strict segregation of duties, organizations must implement the dual-authorization **Maker-Checker** pattern (Four-Eyes Principle) at the database engine layer.3  
-Under this design, a **Maker** (the automated agent or user) initiates a sensitive operation.37 Instead of executing the action immediately, the system intercepts the request, blocks its execution on business tables, and routes the proposed transaction payload to a centralized **Approval Queue**.3 A **Checker** (a different, authorized human supervisor or auditor) must manually review, sign, and commit the proposed change from the queue.3
+When AI systems act as the "Makers" of financial or administrative changes—such as proposing loan disbursals, generating payments, or updating security parameters—traditional, single-user database writes create significant risks of fraud, compromise, or error. To enforce strict segregation of duties, organizations must implement the dual-authorization **Maker-Checker** pattern (Four-Eyes Principle) at the database engine layer.  
+Under this design, a **Maker** (the automated agent or user) initiates a sensitive operation. Instead of executing the action immediately, the system intercepts the request, blocks its execution on business tables, and routes the proposed transaction payload to a centralized **Approval Queue**. A **Checker** (a different, authorized human supervisor or auditor) must manually review, sign, and commit the proposed change from the queue.
 
 ```text
 MAKER-CHECKER CONTROL FLOW
@@ -424,7 +424,7 @@ MAKER-CHECKER CONTROL FLOW
 [ User-facing confirmation only after verified commit ]
 ```
 
-### **Queue-Based Database Schema**
+### Queue-Based Database Schema
 
 Traditional table-level maker-checker implementations often add approval columns to every business table. That approach creates inconsistent review semantics and makes it difficult to audit pending approvals across systems. A cleaner pattern is to centralize approval requests while keeping business writes behind a verified execution worker.
 
@@ -555,22 +555,22 @@ CREATE INDEX idx_action_execution_ledger_request
 
 This schema is not a complete banking ledger. It is a governance queue and execution ledger pattern. Financial systems still require domain-specific accounting tables, double-entry posting rules, reconciliation, settlement controls, and regulator-specific audit procedures.
 
-### **Double-Entry Ledger, Immutability, and State Verification**
+### Double-Entry Ledger, Immutability, and State Verification
 
-When the checker approves the request, the database executes the operation within an atomic, double-entry transactional block.39 Double-entry rules require that every financial posting writes at least one debit and one credit in equal amounts, ensuring the ledger remains balanced (Sum of Debits + Sum of Credits = 0) and mathematically preventing single-entry anomalies.39  
-Once committed, transaction logs are completely immutable—historical records are never updated or deleted.39 Any corrections must be executed by posting opposing "contra" and "re-booked" entries, leaving a chronological, tamper-evident audit trail for financial regulators.39  
+When the checker approves the request, the database executes the operation within an atomic, double-entry transactional block. Double-entry rules require that every financial posting writes at least one debit and one credit in equal amounts, ensuring the ledger remains balanced (`Sum(Debits) = Sum(Credits)`, or signed sum equals zero) and mathematically preventing single-entry anomalies.  
+Once committed, transaction logs are completely immutable—historical records are never updated or deleted. Any corrections must be executed by posting opposing "contra" and "re-booked" entries, leaving a chronological, tamper-evident audit trail for financial regulators.  
 
 For high-impact operations, approval is not the same as execution. The checker approves a specific payload hash under a specific policy version. The execution worker must then re-read the approval record, verify that the payload hash still matches, confirm the approval has not expired, execute the business transaction atomically, and write an immutable execution-ledger entry. The user interface must not report completion until the post-action verifier confirms the source-of-record state.
 
-To guarantee state verification, the platform leverages configuration parameters across distinct instance types 41:
+To guarantee state verification, the platform leverages configuration parameters across distinct instance types:
 
-* **Read Instance:** Uses read-only database connections to fetch users, templates, and transaction histories.41  
-* **Write Instance:** Persists state-changing commands to the approval queue, ensuring every update is registered.41  
-* **Batch Instance:** Automatically executes background verification, audit synchronization, and log archiving routines.41
+* **Read Instance:** Uses read-only database connections to fetch users, templates, and transaction histories.  
+* **Write Instance:** Persists state-changing commands to the approval queue, ensuring every update is registered.  
+* **Batch Instance:** Automatically executes background verification, audit synchronization, and log archiving routines.
 
-This division ensures that the conversational interface remains blocked from speaking or displaying transaction confirmations to the user until the Write Instance confirms that the database commit has successfully settled in the core ledger.2
+This division ensures that the conversational interface remains blocked from speaking or displaying transaction confirmations to the user until the Write Instance confirms that the database commit has successfully settled in the core ledger.
 
-## **Governance Decision Register and Accountability Matrix**
+## Governance Decision Register and Accountability Matrix
 
 Governance architecture must define who is allowed to make which AI-system decisions, what evidence they need, where the decision is enforced, and how exceptions are reviewed. Without a decision register, governance collapses into vibes, meetings, and someone named Brad saying “seems fine” in Slack. Brad is not a control.
 
@@ -589,13 +589,13 @@ Governance architecture must define who is allowed to make which AI-system decis
 
 The register should be machine-readable where possible. Each decision should bind to policy version, owner, timestamp, evidence references, affected systems, and expiration/review date.
 
-## **Shadow AI Discovery and Context Ingestion Hygiene**
+## Shadow AI Discovery and Context Ingestion Hygiene
 
 Shadow AI is the use of unapproved AI tools, browser plugins, SaaS products, local agents, or automation scripts outside formal IT, security, privacy, procurement, or governance review. The risk is not that employees are curious. The risk is that sensitive prompts, proprietary code, customer records, regulated data, credentials, or internal documents move into unapproved systems with unknown retention, training, security, and contractual terms.
 
 Shadow AI discovery must itself be governed. Monitoring should be lawful, disclosed where required, proportionate, minimized, access-controlled, and reviewed through privacy and security governance. The goal is to identify risky data flows and route users toward approved tools—not to build an employee panopticon with a compliance sticker slapped on the side.
 
-### **Multi-Layered Shadow AI Discovery Stack**
+### Multi-Layered Shadow AI Discovery Stack
 
 ```text
 SHADOW AI DISCOVERY STACK
@@ -636,7 +636,7 @@ SHADOW AI DISCOVERY STACK
 | **Expense / Vendor Records** | Emerging AI SaaS purchases outside procurement review. | Route to vendor governance instead of punishing early adopters by default. |
 | **Support / User Reports** | Teams requesting tools or reporting gaps in approved options. | Use demand signals to improve approved golden paths. |
 
-### **Context Ingestion Hygiene and Metadata Context Manifests**
+### Context Ingestion Hygiene and Metadata Context Manifests
 
 Authorized RAG and context-ingestion pipelines must treat external documents, webpages, emails, tickets, transcripts, and uploaded files as untrusted data. Before content enters retrieval, memory, or the model-facing context window, the ingestion system should verify source, ownership, sensitivity, tenant scope, transformation history, and lifecycle state.
 
@@ -652,28 +652,29 @@ Authorized RAG and context-ingestion pipelines must treat external documents, we
 
 A Context Manifest should travel with every model-facing evidence object. It should include source identity, tenant, ACL, sensitivity, parser/chunking lineage, lifecycle state, freshness, and policy version. Context assembly is an access-control decision, not a formatting step.
 
-## **Regulatory Synchronization: Global Compliance Timelines**
+## Regulatory Synchronization: Global Compliance Timelines
 
 AI compliance changes over time. Governance architecture should therefore maintain a regulatory register that distinguishes current legal obligations, future effective dates, provisional political agreements, draft guidance, and organization-specific contractual commitments.
 
-The European Union Artificial Intelligence Act entered into force on August 1, 2024 and applies progressively. Organizations should track two planning views:
+The European Union Artificial Intelligence Act (**Regulation (EU) 2024/1689**) entered into force on August 1, 2024 and applies progressively. On July 8, 2026, the EU adopted the **Digital Omnibus on AI (Regulation (EU) 2026/1744)**—published in the Official Journal on July 24, 2026 and entering into force on July 27, 2026—which formally amended the AI Act's high-risk compliance deadlines and targeted transparency provisions to account for harmonized standard delivery timelines.
 
-1. **Current-law baseline:** obligations and dates in the adopted AI Act and official EU implementation guidance.
-2. **Provisional Omnibus planning track:** as of June 2026, EU institutions had reached a provisional agreement on targeted Digital Omnibus changes, including revised timelines for certain high-risk AI obligations. Until formal adoption and publication are complete, organizations should treat these changes as planning assumptions, not as a substitute for legal review.
+Organizations operating in or serving EU markets should maintain a consolidated regulatory register reflecting both the original Regulation (EU) 2024/1689 milestones already in effect and the amended deadlines enacted by Regulation (EU) 2026/1744:
 
-### **EU AI Act Timeline Planning Matrix**
+### EU AI Act Consolidated Timeline Matrix (Status as of December 2026)
 
-| Date | Status | Provision / Topic | Governance Action |
+| Date | Legal Status (Dec 2026) | Provision / Topic | Governance Action |
 | :---- | :---- | :---- | :---- |
-| **August 1, 2024** | In force. | EU AI Act enters into force. | Establish AI system inventory, governance owner, regulatory register, and risk-classification workflow. |
-| **February 2, 2025** | Current-law baseline. | AI literacy duties and prohibited AI practices begin applying. | Train relevant personnel; block prohibited practices in policy-as-code and procurement gates. |
-| **August 2, 2025** | Current-law baseline. | GPAI and AI governance obligations begin applying under the phased timeline. | Maintain model/provider inventory, documentation, vendor evidence, and governance process. |
-| **August 2, 2026** | Current-law baseline for broad applicability, subject to exceptions and any formally adopted amendments. | General application date for many AI Act obligations. Article 50 transparency obligations are especially relevant to user-facing AI interactions. | Implement user disclosures, AI interaction labeling, incident and evidence records, and deployer controls for applicable systems. |
-| **December 2, 2026** | Provisional Omnibus planning track. | Reported deadline for certain synthetic-content transparency / watermarking-related obligations and new prohibitions under the provisional agreement. | Track final legal text; evaluate watermarking, labeling, output provenance, and prohibited-content controls. Do not hardcode C2PA as the only acceptable mechanism. |
-| **December 2, 2027** | Provisional Omnibus planning track. | Reported delayed deadline for many standalone Annex III high-risk AI system obligations. | Continue readiness work: risk management, human oversight, logging, monitoring, post-market controls, and deployer obligations. |
-| **August 2, 2028** | Provisional Omnibus planning track. | Reported delayed deadline for product-regulated Annex I high-risk AI systems. | Coordinate with product regulatory, conformity assessment, technical documentation, and safety teams. |
+| **August 1, 2024** | In effect (Regulation (EU) 2024/1689). | EU AI Act entered into force. | Maintain AI system inventory, governance owner, regulatory register, and risk-classification workflow. |
+| **February 2, 2025** | In effect (applicable). | AI literacy duties (Article 4) and prohibited AI practices (Article 5) took effect. | Sustain personnel literacy programs; enforce prohibited-practice blocks in policy-as-code and procurement gates. |
+| **August 2, 2025** | In effect (applicable). | General-purpose AI (GPAI) model obligations and core EU governance structures took effect. | Maintain model/provider inventory, technical documentation, vendor evidence, and GPAI governance controls. |
+| **July 27, 2026** | In effect (Regulation (EU) 2026/1744). | Digital Omnibus on AI entered into force, formally deferring high-risk AI application dates and amending select transparency/prohibition provisions. | Align internal compliance schedules, sandbox tracks, and procurement checklists to the amended statutory text. |
+| **August 2, 2026** | In effect (applicable). | General application date arrived, including Article 50 user-facing AI transparency and synthetic-content disclosure obligations. | Enforce user disclosures, AI interaction labeling, incident and evidence records, and transparency controls for applicable systems. |
+| **December 2, 2026** | In effect (applicable). | Additional Article 5 prohibitions (non-consensual synthetic intimate imagery and synthetic CSAM) and the transition deadline for legacy generative AI systems (placed on the market before August 2, 2026) to meet Article 50(2) machine-readable marking took effect. | Verify prohibited-content blocks and machine-readable provenance/marking controls across both new and legacy generative deployments; do not hardcode a single vendor mechanism. |
+| **August 2, 2027** | Upcoming statutory deadline. | Member State deadline to operate at least one national AI regulatory sandbox. | Evaluate sandbox eligibility for regulated high-risk deployments and conformity-testing preparation. |
+| **December 2, 2027** | Upcoming statutory deadline (amended by Reg. (EU) 2026/1744; deferred 16 months from original Aug 2, 2026 baseline). | Standalone Annex III high-risk AI system obligations become applicable (biometrics, critical infrastructure, education, employment, essential services, law enforcement, migration). | Complete risk management, human oversight, logging, monitoring, post-market controls, and Article 26 deployer readiness. |
+| **August 2, 2028** | Upcoming statutory deadline (amended by Reg. (EU) 2026/1744; deferred from original Aug 2, 2027 baseline). | Product-integrated Annex I high-risk AI system obligations become applicable (safety components in regulated products such as medical devices, machinery, aviation, and vehicles). | Coordinate with product regulatory, conformity assessment, technical documentation, and notified-body safety teams. |
 
-### **Article 26: Deployer Obligations for High-Risk Systems**
+### Article: Deployer Obligations for High-Risk Systems
 
 For high-risk AI systems, deployers should prepare controls for:
 
@@ -688,9 +689,9 @@ For high-risk AI systems, deployers should prepare controls for:
 
 This section should be reviewed periodically. Legal deadlines, guidance, standards, and enforcement interpretations can change; the governance architecture must preserve update ownership instead of fossilizing one timeline into the system like a compliance mosquito in amber.
 
-## **The Platform Engineering "Golden Path" to AI Governance**
+## The Platform Engineering "Golden Path" to AI Governance
 
-The goal of a modern platform engineering team is to balance developer velocity with enterprise governance by architecting a **Golden Path**—an opinionated, well-documented, and supported way of building and deploying software.6 Positioned as a standardized self-service route, the Golden Path makes the secure, compliant choice the easiest choice for developers, integrating compliance checks directly into the environment.4
+The goal of a modern platform engineering team is to balance developer velocity with enterprise governance by architecting a **Golden Path**—an opinionated, well-documented, and supported way of building and deploying software. Positioned as a standardized self-service route, the Golden Path makes the secure, compliant choice the easiest choice for developers, integrating compliance checks directly into the environment.
 
 ```text
 AI GOVERNANCE GOLDEN PATH
@@ -748,30 +749,30 @@ AI GOVERNANCE GOLDEN PATH
 +-------------------------------+
 ```
 
-### **The Four Qualities of a Golden Path**
+### The Four Qualities of a Golden Path
 
-To foster innovation while maintaining structural control, every Golden Path must satisfy four core architectural properties 65:
+To foster innovation while maintaining structural control, every Golden Path must satisfy four core architectural properties:
 
 * **Optional by exception, not by bypass:** Engineering teams may request an alternative approved path when a custom scenario requires it. Mandatory security, privacy, regulatory, and high-impact governance controls remain enforceable regardless of path. Exceptions should be logged, time-bounded, owned, and reviewed.
-* **Transparent:** The underlying technologies, security scanners, and container configurations are transparently visible, giving developers the opportunity to learn how the background automation operates.65  
-* **Extensible:** The templates are highly modular, allowing teams to add new capabilities, plugins, or evaluation libraries without rewriting the pipeline core.65  
-* **Customizable:** The configurations can be adjusted based on the team's existing experience and the business risk of the target application.65
+* **Transparent:** The underlying technologies, security scanners, and container configurations are transparently visible, giving developers the opportunity to learn how the background automation operates.  
+* **Extensible:** The templates are highly modular, allowing teams to add new capabilities, plugins, or evaluation libraries without rewriting the pipeline core.  
+* **Customizable:** The configurations can be adjusted based on the team's existing experience and the business risk of the target application.
 
-### **The Four Pillars of Platform Control**
+### The Four Pillars of Platform Control
 
-A mature, autonomous platform manages compliance across four distinct, AI-driven control mechanisms 4:
+A mature, autonomous platform manages compliance across four distinct, AI-driven control mechanisms:
 
-1. **Golden Paths:** Self-tuning, automated roadmaps that generate compliant infrastructure and service templates from natural language intents.4  
-2. **Guardrails:** Programmatic checks (such as OPA and Kyverno) that prevent non-compliant deployments from reaching production.4  
-3. **Safety Nets:** Automated drift remediation systems that continuously scan live environments against desired states, deploying security patches and cleaning up "zombie infrastructure" using embedded time-to-live policies to reduce cloud waste.4  
-4. **Manual Review Workflows:** Strategic points of human friction where agents generate comprehensive risk reports, check cost forecasts, and present reviewers with simple risk scores and go/no-go recommendations, ensuring accountability where judgment is required.4
+1. **Golden Paths:** Self-tuning, automated roadmaps that generate compliant infrastructure and service templates from natural language intents.  
+2. **Guardrails:** Programmatic checks (such as OPA and Kyverno) that prevent non-compliant deployments from reaching production.  
+3. **Safety Nets:** Automated drift remediation systems that continuously scan live environments against desired states, deploying security patches and cleaning up "zombie infrastructure" using embedded time-to-live policies to reduce cloud waste.  
+4. **Manual Review Workflows:** Strategic points of human friction where agents generate comprehensive risk reports, check cost forecasts, and present reviewers with simple risk scores and go/no-go recommendations, ensuring accountability where judgment is required.
 
-### **FinOps and Security Inner-Loop Integrations**
+### FinOps and Security Inner-Loop Integrations
 
-By shifting governance to "Step Zero" of the developer workflow, the Golden Path prevents compliance failures before resources are ever provisioned.6 OPA-driven security guardrails evaluate Terraform plans to detect contextual privilege escalation paths and verify container signatures.20  
-Simultaneously, FinOps guardrails analyze infrastructure changes to output real-time cost impact predictions and enforce resource-tagging policies before merging pull requests, eliminating post-deployment billing surprises and keeping the organization's cloud footprint secure, lean, and auditable.35
+By shifting governance to "Step Zero" of the developer workflow, the Golden Path prevents compliance failures before resources are ever provisioned. OPA-driven security guardrails evaluate Terraform plans to detect contextual privilege escalation paths and verify container signatures.  
+Simultaneously, FinOps guardrails analyze infrastructure changes to output real-time cost impact predictions and enforce resource-tagging policies before merging pull requests, eliminating post-deployment billing surprises and keeping the organization's cloud footprint secure, lean, and auditable.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AD defines the governance control layer for the canon: policy ownership, accountability, risk classification, approval workflows, audit obligations, procurement gates, regulatory synchronization, and lifecycle governance. It consumes operational evidence from upstream systems and sends enforceable decisions back into gateways, registries, release gates, and runtime monitors.
 
@@ -801,100 +802,42 @@ AI-ENG-AD defines the governance control layer for the canon: policy ownership, 
 | **AI-ENG-AC — AI Operations** | Incident records, runbooks, containment actions, postmortems, corrective actions. | Defines incident reporting, severity governance, accountability, and closure requirements. | Incident workflow, corrective-action tracking, incident-to-eval loop. |
 | **AI-ENG-AJ — Reference Architectures** | Blueprint patterns, gateways, registries, sandboxes, audit stores. | Converts governance decisions into default implementation architecture. | Golden paths, platform templates, reference deployments. |
 
-## **Durable Principles of AI Governance Architecture**
+## Durable Principles of AI Governance Architecture
 
 To future-proof the enterprise and maintain compliant operations, AI systems architects must adhere to five durable design principles:
 
-### **I. Governance Must Live Outside the Model's Cognitive Path**
+### I. Governance Must Live Outside the Model's Cognitive Path
 
-Relying on system prompts, inline instructions, or model self-policing to enforce safety boundaries, cost limits, or structural compliance is a critical vulnerability.1 Language models are probabilistic generators whose attention is easily diluted by long contexts, complex reasoning steps, or adversarial prompts.1 True governance must be programmatically enforced outside the model's cognitive path using a centralized, budget-aware API gateway and isolated runtime verification monitors.1
+Relying on system prompts, inline instructions, or model self-policing to enforce safety boundaries, cost limits, or structural compliance is a critical vulnerability. Language models are probabilistic generators whose attention is easily diluted by long contexts, complex reasoning steps, or adversarial prompts. True governance must be programmatically enforced outside the model's cognitive path using a centralized, budget-aware API gateway and isolated runtime verification monitors.
 
-### **II. Context Ingestion is an Access-Control Gate**
+### II. Context Ingestion is an Access-Control Gate
 
-No document, database row, memory, or semantic cache entry must enter the model-facing context window unless the system has verified its origin, tenant scope, and user-level permissions.1 Enforcing security filters in application code is an anti-pattern prone to race conditions and logic bugs.1 SaaS platforms must isolate multi-tenant data directly at the database engine layer using Row-Level Security (RLS) policies and partition vector indexes per customer.1
+No document, database row, memory, or semantic cache entry must enter the model-facing context window unless the system has verified its origin, tenant scope, and user-level permissions. Enforcing security filters in application code is an anti-pattern prone to race conditions and logic bugs. SaaS platforms must isolate multi-tenant data directly at the database engine layer using Row-Level Security (RLS) policies and partition vector indexes per customer.
 
-### **III. Spoken and Generated Claims Must Never Outrun Database Realities**
+### III. Spoken and Generated Claims Must Never Outrun Database Realities
 
-Dialogue orchestrators and conversational interfaces must never vocalize or display a completion confirmation (e.g., stating "Your transfer of $500 is complete") until the underlying API mutation has successfully committed and been verified by a Post-Action Auditor.2 All high-impact, state-changing operations must utilize the Saga distributed transaction pattern to coordinate compensatable, pivot, and retriable steps, ensuring eventual consistency across services before outputs are rendered on the viewport.2
+Dialogue orchestrators and conversational interfaces must never vocalize or display a completion confirmation (e.g., stating "Your transfer of `$500` is complete") until the underlying API mutation has successfully committed and been verified by a Post-Action Auditor. All high-impact, state-changing operations must utilize the Saga distributed transaction pattern to coordinate compensatable, pivot, and retriable steps, ensuring eventual consistency across services before outputs are rendered on the viewport.
 
-### **IV. Every Consequential Action Requires a Verifiable Evidence Trail**
+### IV. Every Consequential Action Requires a Verifiable Evidence Trail
 
 Every automated transaction, policy override, user correction, and human review decision must leave behind a tamper-evident evidence trail. That trail should bind the prompt version, model route, policy decision, source/evidence identifiers, tool payload hash, approval record, pre/post state hashes, and secure payload references where raw evidence is required.
 
 Governance evidence should be sufficient to audit and replay decisions without dumping raw prompts, context chunks, tool arguments, credentials, or sensitive user data into ordinary logs. Raw evidence belongs in controlled storage with access controls, retention limits, and access auditing.
 
-### **V. Security Controls Must Retain Rigor Under Degradation**
+### V. Security Controls Must Retain Rigor Under Degradation
 
-When backend services degrade, model providers timeout, or rate limits are hit, the platform must degrade gracefully along explicit quality, cost, and latency dimensions while keeping its security boundaries strict.5 A system must never fail-open, bypass permission checks, or disable tenant filters to maintain service availability.1 If compliance or safety floors cannot be satisfied by available fallback paths, the architecture must fail-closed, secure the active state, and escalate the transaction to human review queues.1
+When backend services degrade, model providers timeout, or rate limits are hit, the platform must degrade gracefully along explicit quality, cost, and latency dimensions while keeping its security boundaries strict. A system must never fail-open, bypass permission checks, or disable tenant filters to maintain service availability. If compliance or safety floors cannot be satisfied by available fallback paths, the architecture must fail-closed, secure the active state, and escalate the transaction to human review queues.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-2. [KNOWLEDGE] - AI Engineering - Volume 9. Z-AB Observability, Evaluation, and Verification  
-3. Maker-Checker implementation guide for secure FinTech systems, accessed June 12, 2026, [https://opcitotechnologies.medium.com/makermaker-checker-implementation-guide-for-secure-fintech-systems-eabe13ff7029](https://opcitotechnologies.medium.com/makermaker-checker-implementation-guide-for-secure-fintech-systems-eabe13ff7029)  
-4. The autonomous enterprise and the four pillars of platform control: 2026 forecast | CNCF, accessed June 12, 2026, [https://www.cncf.io/blog/2026/01/23/the-autonomous-enterprise-and-the-four-pillars-of-platform-control-2026-forecast/](https://www.cncf.io/blog/2026/01/23/the-autonomous-enterprise-and-the-four-pillars-of-platform-control-2026-forecast/)  
-5. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-6. Architecting Trust: The Blueprint for a "Golden Standard" Software Supply Chain - Harness, accessed June 12, 2026, [https://www.harness.io/blog/architecting-trust-the-blueprint-for-a-golden-standard-software-supply-chain](https://www.harness.io/blog/architecting-trust-the-blueprint-for-a-golden-standard-software-supply-chain)  
-7. How to map AI governance controls to NIST AI RMF functions - Prediction Guard, accessed June 12, 2026, [https://predictionguard.com/blog/how-to-map-ai-governance-controls-to-nist-ai-rmf-functions](https://predictionguard.com/blog/how-to-map-ai-governance-controls-to-nist-ai-rmf-functions)  
-8. ISO 42001 Statement of Applicability Explained - ISMS.online, accessed June 12, 2026, [https://www.isms.online/iso-42001/statement-of-applicability/](https://www.isms.online/iso-42001/statement-of-applicability/)  
-9. ISO 42001 Statement Of Applicability (SoA) | Detailed Guide - Cyberzoni.com, accessed June 12, 2026, [https://cyberzoni.com/iso-42001-soa/](https://cyberzoni.com/iso-42001-soa/)  
-10. ISO 42001 Annex A Controls Explained - ISMS.online, accessed June 12, 2026, [https://www.isms.online/iso-42001/annex-a-controls/](https://www.isms.online/iso-42001/annex-a-controls/)  
-11. Understanding the NIST AI RMF (AI Risk Management Framework) - Dastra.eu, accessed June 12, 2026, [https://www.dastra.eu/en/blog/understanding-the-nist-ai-risk-management-framework/59940](https://www.dastra.eu/en/blog/understanding-the-nist-ai-risk-management-framework/59940)  
-12. AI RMF Core - AIRC - NIST AI Resource Center, accessed June 12, 2026, [https://airc.nist.gov/airmf-resources/airmf/5-sec-core/](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/)  
-13. NIST AI RMF: Govern, Map, Measure, Manage as a Process | BA Copilot, accessed June 12, 2026, [https://ba-copilot.com/nist-ai-rmf](https://ba-copilot.com/nist-ai-rmf)  
-14. ISO 42001 Annex A Controls List: A.5, A.6, A.7, A.8 (38 Controls) | Mindset Cyber, accessed June 12, 2026, [https://mindsetcyber.com.au/iso-42001-controls-list/](https://mindsetcyber.com.au/iso-42001-controls-list/)  
-15. ISO 42001 Annex Control Objectives And Controls | Gabriel Consultant Limited, accessed June 12, 2026, [https://gabriel.hk/iso-42001-annex-control-objectives-and-controls/](https://gabriel.hk/iso-42001-annex-control-objectives-and-controls/)  
-16. Process Automation and Cross-System Data Integrations | Watabe Digital Insights, accessed June 12, 2026, [https://watabedigital.co.tz/insights/business-process-automation-tanzania/automation-and-system-integration/](https://watabedigital.co.tz/insights/business-process-automation-tanzania/automation-and-system-integration/)  
-17. Ready for ISO 42001? Let's Talk Next Steps | Drata Help Center, accessed June 12, 2026, [https://help.drata.com/en/articles/12591328-ready-for-iso-42001-let-s-talk-next-steps](https://help.drata.com/en/articles/12591328-ready-for-iso-42001-let-s-talk-next-steps)  
-18. Building a Least-Privilege AI Agent Gateway for Infrastructure Automation with MCP, OPA, and Ephemeral Runners - InfoQ, accessed June 12, 2026, [https://www.infoq.com/articles/building-ai-agent-gateway-mcp/](https://www.infoq.com/articles/building-ai-agent-gateway-mcp/)  
-19. What Is Policy-As-Code? Benefits & Best Practices - Apiiro, accessed June 12, 2026, [https://apiiro.com/glossary/policy-as-code-2/](https://apiiro.com/glossary/policy-as-code-2/)  
-20. Policy as code: The platform engineer's guide to automated governance and compliance, accessed June 12, 2026, [https://platformengineering.org/blog/policy-as-code](https://platformengineering.org/blog/policy-as-code)  
-21. Open Policy Agent (OPA), accessed June 12, 2026, [https://openpolicyagent.org/docs](https://openpolicyagent.org/docs)  
-22. Principled Evolution (GOPAL & AICertify) - Open Policy Agent, accessed June 12, 2026, [https://openpolicyagent.org/ecosystem/entry/principled-evolution](https://openpolicyagent.org/ecosystem/entry/principled-evolution)  
-23. How to Validate Policy-as-Code Without Breaking Builds (Even When AI Writes the Code), accessed June 12, 2026, [https://jfrog.com/blog/how-to-validate-policy-as-code/](https://jfrog.com/blog/how-to-validate-policy-as-code/)  
-24. What is Open Policy Agent (OPA)? Best Practices + Applications - Wiz, accessed June 12, 2026, [https://www.wiz.io/academy/application-security/open-policy-agent-opa](https://www.wiz.io/academy/application-security/open-policy-agent-opa)  
-25. What is Policy-as-Code? - Sysdig, accessed June 12, 2026, [https://www.sysdig.com/learn-cloud-native/what-is-policy-as-code](https://www.sysdig.com/learn-cloud-native/what-is-policy-as-code)  
-26. SARC: A Governance-by-Architecture Framework for Agentic AI Systems - arXiv, accessed June 12, 2026, [https://arxiv.org/pdf/2605.07728](https://arxiv.org/pdf/2605.07728)  
-27. SARC: A Governance-by-Architecture Framework for Agentic AI Systems Compiling Regulatory Obligations into Runtime Constraints - arXiv, accessed June 12, 2026, [https://arxiv.org/html/2605.07728v1](https://arxiv.org/html/2605.07728v1)  
-28. SARC: A Governance-by-Architecture Framework for Agentic AI, accessed June 12, 2026, [https://www.aimodels.fyi/papers/arxiv/sarc-governance-by-architecture-framework-agentic-ai](https://www.aimodels.fyi/papers/arxiv/sarc-governance-by-architecture-framework-agentic-ai)  
-29. Gaston Besanson's research works - ResearchGate, accessed June 12, 2026, [https://www.researchgate.net/scientific-contributions/Gaston-Besanson-2340161255](https://www.researchgate.net/scientific-contributions/Gaston-Besanson-2340161255)  
-30. Outsider Oversight: Designing a Third Party Audit Ecosystem for AI Governance | Request PDF - ResearchGate, accessed June 12, 2026, [https://www.researchgate.net/publication/362295642_Outsider_Oversight_Designing_a_Third_Party_Audit_Ecosystem_for_AI_Governance](https://www.researchgate.net/publication/362295642_Outsider_Oversight_Designing_a_Third_Party_Audit_Ecosystem_for_AI_Governance)  
-31. (PDF) SARC: A Governance-by-Architecture Framework for Agentic, accessed June 12, 2026, [https://www.researchgate.net/publication/404712995_SARC_A_Governance-by-Architecture_Framework_for_Agentic_AI_Systems](https://www.researchgate.net/publication/404712995_SARC_A_Governance-by-Architecture_Framework_for_Agentic_AI_Systems)  
-32. Article 26: Obligations of Deployers of High-Risk AI Systems | EU Artificial Intelligence Act, accessed June 12, 2026, [https://artificialintelligenceact.eu/article/26/](https://artificialintelligenceact.eu/article/26/)  
-33. The CISO's Guide to EU AI Act Compliance - Cequence AI, accessed June 12, 2026, [https://www.cequence.ai/eu-ai-act.html](https://www.cequence.ai/eu-ai-act.html)  
-34. AI Data Privacy vs SaaS: What Changes For Enterprise IT In 2026 - CloudNuro.ai, accessed June 12, 2026, [https://www.cloudnuro.ai/blog/ai-data-privacy-vs-saas-what-changes-for-enterprise-it-in-2026](https://www.cloudnuro.ai/blog/ai-data-privacy-vs-saas-what-changes-for-enterprise-it-in-2026)  
-35. How AI Is Becoming the Governance Layer Inside Your CI/CD Pipeline - Medium, accessed June 12, 2026, [https://medium.com/@mrigank.online/how-ai-is-becoming-the-governance-layer-inside-your-ci-cd-pipeline-ce485bb96a21](https://medium.com/@mrigank.online/how-ai-is-becoming-the-governance-layer-inside-your-ci-cd-pipeline-ce485bb96a21)  
-36. Immutable Payment Audit Trails: Storage, Discovery, and Audits - Chequedb, accessed June 12, 2026, [https://chequedb.com/resources/blog/immutable-audit-trails-101-what-financial-compliance-actually-requires](https://chequedb.com/resources/blog/immutable-audit-trails-101-what-financial-compliance-actually-requires)  
-37. Maker-checker spec: discussion, approach, design - Mifos X - MifosForge, accessed June 12, 2026, [https://mifosforge.jira.com/wiki/pages/viewpage.action?pageId=27164690&navigatingVersions=true](https://mifosforge.jira.com/wiki/pages/viewpage.action?pageId=27164690&navigatingVersions=true)  
-38. Maker-Checker Pattern: Dual-Control System Implementation - Opcito, accessed June 12, 2026, [https://www.opcito.com/blogs/maker-checker-implementation-guide-for-secure-fintech-systems](https://www.opcito.com/blogs/maker-checker-implementation-guide-for-secure-fintech-systems)  
-39. Core Banking ERP Part 2 – Data Model, Ledger & Core Products - ClefinCode, accessed June 12, 2026, [https://clefincode.com/blog/global-digital-vibes/en/core-banking-erp-part-2-data-model-ledger-core-products](https://clefincode.com/blog/global-digital-vibes/en/core-banking-erp-part-2-data-model-ledger-core-products)  
-40. Double Entry Accounting in a Relational Database | by Robert Chanphakeo | Medium, accessed June 12, 2026, [https://medium.com/@RobertKhou/double-entry-accounting-in-a-relational-database-2b7838a5d7f8](https://medium.com/@RobertKhou/double-entry-accounting-in-a-relational-database-2b7838a5d7f8)  
-41. Fineract Platform Documentation, accessed June 12, 2026, [https://fineract.apache.org/docs/current/](https://fineract.apache.org/docs/current/)  
-42. AI Contracting: Practical Legal Guidance for Growing Businesses - Koley Jessen, accessed June 12, 2026, [https://www.koleyjessen.com/insights/publications/ai-contracting-practical-legal-guidance-for-growing-businesses](https://www.koleyjessen.com/insights/publications/ai-contracting-practical-legal-guidance-for-growing-businesses)  
-43. AI Vendor Risk Management: Assessing Third Party AI Suppliers - ISMS.online, accessed June 12, 2026, [https://www.isms.online/iso-42001/ai-vendor-risk/](https://www.isms.online/iso-42001/ai-vendor-risk/)  
-44. AI Contract Clauses That Reduce Vendor, Data, and Liability Risk, accessed June 12, 2026, [https://hernanhuwyler.wordpress.com/2026/03/12/ai-procurement-controls/](https://hernanhuwyler.wordpress.com/2026/03/12/ai-procurement-controls/)  
-45. Enterprise AI Vendor RFP: 40 Questions to Ask (2026) - Worqlo, accessed June 12, 2026, [https://worqlo.com/blog/enterprise-ai-vendor-rfp-questions/](https://worqlo.com/blog/enterprise-ai-vendor-rfp-questions/)  
-46. AI Clauses In Contracts: The Practical Guide For 2025 - Tascon – Legal, accessed June 12, 2026, [https://tasconlegal.com/ai-clauses-in-contracts-the-practical-guide-for-2025/](https://tasconlegal.com/ai-clauses-in-contracts-the-practical-guide-for-2025/)  
-47. Vendor Agreement Review: The 6 Clauses That Decide the Risk - GC AI, accessed June 12, 2026, [https://gc.ai/blog/vendor-agreement-review](https://gc.ai/blog/vendor-agreement-review)  
-48. The privacy line AI platforms are crossing with user data - Regolo.AI, accessed June 12, 2026, [https://regolo.ai/the-privacy-line-ai-platforms-are-crossing-with-user-data/](https://regolo.ai/the-privacy-line-ai-platforms-are-crossing-with-user-data/)  
-49. What Is Shadow AI? Detection, Risks and Governance in 2026 - Forcepoint, accessed June 12, 2026, [https://www.forcepoint.com/blog/insights/what-is-shadow-ai](https://www.forcepoint.com/blog/insights/what-is-shadow-ai)  
-50. What Is Shadow AI? Definition, Risks & Governance Strategies - SentinelOne, accessed June 12, 2026, [https://www.sentinelone.com/cybersecurity-101/cybersecurity/what-is-shadow-ai/](https://www.sentinelone.com/cybersecurity-101/cybersecurity/what-is-shadow-ai/)  
-51. Shadow AI explained: risks, costs, and enterprise governance - Vectra AI, accessed June 12, 2026, [https://www.vectra.ai/topics/shadow-ai](https://www.vectra.ai/topics/shadow-ai)  
-52. Shadow AI: How Unmonitored Tools Bypass Security and Enter Your Business, accessed June 12, 2026, [https://compassmsp.com/resources/articles/how-unmonitored-ai-tools-are-entering-your-business](https://compassmsp.com/resources/articles/how-unmonitored-ai-tools-are-entering-your-business)  
-53. What Is Shadow AI? Definition | Proofpoint US, accessed June 12, 2026, [https://www.proofpoint.com/us/threat-reference/shadow-ai](https://www.proofpoint.com/us/threat-reference/shadow-ai)  
-54. How to Create a Corporate AI Policy for Your Organization | Otter.ai, accessed June 12, 2026, [https://otter.ai/blog/corporate-ai-policy](https://otter.ai/blog/corporate-ai-policy)  
-55. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-56. How to Get AI Act-Ready: A 2026 Compliance Guide | Dawiso Blog, accessed June 12, 2026, [https://www.dawiso.com/blog-post/how-to-get-ai-act-ready-2026](https://www.dawiso.com/blog-post/how-to-get-ai-act-ready-2026)  
-57. EU AI Act High-Risk Deadline: Enterprise Readiness Gap - Lab Space, accessed June 12, 2026, [https://labs.cloudsecurityalliance.org/research/csa-research-note-eu-ai-act-high-risk-compliance-deadline-20/](https://labs.cloudsecurityalliance.org/research/csa-research-note-eu-ai-act-high-risk-compliance-deadline-20/)  
-58. AI Act Update: EU Resolves to Change Rules and Extend Deadlines, accessed June 12, 2026, [https://www.lw.com/en/insights/ai-act-update-eu-resolves-to-change-rules-and-extend-deadlines](https://www.lw.com/en/insights/ai-act-update-eu-resolves-to-change-rules-and-extend-deadlines)  
-59. AI Act reloaded? What the latest AI Act changes mean in practice - Stibbe, accessed June 12, 2026, [https://www.stibbe.com/publications-and-insights/ai-act-reloaded-what-the-latest-ai-act-changes-mean-in-practice](https://www.stibbe.com/publications-and-insights/ai-act-reloaded-what-the-latest-ai-act-changes-mean-in-practice)  
-60. EU AI Act Update: Timeline Relief, Targeted Simplification, and New Prohibitions, accessed June 12, 2026, [https://www.insideprivacy.com/artificial-intelligence/eu-ai-act-update-timeline-relief-targeted-simplification-and-new-prohibitions/](https://www.insideprivacy.com/artificial-intelligence/eu-ai-act-update-timeline-relief-targeted-simplification-and-new-prohibitions/)  
-61. EU AI Act enforcement starts in 75 days - affects any team building AI agents for European clients : r/artificial - Reddit, accessed June 12, 2026, [https://www.reddit.com/r/artificial/comments/1tgf0gm/eu_ai_act_enforcement_starts_in_75_days_affects/](https://www.reddit.com/r/artificial/comments/1tgf0gm/eu_ai_act_enforcement_starts_in_75_days_affects/)  
-62. The EU AI Act's Transparency Rules: A Practical Guide to Article 50, accessed June 12, 2026, [https://artificialintelligenceact.eu/transparency-rules-article-50/](https://artificialintelligenceact.eu/transparency-rules-article-50/)  
-63. EU Deepfake Rules in AI Act Will Affect More Businesses Than Usually Expected, accessed June 12, 2026, [https://www.potomaclaw.com/news-EU-Deepfake-Rules-in-AI-Act-Will-Affect-More-Businesses-Than-Usually-Expected](https://www.potomaclaw.com/news-EU-Deepfake-Rules-in-AI-Act-Will-Affect-More-Businesses-Than-Usually-Expected)  
-64. EU AI Act Compliance: Complete Deadlines Guide 2025 - Tech Jacks Solutions, accessed June 12, 2026, [https://techjacksolutions.com/ai-brief/eu-ai-act-three-deadlines-three-compliance-programs-which-on/](https://techjacksolutions.com/ai-brief/eu-ai-act-three-deadlines-three-compliance-programs-which-on/)  
-65. What is a Golden Path for software development? - Red Hat, accessed June 12, 2026, [https://www.redhat.com/en/topics/platform-engineering/golden-paths](https://www.redhat.com/en/topics/platform-engineering/golden-paths)
-
+- European Parliament and Council of the European Union (2024). *Regulation (EU) 2024/1689 of 13 June 2024 Laying Down Harmonised Rules on Artificial Intelligence (Artificial Intelligence Act)*. Official Journal of the European Union, OJ L, 2024/1689.
+- European Parliament and Council of the European Union (2026). *Regulation (EU) 2026/1744 of 8 July 2026 Amending Regulation (EU) 2024/1689 (Digital Omnibus on AI)*. Official Journal of the European Union, OJ L, 24 July 2026 (entered into force 27 July 2026).
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
+- National Institute of Standards and Technology (2024). *Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile* (NIST AI 600-1). U.S. Department of Commerce.
+- International Organization for Standardization (2023). *ISO/IEC 42001:2023 — Information Technology — Artificial Intelligence — Management System*. ISO/IEC.
+- Besanson, G. (2026). *SARC: A Governance-by-Architecture Framework for Agentic AI Systems: Compiling Regulatory Obligations into Runtime Constraints*. arXiv:2605.07728.
+- Open Policy Agent Authors (2024–2026). *Open Policy Agent (OPA) Documentation and Rego Policy Language Specification*. Cloud Native Computing Foundation (CNCF).
+- Apache Software Foundation (2024–2026). *Apache Fineract Platform Architecture and Maker-Checker Control Specification*. Apache Software Foundation.
 ---
 
 ## Attribution

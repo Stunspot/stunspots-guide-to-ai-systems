@@ -1,14 +1,14 @@
 # AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails
 
-## **Doctrinal Foundations: The Evidence Architecture Paradigm**
+## Doctrinal Foundations: The Evidence Architecture Paradigm
 
-In high-dimensional artificial intelligence systems, production reliability cannot be governed or monitored by traditional application performance monitoring (APM) paradigms.1 While legacy web architectures treat system health as a binary or scalar infrastructure state defined by hardware allocation, network latency, and HTTP status codes, modern multi-agent execution loops and probabilistic large language models (LLMs) break these assumptions.1 A system can return an infrastructure-level successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, optimal hardware utilization and high throughput can coexist with red behavioral and meaning-level system states.2 This discrepancy establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is operating correctly simply because its underlying servers and APIs are online and available.1
+In high-dimensional artificial intelligence systems, production reliability cannot be governed or monitored by traditional application performance monitoring (APM) paradigms. While legacy web architectures treat system health as a binary or scalar infrastructure state defined by hardware allocation, network latency, and HTTP status codes, modern multi-agent execution loops and probabilistic large language models (LLMs) break these assumptions. A system can return an infrastructure-level successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, optimal hardware utilization and high throughput can coexist with red behavioral and meaning-level system states. This discrepancy establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is operating correctly simply because its underlying servers and APIs are online and available.
 
-To resolve this visibility deficit, modern systems architectures isolate monitoring concerns across distinct operational layers.1 While strategic telemetry (AI-ENG-Z) functions as the sensor network capturing execution spans 1, and evaluation frameworks (AI-ENG-AA) act as the regression testing pipeline 1, this document defines the architecture of verification artifacts (AI-ENG-AB).1 Verification artifacts are the durable, privacy-governed, and tamper-evident evidence objects required to reconstruct, audit, and reproduce the behavior of probabilistic systems after the fact.3
+To resolve this visibility deficit, modern systems architectures isolate monitoring concerns across distinct operational layers. While strategic telemetry (AI-ENG-Z) functions as the sensor network capturing execution spans, and evaluation frameworks (AI-ENG-AA) act as the regression testing pipeline, this document defines the architecture of verification artifacts (AI-ENG-AB). Verification artifacts are the durable, privacy-governed, and tamper-evident evidence objects required to reconstruct, audit, and reproduce the behavior of probabilistic systems after the fact.
 
-This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail.1 This trail must link the exact prompt template, routed Augment product release where applicable, selected Skill and Augment-component releases, capability assembly, delegation contracts, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody.1 The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?".1 Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.1
+This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail. This trail must link the exact prompt template, routed Augment product release where applicable, selected Skill and Augment-component releases, capability assembly, delegation contracts, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody. The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?". Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.
 
-## **Logs-Traces-Artifacts-Evidence Taxonomy**
+## Logs-Traces-Artifacts-Evidence Taxonomy
 
 To establish a clear hierarchy, the following taxonomy contrasts these diagnostic layers across operational, technical, and evidentiary boundaries, proving why generic logs are insufficient for AI auditability:
 
@@ -25,50 +25,54 @@ To establish a clear hierarchy, the following taxonomy contrasts these diagnosti
 | **Diff** | Structural, textual, semantic, or field-level comparison between artifact versions. | Tracking edits, redactions, transformations, overrides, and regressions. | Shows exactly what changed between two captured states. | Does not explain why the change occurred unless linked to trace, policy, or reviewer artifacts. |
 | **Evidence Trail** | Hash-linked sequence of artifacts, manifests, ledgers, snapshots, and diffs with retention and access policy. | Forensic reconstruction, compliance proof, replay, and dispute resolution. | Shows an integrity-protected chain of recorded evidence across a consequential workflow. | Tamper-evident, not omniscient; evidence quality depends on capture coverage and governance. |
 
-Legacy logs are fundamentally insufficient for auditing probabilistic architectures.1 Recording that an API returned a response does not show the prompt template that generated it, the vector database coordinates that informed it, the safety policies that validated it, or the user edits that overrode it before execution.1 If an administrator cannot inspect these intermediate states, they cannot defend automated decisions to regulators, resolve disputes, or debug system drift.1
+Legacy logs are fundamentally insufficient for auditing probabilistic architectures. Recording that an API returned a response does not show the prompt template that generated it, the vector database coordinates that informed it, the safety policies that validated it, or the user edits that overrode it before execution. If an administrator cannot inspect these intermediate states, they cannot defend automated decisions to regulators, resolve disputes, or debug system drift.
 
-## **Replay and Reproducibility Typology**
+## Replay and Reproducibility Typology
 
-### **GPU Non-Determinism and the Concurrency Hypothesis**
+### GPU Non-Determinism and the Concurrency Hypothesis
 
-Achieving exact, bitwise reproducibility in large language model inference is exceptionally difficult.1 It is a common misconception that setting a fixed random number seed guarantees identical outputs across successive runs.18 In parallel computing environments, GPUs execute matrix multiplications and attention calculations across thousands of concurrent cores.19  
-Because floating-point addition is non-associative, the order of arithmetic reduction operations alters the least significant bits of the floating-point representations 18:  
-(a + b) + c is not equal to a + (b + c)  
-If the execution speed of concurrent GPU threads varies due to minor hardware latency fluctuations, the reduction order changes, introducing run-to-run non-determinism.19  
-However, technical analysis reveals that this "concurrency and floating-point" hypothesis is not the primary driver of non-determinism in production inference endpoints.18 Individual operations (kernels) inside the model's forward pass are run-to-run deterministic when executed in isolation.20 The primary cause of output variance is dynamic batching.18 High-performance serving engines (such as vLLM) batch concurrent requests dynamically to maximize hardware utilization.20 Because system load changes constantly, an individual request is batched with varying sets of other user prompts.20  
-To optimize performance for different batch sizes, the engine dynamically selects different parallelization strategies, such as switching from a standard data-parallel matrix multiplication to a Split-K matmul, or modifying reduction trees in Split-Reduction RMSNorm.19 This batch-dependent kernel selection alters the reduction arithmetic, producing different outputs for the identical prompt.20
+Achieving exact, bitwise reproducibility in large language model inference is exceptionally difficult. It is a common misconception that setting a fixed random number seed guarantees identical outputs across successive runs. In parallel computing environments, GPUs execute matrix multiplications and attention calculations across thousands of concurrent cores.  
+Because floating-point addition is non-associative, the order of arithmetic reduction operations alters the least significant bits of the floating-point representations:
 
-To enforce true bit-exact determinism, the model must be executed on an inference stack utilizing batch-invariant kernels.19 This strategy parallelizes operations entirely within individual tensor cores (data-parallel reductions) and avoids Split-K optimizations, preserving the arithmetic order regardless of batch changes.19 This exact reproducibility introduces a measurable performance tradeoff:
+```text
+(a + b) + c != a + (b + c)
+```
 
-In empirical testing over a Qwen3-8B model, executing 1,000 runs under standard vLLM produced 80 unique completions, while forcing batch-invariant operations yielded a single, consistent completion across all runs, accompanied by a 61.5% execution latency penalty.18
+If the execution speed of concurrent GPU threads varies due to minor hardware latency fluctuations, the reduction order changes, introducing run-to-run non-determinism.  
+However, technical analysis reveals that this "concurrency and floating-point" hypothesis is not the primary driver of non-determinism in production inference endpoints. Individual operations (kernels) inside the model's forward pass are run-to-run deterministic when executed in isolation. The primary cause of output variance is dynamic batching. High-performance serving engines (such as vLLM) batch concurrent requests dynamically to maximize hardware utilization. Because system load changes constantly, an individual request is batched with varying sets of other user prompts.  
+To optimize performance for different batch sizes, the engine dynamically selects different parallelization strategies, such as switching from a standard data-parallel matrix multiplication to a Split-K matmul, or modifying reduction trees in Split-Reduction RMSNorm. This batch-dependent kernel selection alters the reduction arithmetic, producing different outputs for the identical prompt.
 
-#### **The Replay and Reproducibility Typology**
+To enforce true bit-exact determinism, the model must be executed on an inference stack utilizing batch-invariant kernels. This strategy parallelizes operations entirely within individual tensor cores (data-parallel reductions) and avoids Split-K optimizations, preserving the arithmetic order regardless of batch changes. This exact reproducibility introduces a measurable performance tradeoff:
 
-Because forcing bit-exact determinism across third-party cloud providers, variable GPU clusters, and dynamic databases is often impractical, systems must design for graded levels of verification 1:
+In empirical testing reported by Thinking Machines Lab (2025), executing 1,000 greedy (`temperature = 0`) runs on `Qwen3-235B-A22B-Instruct` under standard serving produced 80 unique completions; in controlled `Qwen3-8B` benchmarks under vLLM, replacing batch-sensitive kernels with batch-invariant operations eliminated run-to-run divergence (1 unique completion across 1,000 runs) at an execution-time overhead of roughly 61.5% (~42 s vs. ~26 s).
+
+#### The Replay and Reproducibility Typology
+
+Because forcing bit-exact determinism across third-party cloud providers, variable GPU clusters, and dynamic databases is often impractical, systems must design for graded levels of verification:
 
 | Replay Mode | Target Objective | Execution Constraints | State Preservation Requirement | System Verifications |
 | :---- | :---- | :---- | :---- | :---- |
-| **Exact Replay** | Recreate bitwise identical outputs for debugging.1 | Requires identical hardware, batch-invariant kernels, pinned model snapshots, and matching seeds.20 | Bit-exact saving of weights, inputs, and attention states.20 | Recomputes forward passes to verify exact token matches.20 |
-| **Constrained Replay** | Recreate comparable completions on standard engines.1 | Executes on matching model versions with fixed sampling parameters and temperatures.5 | Saves the compiled prompt and exact decoding configurations.2 | Compares output tokens to ensure they fall within acceptable semantic ranges.1 |
-| **Semantic Replay** | Verify that a rerun satisfies equivalent logical constraints.1 | Allows the model, prompt, or database to vary within defined boundaries.1 | Saves the evaluation rubric, task schema, and input goals.1 | Evaluates whether the new completion satisfies identical Pydantic rules and NLI grounding.1 |
-| **Counterfactual Replay** | Compare how a change to a single variable alters behavior.1 | Modifies one parameter (e.g., prompt version, retrieved chunk) while keeping others constant.1 | Saves the base run as a template and isolates the variable under test.1 | Maps behavior changes to identify regressions or evaluate improvements.1 |
-| **Forensic Replay** | Reconstruct the cause of a failure when re-execution is impossible.1 | Does not execute the active model; relies entirely on recorded logs and states.1 | Saves the complete execution trace, tool arguments, and environment hashes.3 | Walks the recorded sequence to pinpoint the exact failure location.3 |
-| **Audit-Only** | Prove compliance with policies without exposing raw data.22 | Utilizes cryptographic hashes and signatures to verify states.1 | Saves the metadata headers, content hashes, and digital signatures.4 | Validates the signatures against root authorities to prove the run occurred as logged.15 |
+| **Exact Replay** | Recreate bitwise identical outputs for debugging. | Requires identical hardware, batch-invariant kernels, pinned model snapshots, and matching seeds. | Bit-exact saving of weights, inputs, and attention states. | Recomputes forward passes to verify exact token matches. |
+| **Constrained Replay** | Recreate comparable completions on standard engines. | Executes on matching model versions with fixed sampling parameters and temperatures. | Saves the compiled prompt and exact decoding configurations. | Compares output tokens to ensure they fall within acceptable semantic ranges. |
+| **Semantic Replay** | Verify that a rerun satisfies equivalent logical constraints. | Allows the model, prompt, or database to vary within defined boundaries. | Saves the evaluation rubric, task schema, and input goals. | Evaluates whether the new completion satisfies identical Pydantic rules and NLI grounding. |
+| **Counterfactual Replay** | Compare how a change to a single variable alters behavior. | Modifies one parameter (e.g., prompt version, retrieved chunk) while keeping others constant. | Saves the base run as a template and isolates the variable under test. | Maps behavior changes to identify regressions or evaluate improvements. |
+| **Forensic Replay** | Reconstruct the cause of a failure when re-execution is impossible. | Does not execute the active model; relies entirely on recorded logs and states. | Saves the complete execution trace, tool arguments, and environment hashes. | Walks the recorded sequence to pinpoint the exact failure location. |
+| **Audit-Only** | Prove compliance with policies without exposing raw data. | Utilizes cryptographic hashes and signatures to verify states. | Saves the metadata headers, content hashes, and digital signatures. | Validates the signatures against root authorities to prove the run occurred as logged. |
 
-### **Determinism Decay and Environment Drift**
+### Determinism Decay and Environment Drift
 
-A primary engineering challenge is that reproducibility degrades over time due to external dependencies.1 Even with fixed seeds and invariant kernels, the surrounding execution environment shifts silently, causing "determinism decay".1  
+A primary engineering challenge is that reproducibility degrades over time due to external dependencies. Even with fixed seeds and invariant kernels, the surrounding execution environment shifts silently, causing "determinism decay".  
 The primary operational drivers of this decay are categorized as follows:
 
-* **Provider Model Updates:** Third-party API model weights are modified without changing the public model identifier, causing divergent semantic outputs.1  
-* **Kernel and Library Drift:** Minor updates to deep learning frameworks (e.g., PyTorch, CUDA libraries) change internal mathematical approximations, mutating low-level floats.2  
-* **Expired Caches and Rebuilt Indexes:** Changes to vector database structures or the expiration of semantic caches alter the exact retrieved context.1  
-* **Time-Dependent Inputs:** System prompts injecting dynamic variables (e.g., current_time = "2026-06-11T23:19:00Z") force models into divergent logical paths.1  
-* **Feature Flag Modifications:** Silent deployment updates change the active routing configurations or context limits mid-session.1
+* **Provider Model Updates:** Third-party API model weights are modified without changing the public model identifier, causing divergent semantic outputs.  
+* **Kernel and Library Drift:** Minor updates to deep learning frameworks (e.g., PyTorch, CUDA libraries) change internal mathematical approximations, mutating low-level floats.  
+* **Expired Caches and Rebuilt Indexes:** Changes to vector database structures or the expiration of semantic caches alter the exact retrieved context.  
+* **Time-Dependent Inputs:** System prompts injecting dynamic variables (e.g., `current_time = "2026-06-11T23:19:00Z"`) force models into divergent logical paths.  
+* **Feature Flag Modifications:** Silent deployment updates change the active routing configurations or context limits mid-session.
 
-To address this, platforms must avoid false promises of bit-exact determinism, defining instead strict "reproducibility envelopes" that capture the complete state of the execution context.1
+To address this, platforms must avoid false promises of bit-exact determinism, defining instead strict "reproducibility envelopes" that capture the complete state of the execution context.
 
-## **Verification Artifact Bundle Schema**
+## Verification Artifact Bundle Schema
 
 The central evidence container of this architecture is the **Verification Artifact Bundle**. It is a structured, schema-validated evidence object that records the minimum sufficient information required to audit, replay, or explain a consequential AI output or action.
 
@@ -90,7 +94,7 @@ The bundle should support JSON or CBOR serialization depending on platform tooli
 | **Human Approval** | `approval.request_id`, `approval.status`, `approval.maker_hash`, `approval.checker_hash`, `approval.payload_hash`, `approval.expires_at`, `approval.signature_ref` | Store signed approval metadata and payload hash. | Proves approval state, separation of duties, and freshness of authorization. |
 | **Audit & Integrity** | `audit.bundle_hash`, `audit.parent_hash`, `audit.signature_ref`, `audit.created_at`, `audit.retention_class`, `audit.legal_hold`, `audit.redaction_class` | Sign bundle hash or envelope; store chain metadata and retention policy. | Makes the evidence record tamper-evident and governed. |
 
-### **Risk-Class Tiering Policy**
+### Risk-Class Tiering Policy
 
 The bundle should adapt to risk class:
 
@@ -103,7 +107,7 @@ The bundle should adapt to risk class:
 
 High risk does **not** mean “store everything raw forever.” It means preserve enough evidence to audit and replay the decision while minimizing raw sensitive payloads, enforcing access controls, and recording when data was intentionally not captured.
 
-## **Reproducibility Envelope Model**
+## Reproducibility Envelope Model
 
 Every consequential AI execution should run inside a **Reproducibility Envelope**. The envelope records the system state needed to recompile, inspect, simulate, or replay the run. The reproducibility unit is not “the model” alone; it is the model route, prompt compiler, retrieval surface, policy bundle, tool contracts, feature flags, runtime configuration, and evidence state.
 
@@ -154,11 +158,11 @@ REPRODUCIBILITY ENVELOPE
 | **System and UI** | `env.ui.version`, `env.ui.renderer_hash`, `env.feature_flags.hash`, `env.deployment.hash`, `env.region`, `env.cache_state`, `env.degraded_mode_state` | Web client registry, feature-flag snapshot, deployment manifest. |
 | **Replay Controls** | `env.replay.mode`, `env.replay.egress_policy`, `env.replay.payload_capture_class`, `env.replay.tool_response_source`, `env.replay.allowed_counterfactuals` | Replay policy registry and audit configuration. |
 
-This envelope does not guarantee bit-exact reproduction in every environment. It defines what must be pinned, captured, or declared unknown so auditors can distinguish exact replay, constrained replay, semantic replay, counterfactual replay, forensic replay, and audit-only verification.30
+This envelope does not guarantee bit-exact reproduction in every environment. It defines what must be pinned, captured, or declared unknown so auditors can distinguish exact replay, constrained replay, semantic replay, counterfactual replay, forensic replay, and audit-only verification.
 
-## **Specialized Evidence Records**
+## Specialized Evidence Records
 
-### **The Prompt Lineage Record**
+### The Prompt Lineage Record
 
 To determine whether behavior changed because of template edits, context assembly, memory inclusion, or dynamic variable injection, the system preserves a Prompt Lineage Record.
 
@@ -183,7 +187,7 @@ To determine whether behavior changed because of template edits, context assembl
 
 Saving only raw templates is insufficient because compiled prompts include dynamic variables, memories, retrieved evidence, tool schemas, policies, and message boundaries. The lineage record proves what was assembled without requiring every observer to see the full prompt text.
 
-### **The Capability and Delegation Lineage Record**
+### The Capability and Delegation Lineage Record
 
 Prompt lineage alone cannot explain a run whose competence was selectively assembled or whose work crossed execution contexts. The system must preserve the exact public artifact chain and delegation surface that shaped the result.
 
@@ -207,7 +211,7 @@ Prompt lineage alone cannot explain a run whose competence was selectively assem
 
 Exact lineage does not require disclosing protected selection logic. Evidence records preserve externally inspectable inputs, versions, public reason codes, decisions, and outcomes while restricted implementation remains in its governed source and evidence stores.
 
-### **The Model and Route Manifest**
+### The Model and Route Manifest
 
 Model route decisions are critical audit artifacts. A silent downgrade, fallback, cache hit, provider change, or safety-route change can alter quality, cost, latency, and policy behavior.
 
@@ -241,7 +245,7 @@ Model route decisions are critical audit artifacts. A silent downgrade, fallback
 | `route.user_disclosure_shown` | Boolean | Metadata. | Records whether disclosure occurred. |
 
 
-### **The Retrieval Evidence Snapshot**
+### The Retrieval Evidence Snapshot
 
 GRC verification requires proving the context available before generation. The retrieval snapshot should show what was searched, what was authorized, what was selected, what was omitted, and how citations map to evidence.
 
@@ -274,7 +278,7 @@ GRC verification requires proving the context available before generation. The r
 
 This snapshot provides bounded verifiability: it can distinguish retrieval failure, stale-source failure, citation failure, and generation failure when capture coverage, source versioning, and permission metadata are complete.
 
-### **The Tool Execution Record**
+### The Tool Execution Record
 
 A generated statement claiming an action succeeded is not evidence of success. Auditing requires verification of tool authorization, payload integrity, idempotency, execution status, and post-action state.
 
@@ -306,7 +310,7 @@ A generated statement claiming an action succeeded is not evidence of success. A
 | `tool.compensation_plan_ref` | Secure reference | Restricted. | Links to compensation plan without leaking endpoint surface. |
 | `tool.user_confirmation_ref` | Secure reference/hash | Restricted. | Proves required consent or approval where applicable. |
 
-### **The Intermediate State Ledger**
+### The Intermediate State Ledger
 
 To trace execution trajectories without exposing hidden reasoning or private chain-of-thought, the system preserves an Intermediate State Ledger. It records state transitions, decisions, validation failures, and observable progress—not the model’s private scratchpad.
 
@@ -330,7 +334,7 @@ To trace execution trajectories without exposing hidden reasoning or private cha
 | `state.fallback_state` | Enum string | Metadata. | Examples: `nominal`, `degraded_model`, `degraded_retrieval`, `cached`, `partial`, `fail_closed`. |
 | `state.termination_reason` | Enum string | Metadata. | Examples: `success`, `max_steps`, `budget_exhausted`, `user_cancelled`, `policy_block`, `unknown_state`. |
 
-### **The User Edit and Output Diff Record**
+### The User Edit and Output Diff Record
 
 The final answer displayed or submitted is the last artifact in a chain of transformations. The system should record hashes, diffs, edit metadata, and secure references while avoiding uncontrolled raw output storage.
 
@@ -366,7 +370,7 @@ Output lineage should capture transformation hashes for each stage:
 
 Raw text for any stage should be stored only according to capture class and retention policy.
 
-### **The Policy Check Record**
+### The Policy Check Record
 
 Policy checks must function as executable verification artifacts, not passive annotations. Deterministic rules, classifiers, human approvals, and override paths should be recorded separately so auditors can tell what kind of control actually fired.
 
@@ -391,7 +395,7 @@ Policy checks must function as executable verification artifacts, not passive an
 | `policy.final_action_state` | Enum string | Metadata. | Examples: `completed`, `blocked`, `pending`, `unknown`, `review_required`. |
 
 
-## **Replay Package Model and Execution Safety**
+## Replay Package Model and Execution Safety
 
 To audit, debug, or evaluate a transaction safely, the system compiles a Replay Package. A Replay Package is not merely a folder of logs; it is a controlled reconstruction environment designed to reproduce or simulate behavior without mutating production systems.
 
@@ -453,13 +457,15 @@ These execution bounds are mapped across six replay modes:
 | **Forensic Replay** | No execution egress. | No active model/tool execution. | Timeline analysis of recorded evidence. | Identifies likely failure point from trace, ledger, and artifacts. | Complete decoupling from execution systems. |
 
 
-## **Evidence Chain and Tamper-Evidence Infrastructure**
+## Evidence Chain and Tamper-Evidence Infrastructure
 
 To detect silent modification or deletion of verification artifacts, the platform should implement tamper-evident evidence chains. Each Verification Artifact Bundle is canonicalized, hashed, signed when required, and linked to prior artifacts or workflow checkpoints.
 
 The hash-chain relation can be expressed as:
 
+```text
 h_i = H(canonical(bundle_i) || h_(i-1))
+```
 
 where `H` is a collision-resistant hash function, `canonical(bundle_i)` is a deterministic serialization of the bundle, and `h_(i-1)` is the previous chain hash. This does not make evidence indestructible or magically true. It makes later alteration detectable when verification is performed.
 
@@ -537,7 +543,7 @@ TAMPER-EVIDENT EVIDENCE CHAIN
 If a historical record is altered, hash-chain verification fails and the system can trigger investigation, containment, and recovery workflows. That is the sober version. The cartoon version where cryptography tackles the attacker through a window is, regrettably, not in scope.
 
 
-## **Artifact Privacy, Redaction, and Retention Model**
+## Artifact Privacy, Redaction, and Retention Model
 
 Verification artifacts contain sensitive operational data: proprietary documents, customer records, payment details, credentials, policy decisions, reviewer comments, tool payloads, and source-of-record state. Evidence trails must therefore follow a data-minimization model. Auditability is not permission to build a beautifully indexed breach warehouse.
 
@@ -594,7 +600,7 @@ PRIVACY REDACTION WORKFLOW
 Metadata can itself be sensitive. Tenant hashes, source IDs, route choices, policy decisions, and timing records can reveal business activity. Access rules should therefore apply to both payloads and metadata.
 
 
-## **GRC Audit Query Playbook**
+## GRC Audit Query Playbook
 
 To support audits, investigations, dispute resolution, and regulatory inspections, the verification framework should map common audit questions to the artifacts and replay modes required to answer them.
 
@@ -616,7 +622,7 @@ To support audits, investigations, dispute resolution, and regulatory inspection
 | **Would a different model have behaved differently?** | Verification Bundle, Reproducibility Envelope, Evaluation Rubric. | `route.selected_route`, `env.model.snapshot_ref`, `prompt.compiled_hash`. | Counterfactual Replay. | Change one declared model/route variable and evaluate behavior under same rubric. |
 | **Was sensitive data over-captured?** | Privacy Capture Record, Evidence Chain, Access Logs. | `chain.redaction_status`, `capture_class`, `access_policy_id`. | Audit-Only. | Verify capture class, retention class, and access events against privacy policy. |
 
-## **Artifact Lifecycle and Storage Architecture**
+## Artifact Lifecycle and Storage Architecture
 
 Verification artifacts must be retained according to risk, regulatory obligations, incident status, tenant contract, and operational debugging value. Storage architecture should therefore be policy-based rather than hardcoded to one fixed age ladder. A low-risk FAQ trace, a failed high-impact payment action, a legal hold, and an active security incident should not share the same retention path just because the calendar was feeling democratic.
 
@@ -698,7 +704,7 @@ Storage policy must also support:
 | **Redaction Reprocessing** | Allows artifacts to be reclassified or re-redacted when policy changes. |
 | **Integrity Verification** | Periodically verifies hash chains, signatures, manifests, and storage references. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The Verification Artifacts architecture integrates across the entire AI Systems Engineering Canon because every major subsystem eventually needs evidence for audit, replay, incident response, evaluation, governance, and dispute resolution.
 
@@ -733,7 +739,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 | **AI-ENG-AD** | Governance and Compliance | Retention class, policy bundle, approval authority, audit signatures, access logs. | Governance defines capture obligations, retention, deletion, legal hold, and exception approvals. |
 | **AI-ENG-AJ** | Reference Architectures | Verification bundle schema, replay package pattern, evidence store, audit ledger. | Reference architectures should include evidence trails as first-class infrastructure. |
 
-## **Durable Principles of Verification Artifacts**
+## Durable Principles of Verification Artifacts
 
 1. **Logs Are Not Evidence Trails**  
    Logs show that something happened somewhere. Verification artifacts preserve enough structured evidence to reconstruct what happened, why it happened, what data shaped it, and what state resulted.
@@ -771,50 +777,17 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 12. **Verification Infrastructure Is Governance Infrastructure**  
    If the system cannot prove what happened, it cannot be governed. If it cannot be governed, it should not be trusted with consequential autonomy.
 
-### **Works cited**
+## Primary Anchor Bibliography
 
-1. AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests  
-2. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  
-3. Recon.AI — Trust Accounting Platform for AI systems, accessed June 11, 2026, [https://reconai.net/](https://reconai.net/)  
-4. Content-Addressed Evidence Storage & Preservation ... - SEC.gov, accessed June 11, 2026, [https://www.sec.gov/files/ctf-written-fcck-pilot-evidence-02-16-2026.pdf](https://www.sec.gov/files/ctf-written-fcck-pilot-evidence-02-16-2026.pdf)  
-5. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-6. Provenance only gets attention after a messy document case : r/AI_Agents - Reddit, accessed June 11, 2026, [https://www.reddit.com/r/AI_Agents/comments/1sco94r/provenance_only_gets_attention_after_a_messy/](https://www.reddit.com/r/AI_Agents/comments/1sco94r/provenance_only_gets_attention_after_a_messy/)  
-7. Model Lineage and Reproducibility: Tracking Provenance Across the ML Lifecycle, accessed June 11, 2026, [https://agility-at-scale.com/ai/governance/model-lineage-and-reproducibility/](https://agility-at-scale.com/ai/governance/model-lineage-and-reproducibility/)  
-8. Trace concepts - Azure Databricks | Microsoft Learn, accessed June 11, 2026, [https://learn.microsoft.com/en-us/azure/databricks/mlflow3/genai/tracing/tracing-101](https://learn.microsoft.com/en-us/azure/databricks/mlflow3/genai/tracing/tracing-101)  
-9. OpenInference Specification - GitHub Pages, accessed June 11, 2026, [https://arize-ai.github.io/openinference/spec/](https://arize-ai.github.io/openinference/spec/)  
-10. Trace Concepts | MLflow AI Platform, accessed June 11, 2026, [https://mlflow.org/docs/latest/genai/concepts/trace/](https://mlflow.org/docs/latest/genai/concepts/trace/)  
-11. Propagation - Python - OpenTelemetry, accessed June 11, 2026, [https://opentelemetry.io/docs/languages/python/propagation/](https://opentelemetry.io/docs/languages/python/propagation/)  
-12. What is a C2PA Manifest? Structure, Assertions, and Verification, accessed June 11, 2026, [https://c2paviewer.com/articles/what-is-c2pa-manifest](https://c2paviewer.com/articles/what-is-c2pa-manifest)  
-13. In-toto Attestations in Secure Pipelines - Emergent Mind, accessed June 11, 2026, [https://www.emergentmind.com/topics/in-toto-attestations](https://www.emergentmind.com/topics/in-toto-attestations)  
-14. Provenance Driven Identity Trust Architecture, accessed June 11, 2026, [https://identitymanagementinstitute.org/provenance-driven-identity-trust-architecture/](https://identitymanagementinstitute.org/provenance-driven-identity-trust-architecture/)  
-15. Technology - Ar.io, accessed June 11, 2026, [https://ar.io/technology/](https://ar.io/technology/)  
-16. C2PA Implementation Guidance, accessed June 11, 2026, [https://spec.c2pa.org/specifications/specifications/2.4/guidance/Guidance.html](https://spec.c2pa.org/specifications/specifications/2.4/guidance/Guidance.html)  
-17. Blockchain-enforced data lineage architectures with formal verification workflows, accessed June 11, 2026, [https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2023-0559.pdf](https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2023-0559.pdf)  
-18. Defeating Nondeterminism in LLM Inference - Simon Willison's Weblog, accessed June 11, 2026, [https://simonwillison.net/2025/Sep/11/defeating-nondeterminism/](https://simonwillison.net/2025/Sep/11/defeating-nondeterminism/)  
-19. Defeating Nondeterminism in LLM Inference - Thinking Machines Lab, accessed June 11, 2026, [https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)  
-20. Defeating Nondeterminism in LLM Inference - OpenAI Developer Community, accessed June 11, 2026, [https://community.openai.com/t/defeating-nondeterminism-in-llm-inference/1358623](https://community.openai.com/t/defeating-nondeterminism-in-llm-inference/1358623)  
-21. Openinference Semantic Conventions - Arize AX Docs, accessed June 11, 2026, [https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions](https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions)  
-22. Poisoning Attacks in Federated Learning: An Accountability-Oriented Survey with Centralized Learning as Baseline - Preprints.org, accessed June 11, 2026, [https://www.preprints.org/manuscript/202605.1674](https://www.preprints.org/manuscript/202605.1674)  
-23. C2PA for Developers: Implementation Guide, accessed June 11, 2026, [https://c2pa.ai/for-developers](https://c2pa.ai/for-developers)  
-24. An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors: A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2606.09686v1](https://arxiv.org/html/2606.09686v1)  
-25. Fighting Misinformation with Authenticated C2PA Provenance Metadata - IPTC, accessed June 11, 2026, [https://iptc.org/std/MediaProvenance/Documents/NAB%20Paper%20-%20Formatted%20Version.pdf](https://iptc.org/std/MediaProvenance/Documents/NAB%20Paper%20-%20Formatted%20Version.pdf)  
-26. envelope.md - in-toto/attestation - GitHub, accessed June 11, 2026, [https://github.com/in-toto/attestation/blob/main/spec/v1/envelope.md](https://github.com/in-toto/attestation/blob/main/spec/v1/envelope.md)  
-27. mlflow.tracing, accessed June 11, 2026, [https://mlflow.org/docs/latest/api_reference/python_api/mlflow.tracing.html](https://mlflow.org/docs/latest/api_reference/python_api/mlflow.tracing.html)  
-28. Attribute Mapping Reference | MLflow AI Platform, accessed June 11, 2026, [https://mlflow.org/docs/latest/genai/tracing/opentelemetry/attribute-mapping/](https://mlflow.org/docs/latest/genai/tracing/opentelemetry/attribute-mapping/)  
-29. Agent Trace Evaluation with TruLens Scorers in MLflow, accessed June 11, 2026, [https://mlflow.org/blog/mlflow-trulens-evaluation/](https://mlflow.org/blog/mlflow-trulens-evaluation/)  
-30. From Attack Simulation to SIEM Rule: Deterministic Detection-as-Code Synthesis with Probe-Level Traceability - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2606.05252](https://arxiv.org/pdf/2606.05252)  
-31. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-32. What do you use for tamper-evident audit logs? Looking for approaches beyond "ship to S3", accessed June 11, 2026, [https://www.reddit.com/r/Observability/comments/1rwm9vh/what_do_you_use_for_tamperevident_audit_logs/](https://www.reddit.com/r/Observability/comments/1rwm9vh/what_do_you_use_for_tamperevident_audit_logs/)  
-33. QCIVET: A Quantum–Classical Pipeline Integrity Framework with Contract-Based Subtype Verification and Hash-Chained Audit Traces - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2605.13109v1](https://arxiv.org/html/2605.13109v1)  
-34. Cosign Projects - AI Tinkerers - Bogotá, accessed June 11, 2026, [https://bogota.aitinkerers.org/technologies/cosign](https://bogota.aitinkerers.org/technologies/cosign)  
-35. What Is Sigstore? Keyless Signing for the Software Supply Chain - Sbomify, accessed June 11, 2026, [https://sbomify.com/2024/08/12/what-is-sigstore/](https://sbomify.com/2024/08/12/what-is-sigstore/)  
-36. New SIG proposal: E2E Model Provenance · Issue #40 · ossf/ai-ml-security - GitHub, accessed June 11, 2026, [https://github.com/ossf/ai-ml-security/issues/40](https://github.com/ossf/ai-ml-security/issues/40)  
-37. Docker Image signing and attestation with Cosign - AugmentedMind.de, accessed June 11, 2026, [https://www.augmentedmind.de/2025/03/02/docker-image-signing-with-cosign/](https://www.augmentedmind.de/2025/03/02/docker-image-signing-with-cosign/)  
-38. Guidance for Artificial Intelligence and Machine Learning - C2PA Specifications, accessed June 11, 2026, [https://spec.c2pa.org/specifications/specifications/2.4/ai-ml/ai_ml.html](https://spec.c2pa.org/specifications/specifications/2.4/ai-ml/ai_ml.html)  
-39. A Study on Broker-Assisted Blockchain Trust Chains for Provenance and Integrity Verification of Generative Media Using Watermarking, Semantic Fingerprinting, and C2PA - MDPI, accessed June 11, 2026, [https://www.mdpi.com/2076-3417/16/7/3391](https://www.mdpi.com/2076-3417/16/7/3391)  
-40. Evidentia™ T1 — Institutional Evidence Infrastructure, accessed June 11, 2026, [https://evidentiat1.com/](https://evidentiat1.com/)  
-41. (PDF) From Policy to Pipeline: A Governance Framework for AI Development and Operations Pipelines - ResearchGate, accessed June 11, 2026, [https://www.researchgate.net/publication/399025393_From_Policy_to_Pipeline_A_Governance_Framework_for_AI_Development_and_Operations_Pipelines](https://www.researchgate.net/publication/399025393_From_Policy_to_Pipeline_A_Governance_Framework_for_AI_Development_and_Operations_Pipelines)
-
+- He, H., & Thinking Machines Lab (2025). *Defeating Nondeterminism in LLM Inference*. Thinking Machines Lab Technical Report, September 10, 2025.
+- Torres-Arias, S., Afzali, H., Kuppusamy, T. K., Curtmola, R., & Cappos, J. (2019). "in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes." *Proceedings of the 28th USENIX Security Symposium (USENIX Security 19)*, 1393–1410.
+- Secure Systems Lab / in-toto Attestation Framework (2021–2025). *Dead Simple Signing Envelope (DSSE) Specification v1.0*. Cloud Native Computing Foundation (CNCF).
+- Newman, Z., Meyers, J. S., & Torres-Arias, S. (2022). "Sigstore: Software Signing for Everybody." *Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security (CCS '22)*, 2353–2367.
+- Coalition for Content Provenance and Authenticity (C2PA) (2026). *C2PA Technical Specification (v2.5) and Content Credentials AI/ML Implementation Guidance*. Joint Development Foundation.
+- OpenTelemetry Authors (2025–2026). *OpenTelemetry Context Propagation and GenAI Semantic Conventions*. Cloud Native Computing Foundation (CNCF).
+- Arize AI (2024–2026). *OpenInference Tracing Specification*. Arize AI / OpenInference Project.
+- MLflow Project (2025–2026). *MLflow Tracing Specification and OpenTelemetry Attribute Mapping*. Linux Foundation AI & Data.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 ## Attribution

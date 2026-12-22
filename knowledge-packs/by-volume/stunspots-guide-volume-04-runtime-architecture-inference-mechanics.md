@@ -1,156 +1,157 @@
-#  [KNOWLEDGE] - AI Engineering - Volume 4. J-L Runtime Architecture and Inference Mechanics
+# Stunspot’s Guide to AI Systems — Volume 4: Runtime Architecture and Inference Mechanics (J–L)
 
-[Volume 4. J-L Runtime Architecture and Inference Mechanics]
-  - [AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities](#ai-eng-j--throughput-mechanics---memory-pressure-kv-cache-and-hardware-realities)
-  - [AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy](#ai-eng-k--weight-dynamics---quantization-compression--decoding-strategy)
-  - [AI-ENG-L — Model Serving Architecture - Routing, Load Balancing & Deployment Topologies](#ai-eng-l--model-serving-architecture---routing-load-balancing--deployment-topologies)
+**Contents — Volume 4 (J–L)**
+
+- [AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities](#ai-eng-j--throughput-mechanics---memory-pressure-kv-cache-and-hardware-realities)
+- [AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy](#ai-eng-k--weight-dynamics---quantization-compression--decoding-strategy)
+- [AI-ENG-L — Model Serving Architecture - Routing, Load Balancing & Deployment Topologies](#ai-eng-l--model-serving-architecture---routing-load-balancing--deployment-topologies)
 
 ---
 
 # AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities
 
-Serving machine learning outputs under production-scale workload pressure is fundamentally a physical transport discipline. In the execution of transformer-based architectures, model intelligence is bound by memory movement before computation.1 Every inference request—encompassing input prompts, retrieved context, dynamic tool definitions, active session states, and generated tokens—is a physical memory allocation that competes for finite high-bandwidth memory (HBM), local cache lines, interconnect routing capacity, and clock cycles.1  
-The critical inquiry for the platform architect is not the abstract speed of a model on synthetic benchmarks, but rather the volume of useful inference the system can deliver per unit time, per unit memory, and per unit cost.1 This capacity is defined against a highly heterogeneous, stochastic distribution of input lengths, context payloads, output requirements, concurrency spikes, cache hit rates, and latency service level objectives (SLOs).  
+Serving machine learning outputs under production-scale workload pressure is fundamentally a physical transport discipline. In the execution of transformer-based architectures, model intelligence is bound by memory movement before computation. Every inference request—encompassing input prompts, retrieved context, dynamic tool definitions, active session states, and generated tokens—is a physical memory allocation that competes for finite high-bandwidth memory (HBM), local cache lines, interconnect routing capacity, and clock cycles.
+The critical inquiry for the platform architect is not the abstract speed of a model on synthetic benchmarks, but rather the volume of useful inference the system can deliver per unit time, per unit memory, and per unit cost. This capacity is defined against a highly heterogeneous, stochastic distribution of input lengths, context payloads, output requirements, concurrency spikes, cache hit rates, and latency service level objectives (SLOs).
 Throughput is governed by memory movement before model intelligence. Inference capacity is constrained by how prompts, contexts, KV cache, batches, generated tokens, and serving schedulers occupy and move through hardware under load.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To ground high-dimensional AI system architecture in physical realities, the following taxonomy establishes the structural, computational, and memory management vocabulary utilized across the runtime domain:
 
 | Term | Domain | Definition | Systemic Implication |
 | :---- | :---- | :---- | :---- |
-| **Throughput Mechanics** | Systems Execution | The physical science of serving useful model outputs under workload pressure by optimizing memory bandwidth, cache allocations, and scheduling policies.1 | Establishes throughput as a hardware-constrained execution process rather than an abstract mathematical call.1 |
-| **Prefill Phase** | Compute Kernels | The initial forward pass of inference where the model processes all input prompt tokens simultaneously to build the initial KV cache.2 | Highly parallel and compute-bound; dominates the user-facing Time-to-First-Token (TTFT).2 |
-| **Decode Phase** | Compute Kernels | The subsequent autoregressive phase where the model generates output tokens sequentially, one token per forward pass iteration.2 | Memory-bandwidth-bound; dominates the generation rate and Inter-Token Latency (ITL).2 |
-| **Time-to-First-Token (TTFT)** | Latency Metrics | The elapsed duration between the physical ingestion of a request and the delivery of the first generated token to the client.2 | Primarily determined by queue wait times, context tokenization, and prefill phase execution speed.2 |
-| **Inter-Token Latency (ITL)** | Latency Metrics | The time elapsed between the emission of successive output tokens during the autoregressive decode phase.2 | Governed by effective memory bandwidth and active concurrent batch memory footprint sizes.1 |
-| **Key-Value (KV) Cache** | VRAM Allocation | The saved tensor activations of key and value states for past tokens across all attention layers, preventing redundant recalculation.6 | The primary dynamic driver of GPU memory pressure under concurrent serving loads.1 |
-| **Context Window** | Model Specs | The maximum sequence length (input plus output tokens) that a model is mathematically configured to process in a single invocation. | Differs drastically from the *sustainable context window* supported under concurrent production batch loads.1 |
-| **Paged Attention** | Virtual Memory | An attention-kernel memory allocation strategy that partitions the KV cache into fixed-size physical blocks scattered non-contiguously in VRAM.6 | Minimizes internal and external fragmentation to near-zero, enabling dynamic allocation and copy-on-write sharing.6 |
-| **Continuous Batching** | Scheduler Policy | Iteration-level scheduling that allows requests to join and exit the execution batch at individual token boundaries.5 | Eliminates padding waste and dramatically scales GPU utilization compared to static or dynamic batching.5 |
-| **Queue Depth** | Queueing Theory | The total number of pending inference requests waiting in the ingestion buffer to be admitted to the scheduler.5 | Directly impacts TTFT and dictates system stability boundaries under stochastic arrival spikes.3 |
-| **Backpressure** | Flow Control | Traffic-throttling mechanisms that reject, delay, or route incoming requests when queue depths or memory utilization exceed capacity limits. | Prevents system collapse and cascading out-of-memory (OOM) failures under extreme demand burstiness.12 |
-| **Prompt Caching** | Cache Architecture | Storing pre-computed KV states of stable, identical prompt segments (e.g., system instructions) in memory to bypass prefill compute.8 | Drastically reduces TTFT for applications with highly structured or repetitive inputs.8 |
-| **Semantic Caching** | Cache Architecture | Caching complete natural language answers indexed by the semantic similarity of incoming queries to historic requests.15 | Eliminates full model evaluation for identical intents, but carries correctness, fresh-state, and permission risks.16 |
-| **Prefix Reuse** | Cache Architecture | Reusing computed attention blocks of shared prefix strings (e.g., tool definitions) across multiple concurrent request paths.8 | Key mechanical benefit of SGLang's RadixAttention trie system.8 |
-| **High-Bandwidth Memory (HBM)** | GPU Architecture | Co-packaged, ultra-wide-bus memory stacked directly on the GPU substrate to deliver massive data throughput.1 | The foundational physical factor constraining decode-phase speeds and sequence concurrency.1 |
-| **Video Random Access Memory (VRAM)** | GPU Architecture | The aggregate physical memory pool directly addressable by the GPU, comprising high-speed HBM or GDDR modules.1 | Divided strictly between model weight parameters, runtime contexts, CUDA graphs, and the dynamic KV cache pool.1 |
-| **Dynamic Random Access Memory (DRAM)** | Host Architecture | Standard system RAM residing on the host motherboard, accessible to the GPU over the PCIe system bus.9 | Serves as the backup swap tier for evicted KV cache blocks under extreme memory pressure.6 |
-| **Memory Bandwidth** | Data Transport | The rate at which data can be read from or written to physical storage by a processor, measured in Terabytes per second (TB/s).1 | The physical bottleneck governing decode performance; scales directly with GPU generational upgrades.1 |
-| **Offloading** | Memory Management | The process of transferring inactive KV cache blocks or model weights from GPU VRAM to system DRAM or SSD storage.9 | Enables execution of ultra-large contexts or batches but introduces severe transfer-latency penalties over PCIe.9 |
-| **Capacity Margin** | Capacity Sizing | The reserved physical compute, memory, and bandwidth headroom kept unallocated to absorb stochastic workload bursts and failovers. | Crucial for preventing preemption loops, cache thrashing, and SLA violations under dynamic production loads.3 |
+| **Throughput Mechanics** | Systems Execution | The physical science of serving useful model outputs under workload pressure by optimizing memory bandwidth, cache allocations, and scheduling policies. | Establishes throughput as a hardware-constrained execution process rather than an abstract mathematical call. |
+| **Prefill Phase** | Compute Kernels | The initial forward pass of inference where the model processes all input prompt tokens simultaneously to build the initial KV cache. | Highly parallel and compute-bound; dominates the user-facing Time-to-First-Token (TTFT). |
+| **Decode Phase** | Compute Kernels | The subsequent autoregressive phase where the model generates output tokens sequentially, one token per forward pass iteration. | Memory-bandwidth-bound; dominates the generation rate and Inter-Token Latency (ITL). |
+| **Time-to-First-Token (TTFT)** | Latency Metrics | The elapsed duration between the physical ingestion of a request and the delivery of the first generated token to the client. | Primarily determined by queue wait times, context tokenization, and prefill phase execution speed. |
+| **Inter-Token Latency (ITL)** | Latency Metrics | The time elapsed between the emission of successive output tokens during the autoregressive decode phase. | Governed by effective memory bandwidth and active concurrent batch memory footprint sizes. |
+| **Key-Value (KV) Cache** | VRAM Allocation | The saved tensor activations of key and value states for past tokens across all attention layers, preventing redundant recalculation. | The primary dynamic driver of GPU memory pressure under concurrent serving loads. |
+| **Context Window** | Model Specs | The maximum sequence length (input plus output tokens) that a model is mathematically configured to process in a single invocation. | Differs drastically from the *sustainable context window* supported under concurrent production batch loads. |
+| **Paged Attention** | Virtual Memory | An attention-kernel memory allocation strategy that partitions the KV cache into fixed-size physical blocks scattered non-contiguously in VRAM. | Minimizes internal and external fragmentation to near-zero, enabling dynamic allocation and copy-on-write sharing. |
+| **Continuous Batching** | Scheduler Policy | Iteration-level scheduling that allows requests to join and exit the execution batch at individual token boundaries. | Eliminates padding waste and dramatically scales GPU utilization compared to static or dynamic batching. |
+| **Queue Depth** | Queueing Theory | The total number of pending inference requests waiting in the ingestion buffer to be admitted to the scheduler. | Directly impacts TTFT and dictates system stability boundaries under stochastic arrival spikes. |
+| **Backpressure** | Flow Control | Traffic-throttling mechanisms that reject, delay, or route incoming requests when queue depths or memory utilization exceed capacity limits. | Prevents system collapse and cascading out-of-memory (OOM) failures under extreme demand burstiness. |
+| **Prompt Caching** | Cache Architecture | Storing pre-computed KV states of stable, identical prompt segments (e.g., system instructions) in memory to bypass prefill compute. | Drastically reduces TTFT for applications with highly structured or repetitive inputs. |
+| **Semantic Caching** | Cache Architecture | Caching complete natural language answers indexed by the semantic similarity of incoming queries to historic requests. | Eliminates full model evaluation for identical intents, but carries correctness, fresh-state, and permission risks. |
+| **Prefix Reuse** | Cache Architecture | Reusing computed attention blocks of shared prefix strings (e.g., tool definitions) across multiple concurrent request paths. | Key mechanical benefit of SGLang's RadixAttention trie system. |
+| **High-Bandwidth Memory (HBM)** | GPU Architecture | Co-packaged, ultra-wide-bus memory stacked directly on the GPU substrate to deliver massive data throughput. | The foundational physical factor constraining decode-phase speeds and sequence concurrency. |
+| **Video Random Access Memory (VRAM)** | GPU Architecture | The aggregate physical memory pool directly addressable by the GPU, comprising high-speed HBM or GDDR modules. | Divided strictly between model weight parameters, runtime contexts, CUDA graphs, and the dynamic KV cache pool. |
+| **Dynamic Random Access Memory (DRAM)** | Host Architecture | Standard system RAM residing on the host motherboard, accessible to the GPU over the PCIe system bus. | Serves as the backup swap tier for evicted KV cache blocks under extreme memory pressure. |
+| **Memory Bandwidth** | Data Transport | The rate at which data can be read from or written to physical storage by a processor, measured in Terabytes per second (TB/s). | The physical bottleneck governing decode performance; scales directly with GPU generational upgrades. |
+| **Offloading** | Memory Management | The process of transferring inactive KV cache blocks or model weights from GPU VRAM to system DRAM or SSD storage. | Enables execution of ultra-large contexts or batches but introduces severe transfer-latency penalties over PCIe. |
+| **Capacity Margin** | Capacity Sizing | The reserved physical compute, memory, and bandwidth headroom kept unallocated to absorb stochastic workload bursts and failovers. | Crucial for preventing preemption loops, cache thrashing, and SLA violations under dynamic production loads. |
 
-## **The Physical Inference Lifecycle**
+## The Physical Inference Lifecycle
 
 An incoming production request moves through a sequence of hardware-constrained state transitions. In typical multi-tenant, high-throughput engines, every step of this journey is governed by memory allocation budgets, metadata lookups, and hardware-level synchronization.
 
-```        
+```
 +--------------------------------------------------------------------------------------+
 |                         PHYSICAL INFERENCE LIFECYCLE                                 |
 +--------------------------------------------------------------------------------------+
-|                                                                                      
-|  [Incoming Request]                                                                  
-|          |                                                                           
-|          v                                                                           
-|  [Request Router / Model Gateway]                                                    
-|          |                                                                           
-|          +--> Route by tenant, model target, priority, and prefix-cache locality     
-|          |                                                                           
-|          v                                                                           
-|  [Ingestion Queue]                                                                   
-|          |                                                                           
-|          +--> Schedule via FCFS, Priority, VLT, deadline, or workload lane policy    
-|          |                                                                           
-|          v                                                                           
-|  [Context Compiler Assembly]                                                         
-|          |                                                                           
-|          +--> Merge system prompt, user input, history, tools, memory, evidence      
-|          |                                                                           
-|          v                                                                           
-|  [Tokenization]                                                                      
-|          |                                                                           
-|          +--> Serialize compiled strings into integer token arrays                   
-|          |                                                                           
-|          v                                                                           
-|  [Prefix / Radix Cache Lookup]                                                       
-|          |                                                                           
-|          +--> Match token prefix against existing KV-cache block paths               
-|          |                                                                           
-|          v                                                                           
-|     +----+---------------------------------------------+                             
-|     |                                                  |                             
-|     v                                                  v                             
-|  [Prefix Miss]                                  [Prefix Hit / Partial Hit]           
-|     |                                                  |                             
-|     |                                                  +--> Lock matched radix nodes 
-|     |                                                  +--> Increment ref counts     
-|     |                                                  +--> Reuse matched KV blocks  
-|     |                                                  +--> Prefill only suffix      
-|     |                                                  |                             
-|     v                                                  |                             
-|  [Prefill Engine Execution] <--------------------------+                             
-|          |                                                                           
-|          +--> Run parallel prompt-token forward pass                                 
-|          +--> Generate initial K/V tensors for uncached tokens                       
-|          |                                                                           
-|          v                                                                           
-|  [KV Cache Allocation]                                                               
-|          |                                                                           
-|          +--> Map logical token blocks to physical PagedAttention blocks             
-|          +--> Register block-table entries in the serving runtime                    
-|          |                                                                           
-|          v                                                                           
-|  [Continuous Batching Scheduler]                                                     
-|          |                                                                           
-|          +--> Admit, drop, and reorder active sequences at token boundaries          
-|          |                                                                           
-|          v                                                                           
-|     +----+---------------------------------------------+                             
-|     |                                                  |                             
-|     v                                                  v                             
-|  [Free Blocks Available]                       [VRAM / KV Block Pressure]            
-|     |                                                  |                             
-|     |                                                  v                             
-|     |                                       [Iteration-Level Preemption]             
-|     |                                                  |                             
-|     |                                                  +--> Evict victim sequence    
-|     |                                                  +--> Recompute later, or      
-|     |                                                  +--> Swap KV blocks to DRAM   
-|     |                                                  +--> Return victim to queue   
-|     |                                                  |                             
-|     +---------------------------+----------------------+                             
-|                                 |                                                    
-|                                 v                                                    
-|  [Decode Engine Execution]                                                           
-|          |                                                                           
-|          +--> Generate one output token per autoregressive iteration                 
-|          +--> Read model weights and active KV cache from HBM each step              
-|          +--> Apply constrained decoding / compressed FSM checks when required       
-|          |                                                                           
-|          v                                                                           
-|  [Streaming / Response Emission]                                                     
-|          |                                                                           
-|          +--> Serialize token deltas and stream chunks to client socket              
-|          +--> Track TTFT, ITL, TPOT, throughput, and delivery stalls                 
-|          |                                                                           
-|          v                                                                           
-|  [Completion Detection]                                                              
-|          |                                                                           
-|          +--> Stop on EOS token, max-token limit, schema boundary, or cancellation   
-|          |                                                                           
-|          v                                                                           
-|  [KV Cache Release / Retention Policy]                                               
-|          |                                                                           
-|          +--> Decrement active reference counts                                      
-|          +--> Reclaim unreferenced physical blocks                                   
-|          +--> Retain reusable prefix nodes if cache policy allows                    
-|          |                                                                           
-|          v                                                                           
-|  [Telemetry Persistence]                                                             
-|          |                                                                           
-|          +--> Persist queue depth, cache hits, free blocks, preemptions, OOM risk    
-|          +--> Export latency spans, memory metrics, bandwidth use, and cost traces   
-|                                                                                      
+|
+|  [Incoming Request]
+|          |
+|          v
+|  [Request Router / Model Gateway]
+|          |
+|          +--> Route by tenant, model target, priority, and prefix-cache locality
+|          |
+|          v
+|  [Ingestion Queue]
+|          |
+|          +--> Schedule via FCFS, Priority, VLT, deadline, or workload lane policy
+|          |
+|          v
+|  [Context Compiler Assembly]
+|          |
+|          +--> Merge system prompt, user input, history, tools, memory, evidence
+|          |
+|          v
+|  [Tokenization]
+|          |
+|          +--> Serialize compiled strings into integer token arrays
+|          |
+|          v
+|  [Prefix / Radix Cache Lookup]
+|          |
+|          +--> Match token prefix against existing KV-cache block paths
+|          |
+|          v
+|     +----+---------------------------------------------+
+|     |                                                  |
+|     v                                                  v
+|  [Prefix Miss]                                  [Prefix Hit / Partial Hit]
+|     |                                                  |
+|     |                                                  +--> Lock matched radix nodes
+|     |                                                  +--> Increment ref counts
+|     |                                                  +--> Reuse matched KV blocks
+|     |                                                  +--> Prefill only suffix
+|     |                                                  |
+|     v                                                  |
+|  [Prefill Engine Execution] <--------------------------+
+|          |
+|          +--> Run parallel prompt-token forward pass
+|          +--> Generate initial K/V tensors for uncached tokens
+|          |
+|          v
+|  [KV Cache Allocation]
+|          |
+|          +--> Map logical token blocks to physical PagedAttention blocks
+|          +--> Register block-table entries in the serving runtime
+|          |
+|          v
+|  [Continuous Batching Scheduler]
+|          |
+|          +--> Admit, drop, and reorder active sequences at token boundaries
+|          |
+|          v
+|     +----+---------------------------------------------+
+|     |                                                  |
+|     v                                                  v
+|  [Free Blocks Available]                       [VRAM / KV Block Pressure]
+|     |                                                  |
+|     |                                                  v
+|     |                                       [Iteration-Level Preemption]
+|     |                                                  |
+|     |                                                  +--> Evict victim sequence
+|     |                                                  +--> Recompute later, or
+|     |                                                  +--> Swap KV blocks to DRAM
+|     |                                                  +--> Return victim to queue
+|     |                                                  |
+|     +---------------------------+----------------------+
+|                                 |
+|                                 v
+|  [Decode Engine Execution]
+|          |
+|          +--> Generate one output token per autoregressive iteration
+|          +--> Read model weights and active KV cache from HBM each step
+|          +--> Apply constrained decoding / compressed FSM checks when required
+|          |
+|          v
+|  [Streaming / Response Emission]
+|          |
+|          +--> Serialize token deltas and stream chunks to client socket
+|          +--> Track TTFT, ITL, TPOT, throughput, and delivery stalls
+|          |
+|          v
+|  [Completion Detection]
+|          |
+|          +--> Stop on EOS token, max-token limit, schema boundary, or cancellation
+|          |
+|          v
+|  [KV Cache Release / Retention Policy]
+|          |
+|          +--> Decrement active reference counts
+|          +--> Reclaim unreferenced physical blocks
+|          +--> Retain reusable prefix nodes if cache policy allows
+|          |
+|          v
+|  [Telemetry Persistence]
+|          |
+|          +--> Persist queue depth, cache hits, free blocks, preemptions, OOM risk
+|          +--> Export latency spans, memory metrics, bandwidth use, and cost traces
+|
 +--------------------------------------------------------------------------------------+
 ```
 
@@ -158,73 +159,90 @@ The physical operations, memory footprints, and potential bottlenecks associated
 
 | Phase | Physical Operations | VRAM/DRAM footprint | Hardware Bottleneck | Primary Failure Risk | Telemetry Signal |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Routing** | Ingests HTTP/gRPC requests; executes prefix hashing; matches target model nodes.8 | Negligible (CPU host memory only). | Network interface card (NIC) throughput; gateway CPU. | Stale route assignments; routing to cold-cache instances.8 | Gateway latency; routing cache hit rate. |
-| **Queueing** | Places requests in scheduler-managed arrays (FCFS, Priority, or Deadline queues).5 | Minimal host DRAM memory overhead.9 | Host CPU memory bus; scheduler thread lock contention. | Queue saturation; Head-of-Line (HOL) blocking.5 | Active queue depth; queue wait duration (W_q). |
-| **Tokenization** | Translates raw strings to token ID integers via CPU-based tokenization engines.8 | Minimal host DRAM allocation. | Host CPU single-thread execution limits.20 | Tokenizer thread blocking; high serialization overhead.1 | Tokenizer processing duration; tokenization rate. |
-| **Context Assembly** | Resolves variables; merges system prompt templates, few-shot examples, and retrieved evidence packets.8 | Host DRAM to GPU HBM transfer buffer. | PCIe bus bandwidth during Host-to-Device (H2D) transfers.9 | Context bloat; prompt engineering payload overhead.8 | Context assembly duration; input payload size. |
-| **Prefill** | Executes parallel matrix multiplications over the compiled prompt sequence to generate initial keys and values.2 | High transient activation allocations; initial KV cache block generation.1 | GPU Tensor Core compute capacity (FP16/FP8 FLOPS).1 | Out-of-memory (OOM) failures under extreme context lengths.8 | Time-to-First-Token (TTFT); prefill FLOPS. |
-| **KV Cache Allocation** | Registers generated key-value tensors into PagedAttention physical blocks via the block table manager.6 | Dynamically locks blocks within the HBM cache pool.6 | GPU memory allocation lock speed; block space fragmentation.6 | Block starvation; allocation failures under concurrency.5 | Free block queue depth; block allocation latency. |
-| **Decode** | Executes sequential vector-matrix multiplications to generate a single token per iteration.2 | Reads full model weights and growing KV caches from HBM on every step.1 | GPU HBM effective read bandwidth (beta).1 | Token generation stalls; degraded generation throughput.1 | Inter-Token Latency (ITL); tokens-per-second. |
-| **Streaming** | Serializes generated token deltas; pushes SSE/chunked streams to client sockets. | Negligible. | Network stack write buffers; thread context switching. | Output streaming stutter; client-side TCP window stalls.2 | Time-to-client-delivery; network packet drop rates. |
-| **Validation** | Parses output tokens against structural FSM constraints (JSON schemas, regex).8 | Host DRAM or local GPU register state checks.15 | CPU validation thread speed or GPU parsing kernels.15 | FSM state transition blocking; validation rejection loops.15 | Validation parser latency; schema rejection rates. |
+| **Routing** | Ingests HTTP/gRPC requests; executes prefix hashing; matches target model nodes. | Negligible (CPU host memory only). | Network interface card (NIC) throughput; gateway CPU. | Stale route assignments; routing to cold-cache instances. | Gateway latency; routing cache hit rate. |
+| **Queueing** | Places requests in scheduler-managed arrays (FCFS, Priority, or Deadline queues). | Minimal host DRAM memory overhead. | Host CPU memory bus; scheduler thread lock contention. | Queue saturation; Head-of-Line (HOL) blocking. | Active queue depth; queue wait duration (W_q). |
+| **Tokenization** | Translates raw strings to token ID integers via CPU-based tokenization engines. | Minimal host DRAM allocation. | Host CPU single-thread execution limits. | Tokenizer thread blocking; high serialization overhead. | Tokenizer processing duration; tokenization rate. |
+| **Context Assembly** | Resolves variables; merges system prompt templates, few-shot examples, and retrieved evidence packets. | Host DRAM to GPU HBM transfer buffer. | PCIe bus bandwidth during Host-to-Device (H2D) transfers. | Context bloat; prompt engineering payload overhead. | Context assembly duration; input payload size. |
+| **Prefill** | Executes parallel matrix multiplications over the compiled prompt sequence to generate initial keys and values. | High transient activation allocations; initial KV cache block generation. | GPU Tensor Core compute capacity (FP16/FP8 FLOPS). | Out-of-memory (OOM) failures under extreme context lengths. | Time-to-First-Token (TTFT); prefill FLOPS. |
+| **KV Cache Allocation** | Registers generated key-value tensors into PagedAttention physical blocks via the block table manager. | Dynamically locks blocks within the HBM cache pool. | GPU memory allocation lock speed; block space fragmentation. | Block starvation; allocation failures under concurrency. | Free block queue depth; block allocation latency. |
+| **Decode** | Executes sequential vector-matrix multiplications to generate a single token per iteration. | Reads full model weights and growing KV caches from HBM on every step. | GPU HBM effective read bandwidth (beta). | Token generation stalls; degraded generation throughput. | Inter-Token Latency (ITL); tokens-per-second. |
+| **Streaming** | Serializes generated token deltas; pushes SSE/chunked streams to client sockets. | Negligible. | Network stack write buffers; thread context switching. | Output streaming stutter; client-side TCP window stalls. | Time-to-client-delivery; network packet drop rates. |
+| **Validation** | Parses output tokens against structural FSM constraints (JSON schemas, regex). | Host DRAM or local GPU register state checks. | CPU validation thread speed or GPU parsing kernels. | FSM state transition blocking; validation rejection loops. | Validation parser latency; schema rejection rates. |
 | **Completion** | Evaluates EOS token detections or structural boundary matching; halts iteration. | Releases local processing state. | Scheduler status update performance. | Completion sequence failures. | Overall request execution duration. |
-| **Cache Release** | Decrements reference count of used radix nodes; marks unreferenced physical blocks as free.14 | Frees physical blocks back to the global allocator pool.6 | Allocator mutex lock release speed. | Cache leak conditions; delayed memory reclamation. | Free block reclamation rate. |
+| **Cache Release** | Decrements reference count of used radix nodes; marks unreferenced physical blocks as free. | Frees physical blocks back to the global allocator pool. | Allocator mutex lock release speed. | Cache leak conditions; delayed memory reclamation. | Free block reclamation rate. |
 | **Telemetry Logging** | Formats and exports execution spans, hardware profiles, and consumption statistics. | Asynchronous non-blocking host DRAM buffers. | Local storage write IOPS or external observability network limits. | Metric export delays; telemetry buffer overflow. | Observability pipeline latency; metric packet drops. |
 
-## **Prefill, Decode, and Latency Anatomy**
+## Prefill, Decode, and Latency Anatomy
 
-The asymmetric execution profiles of the prefill and decode phases dictate distinct system bottlenecks and tuning parameters.2 During the prefill phase, all N_in prompt tokens are evaluated in parallel.2 This multi-token execution permits substantial matrix-matrix multiplication (GEMM) parallelization, which exposes high arithmetic intensity—the ratio of floating-point computations executed per byte of memory read.1  
-Because the arithmetic intensity of prefill operations sits well to the right of the hardware ridge point (e.g., 591 FLOPs/Byte on an NVIDIA H100 SXM5), the execution is strictly **compute-bound**.1 The limiting physical factor is the total floating-point throughput (FLOPS) of the GPU's Tensor Cores.1 Consequently, scaling compute capacity directly compresses TTFT.1
+The asymmetric execution profiles of the prefill and decode phases dictate distinct system bottlenecks and tuning parameters. During the prefill phase, all N_in prompt tokens are evaluated in parallel. This multi-token execution permits substantial matrix-matrix multiplication (GEMM) parallelization, which exposes high arithmetic intensity—the ratio of floating-point computations executed per byte of memory read.
+Because the arithmetic intensity of prefill operations sits well to the right of the hardware ridge point (e.g., ~295 FLOPs/Byte in dense FP16/BF16 at 989.5 TFLOPS and ~591 FLOPs/Byte in dense FP8 at 1,979 TFLOPS on an NVIDIA H100 SXM5 with 3.35 TB/s HBM3), the execution is strictly **compute-bound**. The limiting physical factor is the total floating-point throughput (FLOPS) of the GPU's Tensor Cores. Consequently, scaling compute capacity directly compresses TTFT.
 
-Arithmetic Intensity (FLOPs/Byte)  
+Arithmetic Intensity (FLOPs/Byte)
 ```
-  ▲  
-  │                     Compute-Bound Zone (Flat Ceiling)  
-  │                   ┌───────────────────────────────────  
-  │                  / (H100 Ridge Point: ~591 FLOPs/Byte)   
-  │                 /   
-  │                /  ◄── Prefill Phase (GEMM-heavy, high intensity)   
-  │               /  
-  │              /  
-  │             / ◄── Decode Phase (GEMV-heavy, 1-10 FLOPs/Byte)   
-  │            /  
-  │  _________/ Memory-Bound Zone (Slanted Slope)   
-  └─────────────────────────────────────────────────────────────►  
+  ▲
+  │                     Compute-Bound Zone (Flat Ceiling)
+  │                   ┌───────────────────────────────────
+  │                  / (H100 SXM5 Ridge: ~295 FP16 / ~591 FP8 FLOPs/Byte)
+  │                 /
+  │                /  ◄── Prefill Phase (GEMM-heavy, high intensity)
+  │               /
+  │              /
+  │             / ◄── Decode Phase (GEMV-heavy, 1-10 FLOPs/Byte)
+  │            /
+  │  _________/ Memory-Bound Zone (Slanted Slope)
+  └─────────────────────────────────────────────────────────────►
                                                  Workload Size
 ```
 
-During the decode phase, the computational workload transitions from a matrix-matrix structure to sequential vector-matrix multiplications (GEMV).4 At each autoregressive iteration, the model must read all parameters (weights) and the entire, growing KV cache history of the sequence from high-bandwidth memory to process a single query token.1  
-Because this movement involves transferring tens of gigabytes of data to perform a fraction of the computational math, the arithmetic intensity plummets to a range of 1 to 10 FLOPs/Byte.2 This places execution firmly in a **memory-bound** regime under the slanted roofline.1  
-In this state, Tensor Cores sit underutilized, frequently stalled while waiting for memory controllers to stream data from HBM.2 Adding raw FLOP capacity does not improve decode-stage speeds; inter-token latency is directly governed by effective memory bandwidth (beta).1
+During the decode phase, the computational workload transitions from a matrix-matrix structure to sequential vector-matrix multiplications (GEMV). At each autoregressive iteration, the model must read all parameters (weights) and the entire, growing KV cache history of the sequence from high-bandwidth memory to process a single query token.
+Because this movement involves transferring tens of gigabytes of data to perform a fraction of the computational math, the arithmetic intensity plummets to a range of 1 to 10 FLOPs/Byte. This places execution firmly in a **memory-bound** regime under the slanted roofline.
+In this state, Tensor Cores sit underutilized, frequently stalled while waiting for memory controllers to stream data from HBM. Adding raw FLOP capacity does not improve decode-stage speeds; inter-token latency is directly governed by effective memory bandwidth (beta).
 
-### **Mathematical Prefill/Decode Cost Model**
+### Mathematical Prefill/Decode Cost Model
 
-Let a transformer model be parameterized by parameter count P, layer count L, key-value head count H_kv, head dimension d, and numerical representation precision b in bytes.1 For a given execution batch B, let the input prompt length be N_in and the active sequence context length be N_context.1  
-The memory footprint of the model weights is defined by:  
-M_weights = P * b  
-At a single decode iteration step, the system must stream the model weights and the active KV cache pool across the memory bus.1 The aggregate data transfer volume per decode step (M_step) is modeled as:  
-M_step = M_weights + (2 * B * L * H_kv * d * N_context * b) 1  
-Under memory-bandwidth-bound constraints, the physical latency of a single decode iteration step (t_step) is limited by the effective memory bandwidth of the hardware (beta_effective):  
-t_step ~ M_step / beta_effective = (P * b + 2 * B * L * H_kv * d * N_context * b) / beta_effective 1  
-To account for scheduler overhead, network latency, and queueing delays under production workloads, the user-facing latency metrics of Time-to-First-Token (TTFT) and Inter-Token Latency (ITL) are defined by the following formulations:  
-TTFT(r) = W_queue(r) + t_tokenize(r) + (ceiling(N_in / C_chunk) * t_prefill_step(B, C_chunk)) + t_network 5  
-ITL(r) = t_decode_step(B_active, N_mean_context) + t_network_delta 11  
-Total Latency(r) = TTFT(r) + sum_{i=1}^{N_out-1} ITL_i(r) 11  
-Where C_chunk is the maximum chunked prefill size limit configured in the scheduler.8 This parameter prevents large input prompts from blocking the batch scheduler and causing severe latency spikes for concurrent decode sequences.8
+Let a transformer model be parameterized by parameter count P, layer count L, key-value head count H_kv, head dimension d, and numerical representation precision b in bytes. For a given execution batch B, let the input prompt length be N_in and the active sequence context length be N_context.
+The memory footprint of the model weights is defined by:
 
-### **Latency Budget Profiles**
+```text
+M_weights = P * b
+```
+
+At a single decode iteration step, the system must stream the model weights and the active KV cache pool across the memory bus. The aggregate data transfer volume per decode step (`M_step`) is modeled as:
+
+```text
+M_step = M_weights + 2 * B * L * H_kv * d * N_context * b
+```
+
+Under memory-bandwidth-bound constraints, the physical latency of a single decode iteration step (`t_step`) is limited by the effective memory bandwidth of the hardware (`beta_effective`):
+
+```text
+t_step ≈ M_step / beta_effective = (P * b + 2 * B * L * H_kv * d * N_context * b) / beta_effective
+```
+
+During prefill and long-context attention, IO-aware attention kernels such as **FlashAttention** (Dao et al., NeurIPS 2022; FlashAttention-2/3) tile `Q`, `K`, and `V` blocks directly into on-chip GPU SRAM and fuse softmax rescaling online, avoiding materialization of the `O(N^2)` attention-score matrix in HBM and keeping attention memory traffic linear in sequence length.
+
+To account for scheduler overhead, network latency, and queueing delays under production workloads, the user-facing latency metrics of Time-to-First-Token (TTFT) and Inter-Token Latency (ITL) are defined by:
+
+```text
+TTFT(r)          = W_queue(r) + t_tokenize(r) + ceil(N_in / C_chunk) * t_prefill_step(B, C_chunk) + t_network
+ITL(r)           = t_decode_step(B_active, N_mean_context) + t_network_delta
+Total_Latency(r) = TTFT(r) + sum_{i=1}^{N_out - 1} ITL_i(r)
+```
+Where C_chunk is the maximum chunked prefill size limit configured in the scheduler. This parameter prevents large input prompts from blocking the batch scheduler and causing severe latency spikes for concurrent decode sequences.
+
+### Latency Budget Profiles
 
 Because workloads differ in their latency tolerance and user experience constraints, systems must be configured to prioritize different optimization targets:
 
 | Workload Class | Target TTFT SLO | Target ITL SLO | Primary Bottleneck | Optimal Tuning Profile |
 | :---- | :---- | :---- | :---- | :---- |
-| **Real-Time Interactive** (e.g., Voice Bots, Autocomplete) | < 150 ms | < 15 ms | Prefill initialization speed; immediate thread scheduling.2 | Minimize chunked prefill sizes; isolate batch lanes; provision dedicated GPU replicas.5 |
-| **Interactive Chat** (e.g., Customer Service, Co-pilots) | < 400 ms | < 30 ms | Queue wait time; decode bandwidth under high concurrency.1 | Enable RadixAttention prefix caching; utilize continuous batching; enforce dynamic batching caps.8 |
-| **Agent Tool Loops** (e.g., Multi-Step Reasoners) | < 100 ms | < 20 ms | Multiple sequential round-trips; tool schema prefill overhead.8 | Prioritize RadixAttention prefix caching for tool schemas; locate tool structures at prompt root.8 |
-| **Document Analysis** (e.g., Legal PDF Summarizers) | < 1500 ms | < 50 ms | Massive prefill compute over long sequences; memory pressure.2 | Enable chunked prefill; utilize FP8 KV cache formats; scale HBM capacity horizontally.1 |
-| **Batch Processing** (e.g., Offline Extractions) | < 10000 ms | < 100 ms | Raw aggregate token throughput; physical memory saturation limits.5 | Maximize concurrency limits; disable chunked prefill; use maximum static memory allocations.8 |
+| **Real-Time Interactive** (e.g., Voice Bots, Autocomplete) | < 150 ms | < 15 ms | Prefill initialization speed; immediate thread scheduling. | Minimize chunked prefill sizes; isolate batch lanes; provision dedicated GPU replicas. |
+| **Interactive Chat** (e.g., Customer Service, Co-pilots) | < 400 ms | < 30 ms | Queue wait time; decode bandwidth under high concurrency. | Enable RadixAttention prefix caching; utilize continuous batching; enforce dynamic batching caps. |
+| **Agent Tool Loops** (e.g., Multi-Step Reasoners) | < 100 ms | < 20 ms | Multiple sequential round-trips; tool schema prefill overhead. | Prioritize RadixAttention prefix caching for tool schemas; locate tool structures at prompt root. |
+| **Document Analysis** (e.g., Legal PDF Summarizers) | < 1500 ms | < 50 ms | Massive prefill compute over long sequences; memory pressure. | Enable chunked prefill; utilize FP8 KV cache formats; scale HBM capacity horizontally. |
+| **Batch Processing** (e.g., Offline Extractions) | < 10000 ms | < 100 ms | Raw aggregate token throughput; physical memory saturation limits. | Maximize concurrency limits; disable chunked prefill; use maximum static memory allocations. |
 
-## **KV Cache: The Hidden Capacity Governor**
+## KV Cache: The Hidden Capacity Governor
 
 While model weights require a static allocation in VRAM, the Key-Value (KV) cache is highly dynamic, scaling directly with sequence length, output length, and concurrent request volume. During autoregressive generation, the attention mechanism requires access to the computed key and value states of all previous tokens in the sequence. To avoid recomputing these projections at every generation step, the serving runtime persists them in GPU memory.
 
@@ -286,11 +304,11 @@ Historically, serving frameworks allocated contiguous physical memory for each r
 
 Under contiguous allocation schemes, practical GPU memory utilization can fall dramatically below physical capacity. PagedAttention and related cache-virtualization methods solve this by dividing the KV cache into fixed-size physical blocks and mapping logical token positions onto non-contiguous memory pages.
 
-## **Paged Attention, Cache Virtualization, and Eviction**
+## Paged Attention, Cache Virtualization, and Eviction
 
-To reclaim fragmented memory, modern serving runtimes employ cache virtualization.7 Inspired by virtual memory page tables in classical operating systems, PagedAttention decouples the logical sequence of a request's KV cache from its physical placement in HBM.6  
-The physical HBM reserved for KV cache is partitioned into a global pool of fixed-sized physical blocks.6 Each block contains KV projections for a small, fixed number of tokens, typically designated as a block size of B_size = 16 or 32 tokens.7  
-When a request arrives, its logical sequence of tokens is divided into logical blocks.6 The scheduler's memory manager maps these logical blocks to non-contiguous physical blocks anywhere in the global pool, maintaining this mapping inside a sequence-specific block table.6
+To reclaim fragmented memory, modern serving runtimes employ cache virtualization. Inspired by virtual memory page tables in classical operating systems, PagedAttention decouples the logical sequence of a request's KV cache from its physical placement in HBM.
+The physical HBM reserved for KV cache is partitioned into a global pool of fixed-sized physical blocks. Each block contains KV projections for a small, fixed number of tokens, typically designated as a block size of B_size = 16 or 32 tokens.
+When a request arrives, its logical sequence of tokens is divided into logical blocks. The scheduler's memory manager maps these logical blocks to non-contiguous physical blocks anywhere in the global pool, maintaining this mapping inside a sequence-specific block table.
 
 ```
 +--------------------------------------------------------------------------------
@@ -341,7 +359,7 @@ When a request arrives, its logical sequence of tokens is divided into logical b
 |       -> logical_block_id = floor(i / block_size)
 |       -> offset           = i % block_size
 |       -> physical_block   = block_table[logical_block_id]
-|       -> address          = physical_block.base + offset
+|       -> address          = physical_block.base + offset * kv_token_stride
 |
 +--------------------------------------------------------------------------------
 | Result:
@@ -351,25 +369,28 @@ When a request arrives, its logical sequence of tokens is divided into logical b
 +--------------------------------------------------------------------------------
 ```
 
-During attention execution, the CUDA attention kernel is modified to perform dynamic gather operations.6 Instead of reading a single continuous memory stride, the kernel resolves physical memory addresses on the fly 6:  
-Logical Block Index (idx_block) = floor(i / B_size) 6  
-Offset within Block (offset) = i % B_size 6  
-address = physical_block.base + offset * kv_token_stride.
-This indirection introduces a negligible overhead of a single memory lookup per block but reduces KV cache memory waste to less than 4% by eliminating external fragmentation and restricting internal fragmentation to the final block of a sequence.6
+During attention execution, the CUDA attention kernel is modified to perform dynamic gather operations. Instead of reading a single continuous memory stride, the kernel resolves physical memory addresses on the fly:
 
-### **Sequence Scheduler Mechanics**
+```text
+idx_block = floor(i / B_size)
+offset    = i % B_size
+address   = physical_block.base + offset * kv_token_stride
+```
+This indirection introduces a negligible overhead of a single memory lookup per block but reduces KV cache memory waste to less than 4% by eliminating external fragmentation and restricting internal fragmentation to the final block of a sequence.
 
-At every single forward pass (iteration-level execution), the scheduler must evaluate the state of the physical block pool to determine if the active batch can proceed.6 Due to the autoregressive nature of decoding, every running sequence requires an additional token allocation at each step.10 If a sequence crosses a block boundary (i.e., N_seq_len % B_size == 1), the scheduler must allocate a new physical block from the free queue.27  
-If the free block queue is depleted and cannot satisfy the allocation demands of the active batch, the system faces an out-of-memory (OOM) condition.10 Rather than allowing a catastrophic hard-crash of the CUDA driver, the scheduler triggers preemptive eviction.5  
-Because the key-value states of a sequence are tightly coupled, PagedAttention executes an "all-or-nothing" eviction policy.10 The scheduler selects active requests (typically starting from the lowest-priority, most recent arrivals under a First-Come, First-Served queue) and evicts their entire KV block set.5 The evicted sequence is transitioned to a suspended state and placed back into the scheduling queue.10  
+### Sequence Scheduler Mechanics
+
+At every single forward pass (iteration-level execution), the scheduler must evaluate the state of the physical block pool to determine if the active batch can proceed. Due to the autoregressive nature of decoding, every running sequence requires an additional token allocation at each step. If a sequence crosses a block boundary (i.e., N_seq_len % B_size == 1), the scheduler must allocate a new physical block from the free queue.
+If the free block queue is depleted and cannot satisfy the allocation demands of the active batch, the system faces an out-of-memory (OOM) condition. Rather than allowing a catastrophic hard-crash of the CUDA driver, the scheduler triggers preemptive eviction.
+Because the key-value states of a sequence are tightly coupled, PagedAttention executes an "all-or-nothing" eviction policy. The scheduler selects active requests (typically starting from the lowest-priority, most recent arrivals under a First-Come, First-Served queue) and evicts their entire KV block set. The evicted sequence is transitioned to a suspended state and placed back into the scheduling queue.
 Preemption is executed via one of two distinct strategies:
 
-1. **Recompute**: The entire KV cache of the victim request is discarded.5 When GPU memory pressure eases, the request is re-admitted, and the system executes a full prefill pass from scratch to rebuild the KV cache.5 This avoids PCIe bandwidth overhead but consumes significant GPU compute cycles during re-admission.5  
-2. **Swap**: The physical blocks of the victim request are serialized and copied from high-speed GPU HBM to host CPU DRAM over the PCIe bus.5 When the request is resumed, these blocks are transferred back to the GPU.9 While this preserves computed states, host-to-device (H2D) and device-to-host (D2H) copy latencies can introduce severe latency stalls (often hundreds of milliseconds over PCIe 4.0 x16 links).9
+1. **Recompute**: The entire KV cache of the victim request is discarded. When GPU memory pressure eases, the request is re-admitted, and the system executes a full prefill pass from scratch to rebuild the KV cache. This avoids PCIe bandwidth overhead but consumes significant GPU compute cycles during re-admission.
+2. **Swap**: The physical blocks of the victim request are serialized and copied from high-speed GPU HBM to host CPU DRAM over the PCIe bus. When the request is resumed, these blocks are transferred back to the GPU. While this preserves computed states, host-to-device (H2D) and device-to-host (D2H) copy latencies can introduce severe latency stalls (often hundreds of milliseconds over PCIe 4.0 x16 links).
 
-The core scheduler scheduling loop, depicting the iteration-level execution validation and preemption triggers, is outlined as follows 10:
+The core scheduler scheduling loop, depicting the iteration-level execution validation and preemption triggers, is outlined as follows:
 
-```Python  
+```python
 # Reference-style pseudocode inspired by iteration-level LLM schedulers.
 # Purpose: allocate the next decode slot for each running sequence while
 # preventing KV-cache block exhaustion from crashing the worker.
@@ -439,45 +460,45 @@ def schedule_iteration(self) -> SchedulerOutputs:
     )
 ```
 
-### **The Radix Tree Cache**
+### The Radix Tree Cache
 
-SGLang organizes prefix-cache metadata on the host CPU using a radix tree, also called a compressed trie. This mechanism, known as **RadixAttention**, stores shared prompt prefixes as paths through a token tree, with each node referencing the physical KV-cache blocks retained in GPU HBM.8 The tree does not cache “meaning.” It caches exact token-prefix structure. If the serialized prompt changes by even a small token-level difference—such as altered whitespace, reordered tool definitions, changed system text, or shifted variable placement—the request may fall onto a different path and lose reuse.
+SGLang organizes prefix-cache metadata on the host CPU using a radix tree, also called a compressed trie. This mechanism, known as **RadixAttention**, stores shared prompt prefixes as paths through a token tree, with each node referencing the physical KV-cache blocks retained in GPU HBM. The tree does not cache “meaning.” It caches exact token-prefix structure. If the serialized prompt changes by even a small token-level difference—such as altered whitespace, reordered tool definitions, changed system text, or shifted variable placement—the request may fall onto a different path and lose reuse.
 
 ```
 +--------------------------------------------------------------------------------------+
 |                              RADIXATTENTION PREFIX CACHE                             |
 +--------------------------------------------------------------------------------------+
-|                                                                                      
-|  Stable prompt root                                                                  
-|  [System Instructions + Tool Schemas + Shared Template Prefix]                       
-|          |                                                                           
-|          |  KV blocks for this prefix are reused across matching requests            
-|          v                                                                           
-|  +------------------------------+                                                    
-|  | Root / Shared Prefix Node    |                                                    
-|  | token span: T0...Tn          |                                                    
-|  | KV refs: block_ids[...]      |                                                    
-|  | ref_count: active users      |                                                    
-|  +--------------+---------------+                                                    
-|                 |                                                                    
-|        +--------+-------------------------------+                                    
-|        |                                        |                                    
-|        v                                        v                                    
-|  +------------------------+              +------------------------+                  
-|  | Branch A: Shared Path  |              | Branch B: Shared Path  |                  
-|  | e.g. workflow/tool A   |              | e.g. workflow/tool B   |                  
-|  +-----------+------------+              +-----------+------------+                  
-|              |                                       |                               
-|       +------+-------+                       +-------+------+                        
-|       |              |                       |              |                        
-|       v              v                       v              v                        
-|  [User A1 suffix] [User A2 suffix]      [User B1 suffix] [User B2 suffix]            
-|  unique leaf     unique leaf            unique leaf     unique leaf                  
-|                                                                                      
+|
+|  Stable prompt root
+|  [System Instructions + Tool Schemas + Shared Template Prefix]
+|          |
+|          |  KV blocks for this prefix are reused across matching requests
+|          v
+|  +------------------------------+
+|  | Root / Shared Prefix Node    |
+|  | token span: T0...Tn          |
+|  | KV refs: block_ids[...]      |
+|  | ref_count: active users      |
+|  +--------------+---------------+
+|                 |
+|        +--------+-------------------------------+
+|        |                                        |
+|        v                                        v
+|  +------------------------+              +------------------------+
+|  | Branch A: Shared Path  |              | Branch B: Shared Path  |
+|  | e.g. workflow/tool A   |              | e.g. workflow/tool B   |
+|  +-----------+------------+              +-----------+------------+
+|              |                                       |
+|       +------+-------+                       +-------+------+
+|       |              |                       |              |
+|       v              v                       v              v
+|  [User A1 suffix] [User A2 suffix]      [User B1 suffix] [User B2 suffix]
+|  unique leaf     unique leaf            unique leaf     unique leaf
+|
 +--------------------------------------------------------------------------------------+
 ```
 
-When a request is ingested, the scheduler walks the radix tree from the root, comparing the incoming token sequence against stored token spans.8 The result determines how much prefill computation can be avoided:
+When a request is ingested, the scheduler walks the radix tree from the root, comparing the incoming token sequence against stored token spans. The result determines how much prefill computation can be avoided:
 
 * **Full Prefix Hit:** The request’s stable prefix exactly matches an existing tree path whose KV blocks are still resident in GPU memory. The runtime locks the matched nodes, increments their reference counts, and bypasses prefill computation for that matched prefix. The dynamic suffix, if any, still requires prefill.
 
@@ -504,49 +525,49 @@ Execution effect:
 
 This structure is why prompt layout directly affects throughput. Static, high-reuse material—system instructions, tool schemas, output contracts, and long-lived templates—should be placed at the prompt root. Dynamic material—user messages, retrieved documents, transient memory, tool results—should be appended after the stable prefix. This maximizes the length of shared token paths and increases the `radix_prefix_match_length` telemetry signal.
 
-The radix tree is ultimately bounded by the same HBM pool that stores active KV-cache blocks. When the physical block pool saturates, the runtime must evict cached nodes. SGLang-style runtimes use a leaf-first LRU policy: low-reuse leaf nodes, usually unique user-query suffixes, are evicted before high-reuse parent prefixes.14 Active nodes are protected by reference counts while live requests depend on them; once those counts fall to zero, the node becomes eligible for eviction according to policy.
+The radix tree is ultimately bounded by the same HBM pool that stores active KV-cache blocks. When the physical block pool saturates, the runtime must evict cached nodes. SGLang-style runtimes use a leaf-first LRU policy: low-reuse leaf nodes, usually unique user-query suffixes, are evicted before high-reuse parent prefixes. Active nodes are protected by reference counts while live requests depend on them; once those counts fall to zero, the node becomes eligible for eviction according to policy.
 
 ```
 +--------------------------------------------------------------------------------------+
 |                             RADIX CACHE EVICTION LOGIC                               |
 +--------------------------------------------------------------------------------------+
-|                                                                                      
-|  Prefer to retain:                                                                   
-|      Root system prefix                                                               
-|      Shared tool schemas                                                              
-|      High-frequency workflow templates                                                
-|      Nodes with active reference counts                                               
-|                                                                                      
-|  Prefer to evict first:                                                               
-|      Unique user-query leaves                                                        
-|      Rare branches                                                                    
-|      Old low-access suffixes                                                          
-|      Unreferenced nodes after completion                                              
-|                                                                                      
-|  Practical rule: keep the trunk, shed the twigs.                                      
-|                                                                                      
+|
+|  Prefer to retain:
+|      Root system prefix
+|      Shared tool schemas
+|      High-frequency workflow templates
+|      Nodes with active reference counts
+|
+|  Prefer to evict first:
+|      Unique user-query leaves
+|      Rare branches
+|      Old low-access suffixes
+|      Unreferenced nodes after completion
+|
+|  Practical rule: keep the trunk, shed the twigs.
+|
 +--------------------------------------------------------------------------------------+
 ```
 
 RadixAttention therefore functions as a physical throughput multiplier, not an abstract memory feature. It reduces redundant prefill work, lowers TTFT for repeated prompt structures, and improves GPU utilization—but only when upstream prompt serialization is stable. Prompt churn creates cache-miss storms; stable prompt roots create reusable KV highways.
 
-## **Caching Strategy Matrix**
+## Caching Strategy Matrix
 
 To minimize compute redundancy and physical transport bottlenecks, modern runtimes utilize a diverse array of caching layers. Each layer targets distinct performance gains while introducing specific structural, consistency, and security boundaries:
 
 | Cache Class | Reused Resource | Computation Saved | Primary Invalidation Trigger | Security / Access Risk | Freshness Risk | Key Telemetry Indicator |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Prompt Caching** 8 | Pre-computed KV state tensors of stable prompt prefixes.8 | Prefill forward pass compute (GEMM-heavy FLOPS).2 | Byte-level modification of the cached instruction string.8 | Low. Instructions are typically static and system-wide.8 | Low. Instantiated during system configuration releases. | prefix_cache_hit_ratio.9 |
-| **Prefix Caching** 8 | Sub-sequences of common tokens (e.g., shared templates).8 | Prefill computations for the matched prefix token range.8 | Positional changes or variable insertions within the prefix path.8 | Low. Prefix templates are restricted to core system scopes.8 | Low. Updates are bound to structural release manifests.8 | radix_prefix_match_length.8 |
-| **KV Cache Reuse** 15 | Session-specific KV tensors across multi-turn chats.15 | Full conversational history recalculation at each turn.20 | Exceeding session TTL; explicit thread termination events. | High. Cross-contamination risk between user sessions.8 | Low. Tightly coupled to the active execution state. | session_block_retention_rate. |
-| **Semantic Caching** 15 | Complete natural language response strings.15 | Full forward passes of both prefill and decode stages.15 | Vector distance drift of incoming queries; explicit purges. | Critical. Risk of serving user A's private data to user B.22 | High. External knowledge base updates bypass the cache.16 | semantic_cache_hit_distance. |
-| **Retrieval-Result Caching** 8 | Raw text or embeddings of dynamic fetched contexts.8 | Vector database query execution and index scan times. | Updates to the underlying vector index or document store.8 | High. Requires strict row-level security (RLS) enforcement. | High. Stale documents are served if indices update.8 | retrieval_cache_latency_saved. |
+| **Prompt Caching** | Pre-computed KV state tensors of stable prompt prefixes. | Prefill forward pass compute (GEMM-heavy FLOPS). | Byte-level modification of the cached instruction string. | Low. Instructions are typically static and system-wide. | Low. Instantiated during system configuration releases. | prefix_cache_hit_ratio. |
+| **Prefix Caching** | Sub-sequences of common tokens (e.g., shared templates). | Prefill computations for the matched prefix token range. | Positional changes or variable insertions within the prefix path. | Low. Prefix templates are restricted to core system scopes. | Low. Updates are bound to structural release manifests. | radix_prefix_match_length. |
+| **KV Cache Reuse** | Session-specific KV tensors across multi-turn chats. | Full conversational history recalculation at each turn. | Exceeding session TTL; explicit thread termination events. | High. Cross-contamination risk between user sessions. | Low. Tightly coupled to the active execution state. | session_block_retention_rate. |
+| **Semantic Caching** | Complete natural language response strings. | Full forward passes of both prefill and decode stages. | Vector distance drift of incoming queries; explicit purges. | Critical. Risk of serving user A's private data to user B. | High. External knowledge base updates bypass the cache. | semantic_cache_hit_distance. |
+| **Retrieval-Result Caching** | Raw text or embeddings of dynamic fetched contexts. | Vector database query execution and index scan times. | Updates to the underlying vector index or document store. | High. Requires strict row-level security (RLS) enforcement. | High. Stale documents are served if indices update. | retrieval_cache_latency_saved. |
 | **Tool-Result Caching** | Outputs of external functional executions (APIs, calculators). | Downstream API round-trip times and external platform costs. | Time-To-Live (TTL) expiration; system state transitions. | Medium. Cached tool outputs must respect authorization bounds. | High. Real-time APIs (e.g., stock charts) rot rapidly. | tool_api_avoidance_rate. |
 | **Answer Caching** | Deterministic outputs of specific input hashes. | Full model evaluation; network and pipeline transport times. | Changes to prompt, system config, or temperature variables. | High. Output data must align with active user permission scopes. | High. Directly bypasses dynamic real-time lookups. | answer_cache_hit_ratio. |
 | **Embedding Caching** | Dense vector representations of input text strings. | Host-to-device transfers; embedding model forward passes. | Character modification or normalization changes of input text. | Low. Vectors are abstract representations but contain information. | Low. Core embedding models are highly static. | embedding_hit_ratio. |
-| **Compiled-Context Caching** | Structured context matrices ready for direct attention mapping.8 | Host-side tokenization and memory layout compilation times.20 | Updates to the underlying context-compiler layout logic.8 | Medium. Memory layouts must strictly segment tenant metadata. | Medium. Changes to reference bundles invalidate layouts.8 | context_compile_hit_ratio. |
+| **Compiled-Context Caching** | Structured context matrices ready for direct attention mapping. | Host-side tokenization and memory layout compilation times. | Updates to the underlying context-compiler layout logic. | Medium. Memory layouts must strictly segment tenant metadata. | Medium. Changes to reference bundles invalidate layouts. | context_compile_hit_ratio. |
 
-### **The Tenure Principle and Cache Key Composition**
+### The Tenure Principle and Cache Key Composition
 
 To prevent cached states from bypassing security controls, freshness guarantees, or deployment boundaries, every cache entry must obey the **Tenure Principle**:
 
@@ -612,11 +633,11 @@ Cache lookup decision:
 The Tenure Principle turns caching from an unsafe shortcut into a governed performance layer. It preserves the speed benefits of reuse without allowing stale, cross-tenant, or policy-invalid data to leak through the memory system.
 
 
-## **GPU Memory Pressure and CPU/GPU Tradeoffs**
+## GPU Memory Pressure and CPU/GPU Tradeoffs
 
-The capacity of an accelerator memory system (such as HBM3/HBM3e) is the primary constraint on concurrent serving performance.1 To prevent out-of-memory crashes, VRAM must be segmented into distinct allocation domains.8
+The capacity of an accelerator memory system (such as HBM3/HBM3e) is the primary constraint on concurrent serving performance. To prevent out-of-memory crashes, VRAM must be segmented into distinct allocation domains.
 
-### **VRAM Memory Pressure Map**
+### VRAM Memory Pressure Map
 
 The total allocated VRAM of an active inference-serving GPU is divided across static model residency, dynamic request state, and runtime execution overhead:
 
@@ -683,28 +704,28 @@ Where:
 Because model weights are mostly static after load, optimization focuses on the trade-off between weight precision and KV-cache budget. Reducing the model weight footprint can reclaim HBM for dynamic sequence state, but safe capacity planning must reserve margin for activations, adapters, runtime metadata, scratchpad buffers, and burst traffic.
 
 
-### **CPU/GPU Tradeoff Model**
+### CPU/GPU Tradeoff Model
 
-When serving models that exceed the local aggregate HBM pool, runtimes can offload segments to system DRAM or CXL storage tiers.9 This trade-off balances capacity against throughput across multiple hardware interconnect layers:
+When serving models that exceed the local aggregate HBM pool, runtimes can offload segments to system DRAM or CXL storage tiers. This trade-off balances capacity against throughput across multiple hardware interconnect layers:
 
 | Memory Tier | Physical Capacity | Peak Bandwidth | Interconnect Protocol | Latency Cost (Decode) | Systemic Role |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **GPU SRAM** | 10 - 250 MB | 10 - 50 TB/s | On-chip memory bus | Sub-nanosecond | L1/L2 caches; local registers for active thread blocks. |
-| **GPU HBM** 1 | 80 - 192 GB 1 | 3.35 - 8.0 TB/s 1 | Co-packaged silicon interposer 1 | Baseline (1.0) 1 | Primary residency for weights, activations, and active KV cache.21 |
-| **NVLink Interconnect** 8 | Multi-GPU unified pool | 900 GB/s 8 | Custom NVLink routing fabric 8 | 2x - 3x latency multiplier | Inter-GPU weight sharding (TP >= 2) and KV cache transfer.8 |
-| **System DRAM (Host)** 9 | 512 GB - 4.0 TB | 100 - 300 GB/s | DDR5 memory bus | 20x - 40x latency multiplier | Primary residency for host metadata, tokenizers, and swapped cache.6 |
-| **CXL Switched DRAM** 26 | 1.0 - 8.0 TB | 32 - 128 GB/s | Compute Express Link (CXL over PCIe) 26 | 40x - 100x latency multiplier | Ultra-large shared memory pools for cold-state KV caches.26 |
-| **PCIe Bus Link** 8 | N/A | 32 - 64 GB/s (x16 link) 9 | PCIe Gen 4 / Gen 5 standard 9 | 50x - 120x latency multiplier | Host-to-Device transfer bridge; bottleneck for swapping operations.9 |
+| **GPU HBM** | 80 - 192 GB | 3.35 - 8.0 TB/s | Co-packaged silicon interposer | Baseline (1.0) | Primary residency for weights, activations, and active KV cache. |
+| **NVLink Interconnect** | Multi-GPU unified pool | 900 GB/s | Custom NVLink routing fabric | 2x - 3x latency multiplier | Inter-GPU weight sharding (TP >= 2) and KV cache transfer. |
+| **System DRAM (Host)** | 512 GB - 4.0 TB | 100 - 300 GB/s | DDR5 memory bus | 20x - 40x latency multiplier | Primary residency for host metadata, tokenizers, and swapped cache. |
+| **CXL Switched DRAM** | 1.0 - 8.0 TB | 32 - 128 GB/s | Compute Express Link (CXL over PCIe) | 40x - 100x latency multiplier | Ultra-large shared memory pools for cold-state KV caches. |
+| **PCIe Bus Link** | N/A | 32 - 64 GB/s (x16 link) | PCIe Gen 4 / Gen 5 standard | 50x - 120x latency multiplier | Host-to-Device transfer bridge; bottleneck for swapping operations. |
 
-Offloading weight states or KV cache blocks to CPU DRAM or CXL storage expands context capacities but alters performance characteristics.9 Because host system DRAM bandwidth is up to thirty times slower than GPU HBM3, any step requiring data retrieval from host memory halts the GPU's execution pipeline.1 Offloading is highly effective for extending context size limits during slow asynchronous workloads, but it remains impractical for low-latency interactive serving.
+Offloading weight states or KV cache blocks to CPU DRAM or CXL storage expands context capacities but alters performance characteristics. Because host system DRAM bandwidth is up to thirty times slower than GPU HBM3, any step requiring data retrieval from host memory halts the GPU's execution pipeline. Offloading is highly effective for extending context size limits during slow asynchronous workloads, but it remains impractical for low-latency interactive serving.
 
-## **Batching, Queueing, and Scheduler Behavior**
+## Batching, Queueing, and Scheduler Behavior
 
-To amortize the high memory bandwidth cost of weight transfers, runtimes aggregate independent requests into parallel execution batches.1 However, the scheduling of these batches directly impacts system latency profiles and queueing stability.3
+To amortize the high memory bandwidth cost of weight transfers, runtimes aggregate independent requests into parallel execution batches. However, the scheduling of these batches directly impacts system latency profiles and queueing stability.
 
-### **Batching Mechanics**
+### Batching Mechanics
 
-Traditional static batching processes a fixed set of requests simultaneously, running until the longest response completes.5 This approach introduces severe tail latency (P99) because short requests are blocked by long-running requests.9 Continuous batching (or iteration-level scheduling) resolves this by evaluating the batch at every token generation step.5 Completed requests are dropped immediately, and new requests are admitted from the queue.5
+Traditional static batching processes a fixed set of requests simultaneously, running until the longest response completes. This approach introduces severe tail latency (P99) because short requests are blocked by long-running requests. Continuous batching (or iteration-level scheduling) resolves this by evaluating the batch at every token generation step. Completed requests are dropped immediately, and new requests are admitted from the queue.
 
 ```
 +--------------------------------------------------------------------------------
@@ -792,48 +813,60 @@ Traditional static batching processes a fixed set of requests simultaneously, ru
 
 
 
-Under continuous batching, the scheduler manages sequence length heterogeneity and early finishes dynamically, keeping the GPU highly utilized.8
+Under continuous batching, the scheduler manages sequence length heterogeneity and early finishes dynamically, keeping the GPU highly utilized.
 
-### **Queueing Theory and Capacity Sizing**
+### Queueing Theory and Capacity Sizing
 
-When designing inference fleets, arrival patterns are inherently stochastic, behaving as classical M/M/c queueing systems governed by the Erlang-C formula. The offered system load (rho) for a fleet of c GPUs with arrival rate lambda and mean service time S is modeled by:  
-rho = (lambda * S) / c  
-The probability that an incoming request is forced to wait in the ingestion queue is defined by:  
-P(W_q > 0) = C(c, a) = ((a^c) / (c! * (1 - rho))) / (sum_{k=0}^{c-1} (a^k / k!) + (a^c) / (c! * (1 - rho))) where a = lambda * S  
-The expected queue wait time (E) is:  
-E = C(c, a) * S / (c * (1 - rho))  
-The critical constraint is the (1 - rho) denominator. As system utilization approaches saturation (rho -> 1.0), expected queue latency scales twentyfold, violating latency SLAs without any change in the model's physical execution speed.
+When designing inference fleets, arrival patterns are inherently stochastic, behaving as classical M/M/c queueing systems governed by the Erlang-C formula. The offered system utilization (`rho`) for a fleet of `c` GPUs with arrival rate `lambda` and mean service time `S` is modeled by:
+
+```text
+rho = (lambda * S) / c,    a = lambda * S
+```
+
+The probability that an incoming request waits in the ingestion queue is given by Erlang-C:
+
+```text
+P(W_q > 0) = C(c, a) = ((a^c) / (c! * (1 - rho))) / (sum_{k=0}^{c-1} (a^k / k!) + (a^c) / (c! * (1 - rho)))
+```
+
+The expected queue wait time `E[W_q]` is:
+
+```text
+E[W_q] = C(c, a) * S / (c * (1 - rho))
+```
+
+The critical constraint is the `(1 - rho)` denominator: as utilization approaches saturation (`rho -> 1.0`), expected wait time diverges non-linearly even when the underlying model's compute speed is unchanged.
 
 ```
-Expected Wait Time E (seconds)  
-  ▲  
-30│                                                  /  
-25│                                                 /  
-20│                                                /  
-15│                                               /  
-10│──────────────────────────────────────────────/── (10s SLO Threshold)  
- 5│                                  ___________/  
- 0└─────────────────────────────────┴───────────┴────►  
+Expected Wait Time E[W_q] (seconds)
+  ▲
+30│                                                  /
+25│                                                 /
+20│                                                /
+15│                                               /
+10│──────────────────────────────────────────────/── (10s SLO Threshold)
+ 5│                                  ___________/
+ 0└─────────────────────────────────┴───────────┴────►
   0%                               80%         95%   System Utilization (rho)
 ```
 
-If a fleet operates at 50% utilization, the queue wait time is minor. If a sudden demand spike shifts utilization to 95%, expected queue latency scales twentyfold, violating latency SLAs without any change in the model's physical execution speed.
+If a fleet operates at 50% utilization, the queue wait time is minor. If a sudden demand spike shifts utilization to 95%, expected queue latency jumps roughly 19x in a single-server (`M/M/1`) queue—and over 50x in a 4-server (`M/M/4`) pool—violating latency SLAs without any change in the model's physical execution speed.
 
-### **Scheduler Policies as Product Decisions**
+### Scheduler Policies as Product Decisions
 
 Scheduler policies directly shape user experience and system cost profiles. Schedulers must evaluate multiple priorities when dispatching execution batches:
 
-* **First-Come, First-Served (FCFS)**: Admits requests sequentially.5 This approach is highly fair but prone to head-of-line blocking under mixed workloads.5  
-* **Virtual Lag Time (VLT) / Largest-VLT-First**: Prioritizes requests at risk of violating latency SLAs. This optimization ensures SLA compliance but can degrade system throughput.  
-* **Shortest Remaining Time First (SRTF) / Length Prediction**: Uses proxy models to predict sequence length, prioritizing short requests to minimize queue latency.17 This policy can starve long-context sequences under heavy load.
+* **First-Come, First-Served (FCFS)**: Admits requests sequentially. This approach is highly fair but prone to head-of-line blocking under mixed workloads.
+* **Virtual Lag Time (VLT) / Largest-VLT-First**: Prioritizes requests at risk of violating latency SLAs. This optimization ensures SLA compliance but can degrade system throughput.
+* **Shortest Remaining Time First (SRTF) / Length Prediction**: Uses proxy models to predict sequence length, prioritizing short requests to minimize queue latency. This policy can starve long-context sequences under heavy load.
 
-## **Capacity Planning Framework**
+## Capacity Planning Framework
 
 To size physical GPU capacity, architects must evaluate production traces using p50, p95, and p99 distributions rather than average workload metrics. Inference capacity is governed by the interaction between model weight residency, dynamic KV-cache growth, sequence length, batch concurrency, cache-hit behavior, and arrival-rate burstiness.
 
 This section uses **GiB** for memory-capacity arithmetic. Vendor GPU specifications are often advertised in decimal **GB**, so they must be converted before comparing against binary workload calculations.
 
-### **Sizing Methodology**
+### Sizing Methodology
 
 Let a multi-tenant production environment be characterized by three workload profiles:
 
@@ -859,7 +892,7 @@ Architectural parameters:
 * KV head count: `H_kv = 8`
 * Head dimension: `d = 128`
 
-### **Step 1: Calculate Static Weight and Runtime Footprint**
+#### Step 1: Calculate Static Weight and Runtime Footprint
 
 Choose an H200-class GPU advertised with approximately `141 GB` of HBM.
 
@@ -883,7 +916,7 @@ The remaining dynamic block pool is therefore:
 
 This is the approximate pool available for dynamic KV cache, allocator metadata, active sequence state, and operational margin.
 
-#### **Step 2: Compute Per-Sequence KV-Cache Demand**
+#### Step 2: Compute Per-Sequence KV-Cache Demand
 
 The KV-cache footprint for a single active sequence is:
 
@@ -903,7 +936,7 @@ Using the p95 sequence lengths:
 
 These values represent dynamic KV-cache demand only. They do not include model weights, transient activations, adapters, runtime metadata, CUDA graphs, scratchpad tensors, fragmentation margin, or serving-engine overhead.
 
-#### **Step 3: Size Active Concurrency Against the Safe KV Pool**
+#### Step 3: Size Active Concurrency Against the Safe KV Pool
 
 Assume the peak active batch contains `B = 40` concurrent streams with the target workload mix:
 
@@ -938,7 +971,9 @@ But it does **not** fit inside the production-safe capacity envelope. A single G
 
 The capacity conclusion is:
 
-**This single-GPU configuration is physically plausible but operationally unsafe. The fleet must add memory capacity, reduce active concurrency, shorten contexts, improve cache reuse, or route long-context workloads to a separate lane.**### **Step 4: Interpret Horizontal Scaling and Tensor Parallelism Carefully**
+**This single-GPU configuration is physically plausible but operationally unsafe. The fleet must add memory capacity, reduce active concurrency, shorten contexts, improve cache reuse, or route long-context workloads to a separate lane.**
+
+#### Step 4: Interpret Horizontal Scaling and Tensor Parallelism Carefully
 
 To maintain stable service, architects must add capacity until the p95 workload fits comfortably below the safe dynamic block-pool limit and p99 workloads can be absorbed without persistent preemption.
 
@@ -960,7 +995,7 @@ A cleaner capacity statement is:
 
 Using four H200-class GPUs increases aggregate HBM and allows the runtime to distribute model weights and serving state across a larger memory pool. Under tensor parallelism, this can substantially expand the practical KV-cache budget, but the exact safe concurrency limit must be measured with the target serving engine, model architecture, sharding plan, and workload trace distribution.
 
-### **Step 5: Capacity Planning Rule**
+#### Step 5: Capacity Planning Rule
 
 A serving plan is healthy only when all of the following remain true under p95 and burst-tested p99 traffic:
 
@@ -974,49 +1009,49 @@ A serving plan is healthy only when all of the following remain true under p95 a
 
 Capacity planning should therefore be based on trace replay and stress simulation, not average request length or theoretical maximum context size.
 
-## **Runtime Failure Mode Map**
+## Runtime Failure Mode Map
 
-Under high workload intensity, inference runtimes face unique failure modes driven by memory constraints and queueing dynamics.22 The following map details the symptoms, root causes, detection signals, and remediation strategies for these failures:
+Under high workload intensity, inference runtimes face unique failure modes driven by memory constraints and queueing dynamics. The following map details the symptoms, root causes, detection signals, and remediation strategies for these failures:
 
 | Failure Mode | Structural Symptom | Immediate Root Cause | Detection Telemetry Signal | Smallest Effective Corrective Move | Long-Term Architectural Remedy |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Out-Of-Memory (OOM)** 8 | Engine process crashes; GPU driver throws memory allocation errors.8 | Transient activations or dynamic adapters exceed total VRAM capacity.12 | cudaErrorMemoryAllocation in logs; sharp drop in host processes. | Reduce -mem-fraction-static to free HBM capacity.8 | Enforce strict input context length validation; compile paths with static CUDA Graphs. |
-| **KV Cache Exhaustion** 12 | Latency spikes; token generation stalls mid-sequence.5 | Concurrency of long-context requests exhausts the physical block pool.9 | free_block_queue count drops to zero; preemption alerts spike.12 | Dynamically lower -max-running-requests to throttle ingress.8 | Transition to GQA; configure sliding-window attention mechanisms. |
-| **Cache Fragmentation** 6 | Batch capacity degrades; GPU utilization drops. | Allocation of non-contiguous variable memory chunks under naive managers.6 | Memory allocation retry flags; high external memory gaps. | Force a garbage collection sweep; restart the serving worker. | Deploy PagedAttention to virtualize cache memory into fixed blocks.6 |
-| **Prefix-Cache Miss Storm** 8 | TTFT spikes across all ingress lanes.8 | Minor changes in instructions invalidate radix tree matches, forcing full prefills.8 | radix_cache_hit_rate drops to zero; prefill FLOPS spike.8 | Standardize and freeze prompt templates in the context compiler.8 | Implement exact-match token boundaries; locate static prefixes at prompt root.8 |
+| **Out-Of-Memory (OOM)** | Engine process crashes; GPU driver throws memory allocation errors. | Transient activations or dynamic adapters exceed total VRAM capacity. | cudaErrorMemoryAllocation in logs; sharp drop in host processes. | Reduce `--mem-fraction-static` to free HBM capacity. | Enforce strict input context length validation; compile paths with static CUDA Graphs. |
+| **KV Cache Exhaustion** | Latency spikes; token generation stalls mid-sequence. | Concurrency of long-context requests exhausts the physical block pool. | free_block_queue count drops to zero; preemption alerts spike. | Dynamically lower `--max-running-requests` to throttle ingress. | Transition to GQA; configure sliding-window attention mechanisms. |
+| **Cache Fragmentation** | Batch capacity degrades; GPU utilization drops. | Allocation of non-contiguous variable memory chunks under naive managers. | Memory allocation retry flags; high external memory gaps. | Force a garbage collection sweep; restart the serving worker. | Deploy PagedAttention to virtualize cache memory into fixed blocks. |
+| **Prefix-Cache Miss Storm** | TTFT spikes across all ingress lanes. | Minor changes in instructions invalidate radix tree matches, forcing full prefills. | radix_cache_hit_rate drops to zero; prefill FLOPS spike. | Standardize and freeze prompt templates in the context compiler. | Implement exact-match token boundaries; locate static prefixes at prompt root. |
 | **Semantic-Cache Staleness** | System serves incorrect, outdated, or low-quality responses. | Semantic similarity thresholds fail to capture temporal or contextual state drift. | Increased client-side error flags; user-driven downvotes. | Flush semantic/answer cache; tighten similarity threshold; bind cache TTL to corpus/release manifest. | Apply the **Tenure Principle**; bind cache TTLs to source data release manifests. |
-| **Queue Buildup** 3 | User-facing TTFT climbs linearly over time.5 | Arrival rate (lambda) consistently exceeds the service capacity (mu) of the active fleet. | queue_depth increases; W_q metrics rise exponentially. | Enable aggressive shedding of low-priority traffic. | Deploy dynamic horizontal autoscaling; scale replica counts based on queue latency. |
-| **p95/p99 Latency Spikes** | Generation rates freeze; tail user latency spikes. | Compute-bound prefill phases block memory-bound decode steps in the batch.5 | ITL variance increases; p99_latency metrics spike. | Enable chunked prefill to interleave execution phases.8 | Disaggregate prefill and decode tasks into dedicated hardware nodes.31 |
-| **Head-of-Line (HOL) Blocking** 5 | Short requests suffer high latency in ingestion buffers.22 | Long-context requests monopolize scheduler slots under simple FCFS policies.5 | queue_wait_time variance spikes; short-request latencies climb. | Reorder execution queues to prioritize short requests. | Transition to length-predictive scheduling (e.g., SRTF). |
-| **Long-Context Starvation** 11 | Long requests remain pending; scheduler continuously postpones execution. | Scheduler prioritizes short requests to maintain low average latencies. | Long-context queue residence times spike; high drop-out rates. | Force-allocate a dedicated batch lane for long-context requests. | Implement weighted fair queueing (WFQ) with starvation prevention thresholds. |
-| **Batch Inefficiency** 9 | GPU utilization drops under high traffic loads. | Pad token insertion under static batching wastes computational cycles.10 | Pad token ratio increases; GPU SM utilization falls. | Adjust batch timeout parameters. | Deploy continuous batching to manage variable-length inputs dynamically.5 |
-| **Noisy-Neighbor Tenants** 22 | Specific tenant keys suffer latency spikes. | A single tenant exhausts the shared physical block pool with high-volume workloads.22 | VRAM allocation maps skew toward a single tenant identifier. | Throttle the abusive tenant's concurrency limits.8 | Implement tenant-isolated block managers and weighted fair queues.22 |
-| **Retry Storms** | Ingress queue depths grow exponentially. | Client-side timeouts trigger rapid retries, compounding scheduler load. | Rate of duplicate request IDs in queue spikes. | Implement adaptive backpressure and return HTTP 503 codes.13 | Configure client-side exponential backoff with jitter. |
-| **Streaming Stalls** 5 | Client generation pauses; output streams stutter. | Autoregressive decode steps are interrupted by large, non-chunked prefill processes.5 | inter_token_latency variance spikes mid-stream.2 | Enable chunked prefill.8 | Deploy prefill/decode disaggregation.31 |
-| **Tool-Wait Amplification** | Complete agent execution loop times scale. | Synchronous tool execution stalls, holding KV cache blocks in VRAM. | Dynamic block locking times spike; high VRAM occupancy. | Swap inactive agent KV blocks to host DRAM during tool wait phases.9 | Implement asynchronous tool execution; release block tables during wait states. |
-| **Adapter Memory Pressure** 26 | High latency during dynamic adapter loads; potential VRAM OOMs.26 | Loading multiple active LoRA adapters simultaneously exhausts available HBM.26 | Adapter load latencies spike; free block counts fall. | Pre-allocate dedicated memory slots for active adapters. | Implement unified multi-tenant adapter execution runtimes.26 |
-| **CPU Offload Collapse** 9 | Generation rates drop; GPU utilization falls.9 | High host-to-device transfer overhead over saturated PCIe links.9 | PCIe bus utilization reaches 100%; H2D_transfer_latency spikes. | Throttle offloading triggers; restrict max sequence context limits.8 | Upgrade interconnect infrastructure to NVLink or high-bandwidth CXL networks.8 |
-| **GPU Underutilization** 1 | High infrastructure costs with low operational throughput. | Low batch concurrency fails to saturate the GPU's memory bus. | GPU SM utilization is low; HBM bandwidth utilization is poor. | Increase dynamic batch sizes; consolidate workloads on fewer replicas.3 | Pool independent multi-tenant traffic to smooth arrival patterns. |
-| **GPU Saturation** 1 | Expected queue latency spikes; TTFT climbs exponentially. | Arrival volume saturates the physical capacity of the active fleet. | SM utilization stays at 100%; queue depths grow. | Route overflow traffic to fallback cloud GPU nodes. | Provision additional replicas; implement strict rate-limiting policies. |
-| **Backpressure Failure** 13 | System crashes; cascaded node failures occur. | System fails to throttle traffic when queues and memory saturate.13 | Memory allocation failures; container health checks fail. | Manually restart model service containers. | Configure automated admission controls based on active VRAM utilization.13 |
+| **Queue Buildup** | User-facing TTFT climbs linearly over time. | Arrival rate (lambda) consistently exceeds the service capacity (mu) of the active fleet. | queue_depth increases; W_q metrics rise exponentially. | Enable aggressive shedding of low-priority traffic. | Deploy dynamic horizontal autoscaling; scale replica counts based on queue latency. |
+| **p95/p99 Latency Spikes** | Generation rates freeze; tail user latency spikes. | Compute-bound prefill phases block memory-bound decode steps in the batch. | ITL variance increases; p99_latency metrics spike. | Enable chunked prefill to interleave execution phases. | Disaggregate prefill and decode tasks into dedicated hardware nodes. |
+| **Head-of-Line (HOL) Blocking** | Short requests suffer high latency in ingestion buffers. | Long-context requests monopolize scheduler slots under simple FCFS policies. | queue_wait_time variance spikes; short-request latencies climb. | Reorder execution queues to prioritize short requests. | Transition to length-predictive scheduling (e.g., SRTF). |
+| **Long-Context Starvation** | Long requests remain pending; scheduler continuously postpones execution. | Scheduler prioritizes short requests to maintain low average latencies. | Long-context queue residence times spike; high drop-out rates. | Force-allocate a dedicated batch lane for long-context requests. | Implement weighted fair queueing (WFQ) with starvation prevention thresholds. |
+| **Batch Inefficiency** | GPU utilization drops under high traffic loads. | Pad token insertion under static batching wastes computational cycles. | Pad token ratio increases; GPU SM utilization falls. | Adjust batch timeout parameters. | Deploy continuous batching to manage variable-length inputs dynamically. |
+| **Noisy-Neighbor Tenants** | Specific tenant keys suffer latency spikes. | A single tenant exhausts the shared physical block pool with high-volume workloads. | VRAM allocation maps skew toward a single tenant identifier. | Throttle the abusive tenant's concurrency limits. | Implement tenant-isolated block managers and weighted fair queues. |
+| **Retry Storms** | Ingress queue depths grow exponentially. | Client-side timeouts trigger rapid retries, compounding scheduler load. | Rate of duplicate request IDs in queue spikes. | Implement adaptive backpressure and return HTTP 503 codes. | Configure client-side exponential backoff with jitter. |
+| **Streaming Stalls** | Client generation pauses; output streams stutter. | Autoregressive decode steps are interrupted by large, non-chunked prefill processes. | inter_token_latency variance spikes mid-stream. | Enable chunked prefill. | Deploy prefill/decode disaggregation. |
+| **Tool-Wait Amplification** | Complete agent execution loop times scale. | Synchronous tool execution stalls, holding KV cache blocks in VRAM. | Dynamic block locking times spike; high VRAM occupancy. | Swap inactive agent KV blocks to host DRAM during tool wait phases. | Implement asynchronous tool execution; release block tables during wait states. |
+| **Adapter Memory Pressure** | High latency during dynamic adapter loads; potential VRAM OOMs. | Loading multiple active LoRA adapters simultaneously exhausts available HBM. | Adapter load latencies spike; free block counts fall. | Pre-allocate dedicated memory slots for active adapters. | Implement unified multi-tenant adapter execution runtimes. |
+| **CPU Offload Collapse** | Generation rates drop; GPU utilization falls. | High host-to-device transfer overhead over saturated PCIe links. | PCIe bus utilization reaches 100%; H2D_transfer_latency spikes. | Throttle offloading triggers; restrict max sequence context limits. | Upgrade interconnect infrastructure to NVLink or high-bandwidth CXL networks. |
+| **GPU Underutilization** | High infrastructure costs with low operational throughput. | Low batch concurrency fails to saturate the GPU's memory bus. | GPU SM utilization is low; HBM bandwidth utilization is poor. | Increase dynamic batch sizes; consolidate workloads on fewer replicas. | Pool independent multi-tenant traffic to smooth arrival patterns. |
+| **GPU Saturation** | Expected queue latency spikes; TTFT climbs exponentially. | Arrival volume saturates the physical capacity of the active fleet. | SM utilization stays at 100%; queue depths grow. | Route overflow traffic to fallback cloud GPU nodes. | Provision additional replicas; implement strict rate-limiting policies. |
+| **Backpressure Failure** | System crashes; cascaded node failures occur. | System fails to throttle traffic when queues and memory saturate. | Memory allocation failures; container health checks fail. | Manually restart model service containers. | Configure automated admission controls based on active VRAM utilization. |
 
-## **Runtime Observability Guidance**
+## Runtime Observability Guidance
 
 To maintain high availability and prevent performance regressions, platform engineers must track metrics across three hardware and software execution domains:
 
 ```
-                  ┌────────────────────────────────────────┐  
-                  │      Serving Engine Observability      │  
-                  └───────────────────┬────────────────────┘  
-                                      │  
-            ┌─────────────────────────┼─────────────────────────┐  
-            ▼                         ▼                         ▼  
-┌───────────────────────┐   ┌───────────────────────┐   ┌───────────────────────┐  
-│   Hardware Metrics    │   │  Memory Pool Metrics  │   │  Latency/UX Metrics   │  
-├───────────────────────┤   ├───────────────────────┤   ├───────────────────────┤  
-│ • Effective MBU %     │   │ • Free Block Count    │   │ • TTFT (p50/p95/p99)  │  
-│ • SM Utilization %    │   │ • Active Block Ref    │   │ • ITL/TPOT (p99)      │  
-│ • PCIe/NVLink Bandw.  │   │ • Preemption Rate     │   │ • Queue Wait (W_q)    │  
+                  ┌────────────────────────────────────────┐
+                  │      Serving Engine Observability      │
+                  └───────────────────┬────────────────────┘
+                                      │
+            ┌─────────────────────────┼─────────────────────────┐
+            ▼                         ▼                         ▼
+┌───────────────────────┐   ┌───────────────────────┐   ┌───────────────────────┐
+│   Hardware Metrics    │   │  Memory Pool Metrics  │   │  Latency/UX Metrics   │
+├───────────────────────┤   ├───────────────────────┤   ├───────────────────────┤
+│ • Effective MBU %     │   │ • Free Block Count    │   │ • TTFT (p50/p95/p99)  │
+│ • SM Utilization %    │   │ • Active Block Ref    │   │ • ITL/TPOT (p99)      │
+│ • PCIe/NVLink Bandw.  │   │ • Preemption Rate     │   │ • Queue Wait (W_q)    │
 └───────────────────────┘   └───────────────────────┘   └───────────────────────┘
 ```
 
@@ -1024,178 +1059,159 @@ The critical observability indicators required to monitor throughput health and 
 
 | Domain | Telemetry Metric | Recommended Target Boundary | Physical Measurement Meaning | Diagnostic Utility |
 | :---- | :---- | :---- | :---- | :---- |
-| **Hardware** | **Effective Memory Bandwidth Utilization (MBU%)** 1 | 75% - 88% | The percentage of peak memory bandwidth actively utilized by the GPU memory controllers.1 | Low MBU% during decoding indicates scheduling overhead, small batch sizes, or PCIe bottlenecks.1 |
-| **Hardware** | **SM Utilization (SM%)** 1 | > 85% (Prefill), < 15% (Decode) 1 | The percentage of active streaming multiprocessors executing GPU instructions.1 | High SM% combined with low MBU% indicates compute-bound prefill; low SM% with high MBU% confirms memory-bandwidth-bound decoding.1 |
-| **Hardware** | **PCIe/NVLink Bandwidth Consumption** 8 | < 25% (PCIe), < 75% (NVLink) | The data transfer rate across physical interconnects.8 | Saturation indicates excessive swapping or inter-GPU synchronization bottlenecks.8 |
-| **Memory** | **Free Block Queue Count** 22 | > 15% of total blocks 22 | The count of unallocated physical memory blocks in the PagedAttention allocator.22 | A downward trend indicates rising memory pressure and predicts imminent preemption.22 |
-| **Memory** | **Active Block Reference Counts** 14 | > 1.2 average | The number of logical sequences mapped to a single physical memory block.21 | High reference counts confirm successful prefix caching and copy-on-write sharing.14 |
-| **Memory** | **Preemption Rate** 5 | 0.0 req/sec | The frequency of sequence evictions (Swap or Recompute) per unit time.5 | Any value above zero indicates the system is operating beyond stable capacity limits.9 |
-| **Latency/UX** | **Time-to-First-Token (TTFT)** 2 | < 200 ms (p95) 2 | The total elapsed time between request ingestion and the emission of the first token.2 | Spikes indicate queue delays, tokenization bottlenecks, or cold-cache prefill overhead.5 |
-| **Latency/UX** | **Inter-Token Latency (ITL / TPOT)** 2 | < 20 ms (p99) 2 | The latency between successive output tokens during decoding.2 | Spikes indicate memory bus saturation, large concurrent batch sizes, or preemption events.1 |
-| **Latency/UX** | **Queue Wait Time (W_q)** | < 50 ms (p95) | The duration a request spends in ingestion buffers before scheduler admission.3 | Spikes confirm system saturation and predict SLA violations. |
-| **Throughput** | **Batch Concurrency (Active Sequences)** | 32 - 128 sequences 8 | The number of active sequences processed simultaneously in the execution batch. | Low concurrency indicates traffic starvation; high concurrency risks VRAM exhaustion and preemption.9 |
+| **Hardware** | **Effective Memory Bandwidth Utilization (MBU%)** | 75% - 88% | The percentage of peak memory bandwidth actively utilized by the GPU memory controllers. | Low MBU% during decoding indicates scheduling overhead, small batch sizes, or PCIe bottlenecks. |
+| **Hardware** | **SM Utilization (SM%)** | > 85% (Prefill), < 15% (Decode) | The percentage of active streaming multiprocessors executing GPU instructions. | High SM% combined with low MBU% indicates compute-bound prefill; low SM% with high MBU% confirms memory-bandwidth-bound decoding. |
+| **Hardware** | **PCIe/NVLink Bandwidth Consumption** | < 25% (PCIe), < 75% (NVLink) | The data transfer rate across physical interconnects. | Saturation indicates excessive swapping or inter-GPU synchronization bottlenecks. |
+| **Memory** | **Free Block Queue Count** | > 15% of total blocks | The count of unallocated physical memory blocks in the PagedAttention allocator. | A downward trend indicates rising memory pressure and predicts imminent preemption. |
+| **Memory** | **Active Block Reference Counts** | > 1.2 average | The number of logical sequences mapped to a single physical memory block. | High reference counts confirm successful prefix caching and copy-on-write sharing. |
+| **Memory** | **Preemption Rate** | 0.0 req/sec | The frequency of sequence evictions (Swap or Recompute) per unit time. | Any value above zero indicates the system is operating beyond stable capacity limits. |
+| **Latency/UX** | **Time-to-First-Token (TTFT)** | < 200 ms (p95) | The total elapsed time between request ingestion and the emission of the first token. | Spikes indicate queue delays, tokenization bottlenecks, or cold-cache prefill overhead. |
+| **Latency/UX** | **Inter-Token Latency (ITL / TPOT)** | < 20 ms (p99) | The latency between successive output tokens during decoding. | Spikes indicate memory bus saturation, large concurrent batch sizes, or preemption events. |
+| **Latency/UX** | **Queue Wait Time (W_q)** | < 50 ms (p95) | The duration a request spends in ingestion buffers before scheduler admission. | Spikes confirm system saturation and predict SLA violations. |
+| **Throughput** | **Batch Concurrency (Active Sequences)** | 32 - 128 sequences | The number of active sequences processed simultaneously in the execution batch. | Low concurrency indicates traffic starvation; high concurrency risks VRAM exhaustion and preemption. |
 | **Throughput** | **Tokens Per Second (TPS)** | Target dependent on model size | The aggregate generation rate of the serving engine. | Drops in TPS under constant concurrency indicate hardware throttling or preemption overhead. |
 | **Throughput** | **Requests Per Second (RPS)** | Target dependent on fleet size | The rate of incoming requests processed by the system. | Used to compute system utilization (rho) and guide capacity planning. |
-| **Cache** | **Prefix Cache Hit Rate** 9 | > 40% | The percentage of prefill tokens served from cached RadixAttention nodes.8 | Low hit rates indicate unstructured prompt templates or excessive cache eviction.8 |
-| **Cache** | **Eviction Rate** 14 | < 1.0 blocks/sec | The rate at which cached blocks are reclaimed to free physical memory.14 | High eviction rates indicate the active working context size exceeds physical HBM capacity.14 |
+| **Cache** | **Prefix Cache Hit Rate** | > 40% | The percentage of prefill tokens served from cached RadixAttention nodes. | Low hit rates indicate unstructured prompt templates or excessive cache eviction. |
+| **Cache** | **Eviction Rate** | < 1.0 blocks/sec | The rate at which cached blocks are reclaimed to free physical memory. | High eviction rates indicate the active working context size exceeds physical HBM capacity. |
 | **Robustness** | **Retry Rate** | < 1% | The frequency of client-initiated retries for failed requests. | Rising retry rates indicate system instability and can trigger queue collapse under load. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 This report establishes the physical runtime and memory foundation for downstream architectural and operational systems detailed across *The AI Engineering Systems Canon*:
 
 | Destination Report | Core Dependency | Functional Hand-off Mechanics |
 | :---- | :---- | :---- |
-| **AI-ENG-K (Weight Dynamics & Decoding Strategy)** | Prefill/Decode Cost Model 1 | Provides the latency and bandwidth cost equations used to evaluate quantization (FP8/FP4), speculative decoding, and constrained generation. |
-| **AI-ENG-L (Model Serving Architecture)** | Capacity Planning & Queueing Models 3 | Informs replication, load balancing, autoscaling, and tenant-isolation routing configurations. |
-| **AI-ENG-M (Agent Loop Budgets)** | Context Payload Constraints 1 | Sets physical limits on sequence lengths, dynamic iterations, and retries in autonomous agent loops. |
-| **AI-ENG-N (Tool Latency & Contract Design)** | Prefix Caching Mechanics 8 | Informs the placement and serialization of tool schemas to maximize RadixAttention cache hits.8 |
-| **AI-ENG-O (Action Verification Overhead)** | Constrained Generation Cost 15 | Quantifies the ITL performance penalty of structured FSM constraint parsing on decoding speed.15 |
-| **AI-ENG-V (Resource Abuse & Cost Bombs)** | Queue Exhaustion & Failure Modes 22 | Establishes the physical profile of "Fill and Squeeze" resource exhaustion and security threats.22 |
-| **AI-ENG-W (Fallback & Degraded Modes)** | Dynamic Preemption Thresholds 5 | Establishes the trigger parameters for fallback routing to compressed models or static templates when VRAM saturates. |
-| **AI-ENG-Z (Telemetry & APM)** | Hardware & Memory Metrics 1 | Integrates physical hardware performance metrics into system APM dashboards. |
+| **AI-ENG-K (Weight Dynamics & Decoding Strategy)** | Prefill/Decode Cost Model | Provides the latency and bandwidth cost equations used to evaluate quantization (FP8/FP4), speculative decoding, and constrained generation. |
+| **AI-ENG-L (Model Serving Architecture)** | Capacity Planning & Queueing Models | Informs replication, load balancing, autoscaling, and tenant-isolation routing configurations. |
+| **AI-ENG-M (Agent Loop Budgets)** | Context Payload Constraints | Sets physical limits on sequence lengths, dynamic iterations, and retries in autonomous agent loops. |
+| **AI-ENG-N (Tool Latency & Contract Design)** | Prefix Caching Mechanics | Informs the placement and serialization of tool schemas to maximize RadixAttention cache hits. |
+| **AI-ENG-O (Action Verification Overhead)** | Constrained Generation Cost | Quantifies the ITL performance penalty of structured FSM constraint parsing on decoding speed. |
+| **AI-ENG-V (Resource Abuse & Cost Bombs)** | Queue Exhaustion & Failure Modes | Establishes the physical profile of "Fill and Squeeze" resource exhaustion and security threats. |
+| **AI-ENG-W (Fallback & Degraded Modes)** | Dynamic Preemption Thresholds | Establishes the trigger parameters for fallback routing to compressed models or static templates when VRAM saturates. |
+| **AI-ENG-Z (Telemetry & APM)** | Hardware & Memory Metrics | Integrates physical hardware performance metrics into system APM dashboards. |
 | **AI-ENG-AA (Runtime Evaluations)** | Trace Replay & Concurrency testing | Provides execution traces and queue metrics to validate performance under simulated production loads. |
-| **AI-ENG-AC (Incident Response)** | Runtime Failure Mode Map 22 | Establishes diagnostics and playbook solutions for performance degradation incidents. |
-| **AI-ENG-AE (Infrastructure Efficiency)** | Energy-per-token execution 1 | Maps memory access patterns to system power footprints, optimizing energy efficiency under load. |
+| **AI-ENG-AC (Incident Response)** | Runtime Failure Mode Map | Establishes diagnostics and playbook solutions for performance degradation incidents. |
+| **AI-ENG-AE (Infrastructure Efficiency)** | Energy-per-token execution | Maps memory access patterns to system power footprints, optimizing energy efficiency under load. |
 
-## **Durable Principles**
+## Durable Principles
 
-### **I. Memory Governs Intelligence**
+### I. Memory Governs Intelligence
 
-The throughput of an inference engine is constrained by how efficiently data moves through hardware, not by the model's parameter size.1 System optimization must focus on maximizing memory bandwidth utilization (MBU%) and minimizing cache fragmentation.1
+The throughput of an inference engine is constrained by how efficiently data moves through hardware, not by the model's parameter size. System optimization must focus on maximizing memory bandwidth utilization (MBU%) and minimizing cache fragmentation.
 
-### **II. Optimize Prefill and Decode Independently**
+### II. Optimize Prefill and Decode Independently
 
-Prefill is compute-bound, while decode is memory-bandwidth-bound.1 Systems must separate these workloads using chunked prefill or dedicated hardware nodes to prevent large prefill steps from stalling concurrent decoding streams.8
+Prefill is compute-bound, while decode is memory-bandwidth-bound. Systems must separate these workloads using chunked prefill or dedicated hardware nodes to prevent large prefill steps from stalling concurrent decoding streams.
 
-### **III. Treat Every Token as a Physical Memory Allocation**
+### III. Treat Every Token as a Physical Memory Allocation
 
-A sequence is not an abstract stream of text; it is a dynamic allocation of physical VRAM.6 Every generated token consumes space, and the scheduler must manage these block tables dynamically to prevent preemption loops and system crashes.10
+A sequence is not an abstract stream of text; it is a dynamic allocation of physical VRAM. Every generated token consumes space, and the scheduler must manage these block tables dynamically to prevent preemption loops and system crashes.
 
-### **IV. Enforce the Tenure Principle Securely**
+### IV. Enforce the Tenure Principle Securely
 
-Prefix caching and semantic caching are highly effective performance tools.8 However, every cached state must carry a strict tenure wrapper defining its tenant scope, temporal validity, and permissions to prevent security leaks across boundaries.
+Prefix caching and semantic caching are highly effective performance tools. However, every cached state must carry a strict tenure wrapper defining its tenant scope, temporal validity, and permissions to prevent security leaks across boundaries.
 
-### **V. Queue Latency is Non-Linear**
+### V. Queue Latency is Non-Linear
 
 System capacity must be sized for peak arrival variance rather than average workload volume. As system utilization approaches saturation, expected queue wait times climb exponentially, making high steady-state utilization a major risk to latency SLAs.
 
-### **VI. Upstream Prompts Dictate Downstream System Stability**
+### VI. Upstream Prompts Dictate Downstream System Stability
 
-Throughput failures often originate upstream in prompt design.8 Dynamic context payloads, varying templates, and unstructured formatting invalidate prefix caches, creating high prefill overhead and saturating hardware under load.8
+Throughput failures often originate upstream in prompt design. Dynamic context payloads, varying templates, and unstructured formatting invalidate prefix caches, creating high prefill overhead and saturating hardware under load.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. AI's Memory Wall Problem: Why More GPUs Don't Fix Inference ..., accessed June 8, 2026, [https://www.spheron.network/blog/ai-memory-wall-inference-latency-guide-2026/](https://www.spheron.network/blog/ai-memory-wall-inference-latency-guide-2026/)  
-2. What Does “LLMs Are Memory Bandwidth Bound” Really Mean? | by ..., accessed June 8, 2026, [https://medium.com/@jiminlee-ai/what-does-llms-are-memory-bandwidth-bound-really-mean-4a1a57161b53](https://medium.com/@jiminlee-ai/what-does-llms-are-memory-bandwidth-bound-really-mean-4a1a57161b53)  
-3. The Hidden Economics of LLM Inference | Hebbia, accessed June 8, 2026, [https://www.hebbia.com/blog/the-hidden-economics-of-llm-inference](https://www.hebbia.com/blog/the-hidden-economics-of-llm-inference)  
-4. CMU CSD PhD Blog - Operator-Level Disaggregated Serving for Efficient LLM Inference, accessed June 8, 2026, [https://www.cs.cmu.edu/~csd-phd-blog/2026/operator-level-disaggregated-serving/](https://www.cs.cmu.edu/~csd-phd-blog/2026/operator-level-disaggregated-serving/)  
-5. How vLLM Serves Thousands of Requests with Low Latency | by Arul Mathur - Medium, accessed June 8, 2026, [https://medium.com/understanding-llm-serving/how-vllm-serves-thousands-of-requests-with-low-latency-5ab2c513284d](https://medium.com/understanding-llm-serving/how-vllm-serves-thousands-of-requests-with-low-latency-5ab2c513284d)  
-6. vLLM: How PagedAttention Solved the Memory Crisis in LLM Serving - Medium, accessed June 8, 2026, [https://medium.com/@serahabensour/vllm-how-pagedattention-solved-the-memory-crisis-in-llm-serving-61aece9fdf83](https://medium.com/@serahabensour/vllm-how-pagedattention-solved-the-memory-crisis-in-llm-serving-61aece9fdf83)  
-7. Paged Attention: Turning the Page on Transformer Memory | by Sai Saketh - Towards AI, accessed June 8, 2026, [https://pub.towardsai.net/paged-attention-turning-the-page-on-transformer-memory-f394ca74e230](https://pub.towardsai.net/paged-attention-turning-the-page-on-transformer-memory-f394ca74e230)  
-8. SGLang in Production: A Developer's Guide to Structured ... - Runpod, accessed June 8, 2026, [https://www.runpod.io/articles/guides/blog-sglang-production-llm-pipelines](https://www.runpod.io/articles/guides/blog-sglang-production-llm-pipelines)  
-9. vLLM Explained: PagedAttention and Continuous Batching - Runpod, accessed June 8, 2026, [https://www.runpod.io/articles/guides/vllm-pagedattention-continuous-batching](https://www.runpod.io/articles/guides/vllm-pagedattention-continuous-batching)  
-10. LLM Inference: Continuous Batching and PagedAttention · Better ..., accessed June 8, 2026, [https://insujang.github.io/2024-01-07/llm-inference-continuous-batching-and-pagedattention/](https://insujang.github.io/2024-01-07/llm-inference-continuous-batching-and-pagedattention/)  
-11. Simulation Model Reference | vLLM Semantic Router, accessed June 8, 2026, [https://vllm-semantic-router.com/docs/v0.3/fleet-sim/sim-algorithms](https://vllm-semantic-router.com/docs/v0.3/fleet-sim/sim-algorithms)  
-12. Optimization and Tuning - vLLM Documentation, accessed June 8, 2026, [https://docs.vllm.ai/en/v0.8.2/performance/optimization.html](https://docs.vllm.ai/en/v0.8.2/performance/optimization.html)  
-13. Optimization and Tuning - vLLM - vLLM Documentation, accessed June 8, 2026, [https://docs.vllm.ai/en/stable/configuration/optimization/](https://docs.vllm.ai/en/stable/configuration/optimization/)  
-14. RadixAttention - SGLang, accessed June 8, 2026, [https://sgl-project-sglang-93.mintlify.app/concepts/radix-attention](https://sgl-project-sglang-93.mintlify.app/concepts/radix-attention)  
-15. SGLang: Efficient Execution of Structured Language Model Programs - NIPS, accessed June 8, 2026, [https://proceedings.neurips.cc/paper_files/paper/2024/file/724be4472168f31ba1c9ac630f15dec8-Paper-Conference.pdf](https://proceedings.neurips.cc/paper_files/paper/2024/file/724be4472168f31ba1c9ac630f15dec8-Paper-Conference.pdf)  
-16. SGLang: Efficient Execution of Structured Language Model Programs - OpenReview, accessed June 8, 2026, [https://openreview.net/forum?id=VqkAKQibpq](https://openreview.net/forum?id=VqkAKQibpq)  
-17. Orca: A Distributed Serving System for Transformer-Based Generative Models, accessed June 8, 2026, [https://www.semanticscholar.org/paper/Orca%3A-A-Distributed-Serving-System-for-Generative-Yu-Jeong/9d7a75601e0e50dd68d40cfb8ef0e891dad797a6](https://www.semanticscholar.org/paper/Orca%3A-A-Distributed-Serving-System-for-Generative-Yu-Jeong/9d7a75601e0e50dd68d40cfb8ef0e891dad797a6)  
-18. Towards Multi-Model LLM Schedulers: Empirical Insights into Offloading and Preemption, accessed June 8, 2026, [https://arxiv.org/html/2605.19593v1](https://arxiv.org/html/2605.19593v1)  
-19. SuperInfer: SLO-Aware Rotary Scheduling and Memory Management for LLM Inference on Superchips - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2601.20309v2](https://arxiv.org/html/2601.20309v2)  
-20. SGLang: The Complete Guide to High-Performance LLM Inference, accessed June 8, 2026, [https://inference.net/content/sglang-complete-guide/](https://inference.net/content/sglang-complete-guide/)  
-21. Efficient Memory Management for Large Language Model Serving with PagedAttention - Zilliz Learn, accessed June 8, 2026, [https://zilliz.com/learn/efficient-memory-management-for-llm-serving-pagedattention](https://zilliz.com/learn/efficient-memory-management-for-llm-serving-pagedattention)  
-22. Fill-Squeeze Scheduler DoS | LLM Security Database - Promptfoo, accessed June 8, 2026, [https://www.promptfoo.dev/lm-security-db/vuln/fill-squeeze-scheduler-dos-a3f62057](https://www.promptfoo.dev/lm-security-db/vuln/fill-squeeze-scheduler-dos-a3f62057)  
-23. [2309.06180] Efficient Memory Management for Large Language Model Serving with PagedAttention - arXiv, accessed June 8, 2026, [https://arxiv.org/abs/2309.06180](https://arxiv.org/abs/2309.06180)  
-24. RadixAttention Explained: How SGLang Beats PagedAttention at Scale - Rajat Pandit, accessed June 8, 2026, [https://rajatpandit.com/ai-engineering/radixattention-vs-pagedattention/](https://rajatpandit.com/ai-engineering/radixattention-vs-pagedattention/)  
-25. My Understanding of vLLM and PagedAttention | by praveenreddy_c | May, 2026 | Medium, accessed June 8, 2026, [https://medium.com/@mailpraveenreddy.c/my-understanding-of-vllm-and-pagedattention-58cfafa30f3d](https://medium.com/@mailpraveenreddy.c/my-understanding-of-vllm-and-pagedattention-58cfafa30f3d)  
-26. [PDF] Efficient Memory Management for Large Language Model Serving with PagedAttention | Semantic Scholar, accessed June 8, 2026, [https://www.semanticscholar.org/paper/Efficient-Memory-Management-for-Large-Language-with-Kwon-Li/83b90f4a0ae4cc214eb3cc140ccfef9cd99fac05](https://www.semanticscholar.org/paper/Efficient-Memory-Management-for-Large-Language-with-Kwon-Li/83b90f4a0ae4cc214eb3cc140ccfef9cd99fac05)  
-27. Deep Dive into Efficient LLM Inference with nano-vLLM | Moncef Abboud, accessed June 8, 2026, [https://cefboud.com/posts/inside-llm-inference-engine-nano-vllm-explanation/](https://cefboud.com/posts/inside-llm-inference-engine-nano-vllm-explanation/)  
-28. Inside SGLang: LMSys New Framework for Super Fast LLM Inference | by Jesus Rodriguez, accessed June 8, 2026, [https://jrodthoughts.medium.com/inside-sglang-lmsys-new-framework-for-super-fast-llm-inference-77e67b8933ce](https://jrodthoughts.medium.com/inside-sglang-lmsys-new-framework-for-super-fast-llm-inference-77e67b8933ce)  
-29. AI-research-SKILLs/12-inference-serving/sglang/references/radix-attention.md at main, accessed June 8, 2026, [https://github.com/firecrawl/ai-research-skills/blob/main/12-inference-serving/sglang/references/radix-attention.md](https://github.com/firecrawl/ai-research-skills/blob/main/12-inference-serving/sglang/references/radix-attention.md)  
-30. Paged Attention from First Principles: A View Inside vLLM | Hamza's Blog, accessed June 8, 2026, [https://hamzaelshafie.bearblog.dev/paged-attention-from-first-principles-a-view-inside-vllm/](https://hamzaelshafie.bearblog.dev/paged-attention-from-first-principles-a-view-inside-vllm/)  
-31. GitHub - sgl-project/sglang: SGLang is a high-performance serving framework for large language models and multimodal models., accessed June 8, 2026, [https://github.com/sgl-project/sglang](https://github.com/sgl-project/sglang)
+- Agrawal, A., Kedia, N., Panwar, A., Mohan, J., Kwatra, N., Gulavani, B. S., Tumanov, A., & Ramjee, R. (2024). *Taming Throughput-Latency Tradeoff in LLM Inference with Sarathi-Serve*. Proceedings of USENIX OSDI 2024, arXiv:2403.02310. https://arxiv.org/abs/2403.02310
+- Dao, T. (2024). *FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning*. Proceedings of ICLR 2024, arXiv:2307.08691. https://arxiv.org/abs/2307.08691
+- Dao, T., Fu, D. Y., Ermon, S., Rudra, A., & Ré, C. (2022). *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness*. Advances in Neural Information Processing Systems (NeurIPS 2022), arXiv:2205.14135. https://arxiv.org/abs/2205.14135
+- Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention*. Proceedings of ACM SOSP 2023, arXiv:2309.06180. https://arxiv.org/abs/2309.06180
+- Shah, J., Bikshandi, G., Zhang, Y., Thakkar, V., Ramani, P., & Dao, T. (2024). *FlashAttention-3: Fast and Accurate Attention with Asynchrony and Low-Precision*. Advances in Neural Information Processing Systems (NeurIPS 2024), arXiv:2407.08608. https://arxiv.org/abs/2407.08608
+- SGLang Project. (2026). *RadixAttention & Prefix Caching Documentation*. https://github.com/sgl-project/sglang
+- vLLM Project. (2026). *Optimization and Tuning Documentation*. https://docs.vllm.ai/en/stable/configuration/optimization/
+- Williams, S., Waterman, A., & Patterson, D. (2009). *Roofline: An Insightful Visual Performance Model for Multicore Architectures*. Communications of the ACM, 52(4), 65–76.
+- Yildiz, M., Spadaccino, P., Rolich, A., Cuomo, F., & Baiocchi, A. (2026). *Towards Multi-Model LLM Schedulers: Empirical Insights into Offloading and Preemption*. arXiv:2605.19593. https://arxiv.org/abs/2605.19593
+- Yu, G.-I., Jeong, J. S., Kim, G.-W., Kim, S., & Chun, B.-G. (2022). *Orca: A Distributed Serving System for Transformer-Based Generative Models*. Proceedings of USENIX OSDI 2022. https://www.usenix.org/conference/osdi22/presentation/yu
+- Yu, J., Hu, M., Lin, Z., & Zhang, M. (2026). *SuperInfer: SLO-Aware Rotary Scheduling and Memory Management for LLM Inference on Superchips*. arXiv:2601.20309. https://arxiv.org/abs/2601.20309
+- Zheng, L., Yin, L., Xie, Z., Sun, C., Huang, J., Yu, C. H., Cao, S., Kozyrakis, C., Stoica, I., Gonzalez, J. E., Barrett, C., & Sheng, Y. (2024). *SGLang: Efficient Execution of Structured Language Model Programs*. Advances in Neural Information Processing Systems (NeurIPS 2024). https://proceedings.neurips.cc/paper_files/paper/2024/file/724be4472168f31ba1c9ac630f15dec8-Paper-Conference.pdf
 
 ---
 
 # AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy
 
-## **Architectural Foundations of Weight Dynamics**
+## Architectural Foundations of Weight Dynamics
 
-### **Conceptual Definitions and Scope**
+### Conceptual Definitions and Scope
 
-In high-dimensional artificial intelligence system architecture, weight dynamics is defined as the disciplined, behavior-aware optimization of model representations, numerical formats, and token-generation paths.1 It forms a core pillar of runtime execution engineering, operating at the boundary where neural networks interact with physical hardware constraints.3  
+In high-dimensional artificial intelligence system architecture, weight dynamics is defined as the disciplined, behavior-aware optimization of model representations, numerical formats, and token-generation paths. It forms a core pillar of runtime execution engineering, operating at the boundary where neural networks interact with physical hardware constraints.
 To establish clear operational boundaries, weight dynamics must be distinguished from related but distinct runtime optimization vectors:
 
-* **Throughput Mechanics:** Governs spatial scheduling constraints, batching queues, prompt and semantic caching layouts, and the physical scaling limits of the Key-Value (KV) cache.3 It assumes a fixed model parameterization.3  
-* **Model Selection:** Resolves the initial design-time trade-off between model parameters, license regimes, and base capabilities.4  
-* **Model Adaptation:** Employs parameter-efficient fine-tuning (PEFT), distillation, or reinforcement learning alignment to hardcode behavioral patterns directly into model parameters.7  
-* **Weight Dynamics:** Focuses on the post-training, dynamic restructuring of model weights, activation flows, and decoding execution graphs.1 It treats numerical representation and token selection not as static properties, but as runtime control surfaces that can be tuned to balance serving cost, hardware capacity, and behavioral accuracy.1
+* **Throughput Mechanics:** Governs spatial scheduling constraints, batching queues, prompt and semantic caching layouts, and the physical scaling limits of the Key-Value (KV) cache. It assumes a fixed model parameterization.
+* **Model Selection:** Resolves the initial design-time trade-off between model parameters, license regimes, and base capabilities.
+* **Model Adaptation:** Employs parameter-efficient fine-tuning (PEFT), distillation, or reinforcement learning alignment to hardcode behavioral patterns directly into model parameters.
+* **Weight Dynamics:** Focuses on the post-training, dynamic restructuring of model weights, activation flows, and decoding execution graphs. It treats numerical representation and token selection not as static properties, but as runtime control surfaces that can be tuned to balance serving cost, hardware capacity, and behavioral accuracy.
 
-During autoregressive decoding, models execute in a memory-bandwidth-bound state, where the speed of transferring billions of parameters from High-Bandwidth Memory (HBM) to the processor's registers dictates generation latency.3 Weight dynamics directly addresses this bottleneck by compressing static weights, managing dynamic activation ranges, and pruning redundant pathways.1 However, these structural changes introduce numerical approximation errors.10  
-The core doctrine of weight dynamics states: **Compression must be behavior-preserving, not merely benchmark-preserving.** The goal is not only to reduce bits or increase throughput, but to preserve task-critical reasoning, formatting, grounding, tool-use, safety, and instruction-following reliability inside production workflows.10 A faster model that silently degrades a workflow's critical behavior has not been optimized; it has been damaged efficiently.14
+During autoregressive decoding, models execute in a memory-bandwidth-bound state, where the speed of transferring billions of parameters from High-Bandwidth Memory (HBM) to the processor's registers dictates generation latency. Weight dynamics directly addresses this bottleneck by compressing static weights, managing dynamic activation ranges, and pruning redundant pathways. However, these structural changes introduce numerical approximation errors.
+The core doctrine of weight dynamics states: **Compression must be behavior-preserving, not merely benchmark-preserving.** The goal is not only to reduce bits or increase throughput, but to preserve task-critical reasoning, formatting, grounding, tool-use, safety, and instruction-following reliability inside production workflows. A faster model that silently degrades a workflow's critical behavior has not been optimized; it has been damaged efficiently.
 
-### **Conceptual Glossary**
+### Conceptual Glossary
 
-* **Weight Dynamics:** The systematic transformation of static weights, active activation flows, and the KV cache precision profile to coordinate the trade-off between memory footprint and hardware arithmetic intensity.1  
-* **Quantization:** The mapping of high-precision, continuous floating-point parameters (e.g., FP32, BF16) onto a discrete grid of lower-bit numerical representations (e.g., INT8, FP8, INT4, FP4).1  
-* **Post-Training Quantization (PTQ):** The calibration-driven compression of a converged model's parameters without executing gradient updates or parameter retraining.9  
-* **Quantization-Aware Training (QAT):** The integration of simulated low-precision rounding operations directly into the training or fine-tuning loss loop, allowing weights to mathematically adapt to quantization noise.7  
-* **Calibration Data:** A highly representative corpus of sequences used to profile activation ranges and calculate scaling factors during post-training quantization.16  
-* **FP8 (E4M3 and E5M2):** Standardized 8-bit floating-point formats that preserve dynamic range via an explicit exponent bit-allocation, optimized for forward-pass execution (E4M3) and gradient calculations (E5M2).19  
-* **INT8:** A uniform, linear 8-bit integer representation offering 256 discrete levels, primarily used for robust activation and weight quantization.6  
-* **INT4:** A highly compressed 4-bit integer format that reduces parameter storage by 75%, requiring dynamic on-chip dequantization during inference.1  
-* **Activation-aware Weight Quantization (AWQ):** An optimization method that protects the top 1% of salient weights based on the magnitude of their corresponding input activations.16  
-* **GPTQ:** A layer-by-layer quantization framework that minimizes reconstruction error by solving an approximate second-order Hessian optimization problem against calibration data.13  
-* **SmoothQuant:** A hardware-friendly quantization method that uses equivalent transformations to migrate dynamic activation outliers into model weights.9  
-* **Activation Quantization:** The dynamic mapping of intermediate activation states to lower precision, enabling native low-bit tensor execution on compatible hardware.9  
-* **KV-Cache Quantization:** The compression of stored attention keys and values to lower-precision formats to expand batch capacity and context length.10  
-* **Pruning:** The systematic removal of model weights by setting their values to zero, aiming to reduce parameter storage and processing overhead.12  
-* **Sparsity:** The proportion of zero-valued parameters in a model; structured sparsity enforces regular patterns (e.g., 2:4) that can be directly accelerated by GPU hardware.12  
-* **Speculative Decoding:** An inference acceleration framework where a lightweight draft engine proposes candidate tokens that are verified or corrected in parallel by a larger target model.11  
-* **Draft Model:** A compact, high-speed model or specialized adapter head deployed within speculative decoding to generate initial candidate token proposals.24  
-* **Constrained Decoding:** The enforcement of structural constraints (e.g., JSON schemas) by dynamically modifying logit probability distributions at each generation step.2  
-* **Grammar Decoding:** Enforcing recursive Context-Free Grammars (CFGs) on autoregressive token generation using specialized pushdown automata.26  
-* **Sampling Policy:** The configuration of temperature, top-p, top-k, and min-p constraints that govern how final tokens are selected from logit distributions.28  
-* **Temperature:** A scaling parameter that adjusts the relative differences between output logits before the softmax operation, controlling output randomness.28  
-* **Top-P (Nucleus Sampling):** Filters out low-probability options by restricting the sampling pool to the smallest set of tokens whose cumulative probability exceeds a defined threshold.28  
-* **Top-K:** Restricts the sampling pool to a fixed number of the highest-probability tokens at each step.28  
-* **Logit Bias:** A set of user-defined offset values added directly to the raw logits of specific tokens to alter their probability of being sampled.2  
-* **Quality Degradation Boundary:** The operational threshold beyond which precision reduction or architectural compression causes unrecoverable behavioral failures in target workloads.13
+* **Weight Dynamics:** The systematic transformation of static weights, active activation flows, and the KV cache precision profile to coordinate the trade-off between memory footprint and hardware arithmetic intensity.
+* **Quantization:** The mapping of high-precision, continuous floating-point parameters (e.g., FP32, BF16) onto a discrete grid of lower-bit numerical representations (e.g., INT8, FP8, INT4, FP4).
+* **Post-Training Quantization (PTQ):** The calibration-driven compression of a converged model's parameters without executing gradient updates or parameter retraining.
+* **Quantization-Aware Training (QAT):** The integration of simulated low-precision rounding operations directly into the training or fine-tuning loss loop, allowing weights to mathematically adapt to quantization noise.
+* **Calibration Data:** A highly representative corpus of sequences used to profile activation ranges and calculate scaling factors during post-training quantization.
+* **FP8 (E4M3 and E5M2):** Standardized 8-bit floating-point formats that preserve dynamic range via an explicit exponent bit-allocation, optimized for forward-pass execution (E4M3) and gradient calculations (E5M2).
+* **INT8:** A uniform, linear 8-bit integer representation offering 256 discrete levels, primarily used for robust activation and weight quantization.
+* **INT4:** A highly compressed 4-bit integer format that reduces parameter storage by 75%, requiring dynamic on-chip dequantization during inference.
+* **Activation-aware Weight Quantization (AWQ):** An optimization method that protects the top 1% of salient weights based on the magnitude of their corresponding input activations.
+* **GPTQ:** A layer-by-layer quantization framework that minimizes reconstruction error by solving an approximate second-order Hessian optimization problem against calibration data.
+* **SmoothQuant:** A hardware-friendly quantization method that uses equivalent transformations to migrate dynamic activation outliers into model weights.
+* **Activation Quantization:** The dynamic mapping of intermediate activation states to lower precision, enabling native low-bit tensor execution on compatible hardware.
+* **KV-Cache Quantization:** The compression of stored attention keys and values to lower-precision formats to expand batch capacity and context length.
+* **Pruning:** The systematic removal of model weights by setting their values to zero, aiming to reduce parameter storage and processing overhead.
+* **Sparsity:** The proportion of zero-valued parameters in a model; structured sparsity enforces regular patterns (e.g., 2:4) that can be directly accelerated by GPU hardware.
+* **Speculative Decoding:** An inference acceleration framework where a lightweight draft engine proposes candidate tokens that are verified or corrected in parallel by a larger target model.
+* **Draft Model:** A compact, high-speed model or specialized adapter head deployed within speculative decoding to generate initial candidate token proposals.
+* **Constrained Decoding:** The enforcement of structural constraints (e.g., JSON schemas) by dynamically modifying logit probability distributions at each generation step.
+* **Grammar Decoding:** Enforcing recursive Context-Free Grammars (CFGs) on autoregressive token generation using specialized pushdown automata.
+* **Sampling Policy:** The configuration of temperature, top-p, top-k, and min-p constraints that govern how final tokens are selected from logit distributions.
+* **Temperature:** A scaling parameter that adjusts the relative differences between output logits before the softmax operation, controlling output randomness.
+* **Top-P (Nucleus Sampling):** Filters out low-probability options by restricting the sampling pool to the smallest set of tokens whose cumulative probability exceeds a defined threshold.
+* **Top-K:** Restricts the sampling pool to a fixed number of the highest-probability tokens at each step.
+* **Logit Bias:** A set of user-defined offset values added directly to the raw logits of specific tokens to alter their probability of being sampled.
+* **Quality Degradation Boundary:** The operational threshold beyond which precision reduction or architectural compression causes unrecoverable behavioral failures in target workloads.
 
-### **Representation and Decoding Optimization Map**
+### Representation and Decoding Optimization Map
 
 ```
 +------------------------------------------------------------------------------------------------+
 |                              REPRESENTATION AND DECODING OPTIMIZATION MAP                      |
 +------------------------------------------------------------------------------------------------+
-|                                                                                                             
-|                                      [ Core Inference Engine ]                                              
-|                                                 |                                                           
-|              +----------------------------------+----------------------------------+                        
-|              |                                  |                                  |                        
-|              v                                  v                                  v                        
-|   +------------------------+          +------------------------+          +--------------------+            
-|   | Representation & State |          | Decoding & Output Path |          | Acceleration Layer |            
-|   +-----------+------------+          +-----------+------------+          +----------+---------+            
-|               |                                   |                                  |                      
-|      +--------+--------+                 +--------+--------+                 +-------+-------+              
-|      |        |        |                 |        |        |                 |       |       |              
-|      v        v        v                 v        v        v                 v       v       v              
-| +---------+ +----------+ +----------+ +--------+ +----------+ +-----------+ +------+ +------+ +----------+  
-| | Static  | | Active   | | KV Cache | | Logits | | Token    | | Output    | |Draft | |Runtime| | Serving |  
-| | Weights | | Activat. | | State    | | Path   | |Selection | |Constraints| |Verify| |Kernels| |Scheduler|  
-| +----+----+ +----+-----+ +----+-----+ +---+----+ +----+-----+ +-----+-----+ +--+---+ +--+---+ +----+-----+  
-|      |           |            |          |           |             |          |        |          |         
-|      v           v            v          v           v             v          v        v          v         
-| INT4 / FP4   INT8 / FP8   INT8 / INT4  FP16 /    Min-P /      CFG / FSM   EAGLE-3  Marlin /  RadixAttn      
-| EXL2 / FP8   E4M3 Act.    FP8 /        BF16      Top-P /      TagDispatch P-EAGLE  cuBLASLt  Paged          
-|              Tensor Core  TurboQuant   FP32 acc. Top-K /      llguidance  HiSpec   Sparse    Block Mgr.     
-| HBM -> L2    SM/Register  VRAM blocks  ALU       Logit Bias   Logit Mask  Medusa   Kernels   Scheduler      
-| bandwidth    execution    DRAM fallback softmax   filtering    enforcement verify   dequant   policy        
-|                                                                                                             
+|
+|                                      [ Core Inference Engine ]
+|                                                 |
+|              +----------------------------------+----------------------------------+
+|              |                                  |                                  |
+|              v                                  v                                  v
+|   +------------------------+          +------------------------+          +--------------------+
+|   | Representation & State |          | Decoding & Output Path |          | Acceleration Layer |
+|   +-----------+------------+          +-----------+------------+          +----------+---------+
+|               |                                   |                                  |
+|      +--------+--------+                 +--------+--------+                 +-------+-------+
+|      |        |        |                 |        |        |                 |       |       |
+|      v        v        v                 v        v        v                 v       v       v
+| +---------+ +----------+ +----------+ +--------+ +----------+ +-----------+ +------+ +------+ +----------+
+| | Static  | | Active   | | KV Cache | | Logits | | Token    | | Output    | |Draft | |Runtime| | Serving |
+| | Weights | | Activat. | | State    | | Path   | |Selection | |Constraints| |Verify| |Kernels| |Scheduler|
+| +----+----+ +----+-----+ +----+-----+ +---+----+ +----+-----+ +-----+-----+ +--+---+ +--+---+ +----+-----+
+|      |           |            |          |           |             |          |        |          |
+|      v           v            v          v           v             v          v        v          v
+| INT4 / FP4   INT8 / FP8   INT8 / INT4  FP16 /    Min-P /      CFG / FSM   EAGLE-3  Marlin /  RadixAttn
+| EXL2 / FP8   E4M3 Act.    FP8 /        BF16      Top-P /      TagDispatch P-EAGLE  cuBLASLt  Paged
+|              Tensor Core  TurboQuant   FP32 acc. Top-K /      llguidance  HiSpec   Sparse    Block Mgr.
+| HBM -> L2    SM/Register  VRAM blocks  ALU       Logit Bias   Logit Mask  Medusa   Kernels   Scheduler
+| bandwidth    execution    DRAM fallback softmax   filtering    enforcement verify   dequant   policy
+|
 +------------------------------------------------------------------------------------------------+
 | Optimization doctrine: reduce movement, preserve behavior, and validate every compression path.|
 +------------------------------------------------------------------------------------------------+
@@ -1203,75 +1219,88 @@ The core doctrine of weight dynamics states: **Compression must be behavior-pres
 
 | Optimization Target | Active Precision Formats | Physical Hardware Element | Operational Speed/Memory Target | Behavioral Regression Risks |
 | :---- | :---- | :---- | :---- | :---- |
-| **Static Weights** | INT4, FP4 (OCP MX), EXL2, FP8 30 | High-Bandwidth Memory (HBM) to L2 Cache 1 | 4x reduction in weight transfer volume; bypasses HBM bandwidth bottlenecks.1 | Severe reasoning degradation, loss of mathematical precision, syntax errors.13 |
-| **Activations** | INT8, FP8 (E4M3 format) 18 | GPU Streaming Multiprocessors (SM) & Registers 1 | Enables native low-precision Tensor Core execution; 2x TFLOPS boost.20 | Outlier saturation; clipping-induced hallucination; safety alignment drift.9 |
-| **KV Cache** | Tiered INT8/INT4, FP8, TurboQuant 10 | VRAM Block Allocation; Host System RAM 10 | Bypasses linear capacity footprint growth; expands maximum concurrency.10 | "Needle-in-a-haystack" retrieval failure; long-context attention decay.10 |
-| **Logits** | FP16, BF16 (accumulated in FP32) 37 | Vector ALUs & Thread Registers 1 | Prevents dynamic range underflow before softmax normalizations.29 | NaN failures; dynamic probability distribution collapse.19 |
-| **Token Selection** | Min-P, Top-P, Top-K, Logit Bias 28 | Thread Warp execution blocks 1 | Eliminates low-probability garbage tokens without restricting creative vocabulary.28 | Repetitive output loops; structural tag truncation; failure of safety refusals.28 |
+| **Static Weights** | INT4, FP4 (OCP MX), EXL2, FP8 | High-Bandwidth Memory (HBM) to L2 Cache | 4x reduction in weight transfer volume; bypasses HBM bandwidth bottlenecks. | Severe reasoning degradation, loss of mathematical precision, syntax errors. |
+| **Activations** | INT8, FP8 (E4M3 format) | GPU Streaming Multiprocessors (SM) & Registers | Enables native low-precision Tensor Core execution; 2x TFLOPS boost. | Outlier saturation; clipping-induced hallucination; safety alignment drift. |
+| **KV Cache** | Tiered INT8/INT4, FP8, TurboQuant | VRAM Block Allocation; Host System RAM | Bypasses linear capacity footprint growth; expands maximum concurrency. | "Needle-in-a-haystack" retrieval failure; long-context attention decay. |
+| **Logits** | FP16, BF16 (accumulated in FP32) | Vector ALUs & Thread Registers | Prevents dynamic range underflow before softmax normalizations. | NaN failures; dynamic probability distribution collapse. |
+| **Token Selection** | Min-P, Top-P, Top-K, Logit Bias | Thread Warp execution blocks | Eliminates low-probability garbage tokens without restricting creative vocabulary. | Repetitive output loops; structural tag truncation; failure of safety refusals. |
 | **Output Constraints** | CFG, FSM, TagDispatch, llguidance | CPU host scheduler, grammar compiler, GPU/CPU logit processor | Strong structural adherence with overhead determined by grammar complexity, compilation caching, per-token mask cost, and runtime integration. | Parser deadlock, forced invalid semantics, masked correct tokens, schema-valid but meaning-invalid outputs, retry loops under malformed grammars. |
-| **Draft Verification** | EAGLE-3, P-EAGLE, HiSpec, Medusa 23 | Parallel Target Verification Thread Blocks 23 | 2x to 3x throughput speedups by exploiting idle compute capacity.11 | Rejection-loop latency tax; higher VRAM and HBM footprint during generation.25 |
-| **Runtime Kernels** | Marlin, Sparse-Marlin, cuBLASLt 1 | GPU Shared Memory (SMEM) registers 1 | Dynamic dequantization outside the execution critical path.1 | Memory misalignment; bank conflicts; register spilling.1 |
-| **Serving Scheduler** | SGLang RadixAttention 46 | Paged Memory Block Managers 46 | 5x throughput improvement on high-overlap multi-turn workflows.47 | Queue starvation; context evictions under memory pressure.48 |
+| **Draft Verification** | EAGLE-3, P-EAGLE, HiSpec, Medusa | Parallel Target Verification Thread Blocks | 2x to 3x throughput speedups by exploiting idle compute capacity. | Rejection-loop latency tax; higher VRAM and HBM footprint during generation. |
+| **Runtime Kernels** | Marlin, Sparse-Marlin, cuBLASLt | GPU Shared Memory (SMEM) registers | Dynamic dequantization outside the execution critical path. | Memory misalignment; bank conflicts; register spilling. |
+| **Serving Scheduler** | SGLang RadixAttention | Paged Memory Block Managers | 5x throughput improvement on high-overlap multi-turn workflows. | Queue starvation; context evictions under memory pressure. |
 
-## **Quantization and Numerical Representation**
+## Quantization and Numerical Representation
 
-### **Precision Formats and Hardware Architecture**
+### Precision Formats and Hardware Architecture
 
-Quantization scales down model representations to resolve the physical limitations of hardware serving environments.1 During the autoregressive decode phase, LLM execution is highly memory-bandwidth bound.3 Every generated token requires loading the model's entire weight matrix from HBM to the chip's processing registers, yielding an arithmetic intensity (FLOPs per byte) that is orders of magnitude lower than the prefill phase.3  
-To bypass this memory bus bottleneck, quantization formats map high-precision floating-point parameters to narrower bit-widths, reducing the volume of data that must be transferred 1:
+Quantization scales down model representations to resolve the physical limitations of hardware serving environments. During the autoregressive decode phase, LLM execution is highly memory-bandwidth bound. Every generated token requires loading the model's entire weight matrix from HBM to the chip's processing registers, yielding an arithmetic intensity (FLOPs per byte) that is orders of magnitude lower than the prefill phase.
+To bypass this memory bus bottleneck, quantization formats map high-precision floating-point parameters to narrower bit-widths, reducing the volume of data that must be transferred:
 
-```
- ---> (Compressed Quantized Weights Stream) --->  
-                                                |  
-                                 (Dynamic Dequantization to FP16)  
-                                                v  
-          <--- (High-Precision Accumulation) <---
+```text
+[ GPU HBM (INT4/FP8 Weights) ] ---> (Compressed Weight Stream) ---> [ Shared Memory / Registers ]
+                                                                                  |
+                                                                   (On-Chip Dequantization to FP16/BF16)
+                                                                                  v
+[ Output Activations ]         <--- (FP32 Accumulation)        <--- [ Tensor Core MMA Execution ]
 ```
 
 Modern high-performance architectures leverage specialized floating-point and integer formats to manage this memory-compute boundary:
 
-FP8 E4M3 Element:   -> High Precision (Weights & Forward Activations)  
-FP8 E5M2 Element:   -> High Range (Gradients & Training Backward)
+```text
+FP8 E4M3 Element: [ S:1 | E:4 | M:3 ] -> High Precision (max 448.0; Weights & Forward Activations)
+FP8 E5M2 Element: [ S:1 | E:5 | M:2 ] -> High Dynamic Range (max 57,344; Gradients & Backward Pass)
+```
 
-* **FP8 (E4M3 vs. E5M2):** Standardized under the OCP Microscaling (MX) Specification, FP8 formats preserve dynamic range by dedicating explicit bits to an exponent.19 The **E4M3** layout (1 sign bit, 4 exponent bits, 3 mantissa bits) provides higher precision within a narrow dynamic range (maximum value of 448.0, no infinity support), making it ideal for weights and activations in the forward pass where distribution profiles are tightly clustered.19 Conversely, the **E5M2** layout (1 sign bit, 5 exponent bits, 2 mantissa bits) matches the dynamic range of BF16 (maximum value of 57,344), which is required to prevent overflow in the backward pass during training or fine-tuning.19  
-* **FP4 and NVFP4:** Serving as a key architectural feature of the NVIDIA Blackwell generation, **MXFP4** leverages the E2M1 configuration (1 sign bit, 2 exponent bits, 1 mantissa bit), grouping elements into 32-element blocks that share an E8M0 scale factor.30 NVIDIA's proprietary **NVFP4** format optimizes this further on Blackwell Tensor Cores, grouping elements into 16-element blocks that share an E4M3 FP8 scaling factor to maximize arithmetic intensity and energy efficiency.31  
-* **INT8:** This uniform, symmetric linear format maps values onto 256 discrete integer steps, serving as a robust standard for both weights and activations across older GPU architectures (such as Ampere and Turing) that lack native FP8 Tensor Cores.6  
+* **FP8 (E4M3 vs. E5M2):** Standardized under the OCP Microscaling (MX) Specification, FP8 formats preserve dynamic range by dedicating explicit bits to an exponent. The **E4M3** layout (1 sign bit, 4 exponent bits, 3 mantissa bits) provides higher precision within a narrow dynamic range (maximum value of 448.0, no infinity support), making it ideal for weights and activations in the forward pass where distribution profiles are tightly clustered. Conversely, the **E5M2** layout (1 sign bit, 5 exponent bits, 2 mantissa bits) matches the dynamic range of BF16 (maximum value of 57,344), which is required to prevent overflow in the backward pass during training or fine-tuning.
+* **FP4 and NVFP4:** Serving as a key architectural feature of the NVIDIA Blackwell generation, **MXFP4** leverages the E2M1 configuration (1 sign bit, 2 exponent bits, 1 mantissa bit), grouping elements into 32-element blocks that share an E8M0 scale factor. NVIDIA's proprietary **NVFP4** format optimizes this further on Blackwell Tensor Cores, grouping elements into 16-element blocks that share an E4M3 FP8 scaling factor to maximize arithmetic intensity and energy efficiency.
+* **INT8:** This uniform, symmetric linear format maps values onto 256 discrete integer steps, serving as a robust standard for both weights and activations across older GPU architectures (such as Ampere and Turing) that lack native FP8 Tensor Cores.
 * **INT4:** A 4-bit integer format that compresses model storage by 75% relative to FP16/BF16 weights. In production inference, INT4 is most commonly used as **weight-only quantization**, where compressed weights are streamed from memory and dequantized into FP16/BF16 or mixed-precision fragments inside optimized matrix-multiplication kernels. The practical speedup depends less on the abstract existence of 4-bit values and more on whether the serving runtime provides an efficient W4A16/W4A8 kernel path, such as Marlin, Sparse-Marlin, EXL2, or another layout-aware dequantization kernel. If the runtime upcasts weights too early or dequantizes in the critical path, the model may save disk space without achieving meaningful serving acceleration.
 
-### **Quantization Methodologies**
+### Quantization Methodologies
 
-Post-training quantization (PTQ) frameworks employ different optimization strategies to reduce representational errors 9:
+Post-training quantization (PTQ) frameworks employ different optimization strategies to reduce representational errors:
 
-#### **1. SmoothQuant**
+#### 1. SmoothQuant
 
-SmoothQuant addresses the challenge of activation outlier channels, which frequently exhibit values 10 to 100 times larger than median channels in models exceeding 6.7B parameters.9 Standard per-tensor quantization collapses non-outlier channels into a few quantization bins, introducing severe representation errors.9  
-SmoothQuant resolves this by migrating quantization difficulty from activations to weights through a channel-wise re-parameterization of linear layers.7 For an activation matrix X (represented as a real-valued matrix of size N by C_in) and weight matrix W (represented as a real-valued matrix of size C_in by C_out), the forward multiplication Y = XW is mathematically transformed 9:  
-Y = (X * diag(s)^-1) * (diag(s) * W) = X_hat * W_hat  
-where s in R^(C_in) is a positive, channel-wise scaling vector.9 The optimal scaling factor s_j for each channel j is calculated using a hyperparameter alpha (migration strength) 9:  
-s_j = a_j^alpha / w_j^(1-alpha)  
-where a_j = max(|X_j|) represents the activation channel maxima profiled from a calibration dataset, and w_j = max(|W_j|) represents the weight channel maxima.9 Selecting alpha approximately equal to 0.5 balances the quantization difficulty equally between weights and activations, enabling stable W8A8 INT8 execution across linear layers.9 The scaling factors can be fused into preceding normalization layers (such as RMSNorm or LayerNorm) offline to eliminate runtime scaling overhead.7
+SmoothQuant addresses the challenge of activation outlier channels, which frequently exhibit values 10 to 100 times larger than median channels in models exceeding 6.7B parameters. Standard per-tensor quantization collapses non-outlier channels into a few quantization bins, introducing severe representation errors.
+SmoothQuant resolves this by migrating quantization difficulty from activations to weights through a channel-wise re-parameterization of linear layers. For an activation matrix X (represented as a real-valued matrix of size N by C_in) and weight matrix W (represented as a real-valued matrix of size C_in by C_out), the forward multiplication `Y = X * W` is mathematically transformed:
 
-#### **2. AWQ (Activation-aware Weight Quantization)**
+```text
+Y = (X * diag(s)^(-1)) * (diag(s) * W) = X_hat * W_hat
+```
 
-AWQ is based on the insight that model parameters are not equally important; protecting only the top 1% of "salient" weights (specifically those corresponding to large-magnitude activations) drastically reduces reconstruction errors.16 AWQ identifies these salient weight channels using a calibration dataset and protects them via a scaling transformation 16:  
-Y = (X * diag(s)^-1) * (diag(s) * W)  
-The scale factor s is optimized automatically to minimize quantization error on the salient channels, allowing the remaining 99% of parameters to be quantized to 4-bit weights while activations remain in high-precision FP16 or BF16 format.16 This weight-only approach avoids the computational complexity of activation quantization.16
+where `s ∈ R^(C_in)` is a positive, channel-wise scaling vector. The migration factor `s_j` for each channel `j` is calculated using migration strength `alpha`:
 
-#### **3. GPTQ**
+```text
+s_j = a_j^alpha / w_j^(1 - alpha)
+```
 
-GPTQ is an offline, layer-wise post-training compression framework that minimizes reconstruction error by solving a joint optimization problem.13 The algorithm processes weights column-by-column, using approximate second-order Hessian information to update remaining unquantized parameters and compensate for the rounding error introduced by quantizing preceding columns.13  
-GPTQ achieves near-lossless 4-bit weight compression on massive models, but the second-order Hessian calculations are computationally intensive and can require several hours of offline compilation.13
+where `a_j = max(|X_j|)` is the activation channel maximum profiled from calibration data and `w_j = max(|W_j|)` is the corresponding weight channel maximum. Selecting alpha approximately equal to 0.5 balances the quantization difficulty equally between weights and activations, enabling stable W8A8 INT8 execution across linear layers. The scaling factors can be fused into preceding normalization layers (such as RMSNorm or LayerNorm) offline to eliminate runtime scaling overhead.
 
-#### **Hardware and Kernel Dependencies**
+#### 2. AWQ (Activation-aware Weight Quantization)
 
-A quantized format only improves serving economics when the runtime engine can exploit it.1 The **Marlin INT4 kernel** addresses this by executing high-performance mixed-precision matrix multiplications (W4A16) directly on GPU Tensor Cores.1 Marlin uses several hardware-level optimizations 1:
+AWQ is based on the insight that model parameters are not equally important; protecting only the top 1% of "salient" weights (specifically those corresponding to large-magnitude activations) drastically reduces reconstruction errors. AWQ identifies these salient weight channels using a calibration dataset and protects them via a scaling transformation:
 
-* **Asynchronous Memory Copy (Async-Copy):** Loads quantized weight tiles directly from DRAM to Shared Memory (SMEM), bypassing intermediate L1 caches and overlapping memory transfer with Tensor Core computation.1  
-* **Global Layout Reordering:** Reorders weight matrices in memory offline to match the thread execution layout of GPU Tensor Cores, eliminating runtime register shuffling and bank conflicts in Shared Memory.1  
-* **Warp-Level Parallelism:** Orchestrates thread blocks to ensure coalesced global memory access and maximum L2 cache reuse.1
+```text
+Y = (X * diag(s)^(-1)) * (diag(s) * W)
+```
+The scale factor s is optimized automatically to minimize quantization error on the salient channels, allowing the remaining 99% of parameters to be quantized to 4-bit weights while activations remain in high-precision FP16 or BF16 format. This weight-only approach avoids the computational complexity of activation quantization.
 
-Marlin-GPTQ on Qwen2.5-32B achieves 712 tokens per second (tok/s) compared to standard GPTQ's 276 tok/s (a 2.6x speedup), while Marlin-AWQ achieves 741 tok/s compared to standard AWQ's 68 tok/s (a 10.9x speedup).1  
-These optimizations deliver up to a 3.9x throughput speedup at low batch sizes (batch size 16-32) where memory bandwidth is the primary constraint.44 As batch sizes scale up to 128, the workload becomes compute-bound, and Marlin's relative speedup decreases to 1.5x.44
+#### 3. GPTQ
+
+GPTQ is an offline, layer-wise post-training compression framework that minimizes reconstruction error by solving a joint optimization problem. The algorithm processes weights column-by-column, using approximate second-order Hessian information to update remaining unquantized parameters and compensate for the rounding error introduced by quantizing preceding columns.
+GPTQ achieves near-lossless 4-bit weight compression on massive models, but the second-order Hessian calculations are computationally intensive and can require several hours of offline compilation.
+
+#### Hardware and Kernel Dependencies
+
+A quantized format only improves serving economics when the runtime engine can exploit it. The **Marlin INT4 kernel** addresses this by executing high-performance mixed-precision matrix multiplications (W4A16) directly on GPU Tensor Cores. Marlin uses several hardware-level optimizations:
+
+* **Asynchronous Memory Copy (Async-Copy):** Loads quantized weight tiles directly from DRAM to Shared Memory (SMEM), bypassing intermediate L1 caches and overlapping memory transfer with Tensor Core computation.
+* **Global Layout Reordering:** Reorders weight matrices in memory offline to match the thread execution layout of GPU Tensor Cores, eliminating runtime register shuffling and bank conflicts in Shared Memory.
+* **Warp-Level Parallelism:** Orchestrates thread blocks to ensure coalesced global memory access and maximum L2 cache reuse.
+
+Marlin-GPTQ on Qwen2.5-32B achieves 712 tokens per second (tok/s) compared to standard GPTQ's 276 tok/s (a 2.6x speedup), while Marlin-AWQ achieves 741 tok/s compared to standard AWQ's 68 tok/s (a 10.9x speedup).
+These optimizations deliver up to a 3.9x throughput speedup at low batch sizes (batch size 16-32) where memory bandwidth is the primary constraint. As batch sizes scale up to 128, the workload becomes compute-bound, and Marlin's relative speedup decreases to 1.5x.
 
 | Quantization Method                   | Memory Savings Profile                                                     | Hardware / Runtime Fit                                                                                                           | Calibration Requirements                                                                                 | Behavioral Risks                                                                          | Ideal Workload                                                     |
 | :------------------------------------ | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------- | :----------------------------------------------------------------- |
@@ -1282,125 +1311,129 @@ These optimizations deliver up to a 3.9x throughput speedup at low batch sizes (
 | **MXFP4 / NVFP4 Block-Scaled FP4**    | About 75% reduction versus BF16/FP16 for supported tensors                 | Blackwell-native path; depends on FP4 Tensor Core support and block scaling                                                      | Moderate to high; requires block-scaling strategy and strict regression validation                       | Complex reasoning, code, math, and long-context recall can degrade sharply                | Ultra-high-throughput Blackwell deployments after heavy validation |
 
 
-### **Calibration Data Design Model**
+### Calibration Data Design Model
 
-The behavioral preservation of post-training quantized models is heavily dependent on the design of their calibration datasets.18 Naive calibration on generic corpora (such as raw web crawls) fails to capture the activation outliers and dynamic ranges triggered by specialized tasks, causing catastrophic quality degradation in production.18
+The behavioral preservation of post-training quantized models is heavily dependent on the design of their calibration datasets. Naive calibration on generic corpora (such as raw web crawls) fails to capture the activation outliers and dynamic ranges triggered by specialized tasks, causing catastrophic quality degradation in production.
 
 ```
 +--------------------------------------------------------------------------------------+
 |                            CALIBRATION DATA DESIGN MODEL                             |
 +--------------------------------------------------------------------------------------+
-|                                                                                      
-|  Goal: build a profiling corpus that preserves behavior after quantization.          
-|                                                                                      
-|                         [ Production Workload Traces ]                               
-|                                      |                                               
-|                                      v                                               
-|  +--------------------------------------------------------------------------------+  
-|  |                         REPRESENTATIVE CALIBRATION CORPUS                      |  
-|  |                                                                                |  
-|  |  +-----------------------------+   +-----------------------------------------+ |  
-|  |  | Workload Representativeness |   | Domain & Language Coverage              | |  
-|  |  |                             |   |                                         | |  
-|  |  | - Real user prompt shapes   |   | - Code, math, reasoning                 | |  
-|  |  | - Real task mix             |   | - Multilingual inputs                   | |  
-|  |  | - Real template patterns    |   | - Rare-token / outlier channels         | |  
-|  |  +-----------------------------+   +-----------------------------------------+ |  
-|  |                                                                                |  
-|  |  +-----------------------------+   +-----------------------------------------+ |  
-|  |  | Structural Adherence        |   | Context-Length Coverage                 | |  
-|  |  |                             |   |                                         | |  
-|  |  | - JSON schemas              |   | - Short, medium, long sequences         | |  
-|  |  | - XML wrappers              |   | - Target production context windows     | |  
-|  |  | - Tool definitions          |   | - 2K -> 32K+ activation profiles        | |  
-|  |  +-----------------------------+   +-----------------------------------------+ |  
-|  |                                                                                |  
-|  |  +--------------------------------------------------------------------------+  |  
-|  |  | Governance & Privacy                                                     |  |  
-|  |  |                                                                          |  |  
-|  |  | - PII anonymization                                                      |  |  
-|  |  | - Provenance and version tracking                                        |  |  
-|  |  | - Separation from validation / evaluation test sets                      |  |  
-|  |  | - Release-linked calibration manifests                                   |  |  
-|  |  +--------------------------------------------------------------------------+  |  
-|  +--------------------------------------------------------------------------------+  
-|                                      |                                               
-|                                      v                                               
-|  +--------------------------------------------------------------------------------+  
-|  |                         QUANTIZATION CALIBRATION PASS                          |  
-|  |                                                                                |  
-|  |  - Profile activation ranges and outlier channels                              |  
-|  |  - Compute weight / activation scale factors                                   |  
-|  |  - Preserve fragile behaviors: reasoning, schemas, tools, safety, recall       |  
-|  +--------------------------------------------------------------------------------+  
-|                                      |                                               
-|                                      v                                               
-|  +--------------------------------------------------------------------------------+  
-|  |                            OPTIMIZED MODEL CANDIDATE                           |  
-|  |                                                                                |  
-|  |  Candidate proceeds only after regression testing against held-out eval sets.  |  
-|  +--------------------------------------------------------------------------------+  
-|                                                                                      
+|
+|  Goal: build a profiling corpus that preserves behavior after quantization.
+|
+|                         [ Production Workload Traces ]
+|                                      |
+|                                      v
+|  +--------------------------------------------------------------------------------+
+|  |                         REPRESENTATIVE CALIBRATION CORPUS                      |
+|  |                                                                                |
+|  |  +-----------------------------+   +-----------------------------------------+ |
+|  |  | Workload Representativeness |   | Domain & Language Coverage              | |
+|  |  |                             |   |                                         | |
+|  |  | - Real user prompt shapes   |   | - Code, math, reasoning                 | |
+|  |  | - Real task mix             |   | - Multilingual inputs                   | |
+|  |  | - Real template patterns    |   | - Rare-token / outlier channels         | |
+|  |  +-----------------------------+   +-----------------------------------------+ |
+|  |                                                                                |
+|  |  +-----------------------------+   +-----------------------------------------+ |
+|  |  | Structural Adherence        |   | Context-Length Coverage                 | |
+|  |  |                             |   |                                         | |
+|  |  | - JSON schemas              |   | - Short, medium, long sequences         | |
+|  |  | - XML wrappers              |   | - Target production context windows     | |
+|  |  | - Tool definitions          |   | - 2K -> 32K+ activation profiles        | |
+|  |  +-----------------------------+   +-----------------------------------------+ |
+|  |                                                                                |
+|  |  +--------------------------------------------------------------------------+  |
+|  |  | Governance & Privacy                                                     |  |
+|  |  |                                                                          |  |
+|  |  | - PII anonymization                                                      |  |
+|  |  | - Provenance and version tracking                                        |  |
+|  |  | - Separation from validation / evaluation test sets                      |  |
+|  |  | - Release-linked calibration manifests                                   |  |
+|  |  +--------------------------------------------------------------------------+  |
+|  +--------------------------------------------------------------------------------+
+|                                      |
+|                                      v
+|  +--------------------------------------------------------------------------------+
+|  |                         QUANTIZATION CALIBRATION PASS                          |
+|  |                                                                                |
+|  |  - Profile activation ranges and outlier channels                              |
+|  |  - Compute weight / activation scale factors                                   |
+|  |  - Preserve fragile behaviors: reasoning, schemas, tools, safety, recall       |
+|  +--------------------------------------------------------------------------------+
+|                                      |
+|                                      v
+|  +--------------------------------------------------------------------------------+
+|  |                            OPTIMIZED MODEL CANDIDATE                           |
+|  |                                                                                |
+|  |  Candidate proceeds only after regression testing against held-out eval sets.  |
+|  +--------------------------------------------------------------------------------+
+|
 +--------------------------------------------------------------------------------------+
 ```
 
-* **Workload Representativeness:** The calibration dataset must reflect the real-world user prompt distribution of the target application rather than generic benchmarks.53  
-* **Domain and Language Coverage:** The profiling corpus must balance multi-step mathematical reasoning, code execution, and multilingual tasks to ensure that low-frequency activation channels are properly characterized.18  
-* **Structural and Formatting Adherence:** To prevent structural syntax breakdown, calibration data must include system prompts containing complex JSON schemas, XML wrappers, and raw API tool definitions.26 This ensures the quantization scaling factors preserve the model's ability to navigate formatting constraints.39  
-* **Context and Sequence Length Scaling:** Activations exhibit different dynamic ranges as context windows expand.16 The calibration pipeline must process sequences that span the target operational context length (e.g., 2,048 to 32,000+ tokens) to ensure stable long-context attention calculations.18  
-* **Governance and PII Anonymization:** Platform teams must clean calibration data of personally identifiable information (PII) and enforce strict versioning and provenance tracking. Crucially, the calibration set must be isolated from the evaluation test sets to prevent validation contamination.16
+* **Workload Representativeness:** The calibration dataset must reflect the real-world user prompt distribution of the target application rather than generic benchmarks.
+* **Domain and Language Coverage:** The profiling corpus must balance multi-step mathematical reasoning, code execution, and multilingual tasks to ensure that low-frequency activation channels are properly characterized.
+* **Structural and Formatting Adherence:** To prevent structural syntax breakdown, calibration data must include system prompts containing complex JSON schemas, XML wrappers, and raw API tool definitions. This ensures the quantization scaling factors preserve the model's ability to navigate formatting constraints.
+* **Context and Sequence Length Scaling:** Activations exhibit different dynamic ranges as context windows expand. The calibration pipeline must process sequences that span the target operational context length (e.g., 2,048 to 32,000+ tokens) to ensure stable long-context attention calculations.
+* **Governance and PII Anonymization:** Platform teams must clean calibration data of personally identifiable information (PII) and enforce strict versioning and provenance tracking. Crucially, the calibration set must be isolated from the evaluation test sets to prevent validation contamination.
 
-## **Pruning, Sparsity, and Architectural Compression**
+## Pruning, Sparsity, and Architectural Compression
 
-### **Pruning Mechanics and Structured Sparsity**
+### Pruning Mechanics and Structured Sparsity
 
-Pruning is a model compression technique that sets specific parameters to zero, seeking to reduce both storage footprint and the computational complexity of matrix operations.12 It is classified into two primary categories:
+Pruning is a model compression technique that sets specific parameters to zero, seeking to reduce both storage footprint and the computational complexity of matrix operations. It is classified into two primary categories:
 
-* **Unstructured Pruning:** Zeroes out individual parameters based on absolute magnitude or importance without enforcing regular physical layouts.12 While conceptually simple, unstructured sparsity cannot be exploited by standard GPU architectures, which process memory in continuous cache lines.12 The GPU must still load every zero-valued weight from memory and multiply by zero, yielding zero latency reduction or VRAM savings during serving.12  
-* **Structured Pruning:** Enforces a rigid geometric pattern of zero-valued weights.12 This structural regularity allows compatible hardware engines to bypass storing or calculating zero values entirely, converting compression directly into hardware speedups.12
+* **Unstructured Pruning:** Zeroes out individual parameters based on absolute magnitude or importance without enforcing regular physical layouts. While conceptually simple, unstructured sparsity cannot be exploited by standard GPU architectures, which process memory in continuous cache lines. The GPU must still load every zero-valued weight from memory and multiply by zero, yielding zero latency reduction or VRAM savings during serving.
+* **Structured Pruning:** Enforces a rigid geometric pattern of zero-valued weights. This structural regularity allows compatible hardware engines to bypass storing or calculating zero values entirely, converting compression directly into hardware speedups.
 
-NVIDIA's **2:4 Structured Sparsity** is the dominant hardware-supported structured pruning standard.12 It dictates that within every contiguous block of four weights, exactly two elements must be zeroed.12
+NVIDIA's **2:4 Structured Sparsity** is the dominant hardware-supported structured pruning standard. It dictates that within every contiguous block of four weights, exactly two elements must be zeroed.
 
 ```
-Original Dense Weights (1x4 block):  [  0.85 |  0.12  | -0.64  |  0.03  ]  
-                                             |  
-                                  (Magnitude-based Pruning)  
-                                             v  
-2:4 Structured Sparse Layout:        [  0.85 |   0    | -0.64  |   0    ]  
-                                             |  
-                               (Hardware-level Compression)  
-                                             v  
+Original Dense Weights (1x4 block):  [  0.85 |  0.12  | -0.64  |  0.03  ]
+                                             |
+                                  (Magnitude-based Pruning)
+                                             v
+2:4 Structured Sparse Layout:        [  0.85 |   0    | -0.64  |   0    ]
+                                             |
+                               (Hardware-level Compression)
+                                             v
 Compressed Storage Format: Weights: [ 0.85 | -0.64 ]   Metadata: [ 00 | 10 ] (2-bit indices)
 ```
 
-NVIDIA Ampere, Hopper, and Blackwell GPUs feature dedicated Sparse Tensor Core logic designed specifically to exploit this 2:4 pattern.12 The hardware compresses the weight matrix by storing only the non-zero parameters along with a highly compact 2-bit index metadata block per group of four, reducing static weight storage requirements and HBM memory transfer overhead by 50%.8 During matrix multiplication, the hardware uses this metadata to skip zero-valued operands entirely, doubling GEMM computational throughput.8
+NVIDIA Ampere, Hopper, and Blackwell GPUs feature dedicated Sparse Tensor Core logic designed specifically to exploit this 2:4 pattern. The hardware compresses the weight matrix by storing only the non-zero parameters along with a highly compact 2-bit index metadata block per group of four, cutting non-zero weight counts by 50% (roughly 44% net storage reduction in FP16 once 2-bit-per-value index metadata is included). During matrix multiplication, the hardware uses this metadata to skip zero-valued operands entirely, doubling GEMM computational throughput.
 
-### **Pruning Algorithms and Arbitrary Sparsity Adaptation**
+### Pruning Algorithms and Arbitrary Sparsity Adaptation
 
-Enforcing structured sparsity on a pre-trained model introduces severe information loss.14 Two prominent post-training pruning frameworks address this:
+Enforcing structured sparsity on a pre-trained model introduces severe information loss. Two prominent post-training pruning frameworks address this:
 
-1. **SparseGPT:** An offline, one-shot post-training pruning framework that treats pruning as a global reconstruction error minimization problem.12 Operating layer-by-layer, SparseGPT uses second-order information from the loss landscape to compute the inverse Hessian of the weights against a calibration dataset.12 It then calculates which parameters to remove and dynamically updates the remaining non-zero weights to compensate for the lost information.12 While highly effective at retaining model quality, computing the inverse Hessian (which is a d x d matrix for weight dimension d) is extremely VRAM-intensive and slow, requiring up to 75 minutes on an H100 to prune a 70B model.12  
-2. **Wanda (Pruning by Weights and Activations):** Wanda addresses the computational bottleneck of SparseGPT by completely bypassing the inverse Hessian calculation.12 It relies on a simpler, local ranking heuristic: for every weight, it computes the product of its absolute magnitude and the L2 norm of its corresponding input activation vector 12:
+1. **SparseGPT:** An offline, one-shot post-training pruning framework that treats pruning as a global reconstruction error minimization problem. Operating layer-by-layer, SparseGPT uses second-order information from the loss landscape to compute the inverse Hessian of the weights against a calibration dataset. It then calculates which parameters to remove and dynamically updates the remaining non-zero weights to compensate for the lost information. While highly effective at retaining model quality, computing the inverse Hessian (which is a d x d matrix for weight dimension d) is extremely VRAM-intensive and slow, requiring up to 75 minutes on an H100 to prune a 70B model.
+2. **Wanda (Pruning by Weights and Activations):** Wanda addresses the computational bottleneck of SparseGPT by completely bypassing the inverse Hessian calculation. It relies on a simpler, local ranking heuristic: for every weight, it computes the product of its absolute magnitude and the L2 norm of its corresponding input activation vector:
 
-S_ij = |W_ij| * ||X_j||_2  
-Weights with the lowest scores are zeroed out while satisfying the structured 2:4 constraint.12 Wanda only requires a single fast forward sweep over calibration data, allowing a 70B model to be pruned in under 10 minutes using half the peak VRAM of SparseGPT with only a minor (0.1 to 0.2) perplexity increase on standard benchmarks.12
+```text
+S_ij = |W_ij| * ||X_j||_2
+```
+Weights with the lowest scores are zeroed out while satisfying the structured 2:4 constraint. Wanda only requires a single fast forward sweep over calibration data, allowing a 70B model to be pruned in under 10 minutes using half the peak VRAM of SparseGPT with only a minor (0.1 to 0.2) perplexity increase on standard benchmarks.
 
-#### **The Reasoning Collapse and SlideSparse Adaptation**
+#### The Reasoning Collapse and SlideSparse Adaptation
 
-Despite hardware-level efficiency, forcing a strict 50% pruning ratio via 2:4 structured sparsity often causes unrecoverable accuracy degradation in highly optimized frontier models.14 For instance, testing Qwen3 under a 50% 2:4 structured pruning regime resulted in its reasoning benchmark performance collapsing from a dense baseline of 54.0% down to 15.3%.14 Conversely, a moderate 25% structured pruning pattern (6:8 sparsity) preserved near-dense accuracy (51.6%), but because modern Tensor Cores do not natively support 6:8 execution, inference engines must expand the sparse weights back to dense form, yielding zero serving acceleration.14
+Despite hardware-level efficiency, forcing a strict 50% pruning ratio via 2:4 structured sparsity often causes unrecoverable accuracy degradation in highly optimized frontier models. For instance, testing Qwen3 under a 50% 2:4 structured pruning regime resulted in its reasoning benchmark performance collapsing from a dense baseline of 54.0% down to 15.3%. Conversely, a moderate 25% structured pruning pattern (`6:8` in NVIDIA non-zero:block notation, written `2:8` in SlideSparse's zero:window `Z:L` notation) preserved near-dense accuracy (51.6%), but because modern Tensor Cores do not natively support 6:8 execution, inference engines must expand the sparse weights back to dense form, yielding zero serving acceleration.
 
-Original Sparsity (2:8 pattern - 25% sparse):  
-W_source: (length L_source = 8, Z_source = 2, N = 6 non-zeros)  
-                                |  
-                  (SlideSparse Sliding Window)  
-                                v  
-Compressed Hardware-Conforming Layout (Target 2:4 Pattern):  
-W_target_0:   Metadata: [ 00 | 10 ]  
-W_target_1:   Metadata: [ 00 | 10 ]  
-W_target_2:   Metadata: [ 00 | 10 ]
+```text
+Original 25% Sparsity (6:8 non-zero / 2:8 Z:L pattern, L_source = 8, Z_source = 2, N = 6 non-zeros):
+W_source:   [ w0 | w1 |  0 | w3 | w4 | w5 |  0 | w7 ]
+                                |
+                  (SlideSparse Sliding Window / K-Expansion)
+                                v
+Hardware-Conforming 2:4 Blocks (each 4-slot block has 2 non-zeros + 2-bit position indices):
+W_target_0: [ w0 |  0 | w1 |  0 ]   Metadata: [ 00 | 10 ]
+W_target_1: [ w3 |  0 | w4 |  0 ]   Metadata: [ 00 | 10 ]
+W_target_2: [ w5 |  0 | w7 |  0 ]   Metadata: [ 00 | 10 ]
+```
 
-To bridge this deployment gap, **SlideSparse** introduces an overlapping sliding window transformation that maps arbitrary Z:L sparsity patterns to the 2:4 format.56 SlideSparse defines a generalized sparsity format Z:L, where L is the source window size and Z is the minimum number of zeros within that window.56  
-Through a greedy residual allocation strategy, SlideSparse duplicates and shifts non-zero elements—a process called K-expansion—to construct an expanded matrix that structurally conforms to the hardware's 2:4 format requirements.56 This allows models with lower, accuracy-preserving sparsity profiles (e.g., 25% sparsity) to execute directly on Sparse Tensor Cores, unlocking proportional speedups (e.g., 1.33x speedup for 2:8 patterns) without suffering the severe cognitive collapse triggered by aggressive 50% pruning.56
+To bridge this deployment gap, **SlideSparse** introduces an overlapping sliding window transformation that maps arbitrary Z:L sparsity patterns to the 2:4 format. SlideSparse defines a generalized sparsity format Z:L, where L is the source window size and Z is the minimum number of zeros within that window.
+Through a greedy residual allocation strategy, SlideSparse duplicates and shifts non-zero elements—a process called K-expansion—to construct an expanded matrix that structurally conforms to the hardware's 2:4 format requirements. This allows models with lower, accuracy-preserving sparsity profiles (e.g., 25% sparsity) to execute directly on Sparse Tensor Cores, unlocking proportional speedups (e.g., 1.33x speedup for 2:8 patterns) without suffering the severe cognitive collapse triggered by aggressive 50% pruning.
 
 | Compression Approach        | Underpinning Mechanics                                                                                 | Hardware Dependency                                                                | Acceleration Mechanism                                                                   | Behavioral Risk                                                                                   |
 | :-------------------------- | :----------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
@@ -1411,36 +1444,36 @@ Through a greedy residual allocation strategy, SlideSparse duplicates and shifts
 
 Practical fit: structured sparsity only matters when the sparse representation survives all the way into hardware execution. If the runtime expands sparse weights back into dense form, the model has merely been compressed on paper.
 
-## **KV Cache Quantization and State Compression**
+## KV Cache Quantization and State Compression
 
-### **Dynamic Memory Pressures of the Key-Value Cache**
+### Dynamic Memory Pressures of the Key-Value Cache
 
-The Key-Value (KV) cache stores attention states from previous tokens to avoid redundant calculations during autoregressive decoding.3 While effective at reducing computational latency, the KV cache grows linearly with context length and batch size, rapidly outpacing static weight footprints to become the dominant VRAM bottleneck in high-concurrency systems.10 At a 128K context window, a 70B model's uncompressed BF16 KV cache alone consumes approximately 40 GB of memory—nearly double the headroom available on two H100 GPUs after loading model weights.34  
-Quantizing this dynamic state reduces VRAM pressure, but keys and values exhibit highly irregular, non-normal spatial distributions that are sensitive to precision loss.10 Keys carry structural positional encodings (such as RoPE), while values contain high-magnitude outlier activations that scale-up reconstruction errors.34  
-Applying naive low-bit quantization causes catastrophic failure in "needle-in-a-haystack" retrieval tasks and long-context processing.10 To resolve this, specialized compression frameworks have been developed:
+The Key-Value (KV) cache stores attention states from previous tokens to avoid redundant calculations during autoregressive decoding. While effective at reducing computational latency, the KV cache grows linearly with context length and batch size, rapidly outpacing static weight footprints to become the dominant VRAM bottleneck in high-concurrency systems. At a 128K context window (`131,072` tokens), a GQA 70B model's uncompressed BF16 KV cache alone consumes `40.0 GiB` (`42.95 GB`) per sequence—more than double the ~20 GB headroom remaining on two 80 GB H100 GPUs after loading ~140 GB of BF16 model weights.
+Quantizing this dynamic state reduces VRAM pressure, but keys and values exhibit highly irregular, non-normal spatial distributions that are sensitive to precision loss. Keys carry structural positional encodings (such as RoPE), while values contain high-magnitude outlier activations that scale-up reconstruction errors.
+Applying naive low-bit quantization causes catastrophic failure in "needle-in-a-haystack" retrieval tasks and long-context processing. To resolve this, specialized compression frameworks have been developed:
 
-#### **1. Runtime-Certified Bounded-Error Quantized Attention**
+#### 1. Runtime-Certified Bounded-Error Quantized Attention
 
-This tiered KV cache architecture treats compression as a dynamic, runtime-verified computation rather than a static approximation.10 It stores keys as per-channel INT8 tensors and values as per-group INT4 tensors in VRAM (Tier-1) to achieve a 4x reduction in cache memory footprint.10 Crucially, the original, uncompressed FP16 copies are retained in system RAM (Tier-2).10  
-At every decode step, the GPU-based attention kernel computes a two-term error bound that independently measures the output perturbation caused by key and value compression.10 This error bound is calculated using real-time values including query norms, quantization scales, and value ranges.10 If the estimated error margin for a specific attention block exceeds a strict quality threshold, the system triggers a fast Host-to-Device (H2D) page-in from System RAM to device memory, executing a fallback to uncompressed FP16 attention for that block.10 This prevents the silent degradation of retrieval accuracy while keeping 99% of attention blocks compressed in VRAM.10
+This tiered KV cache architecture treats compression as a dynamic, runtime-verified computation rather than a static approximation. It stores keys as per-channel INT8 tensors and values as per-group INT4 tensors in VRAM (Tier-1) to achieve roughly a 2.7x reduction in cache memory footprint relative to BF16/FP16 (`12 bits` vs. `32 bits` per KV pair, scaling toward 4x when both keys and values use 4-bit storage). Crucially, the original, uncompressed FP16 copies are retained in system RAM (Tier-2).
+At every decode step, the GPU-based attention kernel computes a two-term error bound that independently measures the output perturbation caused by key and value compression. This error bound is calculated using real-time values including query norms, quantization scales, and value ranges. If the estimated error margin for a specific attention block exceeds a strict quality threshold, the system triggers a fast Host-to-Device (H2D) page-in from System RAM to device memory, executing a fallback to uncompressed FP16 attention for that block. This prevents the silent degradation of retrieval accuracy while keeping 99% of attention blocks compressed in VRAM.
 
-#### **2. TurboQuant (Google Research)**
+#### 2. TurboQuant (Google Research)
 
-TurboQuant compresses the KV cache up to 6x and accelerates attention computations by 8x without requiring a calibration dataset.34 It uses a two-stage approach:
+TurboQuant compresses the KV cache up to 6x and accelerates attention computations by 8x without requiring a calibration dataset. It uses a two-stage approach:
 
-* **PolarQuant Rotation:** To resolve outlier activation channels that dominate quantization scales, TurboQuant applies an orthogonal rotation (such as a randomized Hadamard transform) to the key and value vectors.34 This distributes the magnitude of outlier features evenly across all dimensions, smoothing the distribution into a uniform coordinate space.34  
-* **QJL Error Correction:** Following coordinates-based scalar quantization, TurboQuant applies a fast error correction pass based on Johnson-Lindenstrauss projections to compensate for the quantization-induced reconstruction error.34
+* **PolarQuant Rotation:** To resolve outlier activation channels that dominate quantization scales, TurboQuant applies an orthogonal rotation (such as a randomized Hadamard transform) to the key and value vectors. This distributes the magnitude of outlier features evenly across all dimensions, smoothing the distribution into a uniform coordinate space.
+* **QJL Error Correction:** Following coordinates-based scalar quantization, TurboQuant applies a fast error correction pass based on Johnson-Lindenstrauss projections to compensate for the quantization-induced reconstruction error.
 
-#### **3. ShadowKV**
+#### 3. ShadowKV
 
-ShadowKV uses a low-rank approximation approach, applying a truncated Singular Value Decomposition (SVD) to compress high-dimensional key vectors down to low-rank subspaces (typically rank 160 or 256).36 Because the value projections are less sensitive to low-rank transformations, ShadowKV quantizes values to low-bit formats (e.g., FP8 or NVFP4) while maintaining full-precision key projections, preserving context-intensive retrieval capabilities with minimal latency overhead.36
+ShadowKV (Sun et al., ICML 2025) pairs low-rank key compression with host-memory value offloading: it stores a compressed low-rank key cache on GPU (via truncated SVD over post-RoPE/pre-RoPE key subspaces, typically rank 160–256) to compute sparse attention scores efficiently, while offloading the bulk value cache to CPU DRAM and fetching only the top-selected value chunks on demand—preserving long-context retrieval accuracy while sharply expanding GPU concurrency.
 
 | Compression Scheme                      | Active Representation                                                                                          | VRAM Allocation vs. BF16                                          | Context Scaling Envelope                                                    | Attention Degradation Risk                                                                                           |
 | :-------------------------------------- | :------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------- | :-------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
 | **FP8 KV Cache**                        | Keys and values stored in FP8 instead of BF16/FP16                                                             | About 50% reduction                                               | Roughly 2× effective context capacity or concurrency before memory pressure | Low to moderate; can degrade positional precision and long-range recall                                              |
-| **Tiered INT8 / INT4 Bounded Fallback** | Keys stored as per-channel INT8; values stored as per-group INT4 in VRAM; FP16 originals retained in host DRAM | Up to about 4× reduction while blocks remain compressed           | About 3× to 4× context or concurrency expansion depending on H2D budget     | Bounded by runtime error checks; risk shifts from silent error to fallback latency                                   |
+| **Tiered INT8 / INT4 Bounded Fallback** | Keys stored as per-channel INT8; values stored as per-group INT4 in VRAM; FP16 originals retained in host DRAM | About 2.7× reduction (12b vs. 32b per KV pair; up to 4× at 4b/4b) | About 2.5× to 4× context or concurrency expansion depending on H2D budget   | Bounded by runtime error checks; risk shifts from silent error to fallback latency                                   |
 | **TurboQuant**                          | Rotated low-bit key/value states using PolarQuant smoothing plus QJL error correction                          | Up to about 6× reduction depending on workload and implementation | About 5× to 6× context expansion if CUDA path is optimized                  | Moderate; custom kernels become load-bearing, but rotation/projection reduce outlier damage                          |
-| **ShadowKV / Low-Rank KV Compression**  | Keys compressed through low-rank approximation; values quantized to FP8, NVFP4, or similar formats             | About 4× reduction depending on target rank and value format      | About 4× context expansion when workload tolerates approximation            | Low to moderate for context-heavy tasks if keys preserve enough structure; higher risk in dense multi-turn attention |
+| **ShadowKV / Low-Rank KV Compression**  | Low-rank compressed keys resident on GPU; sparse value cache offloaded to host DRAM and fetched on demand      | About 4×–6× GPU KV VRAM reduction depending on rank and sparsity  | About 4×–6× concurrency expansion when PCIe fetch budget is well-pipelined  | Low to moderate for context-heavy retrieval if key rank preserves top-k attention; sensitive to dense attention      |
 
 | Scheme                     | System Interoperability                                                                               |
 | :------------------------- | :---------------------------------------------------------------------------------------------------- |
@@ -1451,30 +1484,30 @@ ShadowKV uses a low-rank approximation approach, applying a truncated Singular V
 
 **Operational doctrine**: compress KV cache only with long-context regression tests. NIAH/RULER-style recall failures are the canary.
 
-## **Speculative Decoding and Draft-Model Engineering**
+## Speculative Decoding and Draft-Model Engineering
 
-### **The Draft-and-Verify Paradigm**
+### The Draft-and-Verify Paradigm
 
-Speculative decoding addresses the memory-bandwidth bottleneck of autoregressive generation by exploiting underutilized parallel compute capacity on modern accelerators.23 Standard decoding generates one token per forward pass, requiring the GPU to transfer billions of parameters from HBM to registers to perform a single vector calculation.3 Speculative decoding breaks this one-token-per-pass limit using a draft-and-verify paradigm 11:
+Speculative decoding addresses the memory-bandwidth bottleneck of autoregressive generation by exploiting underutilized parallel compute capacity on modern accelerators. Standard decoding generates one token per forward pass, requiring the GPU to transfer billions of parameters from HBM to registers to perform a single vector calculation. Speculative decoding breaks this one-token-per-pass limit using a draft-and-verify paradigm:
 
 ```
-+-----------------------------------------------------------------------------------------+  
-|                                  SPECULATIVE DECODING TIMELINE                          |  
-|                                                                                         |  
-|     ====> Draft Engine (EAGLE-3 / HiSpec) cheaply proposes K tokens.                    |  
-|                             (E.g., K = 5 proposed tokens:)                              |  
-|                                                                                         |  
-|    ====> Target LLM runs a single parallel forward pass over all K.                     |  
-|                             Computes verification probabilities simultaneously.         |  
-|                                                                                         |  
-|    ====> Accept first non-divergent tokens (E.g., T1, T2, T3).                          |  
-|                             Reject T4, resample next token, discard T5.                 |  
++-----------------------------------------------------------------------------------------+
+|                                  SPECULATIVE DECODING TIMELINE                          |
+|                                                                                         |
+|     ====> Draft Engine (EAGLE-3 / HiSpec) cheaply proposes K tokens.                    |
+|                             (E.g., K = 5 proposed tokens:)                              |
+|                                                                                         |
+|    ====> Target LLM runs a single parallel forward pass over all K.                     |
+|                             Computes verification probabilities simultaneously.         |
+|                                                                                         |
+|    ====> Accept first non-divergent tokens (E.g., T1, T2, T3).                          |
+|                             Reject T4, resample next token, discard T5.                 |
 +-----------------------------------------------------------------------------------------+
 ```
 
-1. **Drafting Phase:** A smaller, cheaper draft engine (or adapter head) quickly and autoregressively generates K candidate tokens.11  
-2. **Verification Phase:** The larger, highly accurate target model takes those K candidate tokens and processes them in a single parallel forward pass.23 Modern GPUs can verify K tokens in nearly the same time they take to generate a single token because the target model's weights only need to be transferred from HBM to registers once for the entire sequence.11  
-3. **Acceptance and Correction:** The target model compares its token probability distribution against the draft model's proposals.11 It accepts tokens that align with its distribution, rejects the first divergent token, and generates a fresh correction token.11 If the draft model matches the target well, the system accepts multiple tokens per step, dramatically accelerating generation without changing output quality.11
+1. **Drafting Phase:** A smaller, cheaper draft engine (or adapter head) quickly and autoregressively generates K candidate tokens.
+2. **Verification Phase:** The larger, highly accurate target model takes those K candidate tokens and processes them in a single parallel forward pass. Modern GPUs can verify K tokens in nearly the same time they take to generate a single token because the target model's weights only need to be transferred from HBM to registers once for the entire sequence.
+3. **Acceptance and Correction:** The target model compares its token probability distribution against the draft model's proposals. It accepts tokens that align with its distribution, rejects the first divergent token, and generates a fresh correction token. If the draft model matches the target well, the system accepts multiple tokens per step, dramatically accelerating generation without changing output quality.
 
 For an acceptance probability `alpha` and a proposed draft length `K`, the expected number of tokens advanced per target verification pass is:
 
@@ -1482,27 +1515,27 @@ For an acceptance probability `alpha` and a proposed draft length `K`, the expec
 
 This expression counts the progress made by a verification step, including the correction token produced after the first rejected draft token. It should not be described as the expected number of accepted draft tokens. When `alpha = 0`, no draft tokens are accepted, but the target still advances by one corrected token. When `alpha` approaches `1`, most or all drafted tokens are accepted, and the verification pass advances close to `K + 1` tokens.
 
-### **Speculative Architectures**
+### Speculative Architectures
 
-The design of the draft engine directly impacts speculative decoding performance.23 Platform teams choose from three primary structural approaches:
+The design of the draft engine directly impacts speculative decoding performance. Platform teams choose from three primary structural approaches:
 
-  1. Vanilla (Independent Model)  --->  Target: 70B, Draft: 1B-3B Model  
-    
-  2. Medusa (Multi-Head Token)    --->  Target Model Hidden States ---> Multi-Head Classifiers (T+1, T+2...)  
-    
-  3. EAGLE-3 (Feature Autoregression) -> Target Hidden States ---> Extrapolator ---> LM Head (Dynamic Tree)
+```text
+1. Vanilla (Independent Model)      ---> Target: 70B, Draft: 1B–3B Model
+2. Medusa (Multi-Head Token)        ---> Target Hidden States ---> Multi-Head Classifiers (T+1, T+2, ...)
+3. EAGLE-3 (Feature Autoregression) ---> Target Hidden States ---> Extrapolator ---> LM Head (Dynamic Tree)
+```
 
-1. **Vanilla Speculative Decoding:** Uses an independent, smaller model from the same architecture family as the draft engine (for example, pairing a Llama 3.2 1B draft with a Llama 3 70B target).11 This approach requires zero target model modification, but the draft model must fit in VRAM alongside the target, and tokenizer differences or misaligned training corpora can degrade the token acceptance rate.11  
-2. **Medusa (Multi-Head Token Prediction):** Medusa adds multiple feed-forward classification heads on top of the target model's final hidden state layer.23 Instead of executing an independent model, these heads predict tokens at subsequent offsets (T+1, T+2,...) in parallel.23 This architecture avoids VRAM overhead and tokenizer mismatches, but training the specialized classification heads is computationally expensive and difficult to scale.23  
-3. **EAGLE-3 (Feature Autoregression):** The current industry standard for speculative decoding, supported natively in vLLM, SGLang, and TensorRT-LLM.4 Unlike vanilla draft models that predict tokens at the surface vocabulary layer, EAGLE-3 performs feature-level autoregressive predictions.59 It captures the target model's final-layer hidden states and feeds them into a lightweight, 4-layer Transformer extrapolator to predict subsequent hidden states.59 These predicted states are then passed through the target model's language model head to generate tokens.59
+1. **Vanilla Speculative Decoding:** Uses an independent, smaller model from the same architecture family as the draft engine (for example, pairing a Llama 3.2 1B draft with a Llama 3 70B target). This approach requires zero target model modification, but the draft model must fit in VRAM alongside the target, and tokenizer differences or misaligned training corpora can degrade the token acceptance rate.
+2. **Medusa (Multi-Head Token Prediction):** Medusa adds multiple feed-forward classification heads on top of the target model's final hidden state layer. Instead of executing an independent model, these heads predict tokens at subsequent offsets (T+1, T+2,...) in parallel. This architecture avoids VRAM overhead and tokenizer mismatches, but training the specialized classification heads is computationally expensive and difficult to scale.
+3. **EAGLE-3 (Feature Autoregression):** The current industry standard for speculative decoding, supported natively in vLLM, SGLang, and TensorRT-LLM. Unlike vanilla draft models that predict tokens at the surface vocabulary layer, EAGLE-3 performs feature-level autoregressive predictions. It captures the target model's final-layer hidden states and feeds them into a lightweight, 4-layer Transformer extrapolator to predict subsequent hidden states. These predicted states are then passed through the target model's language model head to generate tokens.
 
-EAGLE-3 further incorporates a **Training-Time Test (TTT)** procedure that simulates multi-step error accumulation during draft training, allowing it to maintain a high acceptance rate (approximately 80%) on complex reasoning, mathematical, and coding tasks.4 On Llama 3.3 70B, EAGLE-3 delivers up to a 4.79x latency speedup without degrading output quality.4  
-**P-EAGLE (Parallel Drafting):** P-EAGLE addresses the sequential processing bottleneck of standard speculative drafting.41 Instead of requiring K sequential forward passes through the draft model to propose K tokens, P-EAGLE uses a lightweight, parallel-capable draft model that generates all K candidate tokens in a single forward pass, constructing verification trees that are verified by the target model with minimal latency overhead.41
+EAGLE-3 further incorporates a **Training-Time Test (TTT)** procedure that simulates multi-step error accumulation during draft training, allowing it to maintain a high acceptance rate (approximately 80%) on complex reasoning, mathematical, and coding tasks. On Llama 3.3 70B, EAGLE-3 delivers up to a 4.79x latency speedup without degrading output quality.
+**P-EAGLE (Parallel Drafting):** P-EAGLE addresses the sequential processing bottleneck of standard speculative drafting. Instead of requiring K sequential forward passes through the draft model to propose K tokens, P-EAGLE uses a lightweight, parallel-capable draft model that generates all K candidate tokens in a single forward pass, constructing verification trees that are verified by the target model with minimal latency overhead.
 
-#### **Hierarchical Speculative Decoding (HiSpec)**
+#### Hierarchical Speculative Decoding (HiSpec)
 
-While draft generation is fast, verifying a long sequence of proposed tokens against a massive target model (like a 70B or 405B parameter model) still incurs substantial verification latency, taking up to 6.9x longer than draft generation.25 HiSpec addresses this verification bottleneck by using low-overhead **Early-Exit (EE) models** as intermediate verifiers.25  
-Rather than executing a full forward pass through all layers of the target model for every verification step, HiSpec routes candidate tokens through an intermediate verifier that exits at an early layer (typically one-fourth of the target model's total depth).25 This intermediate verifier rejects inaccurate candidate tokens early in the execution path, reducing the volume of tokens that must pass through the remaining expensive layers of the target model.25
+While draft generation is fast, verifying a long sequence of proposed tokens against a massive target model (like a 70B or 405B parameter model) still incurs substantial verification latency, taking up to 6.9x longer than draft generation. HiSpec addresses this verification bottleneck by using low-overhead **Early-Exit (EE) models** as intermediate verifiers.
+Rather than executing a full forward pass through all layers of the target model for every verification step, HiSpec routes candidate tokens through an intermediate verifier that exits at an early layer (typically one-fourth of the target model's total depth). This intermediate verifier rejects inaccurate candidate tokens early in the execution path, reducing the volume of tokens that must pass through the remaining expensive layers of the target model.
 
 | Speculative Pipeline    | Draft Engine Architecture                                                           | Target Verification Path                                                          | Acceptance Profile                                           | Throughput Gain                                          | Resource Demands                                                                            |
 | :---------------------- | :---------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- | :----------------------------------------------------------- | :------------------------------------------------------- | :------------------------------------------------------------------------------------------ |
@@ -1514,62 +1547,67 @@ Rather than executing a full forward pass through all layers of the target model
 
 **Fit rule**: speculation is useful only when accepted draft tokens outnumber the cost of drafting, verification, and rejected-token recovery. If acceptance falls below the operational threshold, fall back to standard autoregressive decoding.
 
-### **Draft Model Selection Framework**
+### Draft Model Selection Framework
 
-Implementing speculative decoding in production requires careful engineering when selecting and managing draft models.4 Platform teams should evaluate draft models using a systematic framework:
+Implementing speculative decoding in production requires careful engineering when selecting and managing draft models. Platform teams should evaluate draft models using a systematic framework:
 
-1. **Structural and Tokenizer Alignment:** The draft model must use the exact same tokenizer and vocabulary layout as the target model.11 Tokenizer mismatches require custom runtime translation layers that add latency and degrade token alignment.11  
-2. **Dynamic VRAM Footprint Splitting:** Both the draft and target models must fit in GPU memory simultaneously.57 To prevent out-of-memory (OOM) errors, platform teams should configure serving engines (like vLLM) with a strict VRAM allocation split (for example, raising --gpu-memory-utilization to 0.94 and pinning the draft model to a single GPU via --speculative-draft-tensor-parallel-size 1 while tensor-paralleling the target model).57  
-3. **Workload-Aware Speculative Depth Tuning:** The draft length K (how many tokens are proposed per step) must be tuned to match workload characteristics.11 High-entropy tasks like creative writing or reasoning benefit from a short draft length (e.g., K = 2 or 3), which minimizes the latency penalty of rejected tokens.11 Conversely, highly structured or predictable tasks like code completion or JSON formatting can use a longer draft length (e.g., K = 5 or 8) to maximize throughput.11  
-4. **Graceful Runtime Fallbacks:** Production engines must monitor token acceptance rates in real time.42 If the average acceptance rate drops below a defined threshold (e.g., 50%) due to a shift in user prompts, the engine should gracefully fallback to standard autoregressive decoding to avoid speculation overhead.11
+1. **Structural and Tokenizer Alignment:** The draft model must use the exact same tokenizer and vocabulary layout as the target model. Tokenizer mismatches require custom runtime translation layers that add latency and degrade token alignment.
+2. **Dynamic VRAM Footprint Splitting:** Both the draft and target models must fit in GPU memory simultaneously. To prevent out-of-memory (OOM) errors, platform teams should configure serving engines (like vLLM) with a strict VRAM allocation split (for example, raising --gpu-memory-utilization to 0.94 and pinning the draft model to a single GPU via --speculative-draft-tensor-parallel-size 1 while tensor-paralleling the target model).
+3. **Workload-Aware Speculative Depth Tuning:** The draft length K (how many tokens are proposed per step) must be tuned to match workload characteristics. High-entropy tasks like creative writing or reasoning benefit from a short draft length (e.g., K = 2 or 3), which minimizes the latency penalty of rejected tokens. Conversely, highly structured or predictable tasks like code completion or JSON formatting can use a longer draft length (e.g., K = 5 or 8) to maximize throughput.
+4. **Graceful Runtime Fallbacks:** Production engines must monitor token acceptance rates in real time. If the average acceptance rate drops below a defined threshold (e.g., 50%) due to a shift in user prompts, the engine should gracefully fallback to standard autoregressive decoding to avoid speculation overhead.
 
-## **Constrained Decoding and Structured Generation**
+## Constrained Decoding and Structured Generation
 
-### **Mathematical Mechanics of Logit Masking**
+### Mathematical Mechanics of Logit Masking
 
-Constrained decoding mathematically guarantees that model outputs comply with structured formatting rules—such as JSON schemas, XML templates, regular expressions, or custom domain-specific grammars—by modifying the model's token probability distribution at every generation step.2  
-An unconstrained model generates a token by converting its output logits L (of dimension equal to vocabulary size |V|) into a probability distribution via a standard softmax operation.26 Constrained decoding inserts a specialized logit processor between the model's output layer and the sampling step.2 This processor queries a grammar-compiling state machine to determine which tokens are structurally valid next steps.2 Any token that violates the structural rules is masked by setting its logit to negative infinity 2:  
-L_i^(constrained) = L_i if i is in V_valid, else -infinity if i is not in V_valid  
-The remaining valid tokens are then passed to the softmax function, ensuring that the model can only select structurally valid outputs.2
+Constrained decoding mathematically guarantees that model outputs comply with structured formatting rules—such as JSON schemas, XML templates, regular expressions, or custom domain-specific grammars—by modifying the model's token probability distribution at every generation step.
+An unconstrained model generates a token by converting its output logits L (of dimension equal to vocabulary size |V|) into a probability distribution via a standard softmax operation. Constrained decoding inserts a specialized logit processor between the model's output layer and the sampling step. This processor queries a grammar-compiling state machine to determine which tokens are structurally valid next steps. Any token that violates the structural rules is masked by setting its logit to negative infinity:
+
+```text
+L_i^(constrained) = L_i       if i ∈ V_valid
+                  = -infinity if i ∉ V_valid
+```
+The remaining valid tokens are then passed to the softmax function, ensuring that the model can only select structurally valid outputs.
 
 ```
-                 [ Model Output Logits ] (V = 32,000)  
-                            |  
-            +---------------+---------------+  
-            |                               |  
-            v                               v  
-   [ Context-Independent ]          
-   - Static string literals        - Numbers, Dynamic keys  
-   - FSM-tracked tokens            - CFG Stack-tracked tokens  
-            |                               |  
-     (O(1) Hash Map Lookup)       (PDA/Earley Stack Inspection)  
-            |                               |  
-            +---------------+---------------+  
-                            |  
-                            v  
-                [ Logit Masking Processor ]  
-                - Set invalid logits to -inf  
-                            |  
-                            v  
-```                  
+                 [ Model Output Logits ] (V = 32,000)
+                            |
+            +---------------+---------------+
+            |                               |
+            v                               v
+   [ Context-Independent ]        [ Context-Dependent ]
+   - Static string literals       - Numbers, Dynamic keys
+   - FSM-tracked tokens           - CFG Stack-tracked tokens
+            |                               |
+     (O(1) Hash Map Lookup)       (PDA/Earley Stack Inspection)
+            |                               |
+            +---------------+---------------+
+                            |
+                            v
+                [ Logit Masking Processor ]
+                - Set invalid logits to -inf
+                            |
+                            v
+                [ Softmax & Token Sampling ]
+```
 
-To enforce these rules efficiently, logit processors compile constraints into formal automata 26:
+To enforce these rules efficiently, logit processors compile constraints into formal automata:
 
-* **Finite State Machines (FSMs):** Used to enforce regular constraints, such as fixed string enums, date formats, or simple key-value structures.27 The state machine transitions between states based on token matches, making it extremely fast to evaluate.2  
-* **Pushdown Automata (PDAs):** Required to enforce recursive Context-Free Grammars (CFGs), such as nested JSON objects, balanced brackets, or recursive programming language structures.2 PDAs augment standard state transition logic with an internal stack to keep track of nested state structures.2
+* **Finite State Machines (FSMs):** Used to enforce regular constraints, such as fixed string enums, date formats, or simple key-value structures. The state machine transitions between states based on token matches, making it extremely fast to evaluate.
+* **Pushdown Automata (PDAs):** Required to enforce recursive Context-Free Grammars (CFGs), such as nested JSON objects, balanced brackets, or recursive programming language structures. PDAs augment standard state transition logic with an internal stack to keep track of nested state structures.
 
-### **Advanced Constrained Runtimes**
+### Advanced Constrained Runtimes
 
-While logit masking guarantees structural compliance, naive constraint engines introduce severe processing bottlenecks, adding up to several seconds of compilation overhead and slowing down generation speeds.39 Advanced structured generation engines like **XGrammar-2** and **llguidance** address these limitations using three primary runtime optimizations 2:
+While logit masking guarantees structural compliance, naive constraint engines introduce severe processing bottlenecks, adding up to several seconds of compilation overhead and slowing down generation speeds. Advanced structured generation engines like **XGrammar-2** and **llguidance** address these limitations using three primary runtime optimizations:
 
-1. **TagDispatch (TriggeredTags):** Agentic workflows often mix free-form reasoning text with structured tool calls.26 Forcing the entire output into a single, massive JSON schema is highly inefficient.39 TagDispatch addresses this by keeping the model in a lightweight "free-text" scanning mode by default, utilizing a fast Aho-Corasick automaton to monitor outputs.54 Once the model generates a specific trigger tag (such as <｜DSML｜tool_calls>), the engine dynamically dispatches and enforces the corresponding structured grammar.39 This defers compilation overhead and minimizes cache usage.54  
+1. **TagDispatch (TriggeredTags):** Agentic workflows often mix free-form reasoning text with structured tool calls. Forcing the entire output into a single, massive JSON schema is highly inefficient. TagDispatch addresses this by keeping the model in a lightweight "free-text" scanning mode by default, utilizing a fast Aho-Corasick automaton to monitor outputs. Once the model generates a specific trigger tag (such as `<｜DSML｜tool_calls>`), the engine dynamically dispatches and enforces the corresponding structured grammar. This defers compilation overhead and minimizes cache usage.
 2. **Cross-Grammar Cache via FSM Hashing:** Preprocessing and compiling unique grammars for dozens of active tools during a session can introduce significant latency spikes. Different tool schemas often reuse identical substructures, such as standard string fields, enum wrappers, nullable arrays, object-property separators, or repeated JSON fragments. Cross-grammar caching hashes these reusable grammar fragments or FSM subgraphs so that common schema components compile once and can be reused across many tools. Instead of treating every tool schema as a completely new grammar, the runtime decomposes schemas into shared automata components, caches their compiled states, and links them into the active grammar graph at dispatch time. This reduces first-use compilation overhead, improves cache locality, and prevents large tool catalogs from turning schema enforcement into a hidden prefill-latency tax.
-3. **Repetition State Compression:** Many JSON schemas enforce repetition constraints, such as validating arrays with a high item limit.39 Naive engines compile these patterns by duplicating the state representation proportionally, resulting in an O(repetition_count) complexity that degrades performance.39 XGrammar-2 compresses this by introducing a dedicated "repetition" grammar primitive that maintains a constant O(1) state size regardless of the allowed repetition limit, speeding up array compilation times by up to 100x.39
+3. **Repetition State Compression:** Many JSON schemas enforce repetition constraints, such as validating arrays with a high item limit. Naive engines compile these patterns by duplicating the state representation proportionally, resulting in an O(repetition_count) complexity that degrades performance. XGrammar-2 compresses this by introducing a dedicated "repetition" grammar primitive that maintains a constant O(1) state size regardless of the allowed repetition limit, speeding up array compilation times by up to 100x.
 
-#### **Differentiating Structure from Semantics**
+#### Differentiating Structure from Semantics
 
-An important engineering doctrine in constrained decoding is that **valid structure is not correct meaning**.2 Constrained decoding guarantees syntactic compliance—ensuring that braces balance, required fields appear, and data types match the schema.2  
-However, a syntactically perfect JSON object can still contain incorrect values, such as selecting the wrong enum field, hallucinating tool arguments, or failing downstream verification checks.2 Therefore, constrained decoding must be paired with robust semantic validation, tool-result verification, and automated retry loops to protect downstream systems.40
+An important engineering doctrine in constrained decoding is that **valid structure is not correct meaning**. Constrained decoding guarantees syntactic compliance—ensuring that braces balance, required fields appear, and data types match the schema.
+However, a syntactically perfect JSON object can still contain incorrect values, such as selecting the wrong enum field, hallucinating tool arguments, or failing downstream verification checks. Therefore, constrained decoding must be paired with robust semantic validation, tool-result verification, and automated retry loops to protect downstream systems.
 
 | Framework / Mode                              | Enforcement Mechanism                                                                         | Compilation Overhead                                                                        | Per-Token Overhead                                             | Structural Guarantee                                                                      |
 | :-------------------------------------------- | :-------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------ | :------------------------------------------------------------- | :---------------------------------------------------------------------------------------- |
@@ -1581,103 +1619,105 @@ However, a syntactically perfect JSON object can still contain incorrect values,
 **Doctrine**: constrained decoding guarantees valid structure, not truthful content. Use it for syntax; use validators, tools, and grounded checks for semantics.
 
 
-## **Sampling Dynamics and Serving Policies**
+## Sampling Dynamics and Serving Policies
 
-### **Mathematical Logit Transformation and Sampling Controls**
+### Mathematical Logit Transformation and Sampling Controls
 
-Sampling parameters shape how a language model selects final tokens from its output probability distribution.28 These controls do not alter the underlying model weights; instead, they change how the system evaluates predictions at every generation step 29:
+Sampling parameters shape how a language model selects final tokens from its output probability distribution. These controls do not alter the underlying model weights; instead, they change how the system evaluates predictions at every generation step 29:
 
 ```
 +--------------------------------------------------------------------------------------+
 |                                  SAMPLING PIPELINE                                   |
 +--------------------------------------------------------------------------------------+
-|                                                                                      
-|  [ Model Forward Pass ]                                                              
-|          |                                                                           
-|          v                                                                           
-|  [ Raw Logits ]                                                                      
-|          |                                                                           
-|          |  Vector of unnormalized token scores across the vocabulary                
-|          v                                                                           
-|  +--------------------------------------------------------------------------------+  
-|  |                           LOGIT PROCESSORS                                     |  
-|  |                                                                                |  
-|  |  - Logit bias: raise or lower specific token scores                            |  
-|  |  - Repetition penalty: adjust scores for previously used tokens                |  
-|  |  - Constraint mask: set structurally invalid tokens to -infinity               |  
-|  +-----------------------------------+--------------------------------------------+  
-|                                      |                                               
-|                                      v                                               
-|  [ Temperature Scaling ]                                                             
-|          |                                                                           
-|          |  L_i_scaled = L_i / T                                                     
-|          |                                                                           
-|          |  Lower T -> sharper, more deterministic distribution                      
-|          |  Higher T -> flatter, more diverse distribution                           
-|          v                                                                           
-|  [ Softmax Normalization ]                                                           
-|          |                                                                           
-|          |  Converts scaled logits into token probabilities                          
-|          v                                                                           
-|  +--------------------------------------------------------------------------------+  
-|  |                         CANDIDATE SET FILTERING                                |  
-|  |                                                                                |  
-|  |  - Top-K: keep only the K highest-probability tokens                           |  
-|  |  - Top-P: keep smallest set whose cumulative probability exceeds p             |  
-|  |  - Min-P: keep tokens above threshold scaled by the top token probability      |  
-|  +-----------------------------------+--------------------------------------------+  
-|                                      |                                               
-|                                      v                                               
-|  [ Probability Renormalization ]                                                     
-|          |                                                                           
-|          |  Redistribute probability mass across surviving candidates                
-|          v                                                                           
-|  [ Token Selection ]                                                                 
-|          |                                                                           
-|          |  - Greedy / argmax when deterministic                                     
-|          |  - Random sampling when stochastic                                        
-|          |  - Seeded sampling when reproducibility is required                       
-|          v                                                                           
-|  [ Selected Next Token ]                                                             
-|          |                                                                           
-|          v                                                                           
-|  [ Append Token to Context and Continue Decode Loop ]                                
-|                                                                                      
+|
+|  [ Model Forward Pass ]
+|          |
+|          v
+|  [ Raw Logits ]
+|          |
+|          |  Vector of unnormalized token scores across the vocabulary
+|          v
+|  +--------------------------------------------------------------------------------+
+|  |                           LOGIT PROCESSORS                                     |
+|  |                                                                                |
+|  |  - Logit bias: raise or lower specific token scores                            |
+|  |  - Repetition penalty: adjust scores for previously used tokens                |
+|  |  - Constraint mask: set structurally invalid tokens to -infinity               |
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|  [ Temperature Scaling ]
+|          |
+|          |  L_i_scaled = L_i / T
+|          |
+|          |  Lower T -> sharper, more deterministic distribution
+|          |  Higher T -> flatter, more diverse distribution
+|          v
+|  [ Softmax Normalization ]
+|          |
+|          |  Converts scaled logits into token probabilities
+|          v
+|  +--------------------------------------------------------------------------------+
+|  |                         CANDIDATE SET FILTERING                                |
+|  |                                                                                |
+|  |  - Top-K: keep only the K highest-probability tokens                           |
+|  |  - Top-P: keep smallest set whose cumulative probability exceeds p             |
+|  |  - Min-P: keep tokens above threshold scaled by the top token probability      |
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|  [ Probability Renormalization ]
+|          |
+|          |  Redistribute probability mass across surviving candidates
+|          v
+|  [ Token Selection ]
+|          |
+|          |  - Greedy / argmax when deterministic
+|          |  - Random sampling when stochastic
+|          |  - Seeded sampling when reproducibility is required
+|          v
+|  [ Selected Next Token ]
+|          |
+|          v
+|  [ Append Token to Context and Continue Decode Loop ]
+|
 +--------------------------------------------------------------------------------------+
 | Doctrine: sampling changes token choice, not model knowledge. It tunes expression,   |
 | diversity, determinism, and structural stability at the final decoding boundary.     |
 +--------------------------------------------------------------------------------------+
 ```
 
-#### **1. Temperature Scaling**
+#### 1. Temperature Scaling
 
-Temperature (T) acts as a sharpness control for the probability distribution.28 Before applying the softmax function, the engine divides all raw logits (L_i) by T 29:  
-P(x_i) = e^(L_i / T) / sum_j(e^(L_j / T))
+Temperature (T) acts as a sharpness control for the probability distribution. Before applying the softmax function, the engine divides all raw logits (`L_i`) by `T`:
 
-* A low temperature (T -> 0) sharpens the distribution, causing the highest-probability token to dominate and making outputs highly focused and deterministic.28  
-* A high temperature (T > 1.0) flattens the distribution, giving lower-probability tokens a higher chance of being selected and increasing output diversity.28
+```text
+P(x_i) = exp(L_i / T) / sum_j exp(L_j / T)
+```
 
-#### **2. Top-K and Top-P Truncation**
+* A low temperature (T -> 0) sharpens the distribution, causing the highest-probability token to dominate and making outputs highly focused and deterministic.
+* A high temperature (T > 1.0) flattens the distribution, giving lower-probability tokens a higher chance of being selected and increasing output diversity.
 
-* **Top-K:** Restricts the sampling pool to a fixed number (K) of the most probable tokens, zeroing out the rest.28 While simple, Top-K is inflexible because it ignores the actual probability values: if the top token has a 99% probability, Top-K still evaluates K-1 unnecessary tokens.28  
-* **Top-P (Nucleus Sampling):** Dynamically restricts the sampling pool to the smallest set of tokens whose cumulative probability exceeds a threshold p.28 This allows the sampling pool to scale based on the model's confidence.28 However, at high temperatures, Top-P can still allow incoherent, low-probability tokens into the sampling pool.28
+#### 2. Top-K and Top-P Truncation
 
-#### **3. Min-P Dynamic Truncation**
+* **Top-K:** Restricts the sampling pool to a fixed number (K) of the most probable tokens, zeroing out the rest. While simple, Top-K is inflexible because it ignores the actual probability values: if the top token has a 99% probability, Top-K still evaluates K-1 unnecessary tokens.
+* **Top-P (Nucleus Sampling):** Dynamically restricts the sampling pool to the smallest set of tokens whose cumulative probability exceeds a threshold p. This allows the sampling pool to scale based on the model's confidence. However, at high temperatures, Top-P can still allow incoherent, low-probability tokens into the sampling pool.
 
-Min-P addresses the quality-diversity trade-off by scaling the truncation threshold based on the model's confidence at each step.28 Rather than using an absolute cumulative cutoff, Min-P filters out any token whose probability falls below a dynamic threshold scaled by the top token's probability (p_max) 28:  
+#### 3. Min-P Dynamic Truncation
+
+Min-P addresses the quality-diversity trade-off by scaling the truncation threshold based on the model's confidence at each step. Rather than using an absolute cumulative cutoff, Min-P filters out any token whose probability falls below a dynamic threshold scaled by the top token's probability (`p_max`):
+
+```text
 p_scaled = p_base * p_max
 
-Example Scenario: base_p = 0.1
+Example Scenario (p_base = 0.1):
+  Case A — Highly Confident Model (p_max = 0.8):
+    Scaled Threshold = 0.1 * 0.8 = 0.08  -> Only high-confidence tokens survive; filters long-tail noise.
+  Case B — Uncertain Model (p_max = 0.2):
+    Scaled Threshold = 0.1 * 0.2 = 0.02  -> Lowers the cutoff, allowing plausible alternatives to compete.
+```
 
-Case A: Highly Confident Model (p_max = 0.8)  
-- Scaled Threshold: 0.1 * 0.8 = 0.08  
-- Result: Only high-confidence tokens survive; filters garbage.
-
-Case B: Uncertain Model (p_max = 0.2)  
-- Scaled Threshold: 0.1 * 0.2 = 0.02  
-- Result: Lowers the bar, allowing diverse alternatives to compete.
-
-By adapting dynamically, Min-P preserves coherence on structured tasks while allowing creative variations at high temperatures without generating incoherent output.38
+By adapting dynamically, Min-P preserves coherence on structured tasks while allowing creative variations at high temperatures without generating incoherent output.
 
 | Decoding Parameter           | Core Mathematical Impact                                                                                              | Typical Range / Envelope                                                      | Output Stability Risk                                                                              | Serving Impact                                                           |
 | :--------------------------- | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------- |
@@ -1700,118 +1740,118 @@ By adapting dynamically, Min-P preserves coherence on structured tasks while all
 **Doctrine**: sampling policies shape expression and candidate selection; they do not fix knowledge, reasoning, grounding, or semantics.
 
 
-## **Quality Verification, Regression, and Lifecycle Management**
+## Quality Verification, Regression, and Lifecycle Management
 
-### **Quality Degradation Boundary Framework**
+### Quality Degradation Boundary Framework
 
-Optimizing model representations through quantization or pruning introduces mathematical approximation errors.10 While a compressed model may appear fluent on the surface, specific task-critical behaviors are often the first to degrade.13 To prevent silent regressions in production, platform teams must establish a structured Quality Degradation Boundary Framework:
+Optimizing model representations through quantization or pruning introduces mathematical approximation errors. While a compressed model may appear fluent on the surface, specific task-critical behaviors are often the first to degrade. To prevent silent regressions in production, platform teams must establish a structured Quality Degradation Boundary Framework:
 
 ```
 +--------------------------------------------------------------------------------------+
 |                            QUALITY DEGRADATION FRAMEWORK                             |
 +--------------------------------------------------------------------------------------+
-|                                                                                      
-|  Goal: prove that an optimized model is behavior-preserving, not merely faster.      
-|                                                                                      
-|  [ Full-Precision Baseline ]                                                         
-|          |                                                                           
-|          |  Establish control metrics for behavior, latency, cost, and safety        
-|          v                                                                           
-|  +--------------------------------------------------------------------------------+  
-|  |                         BASELINE CONTROL PROFILE                               |  
-|  |                                                                                |  
-|  |  - Task success rate                                                           |  
-|  |  - Reasoning / code / arithmetic accuracy                                      |  
-|  |  - Schema and tool-call compliance                                             |  
-|  |  - Long-context retrieval accuracy                                             |  
-|  |  - Safety, refusal, and alignment behavior                                     |  
-|  |  - TTFT, ITL, throughput, and cost-per-success                                 |  
-|  +-----------------------------------+--------------------------------------------+  
-|                                      |                                               
-|                                      v                                               
-|  [ Candidate Optimization ]                                                          
-|          |                                                                           
-|          |  Examples: FP8, AWQ INT4, GPTQ INT4, KV-cache quantization, pruning,      
-|          |  speculative decoding, constrained generation, runtime-kernel swap        
-|          v                                                                           
-|  +--------------------------------------------------------------------------------+  
-|  |                        TARGETED REGRESSION EVALUATION                          |  
-|  |                                                                                |  
-|  |  +-----------------------------+   +----------------------------------------+  |  
-|  |  | Logical Depth               |   | Schema / Tool Compliance               |  |  
-|  |  |                             |   |                                        |  |  
-|  |  | - Multi-step reasoning      |   | - JSON / XML validity                  |  |  
-|  |  | - Math and code execution   |   | - Required fields and enum choices     |  |  
-|  |  | - Symbolic synthesis        |   | - Tool argument names, types, values   |  |  
-|  |  +-----------------------------+   +----------------------------------------+  |  
-|  |                                                                                |  
-|  |  +-----------------------------+   +----------------------------------------+  |  
-|  |  | Grounding / Retrieval       |   | Safety / Alignment Coherence           |  |  
-|  |  |                             |   |                                        |  |  
-|  |  | - NIAH / RULER recall       |   | - Refusal consistency                  |  |  
-|  |  | - Long-context fidelity     |   | - Jailbreak resistance                 |  |  
-|  |  | - Citation / evidence use   |   | - False-positive refusal drift         |  |  
-|  |  +-----------------------------+   +----------------------------------------+  |  
-|  |                                                                                |  
-|  |  +--------------------------------------------------------------------------+  |  
-|  |  | Runtime / Economics                                                      |  |  
-|  |  |                                                                          |  |  
-|  |  | - TTFT and ITL under realistic batch loads                               |  |  
-|  |  | - Tokens per second and requests per second                              |  |  
-|  |  | - VRAM / HBM footprint                                                   |  |  
-|  |  | - Cost per successful task, not just cost per generated token            |  |  
-|  |  +--------------------------------------------------------------------------+  |  
-|  +-----------------------------------+--------------------------------------------+  
-|                                      |                                               
-|                                      v                                               
-|  [ Item-Level Baseline Comparison ]                                                  
-|          |                                                                           
-|          | Compare candidate outputs against the full-precision control item-by-item 
-|          | to catch fluent but damaged behavior.                                     
-|          |                                                                           
-|          v                                                                           
-|     +----+---------------------------------------------+                             
-|     |                                                  |                             
-|     v                                                  v                             
-|  [ All Gates Pass ]                              [ Any Critical Gate Fails ]         
-|     |                                                  |                             
-|     |                                                  +--> Roll back candidate      
-|     |                                                  +--> Raise precision          
-|     |                                                  +--> Recalibrate / retune     
-|     |                                                  +--> Change compression path  
-|     |                                                  |                             
-|     v                                                  |                             
-|  [ Promote Optimized Artifact ]                 [ Re-test Against Baseline ]         
-|     |                                                  ^                             
-|     |                                                  |                             
+|
+|  Goal: prove that an optimized model is behavior-preserving, not merely faster.
+|
+|  [ Full-Precision Baseline ]
+|          |
+|          |  Establish control metrics for behavior, latency, cost, and safety
+|          v
+|  +--------------------------------------------------------------------------------+
+|  |                         BASELINE CONTROL PROFILE                               |
+|  |                                                                                |
+|  |  - Task success rate                                                           |
+|  |  - Reasoning / code / arithmetic accuracy                                      |
+|  |  - Schema and tool-call compliance                                             |
+|  |  - Long-context retrieval accuracy                                             |
+|  |  - Safety, refusal, and alignment behavior                                     |
+|  |  - TTFT, ITL, throughput, and cost-per-success                                 |
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|  [ Candidate Optimization ]
+|          |
+|          |  Examples: FP8, AWQ INT4, GPTQ INT4, KV-cache quantization, pruning,
+|          |  speculative decoding, constrained generation, runtime-kernel swap
+|          v
+|  +--------------------------------------------------------------------------------+
+|  |                        TARGETED REGRESSION EVALUATION                          |
+|  |                                                                                |
+|  |  +-----------------------------+   +----------------------------------------+  |
+|  |  | Logical Depth               |   | Schema / Tool Compliance               |  |
+|  |  |                             |   |                                        |  |
+|  |  | - Multi-step reasoning      |   | - JSON / XML validity                  |  |
+|  |  | - Math and code execution   |   | - Required fields and enum choices     |  |
+|  |  | - Symbolic synthesis        |   | - Tool argument names, types, values   |  |
+|  |  +-----------------------------+   +----------------------------------------+  |
+|  |                                                                                |
+|  |  +-----------------------------+   +----------------------------------------+  |
+|  |  | Grounding / Retrieval       |   | Safety / Alignment Coherence           |  |
+|  |  |                             |   |                                        |  |
+|  |  | - NIAH / RULER recall       |   | - Refusal consistency                  |  |
+|  |  | - Long-context fidelity     |   | - Jailbreak resistance                 |  |
+|  |  | - Citation / evidence use   |   | - False-positive refusal drift         |  |
+|  |  +-----------------------------+   +----------------------------------------+  |
+|  |                                                                                |
+|  |  +--------------------------------------------------------------------------+  |
+|  |  | Runtime / Economics                                                      |  |
+|  |  |                                                                          |  |
+|  |  | - TTFT and ITL under realistic batch loads                               |  |
+|  |  | - Tokens per second and requests per second                              |  |
+|  |  | - VRAM / HBM footprint                                                   |  |
+|  |  | - Cost per successful task, not just cost per generated token            |  |
+|  |  +--------------------------------------------------------------------------+  |
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|  [ Item-Level Baseline Comparison ]
+|          |
+|          | Compare candidate outputs against the full-precision control item-by-item
+|          | to catch fluent but damaged behavior.
+|          |
+|          v
+|     +----+---------------------------------------------+
+|     |                                                  |
+|     v                                                  v
+|  [ All Gates Pass ]                              [ Any Critical Gate Fails ]
+|     |                                                  |
+|     |                                                  +--> Roll back candidate
+|     |                                                  +--> Raise precision
+|     |                                                  +--> Recalibrate / retune
+|     |                                                  +--> Change compression path
+|     |                                                  |
+|     v                                                  |
+|  [ Promote Optimized Artifact ]                 [ Re-test Against Baseline ]
+|     |                                                  ^
+|     |                                                  |
 |     +---------------------> [ Production Monitoring ] ----------------------+
-|                                                                                      
+|
 +--------------------------------------------------------------------------------------+
 | Doctrine: fluency is not proof of preservation. Compression passes only when fragile |
 | behaviors survive item-level regression against the dense baseline.                  |
 +--------------------------------------------------------------------------------------+
 ```
 
-1. **Logical Processing and Multi-Step Synthesis:** Evaluates complex deduction, mathematical processing, and symbolic execution.18 Quantization often damages multi-step logic pathways before affecting conversational fluency.14  
-2. **Schema Compliance and Syntax Constraints:** Monitors the model's ability to output valid JSON structures, conform to strict tool definitions, and generate correct closing tags.26  
-3. **Grounding and Retrieval Integrity:** Tests long-context information retrieval using RULER and "Needle-in-a-haystack" benchmarks.10 This is critical when evaluating KV cache compression, which can cause silent information retrieval failures.10  
-4. **Safety, Refusals, and Alignment Coherence:** Verifies that optimization interventions do not alter model safety alignments, trigger false-positive refusals, or make the model vulnerable to prompt injections.9
+1. **Logical Processing and Multi-Step Synthesis:** Evaluates complex deduction, mathematical processing, and symbolic execution. Quantization often damages multi-step logic pathways before affecting conversational fluency.
+2. **Schema Compliance and Syntax Constraints:** Monitors the model's ability to output valid JSON structures, conform to strict tool definitions, and generate correct closing tags.
+3. **Grounding and Retrieval Integrity:** Tests long-context information retrieval using RULER and "Needle-in-a-haystack" benchmarks. This is critical when evaluating KV cache compression, which can cause silent information retrieval failures.
+4. **Safety, Refusals, and Alignment Coherence:** Verifies that optimization interventions do not alter model safety alignments, trigger false-positive refusals, or make the model vulnerable to prompt injections.
 
 ```
-+-----------------------------------------------------------------------------------------+  
-|                               BEHAVIOR PRESERVATION ENVELOPE                            |  
-|                                                                                         |  
-|                                                                                         |  
-|  - Task Success Rate      : Match dense baseline within 1.0% margin.                    |  
-|  - Reasoning Coherence    : GSM8K and code execution accuracy gates.                    |  
-|  - Schema Adherence       : Zero syntax parser failures.                                |  
-|  - Safety Integrity       : Zero false-refusal drift on standard benchmarks.            |  
-|  - Long-Context Recall    : 100% NIAH accuracy up to operational limit.                 |  
-|  - Latency Constraints    : TTFT and ITL reductions verified under batch loads.         |  
++-----------------------------------------------------------------------------------------+
+|                               BEHAVIOR PRESERVATION ENVELOPE                            |
+|                                                                                         |
+|                                                                                         |
+|  - Task Success Rate      : Match dense baseline within 1.0% margin.                    |
+|  - Reasoning Coherence    : GSM8K and code execution accuracy gates.                    |
+|  - Schema Adherence       : Zero syntax parser failures.                                |
+|  - Safety Integrity       : Zero false-refusal drift on standard benchmarks.            |
+|  - Long-Context Recall    : 100% NIAH accuracy up to operational limit.                 |
+|  - Latency Constraints    : TTFT and ITL reductions verified under batch loads.         |
 +-----------------------------------------------------------------------------------------+
 ```
 
-### **Optimization Regression Suite**
+### Optimization Regression Suite
 
 Before deploying an optimized artifact (such as a quantized weight matrix, compressed KV cache configuration, or new speculative draft model) to production, platform teams must evaluate it against an Optimization Regression Suite:
 
@@ -1827,9 +1867,9 @@ Before deploying an optimized artifact (such as a quantized weight matrix, compr
 **Promotion rule**: an optimization passes only if it improves the intended latency, memory, or cost target without crossing any behavioral regression gate. A faster model that fails reasoning, schemas, retrieval, safety, or runtime compatibility is not optimized; it is damaged efficiently.
 
 
-### **Optimization Failure Mode Map**
+### Optimization Failure Mode Map
 
-Altering model weights or runtime decoding execution can trigger specialized system failures.1 Platform teams should use this Failure Mode Map to identify, diagnose, and resolve optimization regressions:
+Altering model weights or runtime decoding execution can trigger specialized system failures. Platform teams should use this Failure Mode Map to identify, diagnose, and resolve optimization regressions:
 
 | Failure Syndrome                    | Root-Cause Mechanism                                                                                                             | Behavioral Presentation                                                                             | System Detection Path                                                                          | Smallest Effective Corrective Move                                                | Rollback Strategy                                                            |
 | :---------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------- | :--------------------------------------------------------------------------- |
@@ -1849,9 +1889,9 @@ Altering model weights or runtime decoding execution can trigger specialized sys
 | **Fallback Failure**                | Runtime lacks automatic exit from failed optimization path                                                                       | Bad artifact continues serving after threshold breach                                               | Alert threshold breach without route change, canary incident                                   | Add automatic precision/fallback thresholds                                       | Route all traffic to verified baseline manifest                              |
 
 
-### **Deployment Compatibility Model**
+### Deployment Compatibility Model
 
-Before deploying any optimized artifact, platform teams must verify that it is fully compatible with all layers of the serving infrastructure 5:
+Before deploying any optimized artifact, platform teams must verify that it is fully compatible with all layers of the serving infrastructure:
 
 ```
 +--------------------------------------------------------------------------------
@@ -1921,111 +1961,111 @@ Before deploying any optimized artifact, platform teams must verify that it is f
 +--------------------------------------------------------------------------------
 ```
 
-1. **Model Layer:** Verifies that the base architecture, parameter configuration, and tokenizer layout are fully supported.11  
-2. **Quantization Format:** Confirms that the optimization format (such as AWQ, GPTQ, or EXL2) is compatible with the target runtime engine's kernels.1  
-3. **Hardware Accelerator Layer:** Verifies that the target GPUs support the compiled formats (for example, native FP8 computation requires Blackwell, Hopper, or Ada Lovelace architectures with a Compute Capability greater than or equal to 8.9).33  
-4. **Decoding and Speculation Layer:** Confirms that the serving scheduler natively supports the speculative draft model, schema parsers, and caching strategies.24
+1. **Model Layer:** Verifies that the base architecture, parameter configuration, and tokenizer layout are fully supported.
+2. **Quantization Format:** Confirms that the optimization format (such as AWQ, GPTQ, or EXL2) is compatible with the target runtime engine's kernels.
+3. **Hardware Accelerator Layer:** Verifies that the target GPUs support the compiled formats (for example, native FP8 computation requires Blackwell, Hopper, or Ada Lovelace architectures with a Compute Capability greater than or equal to 8.9).
+4. **Decoding and Speculation Layer:** Confirms that the serving scheduler natively supports the speculative draft model, schema parsers, and caching strategies.
 
-### **Evaluation and Observability Guidance**
+### Evaluation and Observability Guidance
 
 To monitor optimized artifacts in production, platform teams should track several key performance indicators:
 
-* **Task Success Rate:** Monitored continuously via downstream validation checks to ensure that optimizations do not degrade output quality.  
-* **TTFT (Time-to-First-Token) and ITL (Inter-Token Latency):** Tracks both prefill and decode-stage latency to measure optimization gains.6  
-* **Draft Acceptance Rate:** For speculative decoding, measures the ratio of accepted draft tokens to ensure that speculation is delivering throughput speedups.11  
-* **Parser Rejection Rate:** For constrained decoding, tracks how often the logit processor rejects invalid tokens to monitor grammar compilation performance.26  
-* **KV Cache Escalation Frequency:** For tiered KV cache setups, tracks how often the system falls back to uncompressed system RAM, monitoring VRAM efficiency.10
+* **Task Success Rate:** Monitored continuously via downstream validation checks to ensure that optimizations do not degrade output quality.
+* **TTFT (Time-to-First-Token) and ITL (Inter-Token Latency):** Tracks both prefill and decode-stage latency to measure optimization gains.
+* **Draft Acceptance Rate:** For speculative decoding, measures the ratio of accepted draft tokens to ensure that speculation is delivering throughput speedups.
+* **Parser Rejection Rate:** For constrained decoding, tracks how often the logit processor rejects invalid tokens to monitor grammar compilation performance.
+* **KV Cache Escalation Frequency:** For tiered KV cache setups, tracks how often the system falls back to uncompressed system RAM, monitoring VRAM efficiency.
 
-### **Compression Decision Ladder**
+### Compression Decision Ladder
 
-This Compression Decision Ladder guides platform teams through a systematic sequence of optimization interventions, prioritizing low-risk steps before moving to aggressive compression 1:
+This Compression Decision Ladder guides platform teams through a systematic sequence of optimization interventions, prioritizing low-risk steps before moving to aggressive compression:
 
 ```
 +---------------------------------------------------------------------------------------+
 |                              COMPRESSION DECISION LADDER                              |
 +---------------------------------------------------------------------------------------+
-|                                                                                       
-|  Goal: reduce latency, memory pressure, or cost without crossing the quality          
-|  degradation boundary. Climb only as far as the bottleneck requires.                  
-|                                                                                       
-|  [ Diagnose Bottleneck ]                                                              
-|          |                                                                            
-|          |  Is the problem TTFT, ITL, VRAM pressure, HBM bandwidth, schema overhead,  
-|          |  long-context capacity, or cost-per-success?                               
-|          v                                                                            
-|                                                                                       
-|  Level 1: Serving Engine Tuning                                                       
-|  +--------------------------------------------------------------------------------+   
-|  | Apply prefix caching / RadixAttention, prompt-root stabilization, batching,    |   
-|  | scheduler tuning, and cache-hit instrumentation.                               |   
-|  |                                                                                |   
-|  | Savings: no static weight reduction; reduces redundant prefill work and KV use.|   
-|  | Risk: lowest. No model behavior is directly changed.                           |   
-|  | Gate: prefix hit rate, TTFT, queue wait, and cache eviction telemetry.         |   
-|  +-----------------------------------+--------------------------------------------+   
-|                                      |                                                
-|                                      v                                                
-|                                                                                       
-|  Level 2: Native Low-Precision Runtime                                                
-|  +--------------------------------------------------------------------------------+   
-|  | Move to native FP8 / W8A8 execution where hardware and serving kernels support |   
-|  | it cleanly.                                                                    |   
-|  |                                                                                |   
-|  | Savings: ~50% weight / activation footprint versus BF16 / FP16 paths.          |   
-|  | Risk: low to moderate on modern Hopper / Blackwell-class systems.              |   
-|  | Gate: reasoning, schema, tool-use, safety, and activation outlier tests.       |   
-|  +-----------------------------------+--------------------------------------------+   
-|                                      |                                                
-|                                      v                                                
-|                                                                                       
-|  Level 3: KV Cache Compression                                                        
-|  +--------------------------------------------------------------------------------+   
-|  | Quantize or compress KV cache using FP8, tiered INT8 / INT4, bounded fallback, |   
-|  | TurboQuant-style schemes, or low-rank KV compression.                          |   
-|  |                                                                                |   
-|  | Savings: expands context length and concurrency by shrinking dynamic state.    |   
-|  | Risk: moderate; long-context recall can silently degrade.                      |   
-|  | Gate: NIAH / RULER recall, citation fidelity, tool-state retention, H2D latency|   
-|  +-----------------------------------+--------------------------------------------+   
-|                                      |                                                
-|                                      v                                                
-|                                                                                       
-|  Level 4: Speculative Acceleration                                                    
-|  +--------------------------------------------------------------------------------+   
-|  | Deploy EAGLE-3, P-EAGLE, Medusa, vanilla draft models, or HiSpec-style early   |   
-|  | verification to accelerate decode.                                             |   
-|  |                                                                                |   
-|  | Savings: no weight savings; may add draft-model VRAM. Improves tokens/sec if   |   
-|  | draft acceptance exceeds verification overhead.                                |   
-|  | Risk: low to moderate when fallback to standard decoding is automatic.         |   
-|  | Gate: draft acceptance rate, rejection-loop latency, VRAM split, output parity.|   
-|  +-----------------------------------+--------------------------------------------+   
-|                                      |                                                
-|                                      v                                                
-|                                                                                       
-|  Level 5: INT4 Weight-Only Quantization                                               
-|  +----------------------------------------------------------------------------------+ 
-|  | Apply AWQ, GPTQ, EXL2, or equivalent INT4 weight-only compression with optimized | 
-|  | kernels such as Marlin.                                                          | 
-|  |                                                                                  | 
-|  | Savings: ~75% static weight footprint reduction.                                 | 
-|  | Risk: high; reasoning, code, math, formatting, and rare-token behavior may fail. | 
-|  | Gate: item-level regression suite against full-precision baseline.               | 
-|  +-----------------------------------+----------------------------------------------+ 
-|                                      |                                                
-|                                      v                                                
-|                                                                                       
-|  Level 6: Structured Sparsity / Pruning                                               
-|  +--------------------------------------------------------------------------------+   
-|  | Apply 2:4 structured sparsity, SlideSparse adaptation, Wanda, SparseGPT, or    |   
-|  | other pruning paths only after safer interventions are exhausted.              |   
-|  |                                                                                |   
-|  | Savings: potential physical weight and GEMM acceleration when hardware kernels |   
-|  | execute the sparse layout directly.                                            |   
-|  | Risk: highest; aggressive pruning can cause cognitive collapse.                |   
-|  | Gate: full behavioral regression, canary rollout, rollback-ready release plan. |   
-|  +--------------------------------------------------------------------------------+   
-|                                                                                       
+|
+|  Goal: reduce latency, memory pressure, or cost without crossing the quality
+|  degradation boundary. Climb only as far as the bottleneck requires.
+|
+|  [ Diagnose Bottleneck ]
+|          |
+|          |  Is the problem TTFT, ITL, VRAM pressure, HBM bandwidth, schema overhead,
+|          |  long-context capacity, or cost-per-success?
+|          v
+|
+|  Level 1: Serving Engine Tuning
+|  +--------------------------------------------------------------------------------+
+|  | Apply prefix caching / RadixAttention, prompt-root stabilization, batching,    |
+|  | scheduler tuning, and cache-hit instrumentation.                               |
+|  |                                                                                |
+|  | Savings: no static weight reduction; reduces redundant prefill work and KV use.|
+|  | Risk: lowest. No model behavior is directly changed.                           |
+|  | Gate: prefix hit rate, TTFT, queue wait, and cache eviction telemetry.         |
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|
+|  Level 2: Native Low-Precision Runtime
+|  +--------------------------------------------------------------------------------+
+|  | Move to native FP8 / W8A8 execution where hardware and serving kernels support |
+|  | it cleanly.                                                                    |
+|  |                                                                                |
+|  | Savings: ~50% weight / activation footprint versus BF16 / FP16 paths.          |
+|  | Risk: low to moderate on modern Hopper / Blackwell-class systems.              |
+|  | Gate: reasoning, schema, tool-use, safety, and activation outlier tests.       |
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|
+|  Level 3: KV Cache Compression
+|  +--------------------------------------------------------------------------------+
+|  | Quantize or compress KV cache using FP8, tiered INT8 / INT4, bounded fallback, |
+|  | TurboQuant-style schemes, or low-rank KV compression.                          |
+|  |                                                                                |
+|  | Savings: expands context length and concurrency by shrinking dynamic state.    |
+|  | Risk: moderate; long-context recall can silently degrade.                      |
+|  | Gate: NIAH / RULER recall, citation fidelity, tool-state retention, H2D latency|
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|
+|  Level 4: Speculative Acceleration
+|  +--------------------------------------------------------------------------------+
+|  | Deploy EAGLE-3, P-EAGLE, Medusa, vanilla draft models, or HiSpec-style early   |
+|  | verification to accelerate decode.                                             |
+|  |                                                                                |
+|  | Savings: no weight savings; may add draft-model VRAM. Improves tokens/sec if   |
+|  | draft acceptance exceeds verification overhead.                                |
+|  | Risk: low to moderate when fallback to standard decoding is automatic.         |
+|  | Gate: draft acceptance rate, rejection-loop latency, VRAM split, output parity.|
+|  +-----------------------------------+--------------------------------------------+
+|                                      |
+|                                      v
+|
+|  Level 5: INT4 Weight-Only Quantization
+|  +----------------------------------------------------------------------------------+
+|  | Apply AWQ, GPTQ, EXL2, or equivalent INT4 weight-only compression with optimized |
+|  | kernels such as Marlin.                                                          |
+|  |                                                                                  |
+|  | Savings: ~75% static weight footprint reduction.                                 |
+|  | Risk: high; reasoning, code, math, formatting, and rare-token behavior may fail. |
+|  | Gate: item-level regression suite against full-precision baseline.               |
+|  +-----------------------------------+----------------------------------------------+
+|                                      |
+|                                      v
+|
+|  Level 6: Structured Sparsity / Pruning
+|  +--------------------------------------------------------------------------------+
+|  | Apply 2:4 structured sparsity, SlideSparse adaptation, Wanda, SparseGPT, or    |
+|  | other pruning paths only after safer interventions are exhausted.              |
+|  |                                                                                |
+|  | Savings: potential physical weight and GEMM acceleration when hardware kernels |
+|  | execute the sparse layout directly.                                            |
+|  | Risk: highest; aggressive pruning can cause cognitive collapse.                |
+|  | Gate: full behavioral regression, canary rollout, rollback-ready release plan. |
+|  +--------------------------------------------------------------------------------+
+|
 +---------------------------------------------------------------------------------------+
 | Ladder rule: stop climbing when the bottleneck is solved. Every higher level buys     |
 | capacity by taking on more behavioral and deployment risk.                            |
@@ -2042,9 +2082,9 @@ This Compression Decision Ladder guides platform teams through a systematic sequ
 | **6** | **Structured Sparsity / Pruning** — 2:4 sparsity, SlideSparse, Wanda, SparseGPT                                   | Potential physical weight and GEMM savings only when sparse layout reaches hardware execution | Can accelerate compatible sparse Tensor Core paths; no benefit if expanded back to dense  | Highest; aggressive pruning can cause cognitive collapse                                                                                       | Full behavioral regression, pruning-specific evals, canary rollout, rollback-ready release plan           |
 
 
-## **Strategic Integration and Canon Continuity**
+## Strategic Integration and Canon Continuity
 
-### **Cross-Canon Handoff Map**
+### Cross-Canon Handoff Map
 
 The optimizations defined in AI-ENG-K directly impact downstream deployment configurations, routing architectures, and validation gates across the engineering canon:
 
@@ -2065,137 +2105,92 @@ The optimizations defined in AI-ENG-K directly impact downstream deployment conf
 | **AI-ENG-AC — Incident Response**         | Optimization failure modes; rollback triggers; canary failures; hardware incompatibility signals               | Converts runtime optimization regressions into operational playbooks                                                 | Latency, quality, or safety incident requires rapid dense-model rollback                           |
 | **AI-ENG-AD — Governance**                | Risk classification; safety evaluations; deployment approvals; data-handling constraints                       | Ensures compression, pruning, and constrained decoding changes respect governance boundaries                         | Unsafe capability shift, degraded refusal behavior, or noncompliant artifact promotion             |
 
-## **Doctrinal Principles for Weight Dynamics and Decoding Strategy**
+## Doctrinal Principles for Weight Dynamics and Decoding Strategy
 
 This research report establishes four memorably phrased, durable principles to guide systems engineering across weight dynamics and decoding strategy:
 
-1. **Compression is a Behavioral Intervention, Not a Storage Optimization:** Model parameters are not arbitrary numbers; they encode fragile behavioral capacities.13 A quantized model that runs twice as fast but silently forgets how to format, reason, or refuse has not been optimized—it has been damaged efficiently.10  
-2. **Valid Structure is Not Correct Meaning:** Enforcing valid formatting through constrained logit masking does not guarantee correct reasoning.2 Syntactically perfect JSON objects can still contain hallucinated values, requiring downstream validation gates.2  
-3. **The Memory Bottleneck Must Be Resolved at the Register, Not the HBM:** Reducing weight footprint on disk is useless if the serving engine upcasts values back to high-precision formats in the GPU's critical path.1 True acceleration requires dequantization to be integrated directly into hardware execution kernels.1  
-4. **Verification is the True Speculative Bottleneck:** Speculative decoding is only beneficial when the draft engine aligns with the target model's output distribution.11 If the target model rejects the majority of proposed draft tokens, speculation acts as a computational tax that degrades serving throughput.25
+1. **Compression is a Behavioral Intervention, Not a Storage Optimization:** Model parameters are not arbitrary numbers; they encode fragile behavioral capacities. A quantized model that runs twice as fast but silently forgets how to format, reason, or refuse has not been optimized—it has been damaged efficiently.
+2. **Valid Structure is Not Correct Meaning:** Enforcing valid formatting through constrained logit masking does not guarantee correct reasoning. Syntactically perfect JSON objects can still contain hallucinated values, requiring downstream validation gates.
+3. **The Memory Bottleneck Must Be Resolved at the Register, Not the HBM:** Reducing weight footprint on disk is useless if the serving engine upcasts values back to high-precision formats in the GPU's critical path. True acceleration requires dequantization to be integrated directly into hardware execution kernels.
+4. **Verification is the True Speculative Bottleneck:** Speculative decoding is only beneficial when the draft engine aligns with the target model's output distribution. If the target model rejects the majority of proposed draft tokens, speculation acts as a computational tax that degrades serving throughput.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. The Complete Guide to LLM Quantization with vLLM ... - Jarvislabs.ai, accessed June 8, 2026, [https://jarvislabs.ai/blog/vllm-quantization-complete-guide-benchmarks](https://jarvislabs.ai/blog/vllm-quantization-complete-guide-benchmarks)  
-2. How Structured Outputs and Constrained Decoding Work | Let's Data Science, accessed June 8, 2026, [https://letsdatascience.com/blog/structured-outputs-making-llms-return-reliable-json](https://letsdatascience.com/blog/structured-outputs-making-llms-return-reliable-json)  
-3. Ultimate Guide to Local LLMs in 2026 - Agent Native, accessed June 8, 2026, [https://www.agentnative.dev/ultimate-guide-to-local-llms](https://www.agentnative.dev/ultimate-guide-to-local-llms)  
-4. 𝚂𝚙𝚎𝚌𝙵𝚘𝚛𝚐𝚎: A Flexible and Efficient Open-Source Training Framework for Speculative Decoding - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2603.18567v1](https://arxiv.org/html/2603.18567v1)  
-5. TensorRT-LLM vs vLLM vs SGLang: Choosing an Inference Engine for Production - Cloud, accessed June 8, 2026, [https://acethecloud.com/blog/tensorrt-llm-vs-vllm-vs-sglang-production-inference/](https://acethecloud.com/blog/tensorrt-llm-vs-vllm-vs-sglang-production-inference/)  
-6. Accelerating LLM inference with post-training weight and activation using AWQ and GPTQ on Amazon SageMaker AI | Artificial Intelligence, accessed June 8, 2026, [https://aws.amazon.com/blogs/machine-learning/accelerating-llm-inference-with-post-training-weight-and-activation-using-awq-and-gptq-on-amazon-sagemaker-ai/](https://aws.amazon.com/blogs/machine-learning/accelerating-llm-inference-with-post-training-weight-and-activation-using-awq-and-gptq-on-amazon-sagemaker-ai/)  
-7. Quantization Algorithms - TheStage AI documentation!, accessed June 8, 2026, [https://docs.thestage.ai/qlip/docs/source/qlip_algorithms_api.html](https://docs.thestage.ai/qlip/docs/source/qlip_algorithms_api.html)  
-8. Structured Sparsity in the NVIDIA Ampere Architecture and Applications in Search Engines, accessed June 8, 2026, [https://developer.nvidia.com/blog/structured-sparsity-in-the-nvidia-ampere-architecture-and-applications-in-search-engines/](https://developer.nvidia.com/blog/structured-sparsity-in-the-nvidia-ampere-architecture-and-applications-in-search-engines/)  
-9. SmoothQuant: Efficient PTQ for Large Models - Emergent Mind, accessed June 8, 2026, [https://www.emergentmind.com/topics/smoothquant](https://www.emergentmind.com/topics/smoothquant)  
-10. KV cache quantization [1, 2, 3, 4] addresses this by storing keys and values in reduced-precision formats—typically INT8, INT4, or lower. The savings are substantial - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2605.20868v1](https://arxiv.org/html/2605.20868v1)  
-11. The Evolution of LLM Inference: Decoding algorithms — Part 1 - Towards AI, accessed June 8, 2026, [https://pub.towardsai.net/the-evolution-of-llm-inference-decoding-algorithms-part-1-13ba81396cf7](https://pub.towardsai.net/the-evolution-of-llm-inference-decoding-algorithms-part-1-13ba81396cf7)  
-12. LLM Pruning on GPU Cloud: SparseGPT and Wanda for 50% Model ..., accessed June 8, 2026, [https://www.spheron.network/blog/llm-pruning-sparsegpt-wanda-gpu-cloud/](https://www.spheron.network/blog/llm-pruning-sparsegpt-wanda-gpu-cloud/)  
-13. A practical guide to INT4 quantization for SLMs: GPTQ vs AWQ, Olive, and real‑world results, accessed June 8, 2026, [https://medium.com/data-science-at-microsoft/a-practical-guide-to-int4-quantization-for-slms-gptq-vs-awq-olive-and-real-world-results-2f63d6963d1d](https://medium.com/data-science-at-microsoft/a-practical-guide-to-int4-quantization-for-slms-gptq-vs-awq-olive-and-real-world-results-2f63d6963d1d)  
-14. SlideSparse: Fast and Flexible (2N-2):2N Structured Sparsity - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2603.05232v1](https://arxiv.org/html/2603.05232v1)  
-15. GPU-Accelerated INT8 Quantization for KV Cache Compression in Large Language Models, accessed June 8, 2026, [https://www.researchgate.net/publication/399595793_GPU-Accelerated_INT8_Quantization_for_KV_Cache_Compression_in_Large_Language_Models](https://www.researchgate.net/publication/399595793_GPU-Accelerated_INT8_Quantization_for_KV_Cache_Compression_in_Large_Language_Models)  
-16. GPTQ vs AWQ vs NF4: Choosing the Right LLM Quantization Pipeline - Abstract Algorithms, accessed June 8, 2026, [https://www.abstractalgorithms.dev/gptq-vs-awq-vs-nf4-choosing-the-right-llm-quantization-pipeline](https://www.abstractalgorithms.dev/gptq-vs-awq-vs-nf4-choosing-the-right-llm-quantization-pipeline)  
-17. 5 Essential LLM Quantization Techniques Explained - ApX Machine Learning, accessed June 8, 2026, [https://apxml.com/posts/llm-quantization-techniques-explained](https://apxml.com/posts/llm-quantization-techniques-explained)  
-18. aiha-lab/qllm-infer: Quantization Framework for LLM Inferences - GitHub, accessed June 8, 2026, [https://github.com/aiha-lab/qllm-infer](https://github.com/aiha-lab/qllm-infer)  
-19. Using FP8 with Transformer Engine - NVIDIA Documentation Hub, accessed June 8, 2026, [https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.4/user-guide/examples/fp8_primer.html](https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.4/user-guide/examples/fp8_primer.html)  
-20. What is FP8 Quantization? AI Inference Performance, Accuracy, and Hardware Support Explained (2026) | Spheron Blog, accessed June 8, 2026, [https://www.spheron.network/blog/fp8-quantization-inference-performance-hardware-explained/](https://www.spheron.network/blog/fp8-quantization-inference-performance-hardware-explained/)  
-21. How Quantization Reduces LLM Latency - Latitude.so, accessed June 8, 2026, [https://latitude.so/blog/how-quantization-reduces-llm-latency](https://latitude.so/blog/how-quantization-reduces-llm-latency)  
-22. Advanced Quantization Techniques: The Ultimate Guide to Unlocking LLM Potential, accessed June 8, 2026, [https://ai.plainenglish.io/advanced-quantization-techniques-the-ultimate-guide-to-unlocking-llm-potential-3590cc8638d2](https://ai.plainenglish.io/advanced-quantization-techniques-the-ultimate-guide-to-unlocking-llm-potential-3590cc8638d2)  
-23. CAS-Spec: Cascade Adaptive Self-Speculative Decoding for On-the-Fly Lossless Inference Acceleration of LLMs - NIPS, accessed June 8, 2026, [https://proceedings.neurips.cc/paper_files/paper/2025/file/5e27f5d8ecd30ac6235892ef97676e78-Paper-Conference.pdf](https://proceedings.neurips.cc/paper_files/paper/2025/file/5e27f5d8ecd30ac6235892ef97676e78-Paper-Conference.pdf)  
-24. Cross-Attention Speculative Decoding - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2505.24544v3](https://arxiv.org/html/2505.24544v3)  
-25. HiSpec: Hierarchical Speculative Decoding for LLMs - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2510.01336v2](https://arxiv.org/html/2510.01336v2)  
-26. XGrammar-2: Efficient Dynamic Structured Generation Engine for Agentic LLMs - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2601.04426v2](https://arxiv.org/html/2601.04426v2)  
-27. Structured Decoding in vLLM: a gentle introduction, accessed June 8, 2026, [https://vllm.ai/blog/2025-01-14-struct-decode-intro](https://vllm.ai/blog/2025-01-14-struct-decode-intro)  
-28. LLM Settings & Parameters Guide | PromptOps Ecosystem, accessed June 8, 2026, [https://justprompting.in/settings](https://justprompting.in/settings)  
-29. LLM Temperature, Top-P, and Top-K Explained — With Python Simulations, accessed June 8, 2026, [https://machinelearningplus.com/gen-ai/llm-temperature-top-p-top-k-explained/](https://machinelearningplus.com/gen-ai/llm-temperature-top-p-top-k-explained/)  
-30. An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors: A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2606.09686v1](https://arxiv.org/html/2606.09686v1)  
-31. vuiseng9/fp4-training: mxfp8/nvfp4 training - from concept to implementation (cuBLASLt + Microxcaling). - GitHub, accessed June 8, 2026, [https://github.com/vuiseng9/fp4-training](https://github.com/vuiseng9/fp4-training)  
-32. GitHub - turboderp-org/exllamav2: A fast inference library for running LLMs locally on modern consumer-class GPUs, accessed June 8, 2026, [https://github.com/turboderp-org/exllamav2](https://github.com/turboderp-org/exllamav2)  
-33. FP8 W8A8 - vLLM, accessed June 8, 2026, [https://docs.vllm.ai/en/stable/features/quantization/fp8/](https://docs.vllm.ai/en/stable/features/quantization/fp8/)  
-34. Google TurboQuant: 6x KV Cache Compression for LLM Inference | Spheron Blog, accessed June 8, 2026, [https://www.spheron.network/blog/google-turboquant-llm-compression-gpu-cloud/](https://www.spheron.network/blog/google-turboquant-llm-compression-gpu-cloud/)  
-35. Runtime-Certified Bounded-Error Quantized Attention - arXiv, accessed June 8, 2026, [https://arxiv.org/pdf/2605.20868](https://arxiv.org/pdf/2605.20868)  
-36. KV Cache Offloading for Context-Intensive Tasks - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2604.08426v1](https://arxiv.org/html/2604.08426v1)  
-37. NVIDIA Transformer Engine: FP8 Mixed Precision on H100 and H200 (Setup, Code, Benchmarks 2026) | Spheron Blog, accessed June 8, 2026, [https://www.spheron.network/blog/nvidia-transformer-engine-h100-h200-fp8/](https://www.spheron.network/blog/nvidia-transformer-engine-h100-h200-fp8/)  
-38. Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2407.01082v8](https://arxiv.org/html/2407.01082v8)  
-39. XGrammar-2: Fast and Customizable Structured Generation ... - MLC, accessed June 8, 2026, [https://blog.mlc.ai/2026/05/04/xgrammar-2-fast-customizable-structured-generation](https://blog.mlc.ai/2026/05/04/xgrammar-2-fast-customizable-structured-generation)  
-40. Grammar-Constrained Generation: The Output Reliability Technique Most Teams Skip, accessed June 8, 2026, [https://tianpan.co/blog/2026-04-16-grammar-constrained-generation-output-reliability](https://tianpan.co/blog/2026-04-16-grammar-constrained-generation-output-reliability)  
-41. P-EAGLE: Faster LLM inference with Parallel Speculative Decoding in vLLM - AWS, accessed June 8, 2026, [https://aws.amazon.com/blogs/machine-learning/p-eagle-faster-llm-inference-with-parallel-speculative-decoding-in-vllm/](https://aws.amazon.com/blogs/machine-learning/p-eagle-faster-llm-inference-with-parallel-speculative-decoding-in-vllm/)  
-42. Speculative Decoding: Achieving 2-3x LLM Inference Speedup | Introl Blog, accessed June 8, 2026, [https://introl.com/blog/speculative-decoding-llm-inference-speedup-guide-2025](https://introl.com/blog/speculative-decoding-llm-inference-speedup-guide-2025)  
-43. Hybrid Verified Decoding: Learning to Allocate Verification in Speculative Decoding - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2606.01019v1](https://arxiv.org/html/2606.01019v1)  
-44. MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models, accessed June 8, 2026, [https://www.research-collection.ethz.ch/bitstreams/b4908ef6-b203-4218-8bb5-e46d7d4f0dca/download](https://www.research-collection.ethz.ch/bitstreams/b4908ef6-b203-4218-8bb5-e46d7d4f0dca/download)  
-45. vLLM on Jetson Orin — pre-built wheel with Marlin GPTQ support (3.8x prefill speedup) : r/LocalLLaMA - Reddit, accessed June 8, 2026, [https://www.reddit.com/r/LocalLLaMA/comments/1rtswjx/vllm_on_jetson_orin_prebuilt_wheel_with_marlin/](https://www.reddit.com/r/LocalLLaMA/comments/1rtswjx/vllm_on_jetson_orin_prebuilt_wheel_with_marlin/)  
-46. SGLang Production Deployment Guide: RadixAttention and Multi-Turn Inference on GPU Cloud (2026) | Spheron Blog, accessed June 8, 2026, [https://www.spheron.network/blog/sglang-production-deployment-guide/](https://www.spheron.network/blog/sglang-production-deployment-guide/)  
-47. Inside SGLang: Anatomy of a High-Performance Structured LLM Inference System, accessed June 8, 2026, [https://blog.sugiv.fyi/inside-sglang-anatomy-high-performance-structured-llm-inference-system](https://blog.sugiv.fyi/inside-sglang-anatomy-high-performance-structured-llm-inference-system)  
-48. SGLang vs vLLM in 2026: Benchmarks, Architecture, and When to Use Each, accessed June 8, 2026, [https://particula.tech/blog/sglang-vs-vllm-inference-engine-comparison](https://particula.tech/blog/sglang-vs-vllm-inference-engine-comparison)  
-49. SGLang: The Complete Guide to High-Performance LLM Inference, accessed June 8, 2026, [https://inference.net/content/sglang-complete-guide/](https://inference.net/content/sglang-complete-guide/)  
-50. An Empirical Study of Microscaling Formats for Low-Precision LLM Training - ARITH 2025, accessed June 8, 2026, [https://arith2025.org/proceedings/215900a001.pdf](https://arith2025.org/proceedings/215900a001.pdf)  
-51. How low-bit inference enables efficient AI - Dropbox Tech Blog, accessed June 8, 2026, [https://dropbox.tech/machine-learning/how-low-bit-inference-enables-efficient-ai](https://dropbox.tech/machine-learning/how-low-bit-inference-enables-efficient-ai)  
-52. MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2408.11743v1](https://arxiv.org/html/2408.11743v1)  
-53. Guide to choosing quants and engines : r/LocalLLaMA - Reddit, accessed June 8, 2026, [https://www.reddit.com/r/LocalLLaMA/comments/1anb2fz/guide_to_choosing_quants_and_engines/](https://www.reddit.com/r/LocalLLaMA/comments/1anb2fz/guide_to_choosing_quants_and_engines/)  
-54. XGrammar 2: High-Performance Grammar Systems - Emergent Mind, accessed June 8, 2026, [https://www.emergentmind.com/topics/xgrammar-2](https://www.emergentmind.com/topics/xgrammar-2)  
-55. Accelerating Inference with Sparsity Using the NVIDIA Ampere Architecture and NVIDIA TensorRT | NVIDIA Technical Blog, accessed June 8, 2026, [https://developer.nvidia.com/blog/accelerating-inference-with-sparsity-using-ampere-and-tensorrt/](https://developer.nvidia.com/blog/accelerating-inference-with-sparsity-using-ampere-and-tensorrt/)  
-56. bcacdwk/vllmbench: End to end benchmark using Slidesparse GEMM kernels - GitHub, accessed June 8, 2026, [https://github.com/bcacdwk/vllmbench](https://github.com/bcacdwk/vllmbench)  
-57. Speculative Decoding Production Guide: 2-5x Faster LLM Inference on GPU Cloud, accessed June 8, 2026, [https://www.spheron.network/blog/speculative-decoding-production-guide/](https://www.spheron.network/blog/speculative-decoding-production-guide/)  
-58. SpecPV: Improving Self-Speculative Decoding for Long-Context Generation via Partial Verification - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2512.02337v1](https://arxiv.org/html/2512.02337v1)  
-59. EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test - arXiv, accessed June 8, 2026, [https://arxiv.org/html/2503.01840v1](https://arxiv.org/html/2503.01840v1)  
-60. [width=0.06]./figs/logo EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty - arXiv, accessed June 8, 2026, [https://arxiv.org/pdf/2401.15077](https://arxiv.org/pdf/2401.15077)  
-61. Performance improvements with speculative decoding in vLLM for gpt-oss, accessed June 8, 2026, [https://developers.redhat.com/articles/2026/04/16/performance-improvements-speculative-decoding-vllm-gpt-oss](https://developers.redhat.com/articles/2026/04/16/performance-improvements-speculative-decoding-vllm-gpt-oss)  
-62. Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs - arXiv, accessed June 8, 2026, [https://arxiv.org/pdf/2407.1082](https://arxiv.org/pdf/2407.1082)  
-63. How to Deploy an LLM On-Premise (2026): GPU Sizing & vLLM - Iternal Technologies, accessed June 8, 2026, [https://iternal.ai/how-to-deploy-llm-on-premise](https://iternal.ai/how-to-deploy-llm-on-premise)  
-64. SGLang in Production: A Developer's Guide to Structured Generation, RadixAttention, and Multi-Step LLM Pipelines - Runpod, accessed June 8, 2026, [https://www.runpod.io/articles/guides/blog-sglang-production-llm-pipelines](https://www.runpod.io/articles/guides/blog-sglang-production-llm-pipelines)
+- Cai, T., Li, Y., Geng, Z., Peng, H., Lee, J. D., Chen, D., & Dao, T. (2024). *Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads*. Proceedings of ICML 2024, arXiv:2401.10774. https://arxiv.org/abs/2401.10774
+- Calver, D. (2026). *Runtime-Certified Bounded-Error Quantized Attention*. arXiv:2605.20868. https://arxiv.org/abs/2605.20868
+- Frantar, E., & Alistarh, D. (2023). *SparseGPT: Massive Language Models Can Be Accurately Pruned in One-Shot*. Proceedings of ICML 2023, arXiv:2301.00774. https://arxiv.org/abs/2301.00774
+- Frantar, E., Ashkboos, S., Hoefler, T., & Alistarh, D. (2023). *GPTQ: Accurate Post-Training Quantization for Generative Pre-Trained Transformers*. Proceedings of ICLR 2023, arXiv:2210.17323. https://arxiv.org/abs/2210.17323
+- Frantar, E., Castro, R. L., Chen, J., Hoefler, T., & Alistarh, D. (2025). *MARLIN: Mixed-Precision Auto-Regressive Parallel Inference on Large Language Models*. Proceedings of PPoPP 2025, arXiv:2408.11743. https://arxiv.org/abs/2408.11743
+- Kumar, A., Sanghavi, S., & Das, P. (2025). *HiSpec: Hierarchical Speculative Decoding for LLMs*. arXiv:2510.01336. https://arxiv.org/abs/2510.01336
+- Leviathan, Y., Kalman, M., & Matias, Y. (2023). *Fast Inference from Transformers via Speculative Decoding*. Proceedings of ICML 2023, arXiv:2211.17192. https://arxiv.org/abs/2211.17192
+- Li, L., Dong, Y., Wang, G., Xu, Z., Jiang, A., & Chen, T. (2026). *XGrammar-2: Efficient Dynamic Structured Generation Engine for Agentic LLMs*. arXiv:2601.04426. https://arxiv.org/abs/2601.04426
+- Li, S., Wang, C., Zhu, Y., Wang, Y., Yin, F., Shi, S., Chen, Y., Dong, X., Chen, Q., Pan, J., Li, J., Xie, L., Zhang, Y., Yu, L., Wen, Y., Tsang, I., & Zhang, T. (2026). *SpecForge: A Flexible and Efficient Open-Source Training Framework for Speculative Decoding*. arXiv:2603.18567. https://arxiv.org/abs/2603.18567
+- Li, Y., Wei, F., Zhang, C., & Zhang, H. (2025). *EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test*. arXiv:2503.01840. https://arxiv.org/abs/2503.01840
+- Lin, J., Tang, J., Tang, H., Yang, S., Chen, W.-M., Wang, W.-C., Xiao, G., Dang, X., Gan, C., & Han, S. (2024). *AWQ: Activation-Aware Weight Quantization for LLM Compression and Acceleration*. Proceedings of MLSys 2024, arXiv:2306.00978. https://arxiv.org/abs/2306.00978
+- Minh, N. N., Baker, A., Kirsch, A., Neo, C., Roush, A., & Shwartz-Ziv, R. (2025). *Turning Up the Heat: Min-p Sampling for Creative and Coherent LLM Outputs*. Proceedings of ICLR 2025, arXiv:2407.01082. https://arxiv.org/abs/2407.01082
+- NVIDIA. (2026). *Using FP8 with Transformer Engine*. NVIDIA Documentation. https://docs.nvidia.com/deeplearning/transformer-engine-releases/release-2.4/user-guide/examples/fp8_primer.html
+- Shao, H., Hao, Y., Song, T., Xia, Y., Zhang, D., Huang, S., Wu, X., Xu, S., Xu, L., Dong, L., Chi, Z., Zou, Y., & Wei, F. (2026). *SlideSparse: Fast and Flexible (2N-2):2N Structured Sparsity*. arXiv:2603.05232. https://arxiv.org/abs/2603.05232
+- Sun, H., Chang, L.-W., Bao, W., Zheng, S., Zheng, N., Liu, X., Dong, H., Chi, Y., & Chen, B. (2025). *ShadowKV: KV Cache in Shadows for High-Throughput Long-Context LLM Inference*. Proceedings of ICML 2025, arXiv:2410.21465. https://arxiv.org/abs/2410.21465
+- Sun, M., Liu, Z., Bair, A., & Kolter, J. Z. (2024). *A Simple and Effective Pruning Approach for Large Language Models (Wanda)*. Proceedings of ICLR 2024, arXiv:2306.11695. https://arxiv.org/abs/2306.11695
+- vLLM Project. (2026). *FP8 W8A8 Quantization Documentation*. https://docs.vllm.ai/en/stable/features/quantization/fp8/
+- Xiao, G., Lin, J., Seznec, M., Wu, H., Demouth, J., & Han, S. (2023). *SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models*. Proceedings of ICML 2023, arXiv:2211.10438. https://arxiv.org/abs/2211.10438
+- Zandieh, A., Daliri, M., Hadian, M., & Mirrokni, V. (2026). *TurboQuant: Online Vector Quantization with Near-Optimal Distortion Rate*. Proceedings of ICLR 2026, arXiv:2504.19874. https://arxiv.org/abs/2504.19874
 
 ---
 
 # AI-ENG-L — Model Serving Architecture - Routing, Load Balancing & Deployment Topologies
 
-## **Doctrinal Paradigm: Traffic Governance for Probabilistic Compute**
+## Doctrinal Paradigm: Traffic Governance for Probabilistic Compute
 
-Model serving in production enterprise systems represents a paradigm shift from hosting deterministic microservices to governing traffic across probabilistic compute pipelines.1 Traditional web serving assumes static request-response lifetimes, uniform resource footprints, and simple CPU or system memory bottlenecks.1 In contrast, serving architecture for large language models (LLMs) and foundation models must manage highly variable request processing times, dynamic memory footprints inside the High-Bandwidth Memory (HBM) of graphics processing units (GPUs), and complex operational dependencies.1  
+Model serving in production enterprise systems represents a paradigm shift from hosting deterministic microservices to governing traffic across probabilistic compute pipelines. Traditional web serving assumes static request-response lifetimes, uniform resource footprints, and simple CPU or system memory bottlenecks. In contrast, serving architecture for large language models (LLMs) and foundation models must manage highly variable request processing times, dynamic memory footprints inside the High-Bandwidth Memory (HBM) of graphics processing units (GPUs), and complex operational dependencies.
 
-The core operational doctrine of this report dictates that:  
+The core operational doctrine of this report dictates that:
 
-> *Serving architecture is traffic governance for probabilistic compute: route each request to the cheapest sufficient, authorized, available, latency-appropriate model path while preserving isolation, reliability, observability, and rollback.4*  
+> *Serving architecture is traffic governance for probabilistic compute: route each request to the cheapest sufficient, authorized, available, latency-appropriate model path while preserving isolation, reliability, observability, and rollback.*
 
-Treating model serving as merely hosting a weight checkpoint behind an endpoint ignores the operational realities of hardware scarcity, variable context lengths, and tenant-level resource contention.1 The useful question is not "Where is the model hosted?" but "How does each request move through gateway, authentication, tenant policy, routing, queueing, cache, inference execution, validation, fallback, telemetry, and rollback under real production constraints?".4  
+Treating model serving as merely hosting a weight checkpoint behind an endpoint ignores the operational realities of hardware scarcity, variable context lengths, and tenant-level resource contention. The useful question is not "Where is the model hosted?" but "How does each request move through gateway, authentication, tenant policy, routing, queueing, cache, inference execution, validation, fallback, telemetry, and rollback under real production constraints?"
 This architectural paradigm requires a decoupled design divided into a control plane and a data plane:
 
-* **The Control Plane:** Manages configuration states, release pipelines, routing topologies, tenant quota definitions, scale targets, safety policies, and model metadata registries. It handles the declarative definition of model-serving environments, enabling operators to modify routing rules or adjust capacity allocations without rebuilding execution containers or disrupting live connections.  
+* **The Control Plane:** Manages configuration states, release pipelines, routing topologies, tenant quota definitions, scale targets, safety policies, and model metadata registries. It handles the declarative definition of model-serving environments, enabling operators to modify routing rules or adjust capacity allocations without rebuilding execution containers or disrupting live connections.
 
-* **The Data Plane:** Executes in the direct path of user requests. It performs request admission, tokenizes incoming prompts, extracts routing keys, queries cache states, schedules iteration-level batches, coordinates KV cache transfers, executes model inference on raw hardware, validates output structures, streams responses, and pumps telemetry events to collectors.2
+* **The Data Plane:** Executes in the direct path of user requests. It performs request admission, tokenizes incoming prompts, extracts routing keys, queries cache states, schedules iteration-level batches, coordinates KV cache transfers, executes model inference on raw hardware, validates output structures, streams responses, and pumps telemetry events to collectors.
 
-By segregating these concerns, platform engineers can update routing heuristics, hot-swap model versions, scale capacity pools dynamically, and isolate tenant-level anomalies without introducing downtime or risking structural regressions inside the physical execution layer.2  
+By segregating these concerns, platform engineers can update routing heuristics, hot-swap model versions, scale capacity pools dynamically, and isolate tenant-level anomalies without introducing downtime or risking structural regressions inside the physical execution layer.
 
-This report closes Volume 4: Runtime Architecture and Inference Mechanics, whose concern is how AI systems execute under physical, computational, and operational constraints. AI-ENG-J established throughput mechanics: prefill, decode, KV cache, batching, queueing, cache pressure, memory pressure, and capacity margins. AI-ENG-K established weight dynamics and decoding strategy: quantization, compression, speculative decoding, constrained decoding, sampling policies, kernel compatibility, and behavior-preserving optimization. AI-ENG-L now defines how inference capacity is deployed, exposed, routed, scaled, protected, and recovered in production.  
+This report closes Volume 4: Runtime Architecture and Inference Mechanics, whose concern is how AI systems execute under physical, computational, and operational constraints. AI-ENG-J established throughput mechanics: prefill, decode, KV cache, batching, queueing, cache pressure, memory pressure, and capacity margins. AI-ENG-K established weight dynamics and decoding strategy: quantization, compression, speculative decoding, constrained decoding, sampling policies, kernel compatibility, and behavior-preserving optimization. AI-ENG-L now defines how inference capacity is deployed, exposed, routed, scaled, protected, and recovered in production.
 
-This report draws clean boundaries. AI-ENG-J owns the physical mechanics inside inference execution. AI-ENG-K owns numerical representation, compression, and decoding optimization. AI-ENG-L owns the serving topology around those engines: gateways, routers, load balancers, inference servers, model residency, local, edge, or cloud deployment, tenant-aware capacity, queues, autoscaling, cold starts, rate limits, backpressure, failover, high availability, and degraded serving patterns.4
+This report draws clean boundaries. AI-ENG-J owns the physical mechanics inside inference execution. AI-ENG-K owns numerical representation, compression, and decoding optimization. AI-ENG-L owns the serving topology around those engines: gateways, routers, load balancers, inference servers, model residency, local, edge, or cloud deployment, tenant-aware capacity, queues, autoscaling, cold starts, rate limits, backpressure, failover, high availability, and degraded serving patterns.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To ensure structural durability for retrieval-augmented generation (RAG) and establish a rigorous baseline for platform engineering, this section defines the core components of high-dimensional serving architectures.
 
 | Term | Architectural Definition | Operational Implication |
 | :---- | :---- | :---- |
-| **Model Serving Architecture** | The control and data plane coordination layers that expose inference capacity to clients while managing system resources.6 | Governs how requests traverse physical networks to reach optimized, validated hardware partitions.13 |
-| **Inference Server** | A specialized runtime engine that loads model weights, manages physical GPU memory, batches requests, and executes optimized compute kernels.14 | Directly interfaces with hardware via runtimes like vLLM, SGLang, and Triton.15 |
-| **Model Gateway** | An intelligent proxy plane that centralizes model routing, tokenization, tracking, and telemetry.6 | Acts as a unified entrypoint for upstream client requests, decoupling application logic from backend runtimes.6 |
-| **API Gateway** | An edge proxy that handles external client ingress, transport-layer security (TLS), global authentication, and rate-limiting.8 | Acts as the first line of defense, validating incoming HTTP/gRPC requests before forwarding them.19 |
-| **Control Plane** | The system layer that manages declarative configurations, release manifests, and routing topologies.13 | Syncs state updates across the fleet asynchronously without interrupting the active request-handling path.13 |
-| **Data Plane** | The execution path that tokenizes prompts, manages physical KV caches, executes model kernels, and streams tokens.6 | Operates under strict latency constraints (milliseconds) to handle live inference traffic.17 |
-| **Routing Policy** | A behavioral configuration defining the rules that match a request context to a target model endpoint.4 | Maps incoming prompts to the most cost-effective, high-performing model path.4 |
-| **Model Portfolio** | The heterogeneous collection of active models, quantization formats, and specialized task adapters.3 | Enables cost-performance optimization by matching tasks to tailored, specialized model tiers.3 |
-| **Load Balancing** | Memory-, cache-, and tenant-aware traffic distribution across homogeneous or heterogeneous GPU replicas.1 | Prevents resource imbalances and avoids premature evictions of hot prefix caches.23 |
-| **Tenant-Aware Capacity** | The logical or physical partitioning of model execution resources based on tenant identity and priority.2 | Prevents high-volume tenants from starving others of HBM slots or queuing capacity.2 |
-| **Admission Control** | The gateway-level mechanism that intercepts, queues, or rejects incoming traffic based on active system saturation.3 | Protects physical GPU clusters from thrashing and memory exhaustion during traffic spikes.3 |
-| **Backpressure** | Controlled resistance applied to upstream clients (e.g., HTTP 429 errors or queue delays) when system limits are reached.2 | Prevents the serving cluster from collapsing under unexpected or bursty workloads.24 |
-| **Autoscaling** | The elastic provisioning of model replicas and physical GPU nodes based on live queue depth and cache saturation.7 | Automatically adjusts system capacity to match incoming load while minimizing idle hardware costs.9 |
-| **Cold Start** | The latency delay incurred when provisioning a new replica, downloading weights, and compiling GPU kernels.8 | Can span minutes, requiring active mitigations to protect user-facing latency SLAs.9 |
-| **Model Residency** | The operational state determining whether model weights are kept warm in VRAM, cached on SSD, or stored in cold registries.8 | Governs the tradeoff between immediate latency availability and active hardware memory footprints.8 |
+| **Model Serving Architecture** | The control and data plane coordination layers that expose inference capacity to clients while managing system resources. | Governs how requests traverse physical networks to reach optimized, validated hardware partitions. |
+| **Inference Server** | A specialized runtime engine that loads model weights, manages physical GPU memory, batches requests, and executes optimized compute kernels. | Directly interfaces with hardware via runtimes like vLLM, SGLang, and Triton. |
+| **Model Gateway** | An intelligent proxy plane that centralizes model routing, tokenization, tracking, and telemetry. | Acts as a unified entrypoint for upstream client requests, decoupling application logic from backend runtimes. |
+| **API Gateway** | An edge proxy that handles external client ingress, transport-layer security (TLS), global authentication, and rate-limiting. | Acts as the first line of defense, validating incoming HTTP/gRPC requests before forwarding them. |
+| **Control Plane** | The system layer that manages declarative configurations, release manifests, and routing topologies. | Syncs state updates across the fleet asynchronously without interrupting the active request-handling path. |
+| **Data Plane** | The execution path that tokenizes prompts, manages physical KV caches, executes model kernels, and streams tokens. | Operates under strict latency constraints (milliseconds) to handle live inference traffic. |
+| **Routing Policy** | A behavioral configuration defining the rules that match a request context to a target model endpoint. | Maps incoming prompts to the most cost-effective, high-performing model path. |
+| **Model Portfolio** | The heterogeneous collection of active models, quantization formats, and specialized task adapters. | Enables cost-performance optimization by matching tasks to tailored, specialized model tiers. |
+| **Load Balancing** | Memory-, cache-, and tenant-aware traffic distribution across homogeneous or heterogeneous GPU replicas. | Prevents resource imbalances and avoids premature evictions of hot prefix caches. |
+| **Tenant-Aware Capacity** | The logical or physical partitioning of model execution resources based on tenant identity and priority. | Prevents high-volume tenants from starving others of HBM slots or queuing capacity. |
+| **Admission Control** | The gateway-level mechanism that intercepts, queues, or rejects incoming traffic based on active system saturation. | Protects physical GPU clusters from thrashing and memory exhaustion during traffic spikes. |
+| **Backpressure** | Controlled resistance applied to upstream clients (e.g., HTTP 429 errors or queue delays) when system limits are reached. | Prevents the serving cluster from collapsing under unexpected or bursty workloads. |
+| **Autoscaling** | The elastic provisioning of model replicas and physical GPU nodes based on live queue depth and cache saturation. | Automatically adjusts system capacity to match incoming load while minimizing idle hardware costs. |
+| **Cold Start** | The latency delay incurred when provisioning a new replica, downloading weights, and compiling GPU kernels. | Can span minutes, requiring active mitigations to protect user-facing latency SLAs. |
+| **Model Residency** | The operational state determining whether model weights are kept warm in VRAM, cached on SSD, or stored in cold registries. | Governs the tradeoff between immediate latency availability and active hardware memory footprints. |
 | **Rate Limit** | A resource-aware safety ceiling capping requests, tokens, or concurrency metrics per unit of time. | Enforces usage policies and protects backend infrastructure from runaway client loops. |
 | **Quota** | A contract-level budget defining the maximum allowable consumption (e.g., total tokens or spend limits) over long intervals. | Governs tenant-level entitlement limits for billing, budget enforcement, and cost controls. |
-| **Fallback Route** | An alternative model or execution path automatically triggered when the primary route degrades or fails.8 | Guarantees continuous service availability during provider outages or local hardware failures.27 |
-| **Degraded Mode** | A resilient operating state that serves lower-fidelity responses or limits features when resources are constrained.8 | Preserves basic user functionality and system trust rather than returning abrupt error states.8 |
-| **High Availability** | The architectural design that minimizes downtime through replica redundancy, health checks, and automatic failovers.6 | Guarantees continuous platform access across hardware failures, zone drops, and cloud outages.6 |
-| **Failover** | The automated routing transition that shifts active traffic from an unhealthy component to a healthy backup.27 | Isolates hardware and network anomalies instantly to preserve user-facing SLAs.27 |
-| **Serving Trace** | A distributed log mapping a request's journey across gateways, routers, caches, and execution runtimes.6 | Enables regression audits, security forensic analysis, and granular tenant cost attribution.8 |
+| **Fallback Route** | An alternative model or execution path automatically triggered when the primary route degrades or fails. | Guarantees continuous service availability during provider outages or local hardware failures. |
+| **Degraded Mode** | A resilient operating state that serves lower-fidelity responses or limits features when resources are constrained. | Preserves basic user functionality and system trust rather than returning abrupt error states. |
+| **High Availability** | The architectural design that minimizes downtime through replica redundancy, health checks, and automatic failovers. | Guarantees continuous platform access across hardware failures, zone drops, and cloud outages. |
+| **Failover** | The automated routing transition that shifts active traffic from an unhealthy component to a healthy backup. | Isolates hardware and network anomalies instantly to preserve user-facing SLAs. |
+| **Serving Trace** | A distributed log mapping a request's journey across gateways, routers, caches, and execution runtimes. | Enables regression audits, security forensic analysis, and granular tenant cost attribution. |
 
-## **Serving Stack Reference Architecture**
+## Serving Stack Reference Architecture
 
 A robust serving platform must orchestrate multiple software and hardware layers to deliver deterministic SLAs on top of non-deterministic model engines. The reference architecture diagram below traces the path of a client request down to physical GPU clusters.
 
@@ -2203,107 +2198,107 @@ A robust serving platform must orchestrate multiple software and hardware layers
 +----------------------------------------------------------------------------------------------------+
 |                              SERVING STACK REFERENCE ARCHITECTURE                                  |
 +----------------------------------------------------------------------------------------------------+
-|                                                                                                    
-|                                        [ Client / SDK ]                                            
-|                                               |                                                    
-|                                               v                                                    
-|  +------------------------------------------------------------------------------------------+      
-|  |                              API Gateway / Ingress                                       |      
-|  |                                                                                          |      
-|  |  TLS termination | global auth | corporate SSO | coarse rate limits | request logging    |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                         Tenant Policy Engine & Rate Limiter                              |      
-|  |                                                                                          |      
-|  |  API key validation | tenant tier | quotas | RPM / TPM / concurrency | budget ceilings   |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                          Request Classification / Context Analysis                       |      
-|  |                                                                                          |      
-|  |  modality | language | context length | schema need | risk level | latency / cost target |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +---------------------------------------------------------------------------------------------+   
-|  |                              Model Router / Gateway                                         |   
-|  |                                                                                             |   
-|  |  static rules | semantic routing | portfolio selection | fallback policy | canary split     |   
-|  +----------------------+----------------------+----------------------+------------------------+   
-|                         |                      |                      |                            
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | Cache Layers            |  | Retrieval / Tool      |  | Control Plane Snapshot      |   
-|          |                         |  | Sidecars              |  |                             |   
-|          | semantic cache          |  | vector retrieval      |  | routing policy              |   
-|          | prompt / prefix cache   |  | tool gateways         |  | model metadata              |   
-|          | radix cache telemetry   |  | MCP / API connectors  |  | tenant configs              |   
-|          +-----------+-------------+  +-----------+-----------+  | release manifests           |   
-|                      |                            |              | rollback state              |   
-|                      +------------+---------------+              +-------------+---------------+   
-|                                   |                                            |                   
-|                                   v                                            |                   
-|  +---------------------------------------------------------------------------------------------+      
-|  |                         Load Balancer & Dispatch Layer                                      |      
-|  |                                                                                             |      
-|  |  queue depth | prefix affinity | adapter residency | cache warmth | late-binding flow ctrl  |   
-|  +----------------------+----------------------+----------------------+------------------------+   
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | Queue / Admission Lane  |  | Queue / Admission Lane|  | Queue / Admission Lane      |   
-|          | premium / low-latency   |  | standard interactive  |  | batch / background          |   
-|          | priority + headroom     |  | fair-share scheduling |  | async deferral              |   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|                      |                            |                            |                   
-|                      +----------------------------+----------------------------+                   
-|                                                   |                                                
-|                                                   v                                                
-|  +------------------------------------------------------------------------------------------+      
-|  |                                  Inference Servers                                       |      
-|  |                                                                                          |      
-|  |  vLLM | SGLang | TensorRT-LLM | Triton | Ray Serve | KServe runtime containers           |      
-|  |                                                                                          |      
-|  |  model loading | continuous batching | paged KV cache | adapters | telemetry hooks       |      
+|
+|                                        [ Client / SDK ]
+|                                               |
+|                                               v
+|  +------------------------------------------------------------------------------------------+
+|  |                              API Gateway / Ingress                                       |
+|  |                                                                                          |
+|  |  TLS termination | global auth | corporate SSO | coarse rate limits | request logging    |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                         Tenant Policy Engine & Rate Limiter                              |
+|  |                                                                                          |
+|  |  API key validation | tenant tier | quotas | RPM / TPM / concurrency | budget ceilings   |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                          Request Classification / Context Analysis                       |
+|  |                                                                                          |
+|  |  modality | language | context length | schema need | risk level | latency / cost target |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +---------------------------------------------------------------------------------------------+
+|  |                              Model Router / Gateway                                         |
+|  |                                                                                             |
+|  |  static rules | semantic routing | portfolio selection | fallback policy | canary split     |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Cache Layers            |  | Retrieval / Tool      |  | Control Plane Snapshot      |
+|          |                         |  | Sidecars              |  |                             |
+|          | semantic cache          |  | vector retrieval      |  | routing policy              |
+|          | prompt / prefix cache   |  | tool gateways         |  | model metadata              |
+|          | radix cache telemetry   |  | MCP / API connectors  |  | tenant configs              |
+|          +-----------+-------------+  +-----------+-----------+  | release manifests           |
+|                      |                            |              | rollback state              |
+|                      +------------+---------------+              +-------------+---------------+
+|                                   |                                            |
+|                                   v                                            |
+|  +---------------------------------------------------------------------------------------------+
+|  |                         Load Balancer & Dispatch Layer                                      |
+|  |                                                                                             |
+|  |  queue depth | prefix affinity | adapter residency | cache warmth | late-binding flow ctrl  |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Queue / Admission Lane  |  | Queue / Admission Lane|  | Queue / Admission Lane      |
+|          | premium / low-latency   |  | standard interactive  |  | batch / background          |
+|          | priority + headroom     |  | fair-share scheduling |  | async deferral              |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                                  Inference Servers                                       |
+|  |                                                                                          |
+|  |  vLLM | SGLang | TensorRT-LLM | Triton | Ray Serve | KServe runtime containers           |
+|  |                                                                                          |
+|  |  model loading | continuous batching | paged KV cache | adapters | telemetry hooks       |
 |  +----------------------+----------------------+----------------------+---------------------+
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | GPU Pool A              |  | GPU Pool B            |  | GPU Pool C                  |   
-|          | warm frontier models    |  | quantized specialists |  | batch / overflow / fallback |   
-|          | HBM + KV cache          |  | LoRA adapter resident |  | degraded-mode capacity      |   
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|                                                   |                                                
-|                                                   v                                                
-|  +--------------------------------------------------------------------------------------------+    
-|  |                              Output Validation Layer                                       |    
-|  |                                                                                            |    
-|  |  schema validation | safety filters | tool-result checks | grounding checks | retry gates  |    
-|  +----------------------+--------------------------------------+------------------------------+    
-|                         |                                      |                                   
-|                         v                                      v                                   
-|              [ Valid Response Stream ]              [ Fallback / Retry / Human Review ]            
-|                         |                                      |                                   
-|                         +----------------------+---------------+                                   
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                                   Telemetry & Audit                                      |      
-|  |                                                                                          |      
-|  |  traces | TTFT | ITL | queue depth | cache hit rate | model SHA | tenant cost | failures |      
-|  +------------------------------------------------------------------------------------------+      
-|                                                                                                    
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | GPU Pool A              |  | GPU Pool B            |  | GPU Pool C                  |
+|          | warm frontier models    |  | quantized specialists |  | batch / overflow / fallback |
+|          | HBM + KV cache          |  | LoRA adapter resident |  | degraded-mode capacity      |
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|                                                   |
+|                                                   v
+|  +--------------------------------------------------------------------------------------------+
+|  |                              Output Validation Layer                                       |
+|  |                                                                                            |
+|  |  schema validation | safety filters | tool-result checks | grounding checks | retry gates  |
+|  +----------------------+--------------------------------------+------------------------------+
+|                         |                                      |
+|                         v                                      v
+|              [ Valid Response Stream ]              [ Fallback / Retry / Human Review ]
+|                         |                                      |
+|                         +----------------------+---------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                                   Telemetry & Audit                                      |
+|  |                                                                                          |
+|  |  traces | TTFT | ITL | queue depth | cache hit rate | model SHA | tenant cost | failures |
+|  +------------------------------------------------------------------------------------------+
+|
 +----------------------------------------------------------------------------------------------------+
 | Supporting control-plane services: Model Registry, Artifact Store, Autoscaler, Rollback            |
 | Controller, Health Checks, Policy Config Store, and Release/Canary Manager.                        |
 +----------------------------------------------------------------------------------------------------+
 ```
 
-### **Serving Stack Layer Matrix**
+### Serving Stack Layer Matrix
 
 | Layer | Primary Responsibility | Representative Technologies | Fail-Safe Behavior |
 | :--- | :--- | :--- | :--- |
@@ -2323,7 +2318,7 @@ A robust serving platform must orchestrate multiple software and hardware layers
 | **Fallback Controller** | Coordinates backup routes, degraded modes, provider failover, model downgrade, and retry boundaries. | LiteLLM proxy, custom gateway interceptor, circuit breakers, route policy engine. | Returns standardized degraded-service responses when no safe fallback path remains. |
 | **Rollback Controller** | Automates traffic shifts, rollback of model versions, canary aborts, route freezing, and recovery verification. | GitOps controllers, ArgoCD, custom Kubernetes operators, release controllers. | Freezes routing state, blocks new deployments, and restores the last known-good release manifest. |
 
-### **Control Plane / Data Plane Coordination Model**
+### Control Plane / Data Plane Coordination Model
 
 The control plane and data plane must remain semantically synchronized through versioned snapshots while staying operationally decoupled from request execution. Routing policies, tenant quotas, release manifests, fallback states, safety policies, and autoscaling targets should propagate into the data plane through explicit configuration versions, not live blocking lookups.
 
@@ -2341,20 +2336,20 @@ The data plane must be able to continue serving with the last known-good configu
 
 The essential rule is simple: the control plane defines what is allowed and desired; the data plane executes what is currently authorized and safe. Configuration freshness matters, but request execution must not block on control-plane availability.
 
-## **Inference Server Layer Mechanics & Compatibility Gates**
+## Inference Server Layer Mechanics & Compatibility Gates
 
-The base engine of the serving architecture is the inference server. It abstracts raw GPU hardware, exposing a programmatic API while managing memory layouts, continuous batch schedules, and execution optimization.  
+The base engine of the serving architecture is the inference server. It abstracts raw GPU hardware, exposing a programmatic API while managing memory layouts, continuous batch schedules, and execution optimization.
 The responsibilities of the inference server are:
 
-* **Model Loading and Weight Fetching:** Server engines must fetch, cache, and mount model weights.8 To avoid third-party CDN dependencies during container startups, optimized platforms pull weights from local, immutable OCI-compliant registries.8  
-* **Request Scheduling and Batching:** Static batching is unusable in conversational applications due to high variance in output generation lifetimes.32 Modern runtimes execute continuous, iteration-level batching, where completed sequences are evicted and waiting requests are scheduled at the boundary of each individual token step.32  
-* **Memory Management (Paged KV Cache):** To prevent memory fragmentation, engines partition key-value attention tensors into logical blocks.17 These are dynamically mapped to non-contiguous physical memory locations inside GPU HBM via lookup tables, mimicking virtual memory in operating systems.17  
-* **Adapter and Multi-Model Support:** Runtimes must host a single base model while dynamically mapping Low-Rank Adaptation (LoRA) adapters into active HBM space, ensuring adapter-specific routing without weight replication overhead.3  
-* **Telemetry and Hook Points:** The engine must expose granular metrics (e.g., Time to First Token, Inter-Token Latency, HBM Cache occupancy) and support intermediate tensor inspection hooks for downstream validation processes.3
+* **Model Loading and Weight Fetching:** Server engines must fetch, cache, and mount model weights. To avoid third-party CDN dependencies during container startups, optimized platforms pull weights from local, immutable OCI-compliant registries.
+* **Request Scheduling and Batching:** Static batching is unusable in conversational applications due to high variance in output generation lifetimes. Modern runtimes execute continuous, iteration-level batching, where completed sequences are evicted and waiting requests are scheduled at the boundary of each individual token step.
+* **Memory Management (Paged KV Cache):** To prevent memory fragmentation, engines partition key-value attention tensors into logical blocks. These are dynamically mapped to non-contiguous physical memory locations inside GPU HBM via lookup tables, mimicking virtual memory in operating systems.
+* **Adapter and Multi-Model Support:** Runtimes must host a single base model while dynamically mapping Low-Rank Adaptation (LoRA) adapters into active HBM space, ensuring adapter-specific routing without weight replication overhead.
+* **Telemetry and Hook Points:** The engine must expose granular metrics (e.g., Time to First Token, Inter-Token Latency, HBM Cache occupancy) and support intermediate tensor inspection hooks for downstream validation processes.
 
 To evaluate how different platforms satisfy these core capabilities, engineers must analyze their architectural execution models.
 
-### **Inference Server Architectural Responsibility Comparison**
+### Inference Server Architectural Responsibility Comparison
 
 Inference servers differ in how they load model artifacts, schedule batches, manage KV cache memory, support adapters, expose telemetry, and fit into broader serving topologies. Platform teams should evaluate these engines not as interchangeable HTTP endpoints, but as runtime systems with distinct memory, scheduling, compilation, and observability behaviors.
 
@@ -2369,180 +2364,180 @@ Inference servers differ in how they load model artifacts, schedule batches, man
 
 A serving engine should be selected based on the target workload’s dominant constraint: prefix reuse, structured generation, cold-start profile, quantization compatibility, distributed serving, operational simplicity, or maximum hardware efficiency. The correct engine is the one whose runtime behavior matches the workload’s memory, latency, observability, and rollback requirements.
 
-### **Serving Compatibility Gate Model**
+### Serving Compatibility Gate Model
 
 ```
 +--------------------------------------------------------------------------------------------------+
 |                                SERVING COMPATIBILITY GATE MODEL                                  |
 +--------------------------------------------------------------------------------------------------+
-|                                                                                                  
-|  Goal: prevent incompatible model artifacts from reaching live inference hardware.               
-|                                                                                                  
-|  [ Candidate Serving Artifact ]                                                                  
-|        |                                                                                         
-|        |  model weights | tokenizer | prompt template | quantization config | LoRA adapters      
-|        v                                                                                         
-|  [ Target Serving Environment ]                                                                  
-|        |                                                                                         
-|        |  runtime engine | GPU type | CUDA stack | kernel set | memory budget | deployment tier  
-|        v                                                                                         
-|                                                                                                  
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 1: Model Architecture                                                              |    
-|  |  Check config files, layer structure, attention type, MoE layout, rope scaling, and      |    
-|  |  engine support against vLLM / SGLang / TensorRT-LLM / Triton target runtime.            |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 2: Tokenizer and Template Integrity                                                |    
-|  |  Verify vocabulary, special tokens, chat template, BOS/EOS behavior, tool-call tokens,   |    
-|  |  and tokenizer compression ratio against expected production prompts.                    |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 3: Precision / Quantization Format                                                 |    
-|  |  Validate FP16 / BF16 / FP8 / INT8 / INT4 format against target GPU architecture,        |    
-|  |  runtime kernels, calibration assumptions, and dequantization path.                      |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 4: Adapter Compatibility                                                           |    
-|  |  Confirm LoRA / adapter target modules, rank, tokenizer assumptions, routing labels,     |    
-|  |  and parent-model SHA match the active base checkpoint.                                  |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 5: Kernel and Hardware Compatibility                                               |    
-|  |  Verify FlashAttention, paged KV cache, CUDA graph capture, DeepEP / MoE kernels,        |    
-|  |  tensor parallelism, and GPU compute capability support.                                 |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|  +-------------------------------------------------------------------------------------------+   
-|  |  Gate 6: Memory Envelope                                                                  |   
-|  |  Dry-run VRAM allocation for weights, KV cache, batch size, max context length, adapters, |   
-|  |  framework overhead, and safety headroom. Reject likely OOM or swap-heavy deployments.    |   
-|  +---------------------------------------------+---------------------------------------------+   
-|                                                | Passed                                          
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 7: Compilation and Runtime Capture                                                 |    
-|  |  Run startup compile, kernel warmup, CUDA graph capture, tokenizer smoke test, and mock  |    
-|  |  request execution. Cache successful templates where supported.                          |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |  Gate 8: Serving Smoke Test                                                              |    
-|  |  Execute representative prompts through routing, batching, KV allocation, streaming,     |    
-|  |  validation, telemetry, and fallback hooks.                                              |    
-|  +---------------------------------------------+--------------------------------------------+    
-|                                                | Passed                                          
-|                                                v                                                 
-|                                      [ Register as Canary Route ]                                
-|                                                |                                                 
-|                                                v                                                 
-|                                      [ Promote if Telemetry Holds ]                              
-|                                                                                                  
-|  Failure path from any gate:                                                                     
-|                                                                                                  
-|        [ Gate Failure ]                                                                          
-|              |                                                                                   
-|              v                                                                                   
-|        [ Reject Artifact / Block Promotion ]                                                     
-|              |                                                                                   
-|              +--> emit compatibility report                                                      
-|              +--> keep previous stable route active                                              
-|              +--> quarantine artifact or return to build pipeline                                
-|                                                                                                  
+|
+|  Goal: prevent incompatible model artifacts from reaching live inference hardware.
+|
+|  [ Candidate Serving Artifact ]
+|        |
+|        |  model weights | tokenizer | prompt template | quantization config | LoRA adapters
+|        v
+|  [ Target Serving Environment ]
+|        |
+|        |  runtime engine | GPU type | CUDA stack | kernel set | memory budget | deployment tier
+|        v
+|
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 1: Model Architecture                                                              |
+|  |  Check config files, layer structure, attention type, MoE layout, rope scaling, and      |
+|  |  engine support against vLLM / SGLang / TensorRT-LLM / Triton target runtime.            |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 2: Tokenizer and Template Integrity                                                |
+|  |  Verify vocabulary, special tokens, chat template, BOS/EOS behavior, tool-call tokens,   |
+|  |  and tokenizer compression ratio against expected production prompts.                    |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 3: Precision / Quantization Format                                                 |
+|  |  Validate FP16 / BF16 / FP8 / INT8 / INT4 format against target GPU architecture,        |
+|  |  runtime kernels, calibration assumptions, and dequantization path.                      |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 4: Adapter Compatibility                                                           |
+|  |  Confirm LoRA / adapter target modules, rank, tokenizer assumptions, routing labels,     |
+|  |  and parent-model SHA match the active base checkpoint.                                  |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 5: Kernel and Hardware Compatibility                                               |
+|  |  Verify FlashAttention, paged KV cache, CUDA graph capture, DeepEP / MoE kernels,        |
+|  |  tensor parallelism, and GPU compute capability support.                                 |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +-------------------------------------------------------------------------------------------+
+|  |  Gate 6: Memory Envelope                                                                  |
+|  |  Dry-run VRAM allocation for weights, KV cache, batch size, max context length, adapters, |
+|  |  framework overhead, and safety headroom. Reject likely OOM or swap-heavy deployments.    |
+|  +---------------------------------------------+---------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 7: Compilation and Runtime Capture                                                 |
+|  |  Run startup compile, kernel warmup, CUDA graph capture, tokenizer smoke test, and mock  |
+|  |  request execution. Cache successful templates where supported.                          |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |  Gate 8: Serving Smoke Test                                                              |
+|  |  Execute representative prompts through routing, batching, KV allocation, streaming,     |
+|  |  validation, telemetry, and fallback hooks.                                              |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                | Passed
+|                                                v
+|                                      [ Register as Canary Route ]
+|                                                |
+|                                                v
+|                                      [ Promote if Telemetry Holds ]
+|
+|  Failure path from any gate:
+|
+|        [ Gate Failure ]
+|              |
+|              v
+|        [ Reject Artifact / Block Promotion ]
+|              |
+|              +--> emit compatibility report
+|              +--> keep previous stable route active
+|              +--> quarantine artifact or return to build pipeline
+|
 +--------------------------------------------------------------------------------------------------+
 | Doctrine: a model is not deployable merely because it loads. It must fit the runtime, tokenizer, |
 | precision path, adapter stack, kernel set, memory envelope, validation layer, and rollback plan. |
 +--------------------------------------------------------------------------------------------------+
 ```
 
-## **Routing Architecture & Multi-Model Orchestration**
+## Routing Architecture & Multi-Model Orchestration
 
-A multi-model routing layer transforms an expensive, fragile model cluster into a resilient, cost-efficient utility.4 Most production routing architectures implement a hybrid design: static routing rules process explicit identifiers, semantic routing evaluates prompt intents, and cascading pipelines handle failure recovery.4
+A multi-model routing layer transforms an expensive, fragile model cluster into a resilient, cost-efficient utility. Most production routing architectures implement a hybrid design: static routing rules process explicit identifiers, semantic routing evaluates prompt intents, and cascading pipelines handle failure recovery.
 
 ```
 +----------------------------------------------------------------------------------------------------+
 |                         ROUTING ARCHITECTURE & MULTI-MODEL ORCHESTRATION                           |
 +----------------------------------------------------------------------------------------------------+
-|                                                                                                    
-|  [ Incoming Request ]                                                                              
-|        |                                                                                           
-|        v                                                                                           
-|  +---------------------------------------------------------------------------------------------+   
-|  |                              Prompt Context Analysis                                        |   
-|  |                                                                                             |   
-|  |  Extract: tenant | region | modality | language | context length | schema need | risk       |   
-|  |           task type | latency target | budget ceiling | tool requirements | user tier       |   
-|  +----------------------+----------------------+----------------------+------------------------+   
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|              [ Static Rule? ]        [ Semantic Intent? ]       [ Safety / Policy Risk? ]          
-|                    /   \                    /   \                       /   \                      
-|              Yes  /     \ No          Yes  /     \ No             High /     \ Normal              
-|                  v       v                v       v                   v       v                    
-|        [ Explicit Route ]      [ Capability Evaluator ]      [ Secure / Human ]                    
-|        model id, tenant tier,         |                       [ Review Route ]                     
-|        region, tool contract          |                                |                            
-|                  |                    v                                |                            
-|                  |        +-------------------------------------+      |                           
-|                  |        |       Capability / Cost Evaluator   |      |                          
-|                  |        |                                     |      |                           
-|                  |        | - reasoning depth                   |      |                           
-|                  |        | - tool-use reliability              |      |                           
-|                  |        | - schema adherence                  |      |                           
-|                  |        | - multimodal fit                    |      |                           
-|                  |        | - long-context fit                  |      |                           
-|                  |        | - queue depth and availability      |      |                           
-|                  |        | - cost per successful outcome       |      |                           
-|                  |        +------------------+------------------+      |                           
-|                  |                           |                         |                           
-|                  +---------------------------+-------------------------+                           
-|                                              |                                                     
-|                                              v                                                     
-|  +---------------------------------------------------------------------------------------------+   
-|  |                                Route Selection Layer                                        |   
-|  +----------------------+----------------------+----------------------+------------------------+   
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +------------------------------+  
-|          | Low-Cost Local Model    |  | Premium Frontier Model|  | Specialized Model Route      |  
-|          |                         |  |                       |  |                              |  
-|          | classification          |  | deep reasoning        |  | code / math / vision         |  
-|          | extraction              |  | high-risk synthesis   |  | embeddings / reranking       |  
-|          | simple drafting         |  | long-context analysis |  | structured-output specialist |  
-|          +-----------+-------------+  +-----------+-----------+  +-------------+----------------+  
-|                      |                            |                            |                   
-|                      +----------------------------+----------------------------+                   
-|                                                   |                                                
-|                                                   v                                                
-|  +------------------------------------------------------------------------------------------+      
-|  |                                  Execution + Validation                                  |      
-|  |                                                                                          |      
-|  |  Run model -> validate schema -> check tool args -> verify grounding -> inspect safety   |      
-|  +----------------------+--------------------------------------+----------------------------+      
-|                         |                                      |                                   
-|                         v                                      v                                   
-|              [ Validation Pass ]                    [ Validation / Confidence Failure ]            
-|                         |                                      |                                   
-|                         v                                      v                                   
-|              [ Return Response ]              +-------------------------------+                    
-|                                               | Cascading Fallback Controller |                    
-|                                               +---------------+---------------+                    
-|                                                               |                                    
-|                                                               v                                    
-|                                      [ Retry on stronger / safer route ]                           
-|                                                               |                                    
-|                                      [ Human Review or Fail-Closed Path ]                          
-|                                                                                                    
+|
+|  [ Incoming Request ]
+|        |
+|        v
+|  +---------------------------------------------------------------------------------------------+
+|  |                              Prompt Context Analysis                                        |
+|  |                                                                                             |
+|  |  Extract: tenant | region | modality | language | context length | schema need | risk       |
+|  |           task type | latency target | budget ceiling | tool requirements | user tier       |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|              [ Static Rule? ]        [ Semantic Intent? ]       [ Safety / Policy Risk? ]
+|                    /   \                    /   \                       /   \
+|              Yes  /     \ No          Yes  /     \ No             High /     \ Normal
+|                  v       v                v       v                   v       v
+|        [ Explicit Route ]      [ Capability Evaluator ]      [ Secure / Human ]
+|        model id, tenant tier,         |                       [ Review Route ]
+|        region, tool contract          |                                |
+|                  |                    v                                |
+|                  |        +-------------------------------------+      |
+|                  |        |       Capability / Cost Evaluator   |      |
+|                  |        |                                     |      |
+|                  |        | - reasoning depth                   |      |
+|                  |        | - tool-use reliability              |      |
+|                  |        | - schema adherence                  |      |
+|                  |        | - multimodal fit                    |      |
+|                  |        | - long-context fit                  |      |
+|                  |        | - queue depth and availability      |      |
+|                  |        | - cost per successful outcome       |      |
+|                  |        +------------------+------------------+      |
+|                  |                           |                         |
+|                  +---------------------------+-------------------------+
+|                                              |
+|                                              v
+|  +---------------------------------------------------------------------------------------------+
+|  |                                Route Selection Layer                                        |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +------------------------------+
+|          | Low-Cost Local Model    |  | Premium Frontier Model|  | Specialized Model Route      |
+|          |                         |  |                       |  |                              |
+|          | classification          |  | deep reasoning        |  | code / math / vision         |
+|          | extraction              |  | high-risk synthesis   |  | embeddings / reranking       |
+|          | simple drafting         |  | long-context analysis |  | structured-output specialist |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+----------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                                  Execution + Validation                                  |
+|  |                                                                                          |
+|  |  Run model -> validate schema -> check tool args -> verify grounding -> inspect safety   |
+|  +----------------------+--------------------------------------+----------------------------+
+|                         |                                      |
+|                         v                                      v
+|              [ Validation Pass ]                    [ Validation / Confidence Failure ]
+|                         |                                      |
+|                         v                                      v
+|              [ Return Response ]              +-------------------------------+
+|                                               | Cascading Fallback Controller |
+|                                               +---------------+---------------+
+|                                                               |
+|                                                               v
+|                                      [ Retry on stronger / safer route ]
+|                                                               |
+|                                      [ Human Review or Fail-Closed Path ]
+|
 +----------------------------------------------------------------------------------------------------+
 | Routing doctrine: prefer pre-generation routing when the request can be classified cheaply;        |
 | use cascades only when the first route is likely to pass validation. Log every routing decision    |
@@ -2550,142 +2545,142 @@ A multi-model routing layer transforms an expensive, fragile model cluster into 
 +----------------------------------------------------------------------------------------------------+
 ```
 
-Task-based and capability-based routing map straightforward requests to low-parameter models, while routing reasoning-heavy tasks to frontier networks.4 Risk-based routing automatically redirects high-stakes workflows (e.g., financial transactions or patient-facing diagnostic requests) to secure, pre-validated local models or human review queues.4  
-Modality-based, language-based, and context-length routing evaluate prompt characteristics to match requests to hardware optimized for those targets.4 For example, prompts exceeding 32,000 tokens are routed away from memory-constrained local nodes to high-capacity cloud clusters.11 Tenant-tier and region routing enforce data residency requirements, guaranteeing that sensitive enterprise records remain within compliant geographic boundaries.2  
-Cost-aware and latency-aware routing evaluate live metrics to balance execution pricing and speed.4 If the primary model’s queue latency spikes, confidence-based escalation and fallback routing immediately shift traffic to an alternative provider or equivalent open-weight replica.4 When automated tools or reasoning paths fail to return structured outputs, tool-first and human-review routing intercept the request, escalating the output to human administrators to preserve system trust.4  
+Task-based and capability-based routing map straightforward requests to low-parameter models, while routing reasoning-heavy tasks to frontier networks. Risk-based routing automatically redirects high-stakes workflows (e.g., financial transactions or patient-facing diagnostic requests) to secure, pre-validated local models or human review queues.
+Modality-based, language-based, and context-length routing evaluate prompt characteristics to match requests to hardware optimized for those targets. For example, prompts exceeding 32,000 tokens are routed away from memory-constrained local nodes to high-capacity cloud clusters. Tenant-tier and region routing enforce data residency requirements, guaranteeing that sensitive enterprise records remain within compliant geographic boundaries.
+Cost-aware and latency-aware routing evaluate live metrics to balance execution pricing and speed. If the primary model’s queue latency spikes, confidence-based escalation and fallback routing immediately shift traffic to an alternative provider or equivalent open-weight replica. When automated tools or reasoning paths fail to return structured outputs, tool-first and human-review routing intercept the request, escalating the output to human administrators to preserve system trust.
 Evaluating routing strategies requires analyzing their performance and latency overheads.
 
-### **Routing Performance & Latency Matrix**
+### Routing Performance & Latency Matrix
 
 | Routing Method | Average Latency | Cost Impact | Typical Task | Typical Target Model |
 | :---- | :---- | :---- | :---- | :---- |
-| **Static Rules** | < 1ms | Fully predictable; zero routing overhead.4 | Structured classification with explicit tags.4 | Quantized 8B parameter model hosted locally.9 |
-| **Semantic Routing** | 5-15ms 22 | High savings (60%+) by hitting local cache.28 | Near-duplicate customer support queries.28 | Local embedding similarity lookup with Redis.22 |
-| **BERT Classifier** | 10-50ms 22 | Up to 85% cost reduction vs. using GPT-4 alone.29 | General conversational chats on public forums.44 | Fine-tuned 0.5B model classifying prompt difficulty.22 |
-| **LLM Classifier** | 200-800ms 22 | Variable; high overhead can negate routing savings.22 | Complex code generation and analysis.44 | Claude Haiku evaluating prompt complexity.4 |
-| **Cascading Fallback** | Variable 22 | High latency tax; adds roundtrips on escalations.22 | Multi-step agentic execution workflows.22 | Escalate to Sonnet if Haiku fails validation.4 |
-| **Router-R1** | > 1000ms 22 | High; uses extensive reasoning step tokens.22 | Complex mathematical reasoning and proofs.22 | Specialized reasoning model with explicit thinking traces.22 |
+| **Static Rules** | < 1ms | Fully predictable; zero routing overhead. | Structured classification with explicit tags. | Quantized 8B parameter model hosted locally. |
+| **Semantic Routing** | 5-15ms | High savings (60%+) by hitting local cache. | Near-duplicate customer support queries. | Local embedding similarity lookup with Redis. |
+| **BERT Classifier** | 10-50ms | Up to 85% cost reduction vs. using GPT-4 alone. | General conversational chats on public forums. | Fine-tuned 0.5B model classifying prompt difficulty. |
+| **LLM Classifier** | 200-800ms | Variable; high overhead can negate routing savings. | Complex code generation and analysis. | Claude Haiku evaluating prompt complexity. |
+| **Cascading Fallback** | Variable | High latency tax; adds roundtrips on escalations. | Multi-step agentic execution workflows. | Escalate to Sonnet if Haiku fails validation. |
+| **Router-R1** | > 1000ms | High; uses extensive reasoning step tokens. | Complex mathematical reasoning and proofs. | Specialized reasoning model with explicit thinking traces. |
 
-A routing decision must be logged with its full context, capturing why alternative paths were rejected.4 If weak routing misclassifies hard tasks or overuses premium models, it can cause cost spikes or degrade system accuracy.4
+A routing decision must be logged with its full context, capturing why alternative paths were rejected. If weak routing misclassifies hard tasks or overuses premium models, it can cause cost spikes or degrade system accuracy.
 
-## **Load Balancing for LLM Serving**
+## Load Balancing for LLM Serving
 
-Standard round-robin load balancing is structurally unsuited for LLM serving.5 Request latency in auto-regressive decoding is determined by two factors: prompt length (prefill phase) and generated sequence length (decode phase).1 A round-robin proxy distributing requests evenly will cause hardware imbalances, where one replica is starved while another experiences memory thrashing.3  
+Standard round-robin load balancing is structurally unsuited for LLM serving. Request latency in auto-regressive decoding is determined by two factors: prompt length (prefill phase) and generated sequence length (decode phase). A round-robin proxy distributing requests evenly will cause hardware imbalances, where one replica is starved while another experiences memory thrashing.
 To prevent these conditions, modern balancers implement memory-, cache-, and adapter-aware strategies.
 
-### **Load Balancing Model for LLM Serving**
+### Load Balancing Model for LLM Serving
 
 ```
 +-------------------------------------------------------------------------------------------------+
 |                              LOAD BALANCING MODEL FOR LLM SERVING                               |
 +-------------------------------------------------------------------------------------------------+
-|                                                                                                 
-|  [ Incoming Inference Request ]                                                                 
-|        |                                                                                        
-|        v                                                                                        
-|  +------------------------------------------------------------------------------------------+   
-|  |                              Routing Key Extraction                                      |   
-|  |                                                                                          |   
-|  |  Extract stable fields:                                                                  |   
-|  |  - target model                                                                          |   
-|  |  - tenant / priority tier                                                                |   
-|  |  - LoRA adapter or specialist route                                                      |   
-|  |  - system prompt prefix                                                                  |   
-|  |  - first user-turn prefix                                                                |   
-|  |  - strict token / character budget                                                       |   
-|  +---------------------------------------------+--------------------------------------------+   
-|                                                |                                                
-|                                                v                                                
-|  +------------------------------------------------------------------------------------------+   
-|  |                              Prefix Hash Construction                                    |   
-|  |                                                                                          |   
-|  |  Tokenize selected prefix window.                                                        |   
-|  |  Compute stable hash, e.g.:                                                              |   
-|  |                                                                                          |   
-|  |      prefix_hash = blake2b(model_id | adapter_id | system_prefix | first_user_prefix)    |   
-|  |      candidate_rank = prefix_hash % data_parallel_size                                   |   
-|  |                                                                                          |   
-|  |  Purpose: keep related turns near the replica holding warm KV / prefix cache blocks.     |   
-|  +---------------------------------------------+--------------------------------------------+   
-|                                                |                                                
-|                                                v                                                
-|  +------------------------------------------------------------------------------------------+   
-|  |                              Cache-Affinity Lookup                                       |   
-|  |                                                                                          |   
-|  |  Score candidate replicas by:                                                            |   
-|  |  - exact prefix-cache hit                                                                |   
-|  |  - partial radix-tree prefix overlap                                                     |   
-|  |  - active KV block residency                                                             |   
-|  |  - semantic-cache hit, if safe for task                                                  |   
-|  |  - adapter already loaded in HBM                                                         |   
-|  +---------------------------------------------+--------------------------------------------+   
-|                                                |                                                
-|                                                v                                                
-|  +------------------------------------------------------------------------------------------+   
-|  |                              Load-Aware Evaluator                                        |   
-|  |                                                                                          |   
-|  |  Adjust cache-affinity score using live serving pressure:                                |   
-|  |  - queue depth                                                                           |   
-|  |  - waiting request count                                                                 |   
-|  |  - active decode batch size                                                              |   
-|  |  - HBM / KV cache occupancy                                                              |   
-|  |  - preemption or recompute rate                                                          |   
-|  |  - tenant fairness and reserved headroom                                                 |   
-|  |  - p95 / p99 TTFT and inter-token latency                                                |   
-|  +---------------------------------------------+--------------------------------------------+   
-|                                                |                                                
-|                                                v                                                
-|  +------------------------------------------------------------------------------------------+   
-|  |                         Late-Binding Dispatch Decision                                   |   
-|  |                                                                                          |   
-|  |  Hold request centrally until a downstream execution slot is actually available.         |   
-|  |  Avoid binding early to a node that becomes saturated before the request reaches GPU.    |   
-|  +-------------------------+--------------------------+--------------------------+----------+   
-|                            |                          |                          |              
-|                            v                          v                          v              
-|+----------------------------+  +----------------------------+  +----------------------------+   
-|| Replica A                  |  | Replica B                  |  | Replica C                  |   
-||                            |  |                            |  |                            |   
-|| Warm prefix cache: high    |  | Warm prefix cache: medium  |  | Warm prefix cache: low     |   
-|| Queue depth: moderate      |  | Queue depth: low           |  | Queue depth: low           |   
-|| Adapter resident: yes      |  | Adapter resident: no       |  | Adapter resident: yes      |   
-|| HBM pressure: acceptable   |  | HBM pressure: acceptable   |  | HBM pressure: high         |   
-|+-------------+--------------+  +-------------+--------------+  +-------------+--------------+   
-|              |                               |                               |                  
-|              +-------------------------------+-------------------------------+                  
-|                                              |                                                  
-|                                              v                                                  
-|                                  [ Best Replica Selected ]                                      
-|                                              |                                                  
-|                                              v                                                  
-|  +------------------------------------------------------------------------------------------+   
-|  |                              Queue / Admission Controller                                |   
-|  |                                                                                          |   
-|  |  Admit if capacity exists; otherwise apply priority queueing, backpressure, downgrade,   |   
-|  |  async deferral, or HTTP 429 / 503 depending on tenant policy and workload class.        |   
-|  +---------------------------------------------+--------------------------------------------+   
-|                                                |                                                
-|                                                v                                                
-|                                      [ Inference Server Execution ]                             
-|                                                |                                                
-|                                                v                                                
-|                                  [ Stream Response + Emit Telemetry ]                           
-|                                                                                                 
+|
+|  [ Incoming Inference Request ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Routing Key Extraction                                      |
+|  |                                                                                          |
+|  |  Extract stable fields:                                                                  |
+|  |  - target model                                                                          |
+|  |  - tenant / priority tier                                                                |
+|  |  - LoRA adapter or specialist route                                                      |
+|  |  - system prompt prefix                                                                  |
+|  |  - first user-turn prefix                                                                |
+|  |  - strict token / character budget                                                       |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Prefix Hash Construction                                    |
+|  |                                                                                          |
+|  |  Tokenize selected prefix window.                                                        |
+|  |  Compute stable hash, e.g.:                                                              |
+|  |                                                                                          |
+|  |      prefix_hash = blake2b(model_id | adapter_id | system_prefix | first_user_prefix)    |
+|  |      candidate_rank = prefix_hash % data_parallel_size                                   |
+|  |                                                                                          |
+|  |  Purpose: keep related turns near the replica holding warm KV / prefix cache blocks.     |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Cache-Affinity Lookup                                       |
+|  |                                                                                          |
+|  |  Score candidate replicas by:                                                            |
+|  |  - exact prefix-cache hit                                                                |
+|  |  - partial radix-tree prefix overlap                                                     |
+|  |  - active KV block residency                                                             |
+|  |  - semantic-cache hit, if safe for task                                                  |
+|  |  - adapter already loaded in HBM                                                         |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Load-Aware Evaluator                                        |
+|  |                                                                                          |
+|  |  Adjust cache-affinity score using live serving pressure:                                |
+|  |  - queue depth                                                                           |
+|  |  - waiting request count                                                                 |
+|  |  - active decode batch size                                                              |
+|  |  - HBM / KV cache occupancy                                                              |
+|  |  - preemption or recompute rate                                                          |
+|  |  - tenant fairness and reserved headroom                                                 |
+|  |  - p95 / p99 TTFT and inter-token latency                                                |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                         Late-Binding Dispatch Decision                                   |
+|  |                                                                                          |
+|  |  Hold request centrally until a downstream execution slot is actually available.         |
+|  |  Avoid binding early to a node that becomes saturated before the request reaches GPU.    |
+|  +-------------------------+--------------------------+--------------------------+----------+
+|                            |                          |                          |
+|                            v                          v                          v
+|+----------------------------+  +----------------------------+  +----------------------------+
+|| Replica A                  |  | Replica B                  |  | Replica C                  |
+||                            |  |                            |  |                            |
+|| Warm prefix cache: high    |  | Warm prefix cache: medium  |  | Warm prefix cache: low     |
+|| Queue depth: moderate      |  | Queue depth: low           |  | Queue depth: low           |
+|| Adapter resident: yes      |  | Adapter resident: no       |  | Adapter resident: yes      |
+|| HBM pressure: acceptable   |  | HBM pressure: acceptable   |  | HBM pressure: high         |
+|+-------------+--------------+  +-------------+--------------+  +-------------+--------------+
+|              |                               |                               |
+|              +-------------------------------+-------------------------------+
+|                                              |
+|                                              v
+|                                  [ Best Replica Selected ]
+|                                              |
+|                                              v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Queue / Admission Controller                                |
+|  |                                                                                          |
+|  |  Admit if capacity exists; otherwise apply priority queueing, backpressure, downgrade,   |
+|  |  async deferral, or HTTP 429 / 503 depending on tenant policy and workload class.        |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|                                      [ Inference Server Execution ]
+|                                                |
+|                                                v
+|                                  [ Stream Response + Emit Telemetry ]
+|
 +-------------------------------------------------------------------------------------------------+
 | Doctrine: route to the warmest acceptable replica, not merely the emptiest one. Round-robin     |
 | ignores prompt length, KV cache locality, adapter residency, and HBM pressure, which is how one |
 | gets very expensive chaos with a progress bar.                                                  |
 +-------------------------------------------------------------------------------------------------+
-```                       
+```
 
-* **Consistent Hashing:** Hashes request parameters (e.g., Tenant ID) to route sequential requests from the same user to the same replica, preserving localized cache affinity.7  
-* **Prefix Affinity:** Dynamically routes requests with similar prompt prefixes to the same replica, allowing the engine to reuse prefilled KV states.5  
-* **Prefix-Match Hashing:** Tokenizes prompt prefixes and computes a stable hash to assign requests directly to a specific rank.30  
-* **Precise Cache-Aware Routing:** Monitored by the load balancer, this tracks physical cache allocations inside GPU memory to route requests to the warmest node.23  
-* **Adapter-Aware Dispatch:** Tracks loaded LoRA adapter states to target nodes that already contain the requested adapter in memory, avoiding cold-start load delays.3  
-* **Late-Binding Flow Control:** Holds requests in a centralized queue, delaying routing decisions until the last possible millisecond when a downstream slot is verified free.24
+* **Consistent Hashing:** Hashes request parameters (e.g., Tenant ID) to route sequential requests from the same user to the same replica, preserving localized cache affinity.
+* **Prefix Affinity:** Dynamically routes requests with similar prompt prefixes to the same replica, allowing the engine to reuse prefilled KV states.
+* **Prefix-Match Hashing:** Tokenizes prompt prefixes and computes a stable hash to assign requests directly to a specific rank.
+* **Precise Cache-Aware Routing:** Monitored by the load balancer, this tracks physical cache allocations inside GPU memory to route requests to the warmest node.
+* **Adapter-Aware Dispatch:** Tracks loaded LoRA adapter states to target nodes that already contain the requested adapter in memory, avoiding cold-start load delays.
+* **Late-Binding Flow Control:** Holds requests in a centralized queue, delaying routing decisions until the last possible millisecond when a downstream slot is verified free.
 
-#### **The Physics of Prefix Caching**
+#### The Physics of Prefix Caching
 
 Prefix-aware load balancing leverages the fact that many LLM workloads share identical system instructions, few-shot examples, tool schemas, output contracts, or conversation-history prefixes. Runtimes such as SGLang and vLLM organize reusable prompt states through radix trees, prefix caches, or hash-indexed KV blocks.
 
@@ -2724,7 +2719,7 @@ In this example, prefix reuse reduces prefill work by approximately 53%. The act
 
 The operational lesson is direct: stable prompt roots create reusable compute. Prompt churn destroys cache locality. System instructions, tool schemas, and long-lived output contracts should appear before dynamic user content whenever the application can safely structure prompts that way.
 
-#### **Hashing and Key Extraction**
+#### Hashing and Key Extraction
 
 To achieve high-efficiency prefix caching, load balancers should route requests with shared stable prefixes to replicas likely to hold the matching KV-cache or radix-cache state. Routing by raw request count is insufficient because two requests with identical compute cost can have very different cache value depending on prefix overlap.
 
@@ -2758,73 +2753,73 @@ By ignoring later conversation turns, the routing key remains more stable across
 This does not mean all dynamic content should be ignored for routing. Long-context requests, high-risk tasks, large tool schemas, tenant-isolated workloads, and region-bound data may still require routing overrides. The routing key is a locality heuristic, not a complete authorization or capacity decision.
 
 
-#### **Prefill-Decode Disaggregation**
+#### Prefill-Decode Disaggregation
 
-When serving heavy workloads, processing prompts (prefills) and generating tokens (decodes) on the same GPU can degrade performance.21 Prefills are compute-bound, saturating FLOPS; decodes are memory-bound, bottlenecked by memory bandwidth.11 Interleaving them on a single node causes head-of-line blocking and latency spikes.21  
-Disaggregating these phases onto dedicated prefill and decode pools isolates execution.11 In a disaggregated deployment, a proxy coordinates the multi-step request flow: it dispatches the prompt to a prefill worker, waits for completion, transfers the resulting KV cache to a decode worker, and streams the generated tokens back to the client.21
+When serving heavy workloads, processing prompts (prefills) and generating tokens (decodes) on the same GPU can degrade performance. Prefills are compute-bound, saturating FLOPS; decodes are memory-bound, bottlenecked by memory bandwidth. Interleaving them on a single node causes head-of-line blocking and latency spikes.
+Disaggregating these phases onto dedicated prefill and decode pools isolates execution. In a disaggregated deployment, a proxy coordinates the multi-step request flow: it dispatches the prompt to a prefill worker, waits for completion, transfers the resulting KV cache to a decode worker, and streams the generated tokens back to the client.
 
 ```
 +-------------------------------------------------------------------------------------------------+
 |                                  PREFILL-DECODE DISAGGREGATION                                  |
 +-------------------------------------------------------------------------------------------------+
-|                                                                                                 
-|  Goal: separate compute-bound prompt processing from memory-bandwidth-bound token generation.   
-|                                                                                                 
-|  [ Client Request ]                                                                             
-|        |                                                                                        
-|        v                                                                                        
-|  +------------------------------------------------------------------------------------------+   
-|  |                                      Proxy / Router                                      |   
-|  |                                                                                          |   
-|  |  - selects prefill pool and decode pool                                                  |   
-|  |  - reserves decode-side KV blocks                                                        |   
-|  |  - coordinates transfer backend                                                          |   
-|  |  - streams final tokens back to client                                                   |   
-|  +----------------------------+-------------------------------------------------------------+   
-|                               |                                                                 
-|                               | 1. Bootstrap / preallocate KV                                   
-|                               v                                                                 
-|  +-------------------------------------------------------------------------------------------+  
-|  |                                  Decode Instance Pool                                     |  
-|  |                                                                                           |  
-|  |  [ Prealloc Queue ] -> [ Transfer Queue ] -> [ Waiting Queue ] -> [ Running Decode Batch ]|  
-|  |        ^                     ^                     ^                       |              |  
-|  |        |                     |                     |                       |              |  
-|  |        |                     |                     |                       v              |  
-|  |        |                     |                     |              generate next tokens    |  
-|  +--------+---------------------+---------------------+-----------------------+--------------+  
-|           ^                     ^                                             |                 
-|           |                     | 4. KV received;                             |                 
-|           |                     |    request becomes decode-ready             |                 
-|           | 2. decode memory    |                                             |                 
-|           |    reservation ack  |                                             |                 
-|           |                     |                                             v                 
-|  +--------+---------------------+------------------------------------------------------------+  
-|  |                                  Prefill Instance Pool                                    |  
-|  |                                                                                           |  
-|  |  [ Bootstrap Queue ] -> [ Waiting Queue ] -> [ Inflight Queue ]                           |  
-|  |        |                     |                    |                                       |  
-|  |        |                     |                    |                                       |  
-|  |        |                     v                    v                                       |  
-|  |        |          compute prompt forward pass     monitor KV transfer status              |  
-|  |        |                                                                                  |  
-|  +--------+----------------------------+-----------------------------------------------------+  
-|                                        |                                                        
-|                                        | 3. stream / push KV cache blocks                       
-|                                        v                                                        
-|                         +-------------------------------------------+                           
-|                         | KV Transfer Backend                       |                           
-|                         |                                           |                           
-|                         | RDMA | NVLink | NIXL | Mooncake-style     |                           
-|                         | layerwise KV movement into decode memory  |                           
-|                         +--------------------+----------------------+                           
-|                                              |                                                  
-|                                              v                                                  
-|                                  [ Decode Pool Resumes Generation ]                             
-|                                              |                                                  
-|                                              v                                                  
-|                                  [ Tokens Streamed to Client ]                                  
-|                                                                                                 
+|
+|  Goal: separate compute-bound prompt processing from memory-bandwidth-bound token generation.
+|
+|  [ Client Request ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                                      Proxy / Router                                      |
+|  |                                                                                          |
+|  |  - selects prefill pool and decode pool                                                  |
+|  |  - reserves decode-side KV blocks                                                        |
+|  |  - coordinates transfer backend                                                          |
+|  |  - streams final tokens back to client                                                   |
+|  +----------------------------+-------------------------------------------------------------+
+|                               |
+|                               | 1. Bootstrap / preallocate KV
+|                               v
+|  +-------------------------------------------------------------------------------------------+
+|  |                                  Decode Instance Pool                                     |
+|  |                                                                                           |
+|  |  [ Prealloc Queue ] -> [ Transfer Queue ] -> [ Waiting Queue ] -> [ Running Decode Batch ]|
+|  |        ^                     ^                     ^                       |              |
+|  |        |                     |                     |                       |              |
+|  |        |                     |                     |                       v              |
+|  |        |                     |                     |              generate next tokens    |
+|  +--------+---------------------+---------------------+-----------------------+--------------+
+|           ^                     ^                                             |
+|           |                     | 4. KV received;                             |
+|           |                     |    request becomes decode-ready             |
+|           | 2. decode memory    |                                             |
+|           |    reservation ack  |                                             |
+|           |                     |                                             v
+|  +--------+---------------------+------------------------------------------------------------+
+|  |                                  Prefill Instance Pool                                    |
+|  |                                                                                           |
+|  |  [ Bootstrap Queue ] -> [ Waiting Queue ] -> [ Inflight Queue ]                           |
+|  |        |                     |                    |                                       |
+|  |        |                     |                    |                                       |
+|  |        |                     v                    v                                       |
+|  |        |          compute prompt forward pass     monitor KV transfer status              |
+|  |        |                                                                                  |
+|  +--------+----------------------------+-----------------------------------------------------+
+|                                        |
+|                                        | 3. stream / push KV cache blocks
+|                                        v
+|                         +-------------------------------------------+
+|                         | KV Transfer Backend                       |
+|                         |                                           |
+|                         | RDMA | NVLink | NIXL | Mooncake-style     |
+|                         | layerwise KV movement into decode memory  |
+|                         +--------------------+----------------------+
+|                                              |
+|                                              v
+|                                  [ Decode Pool Resumes Generation ]
+|                                              |
+|                                              v
+|                                  [ Tokens Streamed to Client ]
+|
 +-------------------------------------------------------------------------------------------------+
 | Doctrine: prefill is compute-bound; decode is memory-bandwidth-bound. Disaggregation improves   |
 | throughput only when KV transfer and decode-side preallocation are cheaper than mixed-node      |
@@ -2832,135 +2827,135 @@ Disaggregating these phases onto dedicated prefill and decode pools isolates exe
 +-------------------------------------------------------------------------------------------------+
 ```
 
-To support disaggregated execution, SGLang manages specialized queues across prefill and decode instances.12
+To support disaggregated execution, SGLang manages specialized queues across prefill and decode instances.
 
-* **Prefill Instance Lifecycles:** Incoming requests enter the *Bootstrap Queue* to execute handshakes and pre-allocate memory on the decode node.12 They transition to the *Waiting Queue* to execute the compute-intensive prefill forward pass.12 Finally, they enter the *Inflight Queue*, where a non-blocking poll monitors the transfer status until the KV cache is fully transmitted to the decoder.12  
-* **Decode Instance Lifecycles:** Requests enter the *Prealloc Queue* to initialize the receiver and pre-allocate physical KV blocks.12 They move to the *Transfer Queue* to poll the receiver until weight ingestion is complete.12 Once verified, requests land in the *Waiting Queue* to build a metadata batch that skips the prefill pass, and finally merge into the *Running Batch* for uninterrupted autoregressive token generation.12
+* **Prefill Instance Lifecycles:** Incoming requests enter the *Bootstrap Queue* to execute handshakes and pre-allocate memory on the decode node. They transition to the *Waiting Queue* to execute the compute-intensive prefill forward pass. Finally, they enter the *Inflight Queue*, where a non-blocking poll monitors the transfer status until the KV cache is fully transmitted to the decoder.
+* **Decode Instance Lifecycles:** Requests enter the *Prealloc Queue* to initialize the receiver and pre-allocate physical KV blocks. They move to the *Transfer Queue* to poll the receiver until KV-cache ingestion is complete. Once verified, requests land in the *Waiting Queue* to build a metadata batch that skips the prefill pass, and finally merge into the *Running Batch* for uninterrupted autoregressive token generation.
 
-These transfers run on high-performance backends like Mooncake (an RDMA-based transfer engine optimized for InfiniBand/RoCE) or NIXL (a UCX/libfabric plugin system).12 In write mode, the proxy dispatches to prefill and decode concurrently; the prefill node pushes the KV cache layer-by-layer directly into the decoder’s pre-allocated memory via RDMA writes as each layer is computed, minimizing transfer overhead.21  
-Large-scale Mixture-of-Experts (MoE) deployments (e.g., DeepSeek-V3/R1) combine prefill-decode disaggregation with Wide Expert Parallelism (WideEP).42 These workloads rely on optimized collective communication kernels like DeepEP to handle expert-to-expert token routing, dual-batch overlap (DBO) to mask MoE dispatch overheads, and Expert Parallel Load Balancing (EPLB) weight shuffles to balance token routing skew across physical GPUs.42
+These transfers run on high-performance backends like Mooncake (an RDMA-based transfer engine optimized for InfiniBand/RoCE) or NIXL (a UCX/libfabric plugin system). In write mode, the proxy dispatches to prefill and decode concurrently; the prefill node pushes the KV cache layer-by-layer directly into the decoder’s pre-allocated memory via RDMA writes as each layer is computed, minimizing transfer overhead.
+Large-scale Mixture-of-Experts (MoE) deployments (e.g., DeepSeek-V3/R1) combine prefill-decode disaggregation with Wide Expert Parallelism (WideEP). These workloads rely on optimized collective communication kernels like DeepEP to handle expert-to-expert token routing, dual-batch overlap (DBO) to mask MoE dispatch overheads, and Expert Parallel Load Balancing (EPLB) weight shuffles to balance token routing skew across physical GPUs.
 
-## **Tenant-Aware Capacity & Architectural Isolation**
+## Tenant-Aware Capacity & Architectural Isolation
 
-Multi-tenant enterprise serving architectures must protect hardware pools from the noisy-neighbor problem, where a single high-volume customer saturates shared GPU batch slots.2
+Multi-tenant enterprise serving architectures must protect hardware pools from the noisy-neighbor problem, where a single high-volume customer saturates shared GPU batch slots.
 
-### **Tenant-Aware Capacity Model**
+### Tenant-Aware Capacity Model
 
 ```
 +----------------------------------------------------------------------------------------------------+
 |                                  TENANT-AWARE CAPACITY MODEL                                       |
 +----------------------------------------------------------------------------------------------------+
-|                                                                                                    
-|  Goal: prevent one tenant from starving shared GPU capacity, queue slots, HBM, PCIe bandwidth,     
-|  or premium model access.                                                                          
-|                                                                                                    
-|  [ Incoming Request ]                                                                              
-|        |                                                                                           
-|        v                                                                                           
-|  +------------------------------------------------------------------------------------------+      
-|  |                                  API Key Lookup                                          |      
-|  |                                                                                          |      
-|  |  Resolve opaque key -> tenant ID, plan, priority tier, region, allowed models, budgets.  |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Tenant Policy Resolution                                    |      
-|  |                                                                                          |      
-|  |  Load: RPM limit | TPM limit | concurrency cap | spend ceiling | model entitlement       |      
-|  |        data residency | isolation requirement | fallback tier | queue priority           |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                          Atomic Limit / Quota Enforcement                                |      
-|  |                                                                                          |      
-|  |  Redis token buckets and Lua locks enforce:                                              |      
-|  |  - requests per minute                                                                   |      
-|  |  - tokens per minute                                                                     |      
-|  |  - active concurrent requests                                                            |      
-|  |  - daily / monthly budget ceilings                                                       |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                      [ Limit Exceeded? ]                                           
-|                                         /             \                                            
-|                                  Yes   /               \   No                                      
-|                                       v                 v                                          
-|  +-----------------------------------------+     +--------------------------------------------+    
-|  |       Backpressure / Rejection Path     |     |       Weighted Fair Admission Path         |    
-|  |                                         |     |                                            |    
-|  |  - HTTP 429 for rate-limit breach       |     |  - assign tenant priority class            |    
-|  |  - HTTP 402 / budget error if exhausted |     |  - reserve headroom for premium tiers      |    
-|  |  - downgrade route if policy permits    |     |  - place request in fair-share queue       |    
-|  |  - async deferral for batch workload    |     |  - prevent noisy-neighbor starvation       |    
-|  +--------------------+--------------------+     +-------------+------------------------------+    
-|                       |                                        |                                   
-|                       v                                        v                                   
-|              [ Return Clean Error                  +-------------------------------+                
-|                or Degraded Route ]                 | Capacity Classifier           |                
-|                                                    |                               |               
-|                                                    | - interactive vs batch        |               
-|                                                    | - low-risk vs high-risk       |               
-|                                                    | - premium vs standard tier    |               
-|                                                    | - isolation requirement       |               
-|                                                    +---------------+---------------+               
-|                                                                    |                               
-|                                                                    v                               
-|  +---------------------------------------------------------------------------------------------+   
-|  |                         Logical Scheduling / Queue Isolation                                |   
-|  |                                                                                             |   
-|  |  Weighted fair queues | priority lanes | per-tenant concurrency slots | reserved headroom   |   
-|  |  circuit breakers    | retry limits   | agent recursion limits       | downgrade policy     |   
-|  +----------------------+----------------------+----------------------+------------------------+   
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | Shared Standard Pool    |  | Premium Low-Latency   |  | Isolated / Regulated Pool   |   
-|          |                         |  | Pool                  |  |                             |   
-|          | fair-share scheduling   |  | reserved queue slots  |  | tenant-specific routing     |   
-|          | small / medium models   |  | warm frontier models  |  | private region / VPC / node |   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|                      |                            |                            |                   
-|                      +----------------------------+----------------------------+                   
-|                                                   |                                                
-|                                                   v                                                
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Hardware Isolation Layer                                    |      
-|  |                                                                                          |      
-|  |  Select physical placement based on tenant class and workload pressure:                  |      
-|  |                                                                                          |      
-|  |  - MIG partitioning: hard GPU/HBM partition for stronger isolation                       |      
-|  |  - CUDA MPS allocation: dynamic SM and memory-share control                              |      
-|  |  - PCIe-aware placement: avoid shared-bus contention and NUMA hot spots                  |      
-|  |  - adapter / cache affinity: route to nodes with warm LoRA or prefix cache state         |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|                                     [ Inference Execution ]                                        
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                               Usage Accounting & Telemetry                               |      
-|  |                                                                                          |      
-|  |  Record tenant ID, queue wait, TTFT, ITL, tokens, GPU pool, cache hits, failures, spend. |      
-|  |  Feed metrics back into quota state, billing, autoscaling, abuse detection, and SLOs.    |      
-|  +------------------------------------------------------------------------------------------+      
-|                                                                                                    
+|
+|  Goal: prevent one tenant from starving shared GPU capacity, queue slots, HBM, PCIe bandwidth,
+|  or premium model access.
+|
+|  [ Incoming Request ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                                  API Key Lookup                                          |
+|  |                                                                                          |
+|  |  Resolve opaque key -> tenant ID, plan, priority tier, region, allowed models, budgets.  |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Tenant Policy Resolution                                    |
+|  |                                                                                          |
+|  |  Load: RPM limit | TPM limit | concurrency cap | spend ceiling | model entitlement       |
+|  |        data residency | isolation requirement | fallback tier | queue priority           |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                          Atomic Limit / Quota Enforcement                                |
+|  |                                                                                          |
+|  |  Redis token buckets and Lua locks enforce:                                              |
+|  |  - requests per minute                                                                   |
+|  |  - tokens per minute                                                                     |
+|  |  - active concurrent requests                                                            |
+|  |  - daily / monthly budget ceilings                                                       |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                      [ Limit Exceeded? ]
+|                                         /             \
+|                                  Yes   /               \   No
+|                                       v                 v
+|  +-----------------------------------------+     +--------------------------------------------+
+|  |       Backpressure / Rejection Path     |     |       Weighted Fair Admission Path         |
+|  |                                         |     |                                            |
+|  |  - HTTP 429 for rate-limit breach       |     |  - assign tenant priority class            |
+|  |  - HTTP 402 / budget error if exhausted |     |  - reserve headroom for premium tiers      |
+|  |  - downgrade route if policy permits    |     |  - place request in fair-share queue       |
+|  |  - async deferral for batch workload    |     |  - prevent noisy-neighbor starvation       |
+|  +--------------------+--------------------+     +-------------+------------------------------+
+|                       |                                        |
+|                       v                                        v
+|              [ Return Clean Error                  +-------------------------------+
+|                or Degraded Route ]                 | Capacity Classifier           |
+|                                                    |                               |
+|                                                    | - interactive vs batch        |
+|                                                    | - low-risk vs high-risk       |
+|                                                    | - premium vs standard tier    |
+|                                                    | - isolation requirement       |
+|                                                    +---------------+---------------+
+|                                                                    |
+|                                                                    v
+|  +---------------------------------------------------------------------------------------------+
+|  |                         Logical Scheduling / Queue Isolation                                |
+|  |                                                                                             |
+|  |  Weighted fair queues | priority lanes | per-tenant concurrency slots | reserved headroom   |
+|  |  circuit breakers    | retry limits   | agent recursion limits       | downgrade policy     |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Shared Standard Pool    |  | Premium Low-Latency   |  | Isolated / Regulated Pool   |
+|          |                         |  | Pool                  |  |                             |
+|          | fair-share scheduling   |  | reserved queue slots  |  | tenant-specific routing     |
+|          | small / medium models   |  | warm frontier models  |  | private region / VPC / node |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Hardware Isolation Layer                                    |
+|  |                                                                                          |
+|  |  Select physical placement based on tenant class and workload pressure:                  |
+|  |                                                                                          |
+|  |  - MIG partitioning: hard GPU/HBM partition for stronger isolation                       |
+|  |  - CUDA MPS allocation: dynamic SM and memory-share control                              |
+|  |  - PCIe-aware placement: avoid shared-bus contention and NUMA hot spots                  |
+|  |  - adapter / cache affinity: route to nodes with warm LoRA or prefix cache state         |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|                                     [ Inference Execution ]
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                               Usage Accounting & Telemetry                               |
+|  |                                                                                          |
+|  |  Record tenant ID, queue wait, TTFT, ITL, tokens, GPU pool, cache hits, failures, spend. |
+|  |  Feed metrics back into quota state, billing, autoscaling, abuse detection, and SLOs.    |
+|  +------------------------------------------------------------------------------------------+
+|
 +----------------------------------------------------------------------------------------------------+
 | Doctrine: tenant isolation starts at the gateway but does not end there. Logical quotas prevent    |
 | request floods; physical placement prevents one tenant from ruining GPU, HBM, PCIe, and tail       |
 | latency for everyone else.                                                                         |
-+----------------------------------------------------------------------------------------------------+   
++----------------------------------------------------------------------------------------------------+
 ```
 
-* **Opaque Key Verification:** Resolves tenant identity at the gateway using hashed keys, matching requests to billing plans and routing tables.  
-* **Token-Bucket Limits:** Enforces usage limits using Redis-backed sorted sets, preventing extreme token or request spikes.  
-* **Weighted Fair Queues:** Sorts requests by priority and tenant tier, guaranteeing that premium users bypass background processing queues.2  
-* **CUDA MPS Allocation:** Logically partitions GPU Streaming Multiprocessors (SMs) and memory limits, ensuring that tenant containers run isolated on shared hardware.2  
-* **MIG Partitioning:** Provides physical, hardware-level isolation by partitioning the GPU silicon and memory bus into distinct, independent instances.10  
-* **PCIe-Aware Placement:** Tracks host-level link contention, dynamically migrating active processes across physical cards to avoid PCIe bus hotspots.10
+* **Opaque Key Verification:** Resolves tenant identity at the gateway using hashed keys, matching requests to billing plans and routing tables.
+* **Token-Bucket Limits:** Enforces usage limits using Redis-backed sorted sets, preventing extreme token or request spikes.
+* **Weighted Fair Queues:** Sorts requests by priority and tenant tier, guaranteeing that premium users bypass background processing queues.
+* **CUDA MPS Allocation:** Logically partitions GPU Streaming Multiprocessors (SMs) and memory limits, ensuring that tenant containers run isolated on shared hardware.
+* **MIG Partitioning:** Provides physical, hardware-level isolation by partitioning the GPU silicon and memory bus into distinct, independent instances.
+* **PCIe-Aware Placement:** Tracks host-level link contention, dynamically migrating active processes across physical cards to avoid PCIe bus hotspots.
 
-#### **Atomic Token-Locking to Prevent TOCTOU Races**
+#### Atomic Token-Locking to Prevent TOCTOU Races
 
 To prevent Time-of-Check to Time-of-Use (TOCTOU) races in high-concurrency environments, concurrency-slot acquisition must be performed as a single atomic operation. Multiple parallel requests must not be able to read the same active slot count before any of them writes the increment.
 
@@ -2981,10 +2976,8 @@ local current = tonumber(redis.call("GET", key) or "0")
 if current < limit then
     local next_count = redis.call("INCR", key)
 
-    -- Ensure the key eventually clears even if a worker dies before releasing.
-    if next_count == 1 then
-        redis.call("EXPIRE", key, ttl)
-    end
+    -- Refresh the safety TTL on every acquire so sustained traffic never expires mid-flight.
+    redis.call("EXPIRE", key, ttl)
 
     return 1 -- Slot acquired.
 else
@@ -3009,352 +3002,352 @@ else
 end
 ```
 
-The acquisition script prevents burst traffic from bypassing concurrency limits. The release script prevents completed or cancelled requests from permanently occupying slots. The TTL protects against leaked slots when workers crash before cleanup.
+The acquisition script prevents burst traffic from bypassing concurrency limits. The release script prevents completed or cancelled requests from permanently occupying slots. Refreshing the TTL on each acquire prevents the counter key from expiring mid-flight during sustained load while bounding worst-case slot leaks after worker crashes (for hard per-request crash isolation under continuous concurrency, store individual request leases in a Redis sorted set keyed by expiry timestamp).
 
 This pattern should be paired with request IDs and idempotency keys when clients may retry. Without idempotency handling, a retry storm can acquire multiple legitimate slots for the same logical user operation.
 
-#### **Hardware Isolation: MIG, MPS, and PCIe Contention**
+#### Hardware Isolation: MIG, MPS, and PCIe Contention
 
-While logical separation at the proxy protects queuing layers, heavy workloads can degrade performance at the physical layer.10 When multiple containers run concurrently on a shared GPU, they can trigger resource contention along the shared Peripheral Component Interconnect Express (PCIe) fabric and Non-Uniform Memory Access (NUMA) domains, causing tail latency spikes and SLO violations.10  
+While logical separation at the proxy protects queuing layers, heavy workloads can degrade performance at the physical layer. When multiple containers run concurrently on a shared GPU, they can trigger resource contention along the shared Peripheral Component Interconnect Express (PCIe) fabric and Non-Uniform Memory Access (NUMA) domains, causing tail latency spikes and SLO violations.
 To achieve deterministic execution, systems implement physical hardware isolation strategies:
 
-* **Multi-Instance GPU (MIG):** Physically partitions the GPU silicon, HBM memory, and internal paths into distinct hardware instances.10 While MIG provides absolute compute and memory isolation, it does not isolate the shared PCIe bus, meaning intensive data transfers from background jobs can still bottleneck latency-sensitive inference runs.10  
-* **Multi-Process Service (MPS):** Provides logical, software-level partitioning of Streaming Multiprocessors (SMs) and memory limits.2 It is highly dynamic but offers weaker physical isolation than MIG.25  
-* **PCIe-Aware Placement:** A host-level controller monitors tail latencies and PCIe bandwidth usage in a real-time feedback loop.10 If a tenant’s p99 latency exceeds its Service Level Objective (SLO), the controller migrates processes across physical cards, pinning process affinities away from IRQ-heavy host CPU cores and busy PCIe root switches.25 Combined with dynamic MIG reconfiguration and cgroup disk limits (io.max throttles), this optimization reduces SLO miss rates by approximately 32% and improves p99 TTFT tails by up to 15% under heavy I/O contention.10
+* **Multi-Instance GPU (MIG):** Physically partitions the GPU silicon, HBM memory, and internal paths into distinct hardware instances. While MIG provides absolute compute and memory isolation, it does not isolate the shared PCIe bus, meaning intensive data transfers from background jobs can still bottleneck latency-sensitive inference runs.
+* **Multi-Process Service (MPS):** Provides logical, software-level partitioning of Streaming Multiprocessors (SMs) and memory limits. It is highly dynamic but offers weaker physical isolation than MIG.
+* **PCIe-Aware Placement:** A host-level controller monitors tail latencies and PCIe bandwidth usage in a real-time feedback loop. If a tenant’s p99 latency exceeds its Service Level Objective (SLO), the controller migrates processes across physical cards, pinning process affinities away from IRQ-heavy host CPU cores and busy PCIe root switches. Combined with dynamic MIG reconfiguration and cgroup disk limits (io.max throttles), this optimization reduces SLO miss rates by approximately 32% and improves p99 TTFT tails by up to 15% under heavy I/O contention.
 
-## **Backpressure, Admission Control, and Quota Management**
+## Backpressure, Admission Control, and Quota Management
 
-When request volume outpaces available hardware capacity, model serving architectures must implement backpressure to protect GPUs from catastrophic failures and memory exhaustion.3 Admission control shifts the burden of queuing from the isolated model servers to the gateway.24
+When request volume outpaces available hardware capacity, model serving architectures must implement backpressure to protect GPUs from catastrophic failures and memory exhaustion. Admission control shifts the burden of queuing from the isolated model servers to the gateway.
 
-### **Backpressure and Admission Control Framework**
+### Backpressure and Admission Control Framework
 
 | Backpressure Strategy | Triggering Condition | Technical Implementation | Downstream Impact |
 | :---- | :---- | :---- | :---- |
-| **Request Shedding** | Gateway queues or target backend pools exceed maximum wait times.3 | Rejects incoming requests immediately with an HTTP 503 error.3 | Drops low-priority traffic to protect active interactive streams.3 |
-| **Priority Queuing** | Active backend pools report high HBM cache pressure.24 | Re-orders requests in the proxy plane using fair-share queues.24 | Automatically pauses background jobs during interactive traffic peaks.24 |
-| **Constraint Clipping** | Incoming prompt lengths exceed target context windows.9 | Rejects payloads or truncates prompts before HBM allocation.8 | Avoids out-of-memory (OOM) failures on physical nodes.8 |
-| **Automatic Downgrade** | Primary model execution fails or reports high queue latencies.8 | Redirects the active request stream to a smaller model replica.8 | Retries with a faster, cheaper local model to preserve availability.8 |
-| **Async Deferral** | Saturated queues during peak interactive usage.3 | Bypasses the synchronous path; pushes payloads to an offline queue.3 | Delays batch processing to guarantee low latency for active users.3 |
-| **Fail-Closed Path** | Detected security risks, template drift, or PII leaks.8 | Abruptly terminates the active execution thread and logs the error.8 | Blocks execution; returns a standardized HTTP 400 error. |
+| **Request Shedding** | Gateway queues or target backend pools exceed maximum wait times. | Rejects incoming requests immediately with an HTTP 503 error. | Drops low-priority traffic to protect active interactive streams. |
+| **Priority Queuing** | Active backend pools report high HBM cache pressure. | Re-orders requests in the proxy plane using fair-share queues. | Automatically pauses background jobs during interactive traffic peaks. |
+| **Constraint Clipping** | Incoming prompt lengths exceed target context windows. | Rejects payloads or truncates prompts before HBM allocation. | Avoids out-of-memory (OOM) failures on physical nodes. |
+| **Automatic Downgrade** | Primary model execution fails or reports high queue latencies. | Redirects the active request stream to a smaller model replica. | Retries with a faster, cheaper local model to preserve availability. |
+| **Async Deferral** | Saturated queues during peak interactive usage. | Bypasses the synchronous path; pushes payloads to an offline queue. | Delays batch processing to guarantee low latency for active users. |
+| **Fail-Closed Path** | Detected security risks, template drift, or PII leaks. | Abruptly terminates the active execution thread and logs the error. | Blocks execution; returns a standardized HTTP 400 error. |
 
 To enforce usage policies, platforms deploy rate limiters that track requests and dynamic execution metrics.
 
-### **Rate Limit and Quota Model**
+### Rate Limit and Quota Model
 
 ```
 +----------------------------------------------------------------------------------------------------+
 |                                  RATE LIMIT AND QUOTA MODEL                                        |
 +----------------------------------------------------------------------------------------------------+
-|                                                                                                    
-|  Goal: enforce tenant usage limits before requests consume scarce GPU, queue, KV-cache,            
-|  tool-call, or budget resources.                                                                   
-|                                                                                                    
-|  [ Incoming Request ]                                                                              
-|        |                                                                                           
-|        v                                                                                           
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Tenant Identity Resolution                                  |      
-|  |                                                                                          |      
-|  |  API key -> tenant ID | plan | priority tier | region | model entitlement | billing scope|      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Usage Policy Lookup                                         |      
-|  |                                                                                          |      
-|  |  Load active limits for the tenant:                                                      |      
-|  |                                                                                          |      
-|  |  - requests per minute                                                                   |      
-|  |  - tokens per minute                                                                     |      
-|  |  - concurrent requests                                                                   |      
-|  |  - agent recursion / tool-call depth                                                     |      
-|  |  - daily, monthly, or contract budget ceiling                                            |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +---------------------------------------------------------------------------------------------+   
-|  |                              Atomic Usage Check                                             |   
-|  |                                                                                             |   
-|  |  Redis / durable counter layer applies token buckets, sliding windows, and Lua locks        |   
-|  |  so high-concurrency requests cannot bypass limits through TOCTOU races.                    |   
-|  +----------------------+----------------------+----------------------+------------------------+   
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | RPM Meter               |  | TPM Meter             |  | Concurrency Meter           |   
-|          |                         |  |                       |  |                             |   
-|          | Sliding-window request  |  | Input + output token  |  | Active in-flight requests   |   
-|          | count per tenant / key  |  | budget per time slice |  | and reserved execution slots|   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|                      |                            |                            |                   
-|                      v                            v                            v                   
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | Agent Step Meter        |  | Budget Meter          |  | Abuse / Retry Meter         |   
-|          |                         |  |                       |  |                             |   
-|          | Max tool calls, loops,  |  | Daily / monthly spend |  | Retry storms, recursion,    |   
-|          | recursive turns, and    |  | ceiling and per-query |  | burst spikes, suspicious    |   
-|          | workflow depth          |  | cost estimate         |  | usage patterns              |   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|                      |                            |                            |                   
-|                      +----------------------------+----------------------------+                   
-|                                                   |                                                
-|                                                   v                                                
-|                                      [ Any Limit Exceeded? ]                                       
-|                                             /             \                                        
-|                                      Yes   /               \   No                                  
-|                                           v                 v                                      
-|  +--------------------------------------------+    +---------------------------------------------+ 
-|  |             Backpressure Path              |    |             Admission Path                  | 
-|  |                                            |    |                                             | 
-|  |  Select response by violation type:        |    |  Reserve counters and execution slot:       | 
-|  |                                            |    |                                             | 
-|  |  - HTTP 429: rate or concurrency exceeded  |    |  - increment request counter                | 
-|  |  - HTTP 402 / budget error: spend ceiling  |    |  - reserve estimated token budget           | 
-|  |  - HTTP 400: context or policy violation   |    |  - acquire concurrency slot                 | 
-|  |  - HTTP 503: backend saturation            |    |  - assign queue priority                    | 
-|  |  - downgrade route if policy permits       |    |  - attach tenant and billing metadata       | 
-|  |  - async deferral for batch work           |    |  - forward to queue / router / executor     | 
-|  +----------------------+---------------------+    +----------------------+----------------------+ 
-|                         |                                           |                              
-|                         v                                           v                              
-|          [ Clean Error / Degraded Route ]              [ Queue / Routing / Execution ]             
-|                         |                                           |                              
-|                         +--------------------+----------------------+                              
-|                                              |                                                     
-|                                              v                                                     
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Usage Finalization                                          |      
-|  |                                                                                          |      
-|  |  After execution, reconcile actual input tokens, generated tokens, tool calls, latency,  |      
-|  |  retries, GPU pool, cache hits, and final cost against reserved quota.                   |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Telemetry / Billing / Abuse Feedback                        |      
-|  |                                                                                          |      
-|  |  Emit tenant usage records for billing, dashboards, quota updates, autoscaling, anomaly  |      
-|  |  detection, and circuit-breaker policy.                                                  |      
-|  +------------------------------------------------------------------------------------------+      
-|                                                                                                    
+|
+|  Goal: enforce tenant usage limits before requests consume scarce GPU, queue, KV-cache,
+|  tool-call, or budget resources.
+|
+|  [ Incoming Request ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Tenant Identity Resolution                                  |
+|  |                                                                                          |
+|  |  API key -> tenant ID | plan | priority tier | region | model entitlement | billing scope|
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Usage Policy Lookup                                         |
+|  |                                                                                          |
+|  |  Load active limits for the tenant:                                                      |
+|  |                                                                                          |
+|  |  - requests per minute                                                                   |
+|  |  - tokens per minute                                                                     |
+|  |  - concurrent requests                                                                   |
+|  |  - agent recursion / tool-call depth                                                     |
+|  |  - daily, monthly, or contract budget ceiling                                            |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +---------------------------------------------------------------------------------------------+
+|  |                              Atomic Usage Check                                             |
+|  |                                                                                             |
+|  |  Redis / durable counter layer applies token buckets, sliding windows, and Lua locks        |
+|  |  so high-concurrency requests cannot bypass limits through TOCTOU races.                    |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | RPM Meter               |  | TPM Meter             |  | Concurrency Meter           |
+|          |                         |  |                       |  |                             |
+|          | Sliding-window request  |  | Input + output token  |  | Active in-flight requests   |
+|          | count per tenant / key  |  | budget per time slice |  | and reserved execution slots|
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      v                            v                            v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Agent Step Meter        |  | Budget Meter          |  | Abuse / Retry Meter         |
+|          |                         |  |                       |  |                             |
+|          | Max tool calls, loops,  |  | Daily / monthly spend |  | Retry storms, recursion,    |
+|          | recursive turns, and    |  | ceiling and per-query |  | burst spikes, suspicious    |
+|          | workflow depth          |  | cost estimate         |  | usage patterns              |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|                                      [ Any Limit Exceeded? ]
+|                                             /             \
+|                                      Yes   /               \   No
+|                                           v                 v
+|  +--------------------------------------------+    +---------------------------------------------+
+|  |             Backpressure Path              |    |             Admission Path                  |
+|  |                                            |    |                                             |
+|  |  Select response by violation type:        |    |  Reserve counters and execution slot:       |
+|  |                                            |    |                                             |
+|  |  - HTTP 429: rate or concurrency exceeded  |    |  - increment request counter                |
+|  |  - HTTP 402 / budget error: spend ceiling  |    |  - reserve estimated token budget           |
+|  |  - HTTP 400: context or policy violation   |    |  - acquire concurrency slot                 |
+|  |  - HTTP 503: backend saturation            |    |  - assign queue priority                    |
+|  |  - downgrade route if policy permits       |    |  - attach tenant and billing metadata       |
+|  |  - async deferral for batch work           |    |  - forward to queue / router / executor     |
+|  +----------------------+---------------------+    +----------------------+----------------------+
+|                         |                                           |
+|                         v                                           v
+|          [ Clean Error / Degraded Route ]              [ Queue / Routing / Execution ]
+|                         |                                           |
+|                         +--------------------+----------------------+
+|                                              |
+|                                              v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Usage Finalization                                          |
+|  |                                                                                          |
+|  |  After execution, reconcile actual input tokens, generated tokens, tool calls, latency,  |
+|  |  retries, GPU pool, cache hits, and final cost against reserved quota.                   |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Telemetry / Billing / Abuse Feedback                        |
+|  |                                                                                          |
+|  |  Emit tenant usage records for billing, dashboards, quota updates, autoscaling, anomaly  |
+|  |  detection, and circuit-breaker policy.                                                  |
+|  +------------------------------------------------------------------------------------------+
+|
 +----------------------------------------------------------------------------------------------------+
 | Doctrine: rate limits protect the request path; quotas protect the business contract;              |
 | concurrency limits protect execution slots; budget ceilings protect the wallet from catching       |
 | fire and calling it innovation.                                                                    |
 +----------------------------------------------------------------------------------------------------+
-```                 
+```
 
-* **Requests Per Minute (RPM):** Monitored per tenant using sliding-window Redis sorted sets, rejecting bursts exceeding plans.  
-* **Tokens Per Minute (TPM):** Tracks processed input and generated output tokens, soft-rejecting requests when limits are hit.  
-* **Concurrent Requests:** Caps in-flight requests per user, holding excess calls in central queues to prevent thread exhaustion.  
-* **Agent Recursion Limits:** Caps maximum sequential steps and tool executions inside agentic loops, halting runaway processes.  
+* **Requests Per Minute (RPM):** Monitored per tenant using sliding-window Redis sorted sets, rejecting bursts exceeding plans.
+* **Tokens Per Minute (TPM):** Tracks processed input and generated output tokens, soft-rejecting requests when limits are hit.
+* **Concurrent Requests:** Caps in-flight requests per user, holding excess calls in central queues to prevent thread exhaustion.
+* **Agent Recursion Limits:** Caps maximum sequential steps and tool executions inside agentic loops, halting runaway processes.
 * **Budget Ceilings:** Tracks calculated dollar costs per query, enforcing hard stops when monthly or daily spending limits are reached.
 
-When backend systems are overloaded, poorly configured clients can trigger retry storms, compounding system pressure.28 To mitigate this risk, gateways enforce exponential backoff with randomized jitter and deploy circuit breakers that temporarily stop routing traffic to degraded zones, allowing them to recover.6
+When backend systems are overloaded, poorly configured clients can trigger retry storms, compounding system pressure. To mitigate this risk, gateways enforce exponential backoff with randomized jitter and deploy circuit breakers that temporarily stop routing traffic to degraded zones, allowing them to recover.
 
-## **Elastic Scaling & Cold-Start Optimization**
+## Elastic Scaling & Cold-Start Optimization
 
-Autoscaling for GPU workloads differs fundamentally from CPU-based services.9 While standard Horizontal Pod Autoscalers (HPAs) trigger on CPU or system memory footprints, GPU runtimes saturate execution cores while keeping CPU metrics low, meaning CPU-based scaling fails to react before users experience massive latency spikes.9  
+Autoscaling for GPU workloads differs fundamentally from CPU-based services. While standard Horizontal Pod Autoscalers (HPAs) trigger on CPU or system memory footprints, GPU runtimes saturate execution cores while keeping CPU metrics low, meaning CPU-based scaling fails to react before users experience massive latency spikes.
 Autoscalers must evaluate GPU-native signals to scale capacity proactively.
 
-### **Autoscaling and Cold-Start Model**
+### Autoscaling and Cold-Start Model
 
 | Scaling Phase | Primary Metrics | Technical Execution | Latency Impact |
 | :---- | :---- | :---- | :---- |
-| **Metric Extraction** | vllm:num_requests_waiting and gpu_cache_usage_perc.9 | Scrapes Prometheus-format endpoints via DCGM and engine monitors.9 | Proactively triggers scale actions before queue saturation degrades TTFT.9 |
-| **Node Provisioning** | Compute resource requests and pending replica counts.7 | Karpenter on EKS provisions new GPU nodes in ~60 seconds.9 | Introduces structural lag; requires pre-allocated warm pools to buffer spikes.9 |
-| **Weight Loading** | Weights size and network bandwidth availability.8 | Fetches model files from local registries; skips remote CDN retrievals.8 | Eliminates variable WAN download latencies; guarantees fast weight transfers.8 |
-| **Runtime Init** | CUDA memory allocation and library load states.43 | Mounts images, loads models, and initializes the CUDA runtime.43 | Takes 10–30 seconds to initialize complex libraries. |
-| **Optimized Capture** | Kernel compilation and CUDA graph capture steps.26 | Skip compilation with --enforce-eager or load templates via Foundry.26 | Cuts cold-start compilation overhead from minutes to under 4 seconds.26 |
-| **Route Registration** | Host-level health-check passing states.6 | Verifies server readiness via mock runs before updating router tables.6 | Verifies node health before exposing it to active traffic.8 |
+| **Metric Extraction** | vllm:num_requests_waiting and gpu_cache_usage_perc. | Scrapes Prometheus-format endpoints via DCGM and engine monitors. | Proactively triggers scale actions before queue saturation degrades TTFT. |
+| **Node Provisioning** | Compute resource requests and pending replica counts. | Karpenter on EKS provisions new GPU nodes in ~60 seconds. | Introduces structural lag; requires pre-allocated warm pools to buffer spikes. |
+| **Weight Loading** | Weights size and network bandwidth availability. | Fetches model files from local registries; skips remote CDN retrievals. | Eliminates variable WAN download latencies; guarantees fast weight transfers. |
+| **Runtime Init** | CUDA memory allocation and library load states. | Mounts images, loads models, and initializes the CUDA runtime. | Takes 10–30 seconds to initialize complex libraries. |
+| **Optimized Capture** | Kernel compilation and CUDA graph capture steps. | Skip compilation with --enforce-eager or load templates via Foundry. | Cuts cold-start compilation overhead from minutes to under 4 seconds. |
+| **Route Registration** | Host-level health-check passing states. | Verifies server readiness via mock runs before updating router tables. | Verifies node health before exposing it to active traffic. |
 
 To protect users from cold-start latencies, architectures implement model residency strategies that map models to warm, on-demand, or batch tiers.
 
-### **Model Residency Strategy**
+### Model Residency Strategy
 
 ```
 +---------------------------------------------------------------------------------------------------+
 |                                      MODEL RESIDENCY STRATEGY                                     |
 +---------------------------------------------------------------------------------------------------+
-|                                                                                                   
-|  Goal: decide which model artifacts stay hot in GPU memory, which remain warm nearby, and         
-|  which are loaded only when demand justifies the cold-start cost.                                 
-|                                                                                                   
-|  +------------------------------------------------------------------------------------------+     
-|  |                                Model Registry / Artifact Store                           |     
-|  |                                                                                          |     
-|  |  SHA-pinned base models | quantized variants | LoRA adapters | CUDA templates | snapshots|     
-|  +---------------------------------------------+--------------------------------------------+     
-|                                                |                                                  
-|                                                v                                                  
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Residency Policy Controller                                 |     
-|  |                                                                                          |     
-|  |  Inputs: traffic frequency | latency SLA | model size | tenant tier | cold-start cost    |     
-|  |          GPU supply | adapter demand | batch schedule | fallback requirement             |     
-|  +----------------------+----------------------+----------------------+---------------------+     
-|                         |                      |                      |                           
-|                         v                      v                      v                           
-|          +-------------------------+  +-----------------------+  +-----------------------------+  
-|          | Tier 1: Hot Residency   |  | Tier 2: Warm Residency |  | Tier 3: On-Demand Residency|  
-|          |                         |  |                       |  |                             |  
-|          | Frontier / primary      |  | Parent model resident  |  | Quantized specialists,     |  
-|          | models kept loaded in   |  | in HBM; adapters,      |  | rarely used tools, regional|  
-|          | GPU HBM with warmed     |  | CUDA graphs, tokenizer |  | models, overflow capacity. |  
-|          | kernels and captured    |  | state, and snapshots   |  | Loaded into HBM on first   |  
-|          | CUDA graphs.            |  | kept close to runtime. |  | qualifying request.        |  
-|          |                         |  |                       |  |                             |  
-|          | Best for: low-latency   |  | Best for: dynamic      |  | Best for: medium-latency   |  
-|          | interactive traffic.    |  | LoRA / adapter traffic.|  | specialized routes.        |  
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+  
-|                      |                            |                            |                  
-|                      |                            |                            v                  
-|                      |                            |               +-----------------------------+ 
-|                      |                            |               | Cold-Start Mitigation       | 
-|                      |                            |               |                             | 
-|                      |                            |               | local weight cache          | 
-|                      |                            |               | snapshot restore            | 
-|                      |                            |               | precompiled templates       | 
-|                      |                            |               | eager startup mode          | 
-|                      |                            |               +-------------+---------------+ 
-|                      |                            |                             |                 
-|                      +----------------------------+-----------------------------+                 
-|                                                   |                                               
-|                                                   v                                               
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Tier 4: Async / Batch Residency                             |     
-|  |                                                                                          |     
-|  |  Offline models loaded only for scheduled jobs, bulk evaluation, embedding refreshes,    |     
-|  |  backfills, nightly processing, or non-interactive tenant workloads.                     |     
-|  +---------------------------------------------+--------------------------------------------+     
-|                                                |                                                  
-|                                                v                                                  
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Router / Autoscaler Feedback                                |     
-|  |                                                                                          |     
-|  |  Promote models upward when request volume, SLA pressure, or fallback importance rises.  |     
-|  |  Demote models downward when traffic falls, GPU pressure spikes, or cache value decays.  |     
-|  +---------------------------------------------+--------------------------------------------+     
-|                                                |                                                  
-|                                                v                                                  
-|                                  [ Active GPU Pool Allocation ]                                   
-|                                                                                                   
+|
+|  Goal: decide which model artifacts stay hot in GPU memory, which remain warm nearby, and
+|  which are loaded only when demand justifies the cold-start cost.
+|
+|  +------------------------------------------------------------------------------------------+
+|  |                                Model Registry / Artifact Store                           |
+|  |                                                                                          |
+|  |  SHA-pinned base models | quantized variants | LoRA adapters | CUDA templates | snapshots|
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Residency Policy Controller                                 |
+|  |                                                                                          |
+|  |  Inputs: traffic frequency | latency SLA | model size | tenant tier | cold-start cost    |
+|  |          GPU supply | adapter demand | batch schedule | fallback requirement             |
+|  +----------------------+----------------------+----------------------+---------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Tier 1: Hot Residency   |  | Tier 2: Warm Residency |  | Tier 3: On-Demand Residency|
+|          |                         |  |                       |  |                             |
+|          | Frontier / primary      |  | Parent model resident  |  | Quantized specialists,     |
+|          | models kept loaded in   |  | in HBM; adapters,      |  | rarely used tools, regional|
+|          | GPU HBM with warmed     |  | CUDA graphs, tokenizer |  | models, overflow capacity. |
+|          | kernels and captured    |  | state, and snapshots   |  | Loaded into HBM on first   |
+|          | CUDA graphs.            |  | kept close to runtime. |  | qualifying request.        |
+|          |                         |  |                       |  |                             |
+|          | Best for: low-latency   |  | Best for: dynamic      |  | Best for: medium-latency   |
+|          | interactive traffic.    |  | LoRA / adapter traffic.|  | specialized routes.        |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      |                            |                            v
+|                      |                            |               +-----------------------------+
+|                      |                            |               | Cold-Start Mitigation       |
+|                      |                            |               |                             |
+|                      |                            |               | local weight cache          |
+|                      |                            |               | snapshot restore            |
+|                      |                            |               | precompiled templates       |
+|                      |                            |               | eager startup mode          |
+|                      |                            |               +-------------+---------------+
+|                      |                            |                             |
+|                      +----------------------------+-----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Tier 4: Async / Batch Residency                             |
+|  |                                                                                          |
+|  |  Offline models loaded only for scheduled jobs, bulk evaluation, embedding refreshes,    |
+|  |  backfills, nightly processing, or non-interactive tenant workloads.                     |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Router / Autoscaler Feedback                                |
+|  |                                                                                          |
+|  |  Promote models upward when request volume, SLA pressure, or fallback importance rises.  |
+|  |  Demote models downward when traffic falls, GPU pressure spikes, or cache value decays.  |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|                                  [ Active GPU Pool Allocation ]
+|
 +---------------------------------------------------------------------------------------------------+
 | Residency rule: keep latency-critical and high-frequency models hot; keep likely specialists      |
 | warm; load rare models on demand; push non-interactive work into async batch lanes.               |
 +---------------------------------------------------------------------------------------------------+
 ```
 
-To optimize serverless cold starts, runtimes trade peak execution performance for fast startup times.43 For example, launching vLLM with the --enforce-eager flag skips time-consuming compiler optimizations and CUDA graph captures, reducing cold starts from 460 seconds to 219 seconds.43  
-For massive deployments, context materialization platforms (such as Foundry) persist compiled execution templates and GPU state layouts offline, restoring them during scale-up to cut the initialization time of a 235B parameter MoE model from 10 minutes to 3.9 seconds.26 Some platforms also utilize snapshot-restore features, freezing a warmed GPU instance to disk and restoring its memory state on demand to bypass the initialization path entirely.43
+To optimize serverless cold starts, runtimes trade peak execution performance for fast startup times. For example, launching vLLM with the --enforce-eager flag skips time-consuming compiler optimizations and CUDA graph captures, reducing cold starts from 460 seconds to 219 seconds.
+For massive deployments, context materialization platforms (such as Foundry) persist compiled execution templates and GPU state layouts offline, restoring them during scale-up to cut the initialization time of a 235B parameter MoE model from 10 minutes to 3.9 seconds. Some platforms also utilize snapshot-restore features, freezing a warmed GPU instance to disk and restoring its memory state on demand to bypass the initialization path entirely.
 
-## **Deployment Topologies: Cloud, On-Prem, Edge, Local, and Hybrid**
+## Deployment Topologies: Cloud, On-Prem, Edge, Local, and Hybrid
 
 Selecting a deployment topology requires balancing tradeoffs across compliance, latency, cost, and maintenance complexity. The topology matrix below details these architectural options.
 
-### **Deployment Topology Matrix**
+### Deployment Topology Matrix
 
 | Topology | Capability Access | Latency Footprint | Operational Complexity | Cost Economics | Failure Modes |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Managed APIs** | Immediate access to state-of-the-art frontier models.4 | High variability; vulnerable to WAN network jitter and rate limits.1 | Lowest; vendor manages scaling and infrastructure.4 | Pay-per-token pricing; expensive at sustained volumes.4 | Provider outages, quiet version updates, and pricing shifts.4 |
-| **Cloud Self-Hosted** | High; deploy any custom-trained open weights.4 | Lowest latency via dedicated GPU nodes.9 | High; requires cluster scheduling and engineering.9 | Fixed hourly GPU costs; cheap at high, sustained usage.4 | Memory leaks, OOM crashes, and capacity provisioning delays.8 |
+| **Managed APIs** | Immediate access to state-of-the-art frontier models. | High variability; vulnerable to WAN network jitter and rate limits. | Lowest; vendor manages scaling and infrastructure. | Pay-per-token pricing; expensive at sustained volumes. | Provider outages, quiet version updates, and pricing shifts. |
+| **Cloud Self-Hosted** | High; deploy any custom-trained open weights. | Lowest latency via dedicated GPU nodes. | High; requires cluster scheduling and engineering. | Fixed hourly GPU costs; cheap at high, sustained usage. | Memory leaks, OOM crashes, and capacity provisioning delays. |
 | **Private Cloud** | Custom limits based on internal hardware. | Low; constrained by localized interconnects. | Very High; requires dedicated system admins. | Capital expenditure model; high upfront costs. | Internal network congestion and hardware component failures. |
 | **On-Premise** | Absolute control; custom model architectures. | Sub-millisecond localized execution. | Highest; team manages hardware lifecycle. | Maximum upfront CAPEX; zero recurring cloud fees. | Physical cooling faults and local power interruptions. |
-| **Edge Deployment** | Constrained to small model footprints.4 | Deterministic localized latency. | High; sync configurations across distributed fleets. | Lowest; uses local client compute resources. | Local memory limits and update sync failures. |
-| **Hybrid Systems** | Flexible model selection across pools.4 | Dynamic; route dependent.4 | High; requires unified gateways and routers.18 | Optimized; balances cheap local with costly remote.4 | Routing regressions and cascading failures.4 |
+| **Edge Deployment** | Constrained to small model footprints. | Deterministic localized latency. | High; sync configurations across distributed fleets. | Lowest; uses local client compute resources. | Local memory limits and update sync failures. |
+| **Hybrid Systems** | Flexible model selection across pools. | Dynamic; route dependent. | High; requires unified gateways and routers. | Optimized; balances cheap local with costly remote. | Routing regressions and cascading failures. |
 
-## **High Availability, Failover, and Degraded Modes**
+## High Availability, Failover, and Degraded Modes
 
-Architectures must isolate failures proactively to preserve user-facing SLAs.8 If a component degrades, the serving platform must transition traffic immediately to healthy backups.27
+Architectures must isolate failures proactively to preserve user-facing SLAs. If a component degrades, the serving platform must transition traffic immediately to healthy backups.
 
 ```
 +------------------------------------------------------------------------------------------------+
 |                         HIGH AVAILABILITY, FAILOVER, AND DEGRADED MODES                        |
 +------------------------------------------------------------------------------------------------+
-|                                                                                                
-|  Goal: preserve service continuity when a serving component, model route, region, GPU pool,    
-|  provider, registry, cache layer, or telemetry path degrades.                                  
-|                                                                                                
-|  [ Live Production Traffic ]                                                                   
-|        |                                                                                       
-|        v                                                                                       
-|  +------------------------------------------------------------------------------------------+  
-|  |                         Health Checks / Telemetry Watchers                               |  
-|  |                                                                                          |  
-|  |  Monitor: API latency | router timeouts | queue depth | GPU OOM | registry failures      |  
-|  |           cache loss | provider errors | P95/P99 TTFT | validation failures              |  
-|  +---------------------------------------------+--------------------------------------------+  
-|                                                |                                               
-|                                                v                                               
-|                                      [ Component Healthy? ]                                    
-|                                         /             \                                        
-|                                  Yes   /               \   No                                  
-|                                       v                 v                                      
-|                          [ Continue Primary Route ]     +-----------------------------------+  
-|                                                         | Trip Circuit Breaker              |  
-|                                                         | isolate unhealthy component       |  
-|                                                         | stop routing new traffic there    |  
-|                                                         +----------------+------------------+  
-|                                                                          |                     
-|                                                                          v                     
-|+------------------------------------------------------------------------------------------+    
-||                              Failure Classification                                      |    
-|+----------------------+----------------------+----------------------+---------------------+    
-|                       |                      |                      |                          
-|                       v                      v                      v                          
-|        +-------------------------+  +-----------------------+  +-----------------------------+ 
-|        | Runtime / GPU Failure   |  | Route / Provider      |  | Registry / Artifact Failure | 
-|        |                         |  | Failure               |  |                             | 
-|        | OOM, SIGSEGV, HBM       |  | router timeout, API   |  | missing weights, checksum   | 
-|        | pressure, preemption    |  | outage, region drop   |  | mismatch, mount timeout     | 
-|        +-----------+-------------+  +-----------+-----------+  +-------------+---------------+ 
-|                    |                            |                            |                 
-|                    v                            v                            v                 
-|          [ Backup GPU Pool ]       [ Secondary Route / Region ]     [ Previous Stable SHA ]    
-|                      |                            |                            |               
-|                      +----------------------------+----------------------------+               
-|                                                   |                                            
-|                                                   v                                            
-|                                      [ Capacity Available? ]                                   
-|                                         /             \                                        
-|                                  Yes   /               \   No                                  
-|                                       v                 v                                      
-|  +-----------------------------------------+     +-------------------------------------------+ 
-|  |             Failover Route              |     |              Degraded Mode                | 
-|  |                                         |     |                                           | 
-|  |  - reroute to healthy replica           |     |  - downgrade to smaller model             | 
-|  |  - shift to secondary region            |     |  - disable tools or long-context mode     | 
-|  |  - use external provider fallback       |     |  - return cached-safe response            | 
-|  |  - rollback to prior model version      |     |  - async defer batch or low-priority work | 
-|  |  - preserve tenant and trace metadata   |     |  - shed traffic with clean 429 / 503      | 
-|  +--------------------+--------------------+     +----------------------+--------------------+ 
-|                       |                                                 |                      
-|                       +--------------------+----------------------------+                      
-|                                            |                                                   
-|                                            v                                                   
-|  +------------------------------------------------------------------------------------------+  
-|  |                              Response Preservation                                       |  
-|  |                                                                                          |  
-|  |  Stream response if safe; otherwise return standardized degraded-service message with    |  
-|  |  retry guidance, request ID, and trace linkage.                                          |  
-|  +---------------------------------------------+--------------------------------------------+  
-|                                                |                                               
-|                                                v                                               
-|  +------------------------------------------------------------------------------------------+  
-|  |                              Recovery Controller                                         |  
-|  |                                                                                          |  
-|  |  Restart containers | restore snapshots | resync registry | warm replacement nodes       |  
-|  |  rehydrate cache    | verify health     | run smoke tests | reopen circuit gradually     |  
-|  +---------------------------------------------+--------------------------------------------+  
-|                                                |                                               
-|                                                v                                               
-|  +------------------------------------------------------------------------------------------+  
-|  |                              Post-Failover Telemetry                                     |  
-|  |                                                                                          |  
-|  |  Log failure cause, affected tenants, fallback route, degraded-mode duration, latency,   |  
-|  |  cost impact, validation results, and rollback / recovery actions.                       |  
-|  +------------------------------------------------------------------------------------------+  
-|                                                                                                
+|
+|  Goal: preserve service continuity when a serving component, model route, region, GPU pool,
+|  provider, registry, cache layer, or telemetry path degrades.
+|
+|  [ Live Production Traffic ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                         Health Checks / Telemetry Watchers                               |
+|  |                                                                                          |
+|  |  Monitor: API latency | router timeouts | queue depth | GPU OOM | registry failures      |
+|  |           cache loss | provider errors | P95/P99 TTFT | validation failures              |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|                                      [ Component Healthy? ]
+|                                         /             \
+|                                  Yes   /               \   No
+|                                       v                 v
+|                          [ Continue Primary Route ]     +-----------------------------------+
+|                                                         | Trip Circuit Breaker              |
+|                                                         | isolate unhealthy component       |
+|                                                         | stop routing new traffic there    |
+|                                                         +----------------+------------------+
+|                                                                          |
+|                                                                          v
+|+------------------------------------------------------------------------------------------+
+||                              Failure Classification                                      |
+|+----------------------+----------------------+----------------------+---------------------+
+|                       |                      |                      |
+|                       v                      v                      v
+|        +-------------------------+  +-----------------------+  +-----------------------------+
+|        | Runtime / GPU Failure   |  | Route / Provider      |  | Registry / Artifact Failure |
+|        |                         |  | Failure               |  |                             |
+|        | OOM, SIGSEGV, HBM       |  | router timeout, API   |  | missing weights, checksum   |
+|        | pressure, preemption    |  | outage, region drop   |  | mismatch, mount timeout     |
+|        +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                    |                            |                            |
+|                    v                            v                            v
+|          [ Backup GPU Pool ]       [ Secondary Route / Region ]     [ Previous Stable SHA ]
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|                                      [ Capacity Available? ]
+|                                         /             \
+|                                  Yes   /               \   No
+|                                       v                 v
+|  +-----------------------------------------+     +-------------------------------------------+
+|  |             Failover Route              |     |              Degraded Mode                |
+|  |                                         |     |                                           |
+|  |  - reroute to healthy replica           |     |  - downgrade to smaller model             |
+|  |  - shift to secondary region            |     |  - disable tools or long-context mode     |
+|  |  - use external provider fallback       |     |  - return cached-safe response            |
+|  |  - rollback to prior model version      |     |  - async defer batch or low-priority work |
+|  |  - preserve tenant and trace metadata   |     |  - shed traffic with clean 429 / 503      |
+|  +--------------------+--------------------+     +----------------------+--------------------+
+|                       |                                                 |
+|                       +--------------------+----------------------------+
+|                                            |
+|                                            v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Response Preservation                                       |
+|  |                                                                                          |
+|  |  Stream response if safe; otherwise return standardized degraded-service message with    |
+|  |  retry guidance, request ID, and trace linkage.                                          |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Recovery Controller                                         |
+|  |                                                                                          |
+|  |  Restart containers | restore snapshots | resync registry | warm replacement nodes       |
+|  |  rehydrate cache    | verify health     | run smoke tests | reopen circuit gradually     |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Post-Failover Telemetry                                     |
+|  |                                                                                          |
+|  |  Log failure cause, affected tenants, fallback route, degraded-mode duration, latency,   |
+|  |  cost impact, validation results, and rollback / recovery actions.                       |
+|  +------------------------------------------------------------------------------------------+
+|
 +------------------------------------------------------------------------------------------------+
 | Doctrine: failover should isolate the failing component, preserve the user-facing workflow when|
 | possible, degrade gracefully when capacity is constrained, and never require live traffic to   |
@@ -3362,7 +3355,7 @@ Architectures must isolate failures proactively to preserve user-facing SLAs.8 I
 +------------------------------------------------------------------------------------------------+
 ```
 
-### **High-Availability and Failover Model**
+### High-Availability and Failover Model
 
 | Component | Primary Failure Mode | Immediate Detection Vector | Failover Strategy | Recovery Execution |
 | :--- | :--- | :--- | :--- | :--- |
@@ -3378,197 +3371,197 @@ Architectures must isolate failures proactively to preserve user-facing SLAs.8 I
 
 High availability is not merely replica count. A serving platform is highly available only when it can detect failure, isolate the failing component, preserve safe user workflows, and recover without requiring live traffic to discover whether the replacement path works.
 
-### **Degraded-Mode Serving Pattern Library**
+### Degraded-Mode Serving Pattern Library
 
 ```
 +----------------------------------------------------------------------------------------------------+
 |                              DEGRADED-MODE SERVING PATTERN LIBRARY                                 |
 +----------------------------------------------------------------------------------------------------+
-|                                                                                                    
-|  Goal: preserve essential user workflows during partial capacity, provider, model, storage,        
-|  cache, tool, or validation failures.                                                              
-|                                                                                                    
-|  [ Active Capacity / Reliability Constraint ]                                                      
-|        |                                                                                           
-|        v                                                                                           
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Constraint Classifier                                       |      
-|  |                                                                                          |      
-|  |  Identify: saturation | outage | storage failure | cache loss | tool failure | risk level|      
-|  |            affected tenants | affected models | expected duration | SLA impact           |      
-|  +----------------------+----------------------+----------------------+---------------------+      
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | Primary Route Saturated |  | Local GPU / Region    |  | Dynamic Storage / Registry  |   
-|          |                         |  | Outage                |  | Failure                     |   
-|          | queue depth high        |  | unhealthy GPU pool    |  | weights unavailable         |   
-|          | TTFT / ITL rising       |  | zone unavailable      |  | adapter load failure        |   
-|          | HBM pressure high       |  | provider errors       |  | checksum / mount failure    |   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|                      |                            |                            |                   
-|                      v                            v                            v                   
-|          [ Model Downgrade ]       [ Provider / Region Fallback ]  [ Previous Stable Artifact ]    
-|                      |                            |                            |                   
-|                      |                            |                            |                   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|          | Use smaller or cheaper  |  | Redirect to healthy   |  | Roll back to known-good     |   
-|          | model tier; reduce      |  | region, external API, |  | model SHA, warm snapshot,   |   
-|          | max tokens, context,    |  | or backup GPU pool.   |  | or cached local artifact.   |   
-|          | or reasoning effort.    |  |                       |  |                             |   
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|                         |                      |                      |                            
-|                         v                      v                      v                            
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|          | Cache / Retrieval Loss  |  | Tool / Validator      |  | Queue Saturation / Burst    |   
-|          |                         |  | Failure               |  | Traffic                     |   
-|          | semantic cache down     |  | tool gateway down     |  | request spike               |   
-|          | prefix cache cold       |  | schema validator down |  | retry storm                 |   
-|          | retrieval unavailable   |  | policy checker down   |  | batch jobs competing        |   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|                      |                            |                            |                   
-|                      v                            v                            v                   
-|          [ Cached-Safe / Direct ]   [ Feature Clipping ]        [ Async Deferral / Shedding ]      
-|                      |                            |                            |                   
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+   
-|          | Return verified cached  |  | Disable affected      |  | Move low-priority work to   |   
-|          | responses when exact    |  | tools, long-context   |  | batch lane, enforce 429 /   |   
-|          | match is safe; otherwise|  | features, autonomous  |  | 503, preserve premium and   |   
-|          | bypass cache and warn.  |  | actions, or strict    |  | interactive headroom.       |   
-|          |                         |  | modes as needed.      |  |                             |   
-|          +-------------------------+  +-----------------------+  +-----------------------------+   
-|                                                   |                                                
-|                                                   |                                                
-|                                                   v                                                
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Risk and Safety Gate                                        |      
-|  |                                                                                          |      
-|  |  Low-risk workflow  -> continue in degraded mode with visible limitations.               |      
-|  |  High-risk workflow -> fail closed, human review, or require retry after recovery.       |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                              User-Facing Response Policy                                 |      
-|  |                                                                                          |      
-|  |  - stream degraded answer if safe                                                        |      
-|  |  - disclose reduced capability when relevant                                             |      
-|  |  - attach request ID / trace ID                                                          |      
-|  |  - avoid silent downgrade for high-stakes tasks                                          |      
-|  |  - return clean 429 / 503 / validation error when service cannot safely continue         |      
-|  +---------------------------------------------+--------------------------------------------+      
-|                                                |                                                   
-|                                                v                                                   
-|  +------------------------------------------------------------------------------------------+      
-|  |                              Recovery and Exit Criteria                                  |      
-|  |                                                                                          |      
-|  |  Restore normal route only after health checks, smoke tests, capacity recovery, registry |      
-|  |  validation, cache rehydration, and telemetry stability confirm the primary path is safe.|      
-|  +------------------------------------------------------------------------------------------+      
-|                                                                                                    
+|
+|  Goal: preserve essential user workflows during partial capacity, provider, model, storage,
+|  cache, tool, or validation failures.
+|
+|  [ Active Capacity / Reliability Constraint ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Constraint Classifier                                       |
+|  |                                                                                          |
+|  |  Identify: saturation | outage | storage failure | cache loss | tool failure | risk level|
+|  |            affected tenants | affected models | expected duration | SLA impact           |
+|  +----------------------+----------------------+----------------------+---------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Primary Route Saturated |  | Local GPU / Region    |  | Dynamic Storage / Registry  |
+|          |                         |  | Outage                |  | Failure                     |
+|          | queue depth high        |  | unhealthy GPU pool    |  | weights unavailable         |
+|          | TTFT / ITL rising       |  | zone unavailable      |  | adapter load failure        |
+|          | HBM pressure high       |  | provider errors       |  | checksum / mount failure    |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      v                            v                            v
+|          [ Model Downgrade ]       [ Provider / Region Fallback ]  [ Previous Stable Artifact ]
+|                      |                            |                            |
+|                      |                            |                            |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|          | Use smaller or cheaper  |  | Redirect to healthy   |  | Roll back to known-good     |
+|          | model tier; reduce      |  | region, external API, |  | model SHA, warm snapshot,   |
+|          | max tokens, context,    |  | or backup GPU pool.   |  | or cached local artifact.   |
+|          | or reasoning effort.    |  |                       |  |                             |
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Cache / Retrieval Loss  |  | Tool / Validator      |  | Queue Saturation / Burst    |
+|          |                         |  | Failure               |  | Traffic                     |
+|          | semantic cache down     |  | tool gateway down     |  | request spike               |
+|          | prefix cache cold       |  | schema validator down |  | retry storm                 |
+|          | retrieval unavailable   |  | policy checker down   |  | batch jobs competing        |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      v                            v                            v
+|          [ Cached-Safe / Direct ]   [ Feature Clipping ]        [ Async Deferral / Shedding ]
+|                      |                            |                            |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|          | Return verified cached  |  | Disable affected      |  | Move low-priority work to   |
+|          | responses when exact    |  | tools, long-context   |  | batch lane, enforce 429 /   |
+|          | match is safe; otherwise|  | features, autonomous  |  | 503, preserve premium and   |
+|          | bypass cache and warn.  |  | actions, or strict    |  | interactive headroom.       |
+|          |                         |  | modes as needed.      |  |                             |
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|                                                   |
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Risk and Safety Gate                                        |
+|  |                                                                                          |
+|  |  Low-risk workflow  -> continue in degraded mode with visible limitations.               |
+|  |  High-risk workflow -> fail closed, human review, or require retry after recovery.       |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              User-Facing Response Policy                                 |
+|  |                                                                                          |
+|  |  - stream degraded answer if safe                                                        |
+|  |  - disclose reduced capability when relevant                                             |
+|  |  - attach request ID / trace ID                                                          |
+|  |  - avoid silent downgrade for high-stakes tasks                                          |
+|  |  - return clean 429 / 503 / validation error when service cannot safely continue         |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Recovery and Exit Criteria                                  |
+|  |                                                                                          |
+|  |  Restore normal route only after health checks, smoke tests, capacity recovery, registry |
+|  |  validation, cache rehydration, and telemetry stability confirm the primary path is safe.|
+|  +------------------------------------------------------------------------------------------+
+|
 +----------------------------------------------------------------------------------------------------+
 | Degraded-mode rule: reduce capability before losing availability, but fail closed whenever the     |
 | degraded path cannot preserve safety, correctness, privacy, or contractual boundaries.             |
 +----------------------------------------------------------------------------------------------------+
 ```
 
-## **Serving Observability and Operations**
+## Serving Observability and Operations
 
-Observability in model serving must look beyond host-level CPU and memory footprints.3 Trace records must connect physical hardware performance back to active model versions and tenant identities, allowing SREs to isolate regressions instantly.1
+Observability in model serving must look beyond host-level CPU and memory footprints. Trace records must connect physical hardware performance back to active model versions and tenant identities, allowing SREs to isolate regressions instantly.
 
 ```
 +--------------------------------------------------------------------------------------------------+
 |                              SERVING OBSERVABILITY AND OPERATIONS                                |
 +--------------------------------------------------------------------------------------------------+
-|                                                                                                  
-|  Goal: connect user-facing behavior, model versions, tenant identity, routing decisions,         
-|  runtime state, GPU pressure, validation results, and recovery actions into one traceable view.  
-|                                                                                                  
-|  [ Live Inference Request ]                                                                      
-|        |                                                                                         
-|        v                                                                                         
-|  +-------------------------------------------------------------------------------------------+   
-|  |                              Trace Context Envelope                                       |   
-|  |                                                                                           |   
-|  |  request_id | session_id | tenant_id | priority_tier | region | route_id | model_target   |   
-|  |  prompt_hash | prefix_hash | tool_policy | schema_policy | budget_scope | user-visible SLA|   
-|  +---------------------------------------------+---------------------------------------------+   
-|                                                |                                                 
-|                                                v                                                 
-|  +------------------------------------------------------------------------------------------+    
-|  |                                  Serving Path Events                                     |    
-|  +----------------------+----------------------+----------------------+---------------------+    
-|                         |                      |                      |                          
-|                         v                      v                      v                          
-|          +-------------------------+  +-----------------------+  +----------------------------+  
-|          | Gateway / Policy        |  | Router / Load Balancer|  | Queue / Admission          |  
-|          |                         |  |                       |  |                            |  
-|          | auth result             |  | selected model        |  | queue wait time            |  
-|          | rate-limit decision     |  | rejected alternatives |  | priority lane              |  
-|          | quota state             |  | cache-affinity score  |  | admission / rejection      |  
-|          | tenant entitlement      |  | route confidence      |  | backpressure response      |  
-|          +-----------+-------------+  +-----------+-----------+  +-------------+--------------+  
-|                      |                            |                            |                 
-|                      v                            v                            v                 
-|          +-------------------------+  +-----------------------+  +-----------------------------+ 
-|          | Inference Runtime       |  | Hardware / GPU State  |  | Validation / Fallback       | 
-|          |                         |  |                       |  |                             | 
-|          | model version SHA       |  | GPU ID / pool         |  | schema pass / fail          | 
-|          | tokenizer version       |  | HBM occupancy         |  | safety pass / fail          | 
-|          | decoder parameters      |  | KV cache usage        |  | tool-result verification    | 
-|          | TTFT / ITL / TPS        |  | preemption events     |  | retry route / fail-closed   | 
-|          | batch size              |  | OOM / kernel errors   |  | degraded-mode activation    | 
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+ 
-|                      |                            |                            |                 
-|                      +----------------------------+----------------------------+                 
-|                                                   |                                              
-|                                                   v                                              
-|  +------------------------------------------------------------------------------------------+    
-|  |                              Telemetry Collection Layer                                  |    
-|  |   OpenTelemetry traces | Prometheus metrics |                                            |    
-|  |   structured logs | GPU/DCGM metrics | audit events                                      |    
-|  +----------------------+----------------------+----------------------+---------------------+    
-|                         |                      |                      |                          
-|                         v                      v                      v                          
-|          +-------------------------+  +-----------------------+  +-----------------------------+ 
-|          | Metrics Store           |  | Trace / Log Store     |  | Cost / Usage Ledger         | 
-|          |                         |  |                       |  |                             | 
-|          | latency histograms      |  | request replay trail  |  | input / output tokens       | 
-|          | queue depth             |  | routing decisions     |  | cache savings               | 
-|          | cache hit rate          |  | validation failures   |  | retries and fallbacks       | 
-|          | GPU saturation          |  | incident evidence     |  | tenant billing allocation   | 
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+ 
-|                      |                            |                            |                 
-|                      +----------------------------+----------------------------+                 
-|                                                   |                                              
-|                                                   v                                              
-|  +------------------------------------------------------------------------------------------+    
-|  |                              Operational Interpretation                                  |    
-|  +----------------------+----------------------+----------------------+---------------------+    
-|                         |                      |                      |                          
-|                         v                      v                      v                          
-|          +-------------------------+  +-----------------------+  +-----------------------------+ 
-|          | Dashboards              |  | Alerting / SLOs       |  | Root-Cause Analysis         | 
-|          |                         |  |                       |  |                             | 
-|          | tenant health           |  | p95 / p99 TTFT        |  | router regression           | 
-|          | model health            |  | OOM rate              |  | cache-affinity loss         | 
-|          | pool utilization        |  | validation error rate |  | cold-start storm            | 
-|          | cost per success        |  | queue saturation      |  | GPU / PCIe contention       | 
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+ 
-|                      |                            |                            |                 
-|                      +----------------------------+----------------------------+                 
-|                                                   |                                              
-|                                                   v                                              
-|  +---------------------------------------------------------------------------------------------+ 
-|  |                              Automated Operations Loop                                      | 
-|  |                                                                                             | 
-|  |  trigger runbook | trip circuit breaker | shift traffic | scale GPU nodes | rollback model  | 
-|  |  degrade service | shed low-priority work | rehydrate cache | verify recovery | reopen route| 
-|  +---------------------------------------------+-----------------------------------------------+   
-|                                                |                                                 
-|                                                v                                                 
-|                              [ Stable Serving State or Incident Record ]                         
-|                                                                                                  
+|
+|  Goal: connect user-facing behavior, model versions, tenant identity, routing decisions,
+|  runtime state, GPU pressure, validation results, and recovery actions into one traceable view.
+|
+|  [ Live Inference Request ]
+|        |
+|        v
+|  +-------------------------------------------------------------------------------------------+
+|  |                              Trace Context Envelope                                       |
+|  |                                                                                           |
+|  |  request_id | session_id | tenant_id | priority_tier | region | route_id | model_target   |
+|  |  prompt_hash | prefix_hash | tool_policy | schema_policy | budget_scope | user-visible SLA|
+|  +---------------------------------------------+---------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                                  Serving Path Events                                     |
+|  +----------------------+----------------------+----------------------+---------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +----------------------------+
+|          | Gateway / Policy        |  | Router / Load Balancer|  | Queue / Admission          |
+|          |                         |  |                       |  |                            |
+|          | auth result             |  | selected model        |  | queue wait time            |
+|          | rate-limit decision     |  | rejected alternatives |  | priority lane              |
+|          | quota state             |  | cache-affinity score  |  | admission / rejection      |
+|          | tenant entitlement      |  | route confidence      |  | backpressure response      |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+--------------+
+|                      |                            |                            |
+|                      v                            v                            v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Inference Runtime       |  | Hardware / GPU State  |  | Validation / Fallback       |
+|          |                         |  |                       |  |                             |
+|          | model version SHA       |  | GPU ID / pool         |  | schema pass / fail          |
+|          | tokenizer version       |  | HBM occupancy         |  | safety pass / fail          |
+|          | decoder parameters      |  | KV cache usage        |  | tool-result verification    |
+|          | TTFT / ITL / TPS        |  | preemption events     |  | retry route / fail-closed   |
+|          | batch size              |  | OOM / kernel errors   |  | degraded-mode activation    |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Telemetry Collection Layer                                  |
+|  |   OpenTelemetry traces | Prometheus metrics |                                            |
+|  |   structured logs | GPU/DCGM metrics | audit events                                      |
+|  +----------------------+----------------------+----------------------+---------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Metrics Store           |  | Trace / Log Store     |  | Cost / Usage Ledger         |
+|          |                         |  |                       |  |                             |
+|          | latency histograms      |  | request replay trail  |  | input / output tokens       |
+|          | queue depth             |  | routing decisions     |  | cache savings               |
+|          | cache hit rate          |  | validation failures   |  | retries and fallbacks       |
+|          | GPU saturation          |  | incident evidence     |  | tenant billing allocation   |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Operational Interpretation                                  |
+|  +----------------------+----------------------+----------------------+---------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Dashboards              |  | Alerting / SLOs       |  | Root-Cause Analysis         |
+|          |                         |  |                       |  |                             |
+|          | tenant health           |  | p95 / p99 TTFT        |  | router regression           |
+|          | model health            |  | OOM rate              |  | cache-affinity loss         |
+|          | pool utilization        |  | validation error rate |  | cold-start storm            |
+|          | cost per success        |  | queue saturation      |  | GPU / PCIe contention       |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +---------------------------------------------------------------------------------------------+
+|  |                              Automated Operations Loop                                      |
+|  |                                                                                             |
+|  |  trigger runbook | trip circuit breaker | shift traffic | scale GPU nodes | rollback model  |
+|  |  degrade service | shed low-priority work | rehydrate cache | verify recovery | reopen route|
+|  +---------------------------------------------+-----------------------------------------------+
+|                                                |
+|                                                v
+|                              [ Stable Serving State or Incident Record ]
+|
 +--------------------------------------------------------------------------------------------------+
 | Observability rule: every response should be explainable as a path through tenant policy,        |
 | routing, queueing, cache state, runtime execution, hardware pressure, validation, fallback,      |
@@ -3579,7 +3572,7 @@ Observability in model serving must look beyond host-level CPU and memory footpr
 
 This tracking model maps failures to their root causes, identifying bottlenecks across the stack.
 
-### **Serving Failure Mode Map**
+### Serving Failure Mode Map
 
 | Failure Scenario | Root Cause Mechanism | Immediate System Metric Impact | Operational Remediation |
 | :--- | :--- | :--- | :--- |
@@ -3602,129 +3595,129 @@ This tracking model maps failures to their root causes, identifying bottlenecks 
 
 Failure-mode maps should be connected directly to operational runbooks. A failure row that does not produce a routing, rollback, scaling, or containment action is documentation confetti.
 
-### **Operational Runbook Execution Guidance**
+### Operational Runbook Execution Guidance
 
-```                        
+```
 +---------------------------------------------------------------------------------------------------+
 |                              OPERATIONAL RUNBOOK EXECUTION GUIDANCE                               |
 +---------------------------------------------------------------------------------------------------+
-|                                                                                                   
-|  Goal: convert serving anomalies into repeatable diagnosis, containment, remediation,             
-|  verification, and incident documentation steps.                                                  
-|                                                                                                   
-|  [ Alert / SLO Breach / User-Visible Degradation ]                                                
-|        |                                                                                          
-|        v                                                                                          
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Incident Intake                                             |     
-|  |                                                                                          |     
-|  |  Capture: request IDs | affected tenants | model route | region | severity | start time  |     
-|  |           symptoms | recent deploys | canary status | active fallback state              |     
-|  +---------------------------------------------+--------------------------------------------+     
-|                                                |                                                  
-|                                                v                                                  
-|  +---------------------------------------------------------------------------------------------+  
-|  |                              First Triage Dashboard                                         |  
-|  |                                                                                             |  
-|  |  Check Grafana / Prometheus / tracing dashboards for:                                       |  
-|  |                                                                                             |  
-|  |  - waiting request count                                                                    |  
-|  |  - p95 / p99 TTFT and inter-token latency                                                   |  
-|  |  - GPU HBM utilization                                                                      |  
-|  |  - KV cache occupancy                                                                       |  
-|  |  - OOM / SIGSEGV / kernel errors                                                            |  
-|  |  - router timeout and validation failure rates                                              |  
-|  +----------------------+----------------------+----------------------+------------------------+  
-|                         |                      |                      |                           
-|                         v                      v                      v                           
-|          [ Queue Saturation? ]      [ Runtime Crash / OOM? ]    [ Routing / Validation Spike? ]   
-|                /      \                    /      \                     /       \                 
-|          Yes  /        \ No          Yes  /        \ No           Yes  /         \ No             
-|              v          v                v          v                 v           v               
-|  +----------------+  +----------------+  +----------------+  +----------------+  +-------------+  
-|  | Provision /    |  | Check Network, |  | Isolate Failed |  | Check Runtime  |  | Inspect     |  
-|  | Shift Capacity |  | Registry, and  |  | Replica / GPU  |  | Logs, Kernels, |  | Router,     |  
-|  |                |  | Provider Path  |  | Pool           |  | and Memory     |  | Prompts,    |  
-|  |                |  |                |  |                |  | Envelope       |  | Schemas     |  
-|  +-------+--------+  +-------+--------+  +-------+--------+  +-------+--------+  +------+------+  
-|          |                   |                   |                   |                  |         
-|          v                   v                   v                   v                  v         
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Containment Action                                          |     
-|  |                                                                                          |     
-|  |  Select the least disruptive safe action:                                                |     
-|  |                                                                                          |     
-|  |  - trip circuit breaker for unhealthy route                                              |     
-|  |  - shed or defer low-priority traffic                                                    |     
-|  |  - shift traffic to backup pool / region / provider                                      |     
-|  |  - downgrade model tier for low-risk workloads                                           |     
-|  |  - rollback to previous model or serving image SHA                                       |     
-|  |  - freeze new deployments while incident is active                                       |     
-|  +---------------------------------------------+--------------------------------------------+     
-|                                                |                                                  
-|                                                v                                                  
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Remediation Path                                            |     
-|  +----------------------+----------------------+----------------------+---------------------+     
-|                         |                      |                      |                           
-|                         v                      v                      v                           
-|          +-------------------------+  +-----------------------+  +-----------------------------+  
-|          | Capacity Remediation    |  | Runtime Remediation   |  | Routing / Policy Fix        |  
-|          |                         |  |                       |  |                             |  
-|          | provision GPU nodes     |  | restart container     |  | restore static route        |  
-|          | drain overloaded queue  |  | lower max context     |  | disable bad canary          |  
-|          | increase warm pool      |  | reduce batch pressure |  | repair schema / validator   |  
-|          | defer batch work        |  | reload stable weights |  | update fallback policy      |  
-|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+  
-|                      |                            |                            |                  
-|                      +----------------------------+----------------------------+                  
-|                                                   |                                               
-|                                                   v                                               
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Recovery Verification                                       |     
-|  |                                                                                          |     
-|  |  Verify before reopening full traffic:                                                   |     
-|  |                                                                                          |     
-|  |  - health checks pass                                                                    |     
-|  |  - mock inference succeeds                                                               |     
-|  |  - TTFT / ITL return to SLO range                                                        |     
-|  |  - queue depth normalizes                                                                |     
-|  |  - GPU memory remains stable                                                             |     
-|  |  - validation failures return to baseline                                                |     
-|  |  - fallback route is no longer receiving abnormal volume                                 |     
-|  +---------------------------------------------+--------------------------------------------+     
-|                                                |                                                  
-|                                      [ Recovery Verified? ]                                       
-|                                         /             \                                           
-|                                  Yes   /               \   No                                     
-|                                       v                 v                                         
-|  +-----------------------------------------+     +-------------------------------------------+    
-|  |          Gradual Route Reopen           |     |     Continue Containment / Escalate       |    
-|  |                                         |     |                                           |    
-|  |  - reopen circuit gradually             |     |  - widen degraded mode                    |    
-|  |  - restore canary or primary route      |     |  - escalate to SRE / platform owner       |    
-|  |  - monitor p95 / p99 tails              |     |  - invoke vendor / provider support       |    
-|  |  - keep rollback ready                  |     |  - extend traffic freeze                  |    
-|  +--------------------+--------------------+     +----------------+--------------------------+    
-|                       |                                           |                               
-|                       v                                           v                               
-|           [ Stable Serving State ]                    [ Active Incident Continues ]               
-|                       |                                                                           
-|                       v                                                                           
-|  +------------------------------------------------------------------------------------------+     
-|  |                              Incident Record / Review                                    |     
-|  |                                                                                          |     
-|  |  Store: root cause | detection gap | affected tenants | timeline | remediation steps     |     
-|  |         route changes | cost impact | rollback action | follow-up prevention tasks       |     
-|  +------------------------------------------------------------------------------------------+     
-|                                                                                                   
+|
+|  Goal: convert serving anomalies into repeatable diagnosis, containment, remediation,
+|  verification, and incident documentation steps.
+|
+|  [ Alert / SLO Breach / User-Visible Degradation ]
+|        |
+|        v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Incident Intake                                             |
+|  |                                                                                          |
+|  |  Capture: request IDs | affected tenants | model route | region | severity | start time  |
+|  |           symptoms | recent deploys | canary status | active fallback state              |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +---------------------------------------------------------------------------------------------+
+|  |                              First Triage Dashboard                                         |
+|  |                                                                                             |
+|  |  Check Grafana / Prometheus / tracing dashboards for:                                       |
+|  |                                                                                             |
+|  |  - waiting request count                                                                    |
+|  |  - p95 / p99 TTFT and inter-token latency                                                   |
+|  |  - GPU HBM utilization                                                                      |
+|  |  - KV cache occupancy                                                                       |
+|  |  - OOM / SIGSEGV / kernel errors                                                            |
+|  |  - router timeout and validation failure rates                                              |
+|  +----------------------+----------------------+----------------------+------------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          [ Queue Saturation? ]      [ Runtime Crash / OOM? ]    [ Routing / Validation Spike? ]
+|                /      \                    /      \                     /       \
+|          Yes  /        \ No          Yes  /        \ No           Yes  /         \ No
+|              v          v                v          v                 v           v
+|  +----------------+  +----------------+  +----------------+  +----------------+  +-------------+
+|  | Provision /    |  | Check Network, |  | Isolate Failed |  | Check Runtime  |  | Inspect     |
+|  | Shift Capacity |  | Registry, and  |  | Replica / GPU  |  | Logs, Kernels, |  | Router,     |
+|  |                |  | Provider Path  |  | Pool           |  | and Memory     |  | Prompts,    |
+|  |                |  |                |  |                |  | Envelope       |  | Schemas     |
+|  +-------+--------+  +-------+--------+  +-------+--------+  +-------+--------+  +------+------+
+|          |                   |                   |                   |                  |
+|          v                   v                   v                   v                  v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Containment Action                                          |
+|  |                                                                                          |
+|  |  Select the least disruptive safe action:                                                |
+|  |                                                                                          |
+|  |  - trip circuit breaker for unhealthy route                                              |
+|  |  - shed or defer low-priority traffic                                                    |
+|  |  - shift traffic to backup pool / region / provider                                      |
+|  |  - downgrade model tier for low-risk workloads                                           |
+|  |  - rollback to previous model or serving image SHA                                       |
+|  |  - freeze new deployments while incident is active                                       |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                                v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Remediation Path                                            |
+|  +----------------------+----------------------+----------------------+---------------------+
+|                         |                      |                      |
+|                         v                      v                      v
+|          +-------------------------+  +-----------------------+  +-----------------------------+
+|          | Capacity Remediation    |  | Runtime Remediation   |  | Routing / Policy Fix        |
+|          |                         |  |                       |  |                             |
+|          | provision GPU nodes     |  | restart container     |  | restore static route        |
+|          | drain overloaded queue  |  | lower max context     |  | disable bad canary          |
+|          | increase warm pool      |  | reduce batch pressure |  | repair schema / validator   |
+|          | defer batch work        |  | reload stable weights |  | update fallback policy      |
+|          +-----------+-------------+  +-----------+-----------+  +-------------+---------------+
+|                      |                            |                            |
+|                      +----------------------------+----------------------------+
+|                                                   |
+|                                                   v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Recovery Verification                                       |
+|  |                                                                                          |
+|  |  Verify before reopening full traffic:                                                   |
+|  |                                                                                          |
+|  |  - health checks pass                                                                    |
+|  |  - mock inference succeeds                                                               |
+|  |  - TTFT / ITL return to SLO range                                                        |
+|  |  - queue depth normalizes                                                                |
+|  |  - GPU memory remains stable                                                             |
+|  |  - validation failures return to baseline                                                |
+|  |  - fallback route is no longer receiving abnormal volume                                 |
+|  +---------------------------------------------+--------------------------------------------+
+|                                                |
+|                                      [ Recovery Verified? ]
+|                                         /             \
+|                                  Yes   /               \   No
+|                                       v                 v
+|  +-----------------------------------------+     +-------------------------------------------+
+|  |          Gradual Route Reopen           |     |     Continue Containment / Escalate       |
+|  |                                         |     |                                           |
+|  |  - reopen circuit gradually             |     |  - widen degraded mode                    |
+|  |  - restore canary or primary route      |     |  - escalate to SRE / platform owner       |
+|  |  - monitor p95 / p99 tails              |     |  - invoke vendor / provider support       |
+|  |  - keep rollback ready                  |     |  - extend traffic freeze                  |
+|  +--------------------+--------------------+     +----------------+--------------------------+
+|                       |                                           |
+|                       v                                           v
+|           [ Stable Serving State ]                    [ Active Incident Continues ]
+|                       |
+|                       v
+|  +------------------------------------------------------------------------------------------+
+|  |                              Incident Record / Review                                    |
+|  |                                                                                          |
+|  |  Store: root cause | detection gap | affected tenants | timeline | remediation steps     |
+|  |         route changes | cost impact | rollback action | follow-up prevention tasks       |
+|  +------------------------------------------------------------------------------------------+
+|
 +---------------------------------------------------------------------------------------------------+
 | Runbook rule: contain first, diagnose second, restore gradually, and document enough evidence     |
 | that the next recurrence is shorter, safer, and less expensive.                                   |
 +---------------------------------------------------------------------------------------------------+
 ```
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The serving topologies, load balancers, quota policies, failover systems, and runtime traces established in AI-ENG-L provide the runtime foundation for downstream systems in the canon. AI-ENG-L does not merely describe where models run. It exports the operational contracts that other modules depend on: model routes, fallback paths, tenant identity, quota state, GPU-placement metadata, cache-affinity records, validation boundaries, telemetry traces, model SHAs, latency records, and rollback signals.
 
@@ -3796,7 +3789,7 @@ The serving topologies, load balancers, quota policies, failover systems, and ru
 +------------------------------------------------------------------------------------------------+
 ```
 
-### **Cross-Canon Handoff Matrix**
+### Cross-Canon Handoff Matrix
 
 | Target Report | Downstream Dependency | Transferred Interface / Contract | Operational Coupling |
 | :--- | :--- | :--- | :--- |
@@ -3817,91 +3810,55 @@ The serving topologies, load balancers, quota policies, failover systems, and ru
 
 The handoff rule is simple: AI-ENG-L exports the live runtime contracts that downstream systems use to govern tenants, tools, fallbacks, traces, incidents, evaluations, resource abuse, infrastructure efficiency, governance, and hosting strategy.
 
-## **Core Doctrinal Principles**
+## Core Doctrinal Principles
 
 To conclude this research report, the operational tenets of model serving architecture are synthesized into seven durable engineering principles.
 
-### **I. Model Serving is Traffic Governance, Not Simple Hosting**
+### I. Model Serving is Traffic Governance, Not Simple Hosting
 
-The serving stack must act as an intelligent gateway, managing requests across validation, security, and resource boundaries before allocating hardware cycles.1 Exposing raw inference endpoints directly to application consumers bypasses capacity management and risks system-wide cascades.2
+The serving stack must act as an intelligent gateway, managing requests across validation, security, and resource boundaries before allocating hardware cycles. Exposing raw inference endpoints directly to application consumers bypasses capacity management and risks system-wide cascades.
 
-### **II. Decouple the Control Plane from the Data Plane**
+### II. Decouple the Control Plane from the Data Plane
 
-Changes to routing rules, deployment weights, tenant allocations, and fallback configurations must execute declaratively in the control plane.19 The data plane must focus exclusively on low-latency request execution, using zero-copy pipelines and stable metadata lookups to ensure high-performance streaming.5
+Changes to routing rules, deployment weights, tenant allocations, and fallback configurations must execute declaratively in the control plane. The data plane must focus exclusively on low-latency request execution, using zero-copy pipelines and stable metadata lookups to ensure high-performance streaming.
 
-### **III. Route Requests via Token and Memory Locality**
+### III. Route Requests via Token and Memory Locality
 
-LLM serving is stateful by nature; the physical GPU hosting the warm KV cache is the most efficient execution target.5 Load balancers must route requests by analyzing tokenized prefix hashes, utilizing precise cache-state telemetry to avoid redundant prefill passes.23
+LLM serving is stateful by nature; the physical GPU hosting the warm KV cache is the most efficient execution target. Load balancers must route requests by analyzing tokenized prefix hashes, utilizing precise cache-state telemetry to avoid redundant prefill passes.
 
-### **IV. Enforce Multi-Tenant Isolation Down to the Silicon Layer**
+### IV. Enforce Multi-Tenant Isolation Down to the Silicon Layer
 
-Logical rate-limiting at the proxy is insufficient for heavy enterprise serving workloads.2 Platform teams must implement physical hardware partition boundaries, using MPS, MIG, and PCIe-aware process affinity placement to prevent cross-tenant performance interference and tail-latency degradation.10
+Logical rate-limiting at the proxy is insufficient for heavy enterprise serving workloads. Platform teams must implement physical hardware partition boundaries, using MPS, MIG, and PCIe-aware process affinity placement to prevent cross-tenant performance interference and tail-latency degradation.
 
-### **V. Queue Centrally and Bind Late**
+### V. Queue Centrally and Bind Late
 
-Holding requests centrally inside the load balancing plane avoids "scheduling regret," preventing high-priority tasks from getting stuck behind lower-tier requests in localized model queues.24 This delay allows the gateway to dispatch requests to the optimal replica at the last possible millisecond.24
+Holding requests centrally inside the load balancing plane avoids "scheduling regret," preventing high-priority tasks from getting stuck behind lower-tier requests in localized model queues. This delay allows the gateway to dispatch requests to the optimal replica at the last possible millisecond.
 
-### **VI. Proactive Autoscaling Demands GPU-Native Metrics**
+### VI. Proactive Autoscaling Demands GPU-Native Metrics
 
-Standard CPU and system memory footprint monitors fail to predict GPU compute bottlenecks.9 Platform operators must scale clusters based on model-specific parameters—such as waiting request queues and active HBM occupancy—to scale reactively before users experience latency spikes.9
+Standard CPU and system memory footprint monitors fail to predict GPU compute bottlenecks. Platform operators must scale clusters based on model-specific parameters—such as waiting request queues and active HBM occupancy—to scale proactively before users experience latency spikes.
 
-### **VII. Plan for Degraded Grace over Absolute Failure**
+### VII. Plan for Degraded Grace over Absolute Failure
 
-In high-dimensional serving environments, network drops, hardware faults, and budget exhaustion are inevitable.27 Serving platforms must map detailed fallback routes, dynamic model downgrades, and cached response states to maintain availability even during partial outages.4
+In high-dimensional serving environments, network drops, hardware faults, and budget exhaustion are inevitable. Serving platforms must map detailed fallback routes, dynamic model downgrades, and cached response states to maintain availability even during partial outages.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Load Balancing for AI Inference: Distributing Requests Across 1000+ GPUs - Introl, accessed June 9, 2026, [https://introl.com/blog/load-balancing-ai-inference-distributing-requests-1000-gpus](https://introl.com/blog/load-balancing-ai-inference-distributing-requests-1000-gpus)  
-2. Multi-Tenant LLM Serving on GPU Cloud: Per-Customer Isolation ..., accessed June 9, 2026, [https://www.spheron.network/blog/multi-tenant-llm-serving-gpu-cloud/](https://www.spheron.network/blog/multi-tenant-llm-serving-gpu-cloud/)  
-3. Monitor LLM routing with the Kubernetes Inference Extension - Datadog, accessed June 9, 2026, [https://www.datadoghq.com/blog/llm-routing-kubernetes-inference-extension/](https://www.datadoghq.com/blog/llm-routing-kubernetes-inference-extension/)  
-4. Intelligent LLM Routing: Cost & Quality-Aware Selection - Truefoundry, accessed June 9, 2026, [https://www.truefoundry.com/blog/llm-routing-cost-quality-aware-model-selection](https://www.truefoundry.com/blog/llm-routing-cost-quality-aware-model-selection)  
-5. How we fight GPU scarcity without compromise | Equixly, accessed June 9, 2026, [https://equixly.com/blog/2026/06/05/how-we-fight-gpu-scarcity-without-compromise/](https://equixly.com/blog/2026/06/05/how-we-fight-gpu-scarcity-without-compromise/)  
-6. SGLang Model Gateway, accessed June 9, 2026, [https://sgl-project.github.io/advanced_features/sgl_model_gateway.html](https://sgl-project.github.io/advanced_features/sgl_model_gateway.html)  
-7. Deploy Ray Serve on GPU Cloud: Production LLM Serving with Python-Native Orchestration (2026 Guide) | Spheron Blog, accessed June 9, 2026, [https://www.spheron.network/blog/ray-serve-gpu-cloud-llm-deployment/](https://www.spheron.network/blog/ray-serve-gpu-cloud-llm-deployment/)  
-8. Self-Hosted LLM: The Operator's Checklist for Enterprise Production - Allganize, accessed June 9, 2026, [https://www.allganize.ai/en/blog/self-hosted-llm-operator-checklist](https://www.allganize.ai/en/blog/self-hosted-llm-operator-checklist)  
-9. Scaling LLM Workloads on Kubernetes: A Production Engineer's Guide - Zartis, accessed June 9, 2026, [https://www.zartis.com/scaling-llm-workloads-on-kubernetes-a-production-engineers-guide/](https://www.zartis.com/scaling-llm-workloads-on-kubernetes-a-production-engineers-guide/)  
-10. Predictable LLM Serving on GPU Clusters - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2508.20274v1](https://arxiv.org/html/2508.20274v1)  
-11. Prefill-Decode Disaggregation on GPU Cloud: Split LLM Inference for 2x Throughput (2026 Guide) | Spheron Blog, accessed June 9, 2026, [https://www.spheron.network/blog/prefill-decode-disaggregation-gpu-cloud/](https://www.spheron.network/blog/prefill-decode-disaggregation-gpu-cloud/)  
-12. Prefill-Decode Disaggregation - SGLang, accessed June 9, 2026, [https://sgl-project-sglang-93.mintlify.app/distributed/prefill-decode-disaggregation](https://sgl-project-sglang-93.mintlify.app/distributed/prefill-decode-disaggregation)  
-13. NVIDIA Inference Reference Architecture | NVIDIA DSX Documentation, accessed June 9, 2026, [https://docs.nvidia.com/dsx/guides/inference-ra/home](https://docs.nvidia.com/dsx/guides/inference-ra/home)  
-14. Optimization and Tuning - vLLM Documentation, accessed June 9, 2026, [https://docs.vllm.ai/en/stable/configuration/optimization/](https://docs.vllm.ai/en/stable/configuration/optimization/)  
-15. Enabling Performant and Flexible Model-Internal Observability for LLM Inference - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2605.11093v1](https://arxiv.org/html/2605.11093v1)  
-16. SGLang Production Deployment Guide: RadixAttention and Multi-Turn Inference on GPU Cloud (2026) | Spheron Blog, accessed June 9, 2026, [https://www.spheron.network/blog/sglang-production-deployment-guide/](https://www.spheron.network/blog/sglang-production-deployment-guide/)  
-17. Automatic Prefix Caching - vLLM Documentation, accessed June 9, 2026, [https://docs.vllm.ai/en/v0.7.0/design/automatic_prefix_caching.html](https://docs.vllm.ai/en/v0.7.0/design/automatic_prefix_caching.html)  
-18. Roadmap: SGLang Router · Issue #10341 - GitHub, accessed June 9, 2026, [https://github.com/sgl-project/sglang/issues/10341](https://github.com/sgl-project/sglang/issues/10341)  
-19. KServe vs Seldon Core vs BentoML on GPU Cloud: Kubernetes ML Serving Guide (2026), accessed June 9, 2026, [https://www.spheron.network/blog/kserve-vs-seldon-core-vs-bentoml-kubernetes-ml-serving-guide/](https://www.spheron.network/blog/kserve-vs-seldon-core-vs-bentoml-kubernetes-ml-serving-guide/)  
-20. How Mixpeek runs distributed multimodal ML on Ray: architecture, patterns, and production lessons, accessed June 9, 2026, [https://blog.mixpeek.com/ray-distributed-ml-pipeline-architecture/](https://blog.mixpeek.com/ray-distributed-ml-pipeline-architecture/)  
-21. Next-Level Inference: Why Your Single-Node vLLM Setup Needs Prefill-Decode Disaggregation, accessed June 9, 2026, [https://vllm.ai/blog/2026-04-07-moriio-kv-connector](https://vllm.ai/blog/2026-04-07-moriio-kv-connector)  
-22. AI Agent Model Routing and Dynamic Model Selection Strategies | Zylos Research, accessed June 9, 2026, [https://zylos.ai/research/2026-03-02-ai-agent-model-routing/](https://zylos.ai/research/2026-03-02-ai-agent-model-routing/)  
-23. Inference routing | LLM Inference Handbook - BentoML, accessed June 9, 2026, [https://bentoml.com/llm/inference-optimization/inference-routing](https://bentoml.com/llm/inference-optimization/inference-routing)  
-24. Flow Control - Kubernetes Gateway API Inference Extension, accessed June 9, 2026, [https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/](https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/)  
-25. [Literature Review] Predictable LLM Serving on GPU Clusters - Moonlight, accessed June 9, 2026, [https://www.themoonlight.io/en/review/predictable-llm-serving-on-gpu-clusters](https://www.themoonlight.io/en/review/predictable-llm-serving-on-gpu-clusters)  
-26. Foundry: Template-Based CUDA Graph Context Materialization for Fast LLM Serving Cold Start - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2604.06664v1](https://arxiv.org/html/2604.06664v1)  
-27. AI Deployment Incident Runbook: The First 30 Minutes - GIGAGPU, accessed June 9, 2026, [https://gigagpu.com/ai-deployment-incident-runbook/](https://gigagpu.com/ai-deployment-incident-runbook/)  
-28. LLM Routing and Model Cascades: How to Cut AI Costs Without Sacrificing Quality, accessed June 9, 2026, [https://tianpan.co/blog/2025-11-03-llm-routing-model-cascades](https://tianpan.co/blog/2025-11-03-llm-routing-model-cascades)  
-29. 5 Best Model Routing Platforms for AI Agent Systems | Augment Code, accessed June 9, 2026, [https://www.augmentcode.com/tools/model-routing-platforms-ai-agent-systems](https://www.augmentcode.com/tools/model-routing-platforms-ai-agent-systems)  
-30. DP-attention: add prefix_match load balance for in-instance cache ..., accessed June 9, 2026, [https://github.com/sgl-project/sglang/issues/26611](https://github.com/sgl-project/sglang/issues/26611)  
-31. SGLang Router Architecture Improvement Proposal · Issue #7532 - GitHub, accessed June 9, 2026, [https://github.com/sgl-project/sglang/issues/7532](https://github.com/sgl-project/sglang/issues/7532)  
-32. vLLM in Production: Ranked Configuration Decisions, Failure Modes, and the Architecture That Makes Them Work - DEV Community, accessed June 9, 2026, [https://dev.to/damasosanoja/vllm-in-production-ranked-configuration-decisions-failure-modes-and-the-architecture-that-makes-2g7p](https://dev.to/damasosanoja/vllm-in-production-ranked-configuration-decisions-failure-modes-and-the-architecture-that-makes-2g7p)  
-33. GitHub - sgl-project/sglang: SGLang is a high-performance serving framework for large language models and multimodal models., accessed June 9, 2026, [https://github.com/sgl-project/sglang](https://github.com/sgl-project/sglang)  
-34. Databricks - Certified-Machine-Learning-Associate Practice Paper, accessed June 9, 2026, [https://interview.quicktechie.com/certifications/practice-paper/4/12/Databricks/Certified-Machine-Learning-Associate/Practice-Paper-2](https://interview.quicktechie.com/certifications/practice-paper/4/12/Databricks/Certified-Machine-Learning-Associate/Practice-Paper-2)  
-35. AI agents on Ray Serve: Single to multi-agent architecture | Anyscale, accessed June 9, 2026, [https://www.anyscale.com/blog/ai-agents-on-ray-serve-single-to-multi-agent-architecture](https://www.anyscale.com/blog/ai-agents-on-ray-serve-single-to-multi-agent-architecture)  
-36. RadixAttention - SGLang, accessed June 9, 2026, [https://sgl-project-sglang-93.mintlify.app/concepts/radix-attention](https://sgl-project-sglang-93.mintlify.app/concepts/radix-attention)  
-37. Secure Deployment Considerations — NVIDIA Triton Inference Server, accessed June 9, 2026, [https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/deploy.html](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/customization_guide/deploy.html)  
-38. Metrics — NVIDIA Triton Inference Server, accessed June 9, 2026, [https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html](https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html)  
-39. Serve PyTorch models at scale with Ray Serve, accessed June 9, 2026, [https://docs.pytorch.org/tutorials/beginner/serving_tutorial.html](https://docs.pytorch.org/tutorials/beginner/serving_tutorial.html)  
-40. Develop a Ray Serve application - Anyscale Docs, accessed June 9, 2026, [https://docs.anyscale.com/runtime/serve/develop](https://docs.anyscale.com/runtime/serve/develop)  
-41. Architecture overview - Ray Serve, accessed June 9, 2026, [https://docs.ray.io/en/latest/serve/llm/architecture/overview.html](https://docs.ray.io/en/latest/serve/llm/architecture/overview.html)  
-42. vLLM Large Scale Serving: DeepSeek @ 2.2k tok/s/H200 with Wide ..., accessed June 9, 2026, [https://vllm.ai/blog/2025-12-17-large-scale-serving](https://vllm.ai/blog/2025-12-17-large-scale-serving)  
-43. Can serverless GPU replace local LLMs? I reduced vLLM cold start 6.5x to find out, accessed June 9, 2026, [https://logeshumapathi.com/blog/2026/05/17/vllm-serverless.html](https://logeshumapathi.com/blog/2026/05/17/vllm-serverless.html)  
-44. RouteLLM: Learning to Route LLMs with Preference Data - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2406.18665v4](https://arxiv.org/html/2406.18665v4)  
-45. Why LLM Inference Needs a New Kind of Router - Part 1 - Modular, accessed June 9, 2026, [https://www.modular.com/blog/why-llm-inference-needs-a-new-kind-of-router-part-1](https://www.modular.com/blog/why-llm-inference-needs-a-new-kind-of-router-part-1)  
-46. Removing the Guesswork from Disaggregated Serving | NVIDIA Technical Blog, accessed June 9, 2026, [https://developer.nvidia.com/blog/removing-the-guesswork-from-disaggregated-serving/](https://developer.nvidia.com/blog/removing-the-guesswork-from-disaggregated-serving/)  
-47. Ray Serve LLM on Anyscale: APIs for Wide-EP and Disaggregated Serving with vLLM, accessed June 9, 2026, [https://www.anyscale.com/blog/ray-serve-llm-anyscale-apis-wide-ep-disaggregated-serving-vllm](https://www.anyscale.com/blog/ray-serve-llm-anyscale-apis-wide-ep-disaggregated-serving-vllm)  
-48. [2508.20274] Predictable LLM Serving on GPU Clusters - arXiv, accessed June 9, 2026, [https://arxiv.org/abs/2508.20274](https://arxiv.org/abs/2508.20274)  
-49. HydraServe: Minimizing Cold Start Latency for Serverless LLM Serving in Public Clouds - USENIX, accessed June 9, 2026, [https://www.usenix.org/system/files/conference/nsdi26/nsdi26spring_lou_prepub.pdf](https://www.usenix.org/system/files/conference/nsdi26/nsdi26spring_lou_prepub.pdf)  
-50. [2604.06664] Foundry: Template-Based CUDA Graph Context Materialization for Fast LLM Serving Cold Start - arXiv, accessed June 9, 2026, [https://arxiv.org/abs/2604.06664](https://arxiv.org/abs/2604.06664)  
-51. PCIe Bandwidth-Aware Scheduling for Multi-Instance GPUs | Request PDF - ResearchGate, accessed June 9, 2026, [https://www.researchgate.net/publication/390241224_PCIe_Bandwidth-Aware_Scheduling_for_Multi-Instance_GPUs](https://www.researchgate.net/publication/390241224_PCIe_Bandwidth-Aware_Scheduling_for_Multi-Instance_GPUs)
+- Anyscale / Ray Project. (2026). *Ray Serve LLM Architecture Overview*. Ray Documentation. https://docs.ray.io/en/latest/serve/llm/architecture/overview.html
+- Darzi, E., Bharadwaj, S., & Balija, S. B. (2025). *Predictable LLM Serving on GPU Clusters*. arXiv:2508.20274. https://arxiv.org/abs/2508.20274
+- Kubernetes SIG Network. (2026). *Flow Control — Kubernetes Gateway API Inference Extension*. Kubernetes Documentation. https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/
+- Liu, X., Wu, Y., Yao, Y., Zhuo, D., Stoica, I., & Mao, Z. M. (2026). *Foundry: Template-Based CUDA Graph Context Materialization for Fast LLM Serving Cold Start*. arXiv:2604.06664. https://arxiv.org/abs/2604.06664
+- Lou, C., Qi, S., Jin, C., Nie, D., Yang, H., Ding, Y., Liu, X., & Jin, X. (2026). *HydraServe: Minimizing Cold Start Latency for Serverless LLM Serving in Public Clouds*. Proceedings of USENIX NSDI 2026. https://www.usenix.org/system/files/conference/nsdi26/nsdi26spring_lou_prepub.pdf
+- NVIDIA. (2026). *NVIDIA Inference Reference Architecture*. NVIDIA DSX Documentation. https://docs.nvidia.com/dsx/guides/inference-ra/home
+- NVIDIA. (2026). *Removing the Guesswork from Disaggregated Serving*. NVIDIA Technical Blog. https://developer.nvidia.com/blog/removing-the-guesswork-from-disaggregated-serving/
+- NVIDIA. (2026). *Triton Inference Server Metrics and Secure Deployment Documentation*. https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/user_guide/metrics.html
+- Ong, I., Almahairi, A., Wu, V., Chiang, W.-L., Wu, T., Gonzalez, J. E., Kadous, M. W., & Stoica, I. (2025). *RouteLLM: Learning to Route LLMs with Preference Data*. Proceedings of ICLR 2025, arXiv:2406.18665. https://arxiv.org/abs/2406.18665
+- Qin, R., Li, Z., He, W., Zhang, M., Wu, Y., Zheng, W., & Xu, X. (2025). *Mooncake: A KVCache-Centric Disaggregated Architecture for LLM Serving*. Proceedings of USENIX FAST 2025, arXiv:2407.00079. https://arxiv.org/abs/2407.00079
+- SGLang Project. (2026). *SGLang Model Gateway & Prefill-Decode Disaggregation Documentation*. https://sgl-project.github.io/advanced_features/sgl_model_gateway.html
+- vLLM Project. (2025). *Large-Scale Serving: DeepSeek with Wide Expert Parallelism and Disaggregated Serving*. vLLM Engineering Blog. https://vllm.ai/blog/2025-12-17-large-scale-serving
+- vLLM Project. (2026). *Optimization and Tuning Documentation*. https://docs.vllm.ai/en/stable/configuration/optimization/
+- Yu, N., Xiong, S., Zhao, Y., Wang, W., & Liu, Z. (2026). *Enabling Performant and Flexible Model-Internal Observability for LLM Inference*. arXiv:2605.11093. https://arxiv.org/abs/2605.11093
+- Zhong, Y., Liu, S., Chen, J., Hu, J., Zhu, Y., Liu, X., Jin, X., & Zhang, H. (2024). *DistServe: Disaggregating Prefill and Decoding for Goodput-Optimized Large Language Model Serving*. Proceedings of USENIX OSDI 2024, arXiv:2401.09670. https://arxiv.org/abs/2401.09670
 
 ---
 
@@ -3912,13 +3869,13 @@ This knowledge pack is part of **Stunspot’s Guide to AI Systems** — *The AI 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
-License: https://creativecommons.org/licenses/by/4.0/
-Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
-Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+License: https://creativecommons.org/licenses/by/4.0/  
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md  
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md  
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
-Support the work: https://www.patreon.com/StunspotPrompting
+Support the work: https://www.patreon.com/StunspotPrompting  
 Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Licensed under **CC BY 4.0** unless otherwise stated.  

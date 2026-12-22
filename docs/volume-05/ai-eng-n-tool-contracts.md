@@ -1,35 +1,35 @@
 # AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency
 
-## **Architectural Foundations: Probabilistic Proposals and Deterministic Edges**
+## Architectural Foundations: Probabilistic Proposals and Deterministic Edges
 
-In the engineering of production-grade agentic AI systems, a critical transition occurs at the boundary where generative models interface with the surrounding runtime environment. Generative language models are inherently probabilistic engines that operate on statistical token distributions. Because their outputs are non-deterministic, treating them as direct execution actors with unmediated access to databases, file systems, network sockets, or external transactional APIs introduces unacceptable systemic risks.1 This report establishes the architectural and engineering doctrine of tool contract engineering:  
+In the engineering of production-grade agentic AI systems, a critical transition occurs at the boundary where generative models interface with the surrounding runtime environment. Generative language models are inherently probabilistic engines that operate on statistical token distributions. Because their outputs are non-deterministic, treating them as direct execution actors with unmediated access to databases, file systems, network sockets, or external transactional APIs introduces unacceptable systemic risks. This report establishes the architectural and engineering doctrine of tool contract engineering:  
 
 > **Probabilistic actors need deterministic edges. A model may propose an action, but the system must validate, constrain, serialize, authorize, execute, and record that action through explicit contracts before anything touches real state.**  
 
 This core principle organizes the design of the execution boundary. The foundational question in systems design is not "Can the model call tools?" but "What exact operation is being proposed, what arguments are valid, what permissions apply, what side effects may occur, what confirmation is required, what happens on retry, what transaction boundary governs execution, and what structured observation returns to the agent loop?"  
 
-Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2
+Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline. While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software. The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.
 
-This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.2
+This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.
 
-## **Canon Placement and Continuity**
+## Canon Placement and Continuity
 
 This report belongs to Volume 5: Agentic Systems and Tool-Using Architectures, which details how static token generators are transformed into active systems actors. Within the logical progression of the volume, the architectural concerns are divided into three distinct phases:
 
-* **AI-ENG-M (Agentic Orchestration):** Establishes the orchestration control plane, defining agent loops, state machines, tool selection policies, loop budgets, termination conditions, and escalation triggers.8  
-* **AI-ENG-N (Tool Contracts):** Establishes the execution boundary. It governs interface design, schema validation, authorization, deterministic wrappers, idempotency patterns, repair loops, transaction boundaries, confirmation gates, and output contracts.2  
-* **AI-ENG-O (Post-Action Verification):** Verifies state mutations *after* execution, reconciling state discrepancies, coordinating distributed recovery patterns, and orchestrating multi-step compensations.10
+* **AI-ENG-M (Agentic Orchestration):** Establishes the orchestration control plane, defining agent loops, state machines, tool selection policies, loop budgets, termination conditions, and escalation triggers.  
+* **AI-ENG-N (Tool Contracts):** Establishes the execution boundary. It governs interface design, schema validation, authorization, deterministic wrappers, idempotency patterns, repair loops, transaction boundaries, confirmation gates, and output contracts.  
+* **AI-ENG-O (Post-Action Verification):** Verifies state mutations *after* execution, reconciling state discrepancies, coordinating distributed recovery patterns, and orchestrating multi-step compensations.
 
 AI-ENG-N inherits critical principles from earlier canon modules:
 
-* **AI-ENG-A (Model Steering):** Integrates the prompt harness and constrained decoding principles to achieve syntactical output structure.8  
-* **AI-ENG-B (Context Tenure):** Restricts the scope of system information exposed to the model context window.8  
-* **AI-ENG-C (Cost Attribution):** Establishes cost-tracking mechanisms to prevent run-away financial loops.7  
-* **AI-ENG-G (Failure Tolerance):** Sets fallback behaviors and error recovery semantics.12  
-* **AI-ENG-I (Release Manifests):** Requires immutable versioning of schemas to prevent behavioral drift.13  
-* **AI-ENG-L (API Gateways):** Enforces gateway-level authorization, rate limiting, and credential injection.2
+* **AI-ENG-A (Model Steering):** Integrates the prompt harness and constrained decoding principles to achieve syntactical output structure.  
+* **AI-ENG-B (Context Tenure):** Restricts the scope of system information exposed to the model context window.  
+* **AI-ENG-C (Cost Attribution):** Establishes cost-tracking mechanisms to prevent run-away financial loops.  
+* **AI-ENG-G (Failure Tolerance):** Sets fallback behaviors and error recovery semantics.  
+* **AI-ENG-I (Release Manifests):** Requires immutable versioning of schemas to prevent behavioral drift.  
+* **AI-ENG-L (API Gateways):** Enforces gateway-level authorization, rate limiting, and credential injection.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 | Term | Technical Definition | Operational Purpose |
 | :---- | :---- | :---- |
@@ -37,32 +37,32 @@ AI-ENG-N inherits critical principles from earlier canon modules:
 | **Skill** | A versioned, selectively loadable procedural-context package supplying instructions, knowledge, examples, assets, or supporting routines. | Shapes model competence for a class of work but grants no authority and is not by itself a complete product. |
 | **Augment** | A complete governed product architecture composing reusable competence with instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution for a defined outcome. | Owns an end-to-end product boundary and may contain Skills without being reducible to one. |
 | **Tool** | A model-addressable or system-addressable executable affordance that reads, computes over, or changes state through a runtime boundary. | Provides operational reach only through an enforced contract and active authorization. |
-| **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats.4 | Acts as the authoritative boundary between probabilistic models and deterministic state.4 |
-| **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose.5 | Acts as the initial serialization interface for generating a tool execution proposal.5 |
-| **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence.14 | Guarantees syntactical and structural compliance of raw outputs before parsing.5 |
-| **Schema** | A formal definition of data structure, types, and constraints, written in standard format (e.g., JSON Schema or Protocol Buffers).4 | Establishes the syntax validation rules for tool calls and observation payloads.4 |
-| **JSON Schema** | A declarative language for validating the shape, types, constraints, and dependencies of JSON data structures.4 | Standardizes the schema format accepted by tools and generative model APIs.4 |
-| **OpenAPI** | A standard specification for describing RESTful HTTP APIs, detailing endpoints, authentication, schemas, and parameters.16 | Provides the structural baseline for generating machine-callable tool definitions.16 |
-| **Deterministic Wrapper** | An application-layer wrapper that isolates external endpoints, sanitizes parameters, injects credentials, and enforces policies.2 | Prevents models from executing raw shell code, SQL queries, or unauthorized requests.2 |
-| **Argument Validation** | The pipeline that parses, type-checks, and verifies a proposed tool call payload before execution.4 | Intercepts malformed or unauthorized model proposals before they mutate state.4 |
-| **Semantic Validation** | Application-level validation of arguments against active business rules and logical state boundaries.14 | Prevents logical errors, such as negative numbers or invalid date orders, which pass standard type-checking.14 |
-| **Authorization** | The process of verifying that the executing agent, user session, and tenant possess the required scopes to run a tool.2 | Enforces least-privilege security boundaries at the execution edge.3 |
-| **Side Effect** | An external state change (such as database writes, payment charges, or email dispatches) caused by tool execution.18 | Determines the safety classification, confirmation requirement, and idempotency posture of a tool.4 |
-| **Idempotency** | The mathematical property where an operation produces the same system state and output regardless of how many times it is run.18 | Ensured by the contract so that retries do not duplicate side-effects.18 |
-| **Idempotency Key** | A unique, stable token supplied by the client to correlate retries of a single logical operation.9 | Enables the execution layer to identify duplicate requests and return cached responses.9 |
-| **Retry** | The automatic re-execution of a validated request following a transient network or infrastructure failure.19 | Restores service continuity under temporary environmental instability.12 |
-| **Repair Loop** | A closed loop where validation errors are returned to the model as structured feedback, prompting payload correction.7 | Automates recovery from semantic or structural validation failures.7 |
-| **Transaction Boundary** | The logical boundary defining the scope, atomicity, consistency, and durability of state changes within a tool action.11 | Determines whether a tool's actions are committed, rolled back, or eventually consistent.11 |
-| **Partial Success** | An execution state where some steps of a multi-step tool call succeed while others fail.10 | Requires explicit handling in the contract to coordinate partial rollbacks or compensations.10 |
-| **Compensation** | An explicit, idempotent action designed to reverse the side effects of a previously committed local transaction.10 | Restores system consistency when subsequent steps in a distributed saga fail.10 |
-| **Confirmation Gate** | A structured checkpoint pausing execution to obtain explicit operator or user approval before running a high-risk tool.2 | Prevents runaway agent loops from executing high-impact, irreversible mutations.2 |
-| **Observation Object** | A normalized, sanitized, and typed object representing the authoritative result of a tool execution.4 | Feeds the agent's context window with structured, safe execution details.2 |
+| **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats. | Acts as the authoritative boundary between probabilistic models and deterministic state. |
+| **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose. | Acts as the initial serialization interface for generating a tool execution proposal. |
+| **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence. | Guarantees syntactical and structural compliance of raw outputs before parsing. |
+| **Schema** | A formal definition of data structure, types, and constraints, written in standard format (e.g., JSON Schema or Protocol Buffers). | Establishes the syntax validation rules for tool calls and observation payloads. |
+| **JSON Schema** | A declarative language for validating the shape, types, constraints, and dependencies of JSON data structures. | Standardizes the schema format accepted by tools and generative model APIs. |
+| **OpenAPI** | A standard specification for describing RESTful HTTP APIs, detailing endpoints, authentication, schemas, and parameters. | Provides the structural baseline for generating machine-callable tool definitions. |
+| **Deterministic Wrapper** | An application-layer wrapper that isolates external endpoints, sanitizes parameters, injects credentials, and enforces policies. | Prevents models from executing raw shell code, SQL queries, or unauthorized requests. |
+| **Argument Validation** | The pipeline that parses, type-checks, and verifies a proposed tool call payload before execution. | Intercepts malformed or unauthorized model proposals before they mutate state. |
+| **Semantic Validation** | Application-level validation of arguments against active business rules and logical state boundaries. | Prevents logical errors, such as negative numbers or invalid date orders, which pass standard type-checking. |
+| **Authorization** | The process of verifying that the executing agent, user session, and tenant possess the required scopes to run a tool. | Enforces least-privilege security boundaries at the execution edge. |
+| **Side Effect** | An external state change (such as database writes, payment charges, or email dispatches) caused by tool execution. | Determines the safety classification, confirmation requirement, and idempotency posture of a tool. |
+| **Idempotency** | The mathematical property where an operation produces the same system state and output regardless of how many times it is run. | Ensured by the contract so that retries do not duplicate side-effects. |
+| **Idempotency Key** | A unique, stable token supplied by the client to correlate retries of a single logical operation. | Enables the execution layer to identify duplicate requests and return cached responses. |
+| **Retry** | The automatic re-execution of a validated request following a transient network or infrastructure failure. | Restores service continuity under temporary environmental instability. |
+| **Repair Loop** | A closed loop where validation errors are returned to the model as structured feedback, prompting payload correction. | Automates recovery from semantic or structural validation failures. |
+| **Transaction Boundary** | The logical boundary defining the scope, atomicity, consistency, and durability of state changes within a tool action. | Determines whether a tool's actions are committed, rolled back, or eventually consistent. |
+| **Partial Success** | An execution state where some steps of a multi-step tool call succeed while others fail. | Requires explicit handling in the contract to coordinate partial rollbacks or compensations. |
+| **Compensation** | An explicit, idempotent action designed to reverse the side effects of a previously committed local transaction. | Restores system consistency when subsequent steps in a distributed saga fail. |
+| **Confirmation Gate** | A structured checkpoint pausing execution to obtain explicit operator or user approval before running a high-risk tool. | Prevents runaway agent loops from executing high-impact, irreversible mutations. |
+| **Observation Object** | A normalized, sanitized, and typed object representing the authoritative result of a tool execution. | Feeds the agent's context window with structured, safe execution details. |
 
-## **Tool Contract Anatomy**
+## Tool Contract Anatomy
 
 A mature tool contract is not just a function signature. It is the complete operational boundary between a probabilistic proposal and deterministic execution. The contract must define what the model may request, what the system will accept, how authorization is checked, how side effects are classified, how retries are handled, what transaction boundary applies, and what observation is returned to the agent loop.
 
-### **Tool Contract Schema**
+### Tool Contract Schema
 
 The following schema defines a durable tool-contract envelope. It separates model-facing affordances from system-facing enforcement so tool descriptions can guide model behavior without becoming the source of security truth.
 
@@ -459,7 +459,7 @@ The following schema defines a durable tool-contract envelope. It separates mode
 }
 ```
 
-### **Model-Facing Affordances versus System-Facing Contracts**
+### Model-Facing Affordances versus System-Facing Contracts
 
 A common architectural error is using the same representation for the generative model and the execution system.
 
@@ -474,7 +474,7 @@ The model-facing affordance should be clear, narrow, and behaviorally descriptiv
 
 The system-facing contract should be strict, versioned, and executable. It should not rely on model compliance, prompt obedience, or natural-language descriptions for safety.
 
-### **Skills, Augments, and Tools: Carrier versus Executable Affordance**
+### Skills, Augments, and Tools: Carrier versus Executable Affordance
 
 Capability-bearing artifacts and executable affordances occupy different boundaries. Conflating them makes package installation look like permission and makes a tool description look like a security control—two excellent ways to build an incident with very tidy metadata.
 
@@ -496,7 +496,7 @@ Skill / Augment procedural carrier
 
 An instruction body can recommend a tool, explain a workflow, or describe a supporting script. It cannot make that tool eligible, mint credentials, approve a mutation, or convert bundled code into an authorized execution path. Conversely, a tool can expose operational reach without supplying the domain judgment needed to use it well. Competence and reach may be composed; their controls must remain separate.
 
-### **Tool Versioning and Behavior Drift**
+### Tool Versioning and Behavior Drift
 
 Tool contracts must be versioned with the same rigor as production APIs. A silent change to field names, defaults, enum values, authentication requirements, output shape, or side-effect semantics can break active workflows immediately.
 
@@ -525,7 +525,7 @@ Safe migration requires:
 
 Tool contracts are part of the release manifest. A model, prompt template, tool schema, wrapper version, and observation schema should be promoted together or rolled back together.
 
-## **Schema Design and Affordance Engineering**
+## Schema Design and Affordance Engineering
 
 Tool schemas are behavioral control surfaces. They shape what the model can propose, what the parser can accept, what the validator can enforce, and what the wrapper can safely execute.
 
@@ -535,7 +535,7 @@ Good schema design separates three layers:
 2. **Structural validation:** Ensures the payload is parseable and schema-conformant.
 3. **Application validation:** Verifies permissions, business rules, state, risk, and side-effect safety.
 
-### **Model-Facing Tool Description Guide**
+### Model-Facing Tool Description Guide
 
 | Design Dimension | Good Pattern | Anti-Pattern | Operational Reason |
 | :--- | :--- | :--- | :--- |
@@ -548,7 +548,7 @@ Good schema design separates three layers:
 | **Side-Effect Disclosure** | `This tool writes an internal draft only. It does not notify the customer.` | No side-effect description. | The model must distinguish draft, send, charge, delete, and deploy operations. |
 | **Repair Hints** | `If customer_id is missing, ask the user rather than guessing.` | `Try to infer missing values.` | Repair instructions prevent invented parameters. |
 
-### **Schema Design Guide for Model-Callable Tools**
+### Schema Design Guide for Model-Callable Tools
 
 Strict schemas should be designed to minimize ambiguity and maximize validation usefulness.
 
@@ -564,7 +564,7 @@ Strict schemas should be designed to minimize ambiguity and maximize validation 
 | **Add semantic validators outside the schema** | Validate cross-field logic, state, permissions, and business rules in application code. | JSON Schema alone cannot enforce all runtime invariants. |
 | **Version schemas explicitly** | Include schema version in contracts and traces. | Supports replay, compatibility testing, and rollback. |
 
-### **Provider Strict-Mode versus Application Validation**
+### Provider Strict-Mode versus Application Validation
 
 Structured-output systems and constrained decoding can improve syntactic adherence, but they do not replace application validation. Provider strict modes may support only a subset of JSON Schema features, and support can vary by API, SDK, model, or runtime.
 
@@ -578,7 +578,7 @@ Structured-output systems and constrained decoding can improve syntactic adheren
 
 A schema can make a payload well-formed. It cannot prove that the action is authorized, safe, current, affordable, or correct. That is the wrapper's job.
 
-## **The Argument Validation Pipeline**
+## The Argument Validation Pipeline
 
 Before a model's proposed tool invocation reaches an execution engine, it must pass through deterministic validation gates. These gates convert a probabilistic proposal into an authorized execution request or a structured rejection.
 
@@ -674,7 +674,7 @@ Validation outcomes should produce structured feedback, not raw exception dumps.
 
 The pipeline should never allow the model to “explain around” a failed gate. A failed gate blocks execution until a valid repair, approval, state refresh, fallback, or terminal decision occurs.
 
-## **Deterministic Wrapper Architecture**
+## Deterministic Wrapper Architecture
 
 The deterministic wrapper is the secure execution boundary between the model and real systems. It receives a model-proposed action, validates the proposal, injects credentials outside the model context, enforces policy, executes the operation, normalizes the result, and emits trace evidence.
 
@@ -770,7 +770,7 @@ The wrapper is not a helper library. It is the enforcement point.
 +--------------------------------------------------------------------------------
 ```
 
-### **Wrapper Components and Responsibilities**
+### Wrapper Components and Responsibilities
 
 | Component | Responsibility | Failure Behavior |
 | :--- | :--- | :--- |
@@ -786,7 +786,7 @@ The wrapper is not a helper library. It is the enforcement point.
 | **Output Normalizer** | Converts raw result into typed observation object. | Returns observation-normalization error if parsing fails. |
 | **Trace Logger** | Emits OpenTelemetry spans, audit logs, and replay metadata. | Preserves audit-critical trace before returning. |
 
-### **Credentials and Token Isolation**
+### Credentials and Token Isolation
 
 Raw secrets, API keys, OAuth tokens, database passwords, private certificates, and service credentials must never appear in model context or tool arguments.
 
@@ -819,11 +819,11 @@ Credential rules:
 
 Credential isolation is not optional. It is the difference between tool use and giving a stochastic parrot a root password with vibes-based supervision.
 
-## **Side-Effect Classification and Control**
+## Side-Effect Classification and Control
 
 Tools must be classified by their side-effect profile, reversibility, external visibility, cost exposure, and required approval posture. Side-effect classification determines which gates must fire before execution and how the system handles retries, failures, compensation, and audit.
 
-### **Side-Effect Classification Model**
+### Side-Effect Classification Model
 
 | Side-Effect Class | Definition | Required Gates | Idempotency Posture | Confirmation Policy | Example |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -834,7 +834,7 @@ Tools must be classified by their side-effect profile, reversibility, external v
 | **HIGH_RISK_EXTERNAL** | Sends external communications, changes user-visible records, or schedules commitments. | All gates plus confirmation, audit, idempotency, and post-action verification. | Strictly mandatory. | Mandatory user or operator confirmation. | Send email, change customer profile, schedule customer event. |
 | **CRITICAL_MUTATION** | Moves money, changes access control, deploys code, deletes data, or alters security posture. | All gates plus dual control, compliance review, compensation or rollback plan, and incident-grade trace. | Strictly mandatory with durable persistence. | Mandatory multi-party or privileged operator approval. | Charge card, transfer funds, grant admin role, deploy production change. |
 
-### **Read-Only Does Not Mean Risk-Free**
+### Read-Only Does Not Mean Risk-Free
 
 Read-only tools are safer than mutating tools, but they are not automatically harmless.
 
@@ -851,7 +851,7 @@ Read-only calls can still:
 
 For that reason, read-only tools still require permission, policy, rate-limit, budget, and observation-normalization controls.
 
-### **Side-Effect and Loop Budgets**
+### Side-Effect and Loop Budgets
 
 Side-effect class must influence loop budgets. A run that is allowed thirty read-only lookups should not automatically be allowed thirty email sends, invoice changes, or database writes.
 
@@ -865,11 +865,11 @@ Side-effect class must influence loop budgets. A run that is allowed thirty read
 
 The orchestrator should treat side effects as budgeted action classes, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
 
-## **Idempotency, Retry Dynamics, and Repair Loops**
+## Idempotency, Retry Dynamics, and Repair Loops
 
 Retries are unavoidable in distributed systems. Network calls time out, providers return transient errors, clients reconnect, queues redeliver messages, and workers crash. Because tool calls may mutate real state, every side-effecting operation must define how duplicate attempts are detected and handled.
 
-### **Idempotency Key Architecture**
+### Idempotency Key Architecture
 
 An idempotency key identifies one logical operation across retries. It must be unique, stable across retries, scoped to the tenant and operation, and bound to a payload hash so the same key cannot be reused for a different request.
 
@@ -900,7 +900,7 @@ Where:
 | `logical_operation_id` | Identifies the intended business action. |
 | `payload_hash` | Prevents same key from authorizing different arguments. |
 
-### **Idempotency State Model**
+### Idempotency State Model
 
 An idempotency record should track the lifecycle of the logical operation:
 
@@ -913,7 +913,7 @@ An idempotency record should track the lifecycle of the logical operation:
 | **COMPENSATED** | Operation committed but later compensation completed. | Return compensated state and require post-action verification. |
 | **EXPIRED** | Key expired according to retention policy. | Treat according to contract: reject, rebuild from ledger, or require new operation ID. |
 
-### **Relational Co-Location and TOCTOU Mitigation**
+### Relational Co-Location and TOCTOU Mitigation
 
 A common failure mode is the Time-of-Check to Time-of-Use race. If the wrapper checks a cache, executes a side effect, and only later records the result, concurrent retries can duplicate the side effect.
 
@@ -995,7 +995,7 @@ A safe execution flow is:
 
 This pattern avoids the false comfort of “we checked Redis, therefore we are safe.” Caches are useful. They are not a transaction boundary for critical mutations.
 
-### **Retries versus Repair Loops**
+### Retries versus Repair Loops
 
 Retries and repairs solve different problems and must not be conflated.
 
@@ -1024,13 +1024,33 @@ Repair loops must be bounded:
 
 A repair loop should stop when the model produces the same invalid argument signature twice, consumes the repair budget, or triggers a non-repairable error such as `PERMISSION_DENIED`, `POLICY_VIOLATION`, or `SIGNATURE_MISMATCH`.
 
-Transaction Boundaries and Eventual Consistency**
+## Transaction Boundaries and Eventual Consistency
 
-## **Confirmation Gates and Human-in-the-Loop Orchestration**
+Tool contracts rarely execute inside a single local ACID database transaction. Once a workflow crosses service boundaries, external SaaS APIs, payment rails, or asynchronous message queues, atomicity gives way to explicit transaction boundaries and eventual consistency. Every mutating tool contract must declare which transactional pattern governs its side effects (`transactional.semantics` in the Tool Contract Schema).
+
+| Transactional Semantic | Atomicity Scope | Failure Handling Strategy | Typical Use Case |
+| :--- | :--- | :--- | :--- |
+| **`read_only`** | None (no intended mutation). | Safe to retry with backoff; still subject to ACL, rate-limit, and budget controls. | Account lookup, policy check, retrieval query. |
+| **`idempotent_write`** | Local single-resource write with idempotency key. | Retry with identical idempotency key and payload hash until terminal status is observed. | Upsert tag, update draft metadata, store cache entry. |
+| **`compensable_write`** | Local commit that can be logically reversed by a paired compensating tool. | Execute registered `compensation_tool` in reverse order if a downstream step fails before the pivot. | Reserve inventory, create draft invoice, allocate temporary workspace. |
+| **`saga_step`** | Multi-service workflow step coordinated via an explicit saga orchestrator or transactional outbox. | Track step state in a durable saga journal; drive backward compensation before pivot or forward recovery after pivot. | Order provisioning, ticket + billing + notification workflows. |
+| **`irreversible_pivot`** | Point-of-no-return external commitment that cannot be cleanly undone. | Strongest confirmation gate, strict idempotency, and mandatory pre-flight verification before execution. | Capture payment, send external email, execute production deploy, revoke access. |
+| **`retryable_post_pivot`** | Downstream step following a committed pivot transaction. | Never roll back across the pivot; retry idempotently via forward recovery until eventual consistency converges. | Post-payment receipt dispatch, ledger reconciliation entry, downstream index sync. |
+
+### Outbox, Saga Orchestration, and Compensation Discipline
+
+For multi-step mutations spanning independent systems, two-phase commit (2PC) across third-party APIs is unavailable or operationally prohibitive. Instead, wrappers should pair a local transactional outbox (recording intent, idempotency key, and saga step status atomically with local state) with explicit saga orchestration:
+
+* **Pre-Pivot Steps:** Every mutating step executed prior to the pivot transaction must declare an idempotent `compensation_tool` in its contract. Compensation is a new forward business transaction that semantically offsets the earlier commit; it is not an atomic rollback and must preserve both events in the audit trail.
+* **The Pivot Transaction:** Workflows should sequence irreversible actions as late as possible and gate them with human confirmation, fresh state checks, and durable idempotency reservations.
+* **Post-Pivot Steps:** Once the pivot commits, remaining steps must be retryable and idempotent so the system converges through forward recovery rather than leaving partial state stranded.
+* **Handoff to Post-Action Verification:** A tool wrapper owns enforcing the transaction boundary during invocation; **AI-ENG-O (Action Verification)** owns authoritative read-after-write verification, discrepancy classification, and recovery execution whenever actual external state diverges from the contract's expected outcome.
+
+## Confirmation Gates and Human-in-the-Loop Orchestration
 
 Confirmation gates transfer decision authority from the autonomous loop to a human, operator, supervisor, compliance process, or multi-party approval mechanism. A confirmation gate is required when the model proposes an action whose side effects exceed the autonomy boundary.
 
-### **Confirmation Gate Pattern Library**
+### Confirmation Gate Pattern Library
 
 | Pattern Name | Triggering Criteria | User Experience Model | Target System Action |
 | :--- | :--- | :--- | :--- |
@@ -1040,7 +1060,7 @@ Confirmation gates transfer decision authority from the autonomous loop to a hum
 | **Compliance Gate** | Legal commitment, regulated data movement, cross-border transfer, policy exception. | Policy review packet with justification, data class, jurisdiction, and accountable owner. | Block transaction until compliance approval. |
 | **Async Review Queue** | High-volume actions that can wait for batch approval. | Queue with sorting, expiry, sampling, and bulk review controls. | Hold actions in pending table until approved or expired. |
 
-### **Consent Theater versus Payload Inspection**
+### Consent Theater versus Payload Inspection
 
 Consent theater occurs when the user is shown a generic prompt such as:
 
@@ -1113,7 +1133,7 @@ Example confirmation card:
 +--------------------------------------------------------------------------------
 ```
 
-### **Approval Tokens**
+### Approval Tokens
 
 Approval should produce a structured token that the wrapper can verify.
 
@@ -1134,7 +1154,7 @@ Approval should produce a structured token that the wrapper can verify.
 
 The wrapper must reject approval tokens that are expired, scoped to a different payload hash, issued by an unauthorized approver, reused outside policy, or detached from the active trace.
 
-## **Output Contracts and Observation Quality**
+## Output Contracts and Observation Quality
 
 Tool executions must return normalized observation objects, not raw logs, ambiguous prose, database stack traces, or provider-specific error blobs. The observation object is the authoritative execution result that the agent loop may use for subsequent reasoning.
 
@@ -1149,7 +1169,7 @@ The output contract must distinguish:
 * verification hints
 * trace and audit pointers
 
-### **Observation Object Schema**
+### Observation Object Schema
 
 ```json
 {
@@ -1360,7 +1380,7 @@ The output contract must distinguish:
 }
 ```
 
-### **Observation Quality Rules**
+### Observation Quality Rules
 
 | Rule | Reason |
 | :--- | :--- |
@@ -1374,17 +1394,17 @@ The output contract must distinguish:
 
 The model should receive the normalized observation object, not the raw provider response. Raw responses can be stored in secure trace storage and referenced by pointer when needed for debugging or audit.
 
-## **Safe Execution Pattern Library**
+## Safe Execution Pattern Library
 
-To protect internal systems from model-driven execution risks, execution wrappers must implement strict, sandboxed isolation rules 2:
+To protect internal systems from model-driven execution risks, execution wrappers must implement strict, sandboxed isolation rules:
 
-* **Database Execution Engine:** Raw SQL generated by models must never be executed directly against database engines.2 Wrappers must use parameterized queries, read/write separation, query allowlists, Row-Level Security (RLS) policies, and query result caps.17  
-* **File System Wrapper:** File mutation tools must restrict paths using path normalization and chroot directory confinement to prevent directory traversal attacks.3 Sandboxes must use soft-delete policies rather than permanent removal commands.3  
-* **Code Execution Sandboxes:** Dynamic code generated by models (e.g., Python scripts) must execute in isolated gRPC micro-containers with strict CPU, memory, and network limits.2  
-* **Browser and Web Inspection Tools:** Web browsing tools must use a domain allowlist, enforce navigation boundaries, and block Server-Side Request Forgery (SSRF) paths.3 Form submissions must be gated behind confirmation controls.2  
-* **Email and Communication Dispatchers:** Outbound communication systems must route drafts to a staging interface first.3 Real-time dispatches must run verification checks against the recipient database to prevent accidental data leakages.2
+* **Database Execution Engine:** Raw SQL generated by models must never be executed directly against database engines. Wrappers must use parameterized queries, read/write separation, query allowlists, Row-Level Security (RLS) policies, and query result caps.  
+* **File System Wrapper:** File mutation tools must restrict paths using path normalization and chroot directory confinement to prevent directory traversal attacks. Sandboxes must use soft-delete policies rather than permanent removal commands.  
+* **Code Execution Sandboxes:** Dynamic code generated by models (e.g., Python scripts) must execute in isolated gRPC micro-containers with strict CPU, memory, and network limits.  
+* **Browser and Web Inspection Tools:** Web browsing tools must use a domain allowlist, enforce navigation boundaries, and block Server-Side Request Forgery (SSRF) paths. Form submissions must be gated behind confirmation controls.  
+* **Email and Communication Dispatchers:** Outbound communication systems must route drafts to a staging interface first. Real-time dispatches must run verification checks against the recipient database to prevent accidental data leakages.
 
-## **Tool Error Taxonomy**
+## Tool Error Taxonomy
 
 When a tool execution fails, the wrapper must map the technical failure into a standardized taxonomy. The taxonomy tells the orchestrator whether the failure is repairable, retryable, approval-gated, fail-closed, or escalation-worthy.
 
@@ -1410,7 +1430,7 @@ When a tool execution fails, the wrapper must map the technical failure into a s
 | **COMPENSATION_FAILED** | Attempted compensation failed or produced uncertain state. | No | Maybe | Yes | Escalate to operator and mark state as requiring reconciliation. |
 | **UNKNOWN_ERROR** | Failure does not map to known taxonomy. | No | No by default | Maybe | Fail safe, preserve trace, and require classification before retry. |
 
-### **Response Vector Model**
+### Response Vector Model
 
 Every error should produce a response vector:
 
@@ -1428,7 +1448,7 @@ Every error should produce a response vector:
 
 The orchestrator should not decide from HTTP status alone. A `400` may be repairable, a `409` may be retryable later, a `403` may be ordinary denial or suspicious escalation, and a `200` may still contain a business-level failure. The taxonomy is the contract.
 
-## **Tool Contract Failure Mode Map**
+## Tool Contract Failure Mode Map
 
 Tool integrations fail at the boundary between probabilistic proposals and deterministic systems. Robust contracts identify the failure mode, constrain the blast radius, and route the system toward repair, retry, compensation, escalation, or termination.
 
@@ -1463,11 +1483,11 @@ valid actions are executed safely, retries do not duplicate side effects,
 and observations tell the agent what actually happened.
 ```
 
-## **Evaluation and Observability Guidance**
+## Evaluation and Observability Guidance
 
 Tool contract observability must show what the model proposed, what the wrapper accepted, what the system executed, what failed, what was repaired, what was retried, what required approval, and what observation returned to the agent loop.
 
-### **Key Telemetry and SRE Metrics**
+### Key Telemetry and SRE Metrics
 
 | Metric | Formula | What It Measures |
 | :--- | :--- | :--- |
@@ -1492,7 +1512,7 @@ Tool contract observability must show what the model proposed, what the wrapper 
 | **Tool Cost per Successful Action** | `tool_cost / successful_tool_executions` | Economic efficiency at the tool boundary. |
 | **Trace Completeness Rate** | `complete_tool_traces / total_tool_calls` | Whether calls are replayable and auditable. |
 
-### **OpenTelemetry and Context Propagation**
+### OpenTelemetry and Context Propagation
 
 Every tool call should emit a span linked to the parent model/orchestrator span.
 
@@ -1514,7 +1534,7 @@ Required span attributes include:
 | `tenant.id` | Tenant scope. |
 | `trace.replayable` | Whether required replay fields were captured. |
 
-### **Tool Contract Evaluation Harness**
+### Tool Contract Evaluation Harness
 
 Tool contracts should be evaluated in CI and production replay.
 
@@ -1535,7 +1555,7 @@ Tool contracts should be evaluated in CI and production replay.
 
 A tool contract is production-ready only when it can be validated, observed, replayed, and rolled back. Otherwise it is not a contract. It is a polite suggestion with a JSON hat.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The tool contract boundary described in **AI-ENG-N** serves as a core integration point across the AI Engineering Systems Canon. It converts model-generated action proposals into validated, authorized, idempotent, observable execution events.
 
@@ -1566,86 +1586,64 @@ who may authorize it, how side effects are controlled,
 how retries stay safe, and what observation returns to the loop.
 ```
 
-## **Durable Principles of Tool Contract Architecture**
+## Durable Principles of Tool Contract Architecture
 
-### **I. Probabilistic Proposals Require Deterministic Execution Boundaries**
+### I. Probabilistic Proposals Require Deterministic Execution Boundaries
 
 Language models must never run unmediated database queries, shell scripts, system commands, payment operations, email sends, or infrastructure mutations. They may propose explicit, schema-bound actions. Deterministic wrappers decide whether those proposals are valid, authorized, affordable, approved, and safe to execute.
 
-### **II. Structural Validation Must Occur Before Transactional Execution**
+### II. Structural Validation Must Occur Before Transactional Execution
 
 Parsing, schema validation, type checks, semantic validation, permission checks, policy checks, state checks, confirmation checks, and budget checks must complete before a mutating action starts. A model-generated payload becomes executable only after the wrapper accepts it.
 
-### **III. Side Effects Must Be Classified Before They Are Allowed**
+### III. Side Effects Must Be Classified Before They Are Allowed
 
 Read-only lookup, ephemeral write, internal mutation, external communication, financial transaction, and critical infrastructure change are not the same kind of action. Each side-effect class requires different approval, idempotency, transaction, verification, and audit controls.
 
-### **IV. Mutations Require Idempotency Proportional to Risk**
+### IV. Mutations Require Idempotency Proportional to Risk
 
 Critical mutations require durable idempotency records, payload-hash binding, replay-safe responses, and transactionally coordinated local state. Lower-risk ephemeral writes may use lighter de-duplication patterns, but no mutating tool should be retried blindly.
 
-### **V. Credentials Must Be Isolated from the Model Context**
+### V. Credentials Must Be Isolated from the Model Context
 
 API keys, OAuth tokens, database credentials, certificates, and service secrets must remain outside model prompts, tool arguments, and model-visible observations. The model provides symbolic identifiers. The wrapper resolves and injects scoped credentials only after authorization succeeds.
 
-### **VI. Confirmation Gates Must Show Concrete Consequences**
+### VI. Confirmation Gates Must Show Concrete Consequences
 
 Human approval is meaningful only when the reviewer sees the exact action, target, arguments, before/after state, risk class, idempotency fingerprint, expiry, and rejection path. Generic consent prompts are not security controls.
 
-### **VII. Observations Must Be Structured, Typed, and Safe**
+### VII. Observations Must Be Structured, Typed, and Safe
 
 Tool outputs must return normalized observation objects rather than raw logs, stack traces, provider blobs, or ambiguous prose. The agent loop should reason from typed statuses, structured data, errors, warnings, and verification hints.
 
-### **VIII. Retries, Repairs, Replans, and Escalations Are Different Control Paths**
+### VIII. Retries, Repairs, Replans, and Escalations Are Different Control Paths
 
 Retries repeat the same payload after transient failure. Repairs create a corrected payload after validation failure. Replans alter the execution path after new state is observed. Escalations transfer authority to a safer actor or policy path. Mixing these paths creates duplicate mutations, runaway loops, and audit confusion.
 
-### **IX. Post-Action Verification Completes the Contract**
+### IX. Post-Action Verification Completes the Contract
 
 A successful wrapper response does not always prove durable external state. Mutating tools should hand off target state, expected state, idempotency key, and trace metadata to post-action verification. AI-ENG-N governs execution contracts; AI-ENG-O verifies what actually changed.
 
-### **X. Tool Contracts Are Release Artifacts**
+### X. Tool Contracts Are Release Artifacts
 
 Tool schemas, affordances, wrappers, observation objects, error taxonomies, and approval policies must be versioned, tested, promoted, and rolled back like production APIs. Silent drift at the tool boundary is a production incident waiting for a calendar invite.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Specification - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/specification/2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)  
-2. Security Best Practices - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)  
-3. mcp-security-best-practices-2025.md - GitHub, accessed June 9, 2026, [https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/mcp-security-best-practices-2025.md](https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/mcp-security-best-practices-2025.md)  
-4. Tools - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/specification/2025-11-25/server/tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)  
-5. Structured model outputs | OpenAI API, accessed June 9, 2026, [https://developers.openai.com/api/docs/guides/structured-outputs](https://developers.openai.com/api/docs/guides/structured-outputs)  
-6. MCP Server Security Best Practices to Prevent Risk - Descope, accessed June 9, 2026, [https://www.descope.com/blog/post/mcp-server-security-best-practices](https://www.descope.com/blog/post/mcp-server-security-best-practices)  
-7. Postmortem: How a runaway LLM loop burned through tokens for 40 minutes before I caught it : r/SaaS - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/SaaS/comments/1s5jff7/postmortem_how_a_runaway_llm_loop_burned_through/](https://www.reddit.com/r/SaaS/comments/1s5jff7/postmortem_how_a_runaway_llm_loop_burned_through/)  
-8. ai-eng-m-agentic-orchestration.md  
-9. Idempotency in Distributed Systems: Design Patterns Beyond 'Retry ..., accessed June 9, 2026, [https://aloknecessary.github.io/blogs/idempotency-distributed-systems/](https://aloknecessary.github.io/blogs/idempotency-distributed-systems/)  
-10. How to Implement the Saga Pattern for Distributed Transactions - OneUptime, accessed June 9, 2026, [https://oneuptime.com/blog/post/2026-02-20-microservices-saga-pattern/view](https://oneuptime.com/blog/post/2026-02-20-microservices-saga-pattern/view)  
-11. Saga Design Pattern - Azure Architecture Center | Microsoft Learn, accessed June 9, 2026, [https://learn.microsoft.com/en-us/azure/architecture/patterns/saga](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga)  
-12. LLM Failover & Load Balancing for Provider Outages - Truefoundry, accessed June 9, 2026, [https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages](https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages)  
-13. Codex provider: output_format schemas fail OpenAI Structured Outputs strict-mode (missing additionalProperties:false) · Issue #1843 · coleam00/Archon - GitHub, accessed June 9, 2026, [https://github.com/coleam00/Archon/issues/1843](https://github.com/coleam00/Archon/issues/1843)  
-14. OpenAI Structured Outputs: Complete Developer Guide - Digital Applied, accessed June 9, 2026, [https://www.digitalapplied.com/blog/openai-structured-outputs-complete-guide](https://www.digitalapplied.com/blog/openai-structured-outputs-complete-guide)  
-15. How to use structured outputs with Azure OpenAI in Microsoft Foundry Models, accessed June 9, 2026, [https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs)  
-16. OpenAPI additionalProperties - APIMatic, accessed June 9, 2026, [https://www.apimatic.io/openapi/additionalproperties](https://www.apimatic.io/openapi/additionalproperties)  
-17. Idempotency Patterns: Building Retry-Safe Distributed Systems ..., accessed June 9, 2026, [https://backendbytes.com/articles/idempotency-patterns-distributed-systems/](https://backendbytes.com/articles/idempotency-patterns-distributed-systems/)  
-18. Idempotency Keys: The API Pattern That Saves You From Duplicate Payments and Phantom Records - DEV Community, accessed June 9, 2026, [https://dev.to/apikumo/idempotency-keys-the-api-pattern-that-saves-you-from-duplicate-payments-and-phantom-records-51b2](https://dev.to/apikumo/idempotency-keys-the-api-pattern-that-saves-you-from-duplicate-payments-and-phantom-records-51b2)  
-19. Designing robust and predictable APIs with idempotency - Stripe, accessed June 9, 2026, [https://stripe.com/blog/idempotency](https://stripe.com/blog/idempotency)  
-20. Idempotent requests | Stripe API Reference, accessed June 9, 2026, [https://docs.stripe.com/api/idempotent_requests](https://docs.stripe.com/api/idempotent_requests)  
-21. Idempotency in Distributed Transaction Systems | The ByteDoodle Blog, accessed June 9, 2026, [https://blog.bytedoodle.com/idempotency-in-distributed-transaction-systems/](https://blog.bytedoodle.com/idempotency-in-distributed-transaction-systems/)  
-22. Navigating OpenAI's JSON-Structured Outputs: Limitations and Solutions - Daniel Saiz, accessed June 9, 2026, [https://dsaiztc.com/blog/posts/navigating-openai-json-structured-outputs.html](https://dsaiztc.com/blog/posts/navigating-openai-json-structured-outputs.html)  
-23. I got tired of digging through Structured Outputs docs for every provider, so I tested what JSON Schema constraints actually work : r/LLMDevs - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/LLMDevs/comments/1tarfl4/i_got_tired_of_digging_through_structured_outputs/](https://www.reddit.com/r/LLMDevs/comments/1tarfl4/i_got_tired_of_digging_through_structured_outputs/)  
-24. Why structured outputs / strict JSON schema became non-negotiable in production agents : r/AI_Agents - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/AI_Agents/comments/1qeetme/why_structured_outputs_strict_json_schema_became/](https://www.reddit.com/r/AI_Agents/comments/1qeetme/why_structured_outputs_strict_json_schema_became/)  
-25. MCP security: Risks, MCP server exposure, and best practices for the AI agent era, accessed June 9, 2026, [https://www.nudgesecurity.com/post/mcp-security-risks-mcp-server-exposure-and-best-practices-for-the-ai-agent-era](https://www.nudgesecurity.com/post/mcp-security-risks-mcp-server-exposure-and-best-practices-for-the-ai-agent-era)  
-26. Understanding Authorization in MCP - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/docs/tutorials/security/authorization](https://modelcontextprotocol.io/docs/tutorials/security/authorization)  
-27. Is that allowed? Authentication and authorization in Model Context Protocol - Stack Overflow, accessed June 9, 2026, [https://stackoverflow.blog/2026/01/21/is-that-allowed-authentication-and-authorization-in-model-context-protocol/](https://stackoverflow.blog/2026/01/21/is-that-allowed-authentication-and-authorization-in-model-context-protocol/)  
-28. Semantic conventions for Model Context Protocol (MCP) - OpenTelemetry, accessed June 9, 2026, [https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/)  
-29. Idempotency | System Design - AlgoMaster.io, accessed June 9, 2026, [https://algomaster.io/learn/system-design/idempotency](https://algomaster.io/learn/system-design/idempotency)  
-30. Model Context Protocol - MLOps Community, accessed June 9, 2026, [https://mlops.community/blog/model-context-protocol](https://mlops.community/blog/model-context-protocol)  
-31. How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2605.28840v1](https://arxiv.org/html/2605.28840v1)  
-32. The Agent That Spent $47K on Itself: An Autonomous-Loop Postmortem - DEV Community, accessed June 9, 2026, [https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313](https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313)  
-33. Saga patterns - AWS Prescriptive Guidance, accessed June 9, 2026, [https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html)  
-34. What is Model Context Protocol (MCP)? A guide | Google Cloud, accessed June 9, 2026, [https://cloud.google.com/discover/what-is-model-context-protocol](https://cloud.google.com/discover/what-is-model-context-protocol)  
-35. Specification (Draft) - Model Context Protocol （MCP）, accessed June 9, 2026, [https://modelcontextprotocol.info/specification/draft/](https://modelcontextprotocol.info/specification/draft/)  
-36. The best providers for MCP server authentication in 2026 - WorkOS, accessed June 9, 2026, [https://workos.com/blog/best-mcp-server-authentication-providers](https://workos.com/blog/best-mcp-server-authentication-providers)
+- Model Context Protocol. (2025). *Model Context Protocol Specification (Revision 2025-11-25)*. https://modelcontextprotocol.io/specification/2025-11-25
+- Model Context Protocol. (2025). *Model Context Protocol Security Best Practices and Authorization Guidance*. https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices
+- JSON Schema Organization. (2022). *JSON Schema: A Media Type for Describing JSON Documents (Draft 2020-12)*. https://json-schema.org/draft/2020-12/schema
+- OpenAPI Initiative. (2024). *OpenAPI Specification v3.1.1*. Linux Foundation. https://spec.openapis.org/oas/v3.1.1.html
+- OpenTelemetry. (2026). *Semantic Conventions for Generative AI and Model Context Protocol (MCP)*. Cloud Native Computing Foundation. https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/
+- Dong, Y., Ruan, C. F., Cai, Y., Lai, R., Xu, Z., Zhao, Y., & Chen, T. (2025). *XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models*. Proceedings of Machine Learning and Systems (MLSys 2025). https://arxiv.org/abs/2411.15100
+- Willard, B. T., & Louf, R. (2023). *Efficient Guided Generation for Large Language Models*. arXiv:2307.09702. https://arxiv.org/abs/2307.09702
+- Yagubyan, A. (2026). *How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines*. arXiv:2605.28840. https://arxiv.org/abs/2605.28840
+- Garcia-Molina, H., & Salem, K. (1987). *Sagas*. Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '87), 249–259. https://doi.org/10.1145/38713.38742
+- Jena, J., & Dalal, S. (2025). *The Idempotency-Key HTTP Header Field* (IETF Internet-Draft `draft-ietf-httpapi-idempotency-key-header`). Internet Engineering Task Force. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+- Leach, B. (2017). *Designing Robust and Predictable APIs with Idempotency*. Stripe Engineering. https://stripe.com/blog/idempotency
+- OpenAI. (2025). *Structured Model Outputs Developer Guide*. https://developers.openai.com/api/docs/guides/structured-outputs
+- Microsoft Azure Architecture Center. (2025). *Saga Design Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
+- Amazon Web Services. (2025). *Saga Patterns*. AWS Prescriptive Guidance. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
 
 ---
 

@@ -1,6 +1,6 @@
 # AI-ENG-P — Multimodal Understanding - Documents, Images, Tables, Charts & Video
 
-## **I. Doctrinal Foundations: The Evidence-Grounded Paradigm**
+## I. Doctrinal Foundations: The Evidence-Grounded Paradigm
 
 The structural integrity of a multimodal AI system depends on a fundamental rule:
 
@@ -50,7 +50,7 @@ This report extends prior canon doctrines into multimodal evidence systems:
 | **AI-ENG-O — Action Verification** | User-facing claims must not outrun verified visual, spatial, tabular, or temporal evidence. |
 | **AI-ENG-AB — Auditability and Replay** | Multimodal claims require replayable coordinate chains, page images, crops, parser versions, and extraction records. |
 
-### **Artifact 1: Conceptual Glossary**
+### Artifact 1: Conceptual Glossary
 
 | Term | Definition | Operational Signal |
 | :--- | :--- | :--- |
@@ -66,7 +66,7 @@ This report extends prior canon doctrines into multimodal evidence systems:
 | **Citation Fidelity** | Precision of attribution from claim to source evidence. | Document, page, region, cell, mark, frame, or timestamp-level citation. |
 | **Modality Routing** | Selecting the correct parser/retriever based on file properties and query intent. | Route accuracy, fallback rate, cost avoided, failure rate. |
 
-### **Artifact 2: Multimodal Evidence Pipeline**
+### Artifact 2: Multimodal Evidence Pipeline
 
 ```text
 +--------------------------------------------------------------------------------
@@ -123,7 +123,7 @@ This report extends prior canon doctrines into multimodal evidence systems:
 +--------------------------------------------------------------------------------
 ```
 
-### **Evidence-Grounded Output Rule**
+### Evidence-Grounded Output Rule
 
 A multimodal answer should carry three things:
 
@@ -140,13 +140,13 @@ The available crop does not include the table header, so the value cannot be
 safely attributed to a column. Retrieve the full table region or adjacent page.
 ```
 
-## **II. Document Ingestion, OCR, and OCR-Free VLM Pipelines**
+## II. Document Ingestion, OCR, and OCR-Free VLM Pipelines
 
 Document ingestion is the boundary where raw files become structured evidence. A PDF, scan, or image must be classified before parsing because the correct processing path depends on document properties, not merely file extension.
 
 A brittle routing rule such as “more than 100 extracted characters means text-native” is insufficient. A document may contain extractable text while still having broken font encodings, scrambled reading order, image-only tables, scanned appendices, rotated pages, hidden OCR layers, or layout-dependent meaning.
 
-### **Artifact 3: Document Ingestion Routing Classifier**
+### Artifact 3: Document Ingestion Routing Classifier
 
 A robust ingestion classifier uses multiple signals:
 
@@ -162,7 +162,7 @@ A robust ingestion classifier uses multiple signals:
 | **Language/script profile** | OCR and parser suitability. | Routes to appropriate OCR/VLM or human-review fallback. |
 | **Security/provenance flags** | Macros, embedded files, strange streams, untrusted origin. | Routes to sandboxed parsing or quarantine. |
 
-### **Document Parsing Stack Model**
+### Document Parsing Stack Model
 
 | Layer | Input | Processing Function | Output Artifact | Fallback Trigger |
 | :--- | :--- | :--- | :--- | :--- |
@@ -175,7 +175,7 @@ A robust ingestion classifier uses multiple signals:
 | **7. Coordinate Registry** | Ordered document tree and page images. | Assign stable IDs to spans, regions, cells, figures, captions, and suppressed metadata. | Coordinate-bearing evidence registry. | Missing coordinates, invalid boxes, or page mismatch. |
 | **8. Evidence Packet Compiler** | Coordinate registry. | Produce retrieval-ready text, visual, spatial, table, and citation packets. | Multimodal evidence packets. | Fallback to page-level packet with uncertainty flag. |
 
-### **Artifact 4: Layout Preservation Framework**
+### Artifact 4: Layout Preservation Framework
 
 ```text
 +--------------------------------------------------------------------------------
@@ -250,7 +250,7 @@ A robust ingestion classifier uses multiple signals:
 +--------------------------------------------------------------------------------
 ```
 
-### **Layout Node Schema**
+### Layout Node Schema
 
 ```json
 {
@@ -271,7 +271,7 @@ A robust ingestion classifier uses multiple signals:
 }
 ```
 
-### **Document Parsing Invariant**
+### Document Parsing Invariant
 
 The parser should never produce a plain text stream alone. At minimum, it must also produce:
 
@@ -287,13 +287,13 @@ The parser should never produce a plain text stream alone. At minimum, it must a
 
 A document without coordinates is not yet evidence. It is just text wearing a fake mustache.
 
-## **III. Forms and Field Understanding: Spatial-Semantic Association**
+## III. Forms and Field Understanding: Spatial-Semantic Association
 
 Forms are spatial contracts. Their meaning depends on label-value relationships, checkboxes, signatures, stamps, handwriting, tables, alignment, repeated sections, and intentional blank space.
 
 A form parser must not simply extract text. It must bind each value to the correct label, state, field type, coordinate region, and confidence score.
 
-### **Artifact 5: Form Understanding Model**
+### Artifact 5: Form Understanding Model
 
 ```json
 {
@@ -407,7 +407,7 @@ A form parser must not simply extract text. It must bind each value to the corre
 }
 ```
 
-### **Field State Taxonomy**
+### Field State Taxonomy
 
 | Field State | Meaning | System Handling |
 | :--- | :--- | :--- |
@@ -420,7 +420,7 @@ A form parser must not simply extract text. It must bind each value to the corre
 | **extraction_failed** | Region exists but parser could not read it. | Preserve coordinates and failure reason. |
 | **intentionally_empty** | Field exists and region appears blank. | Commit blank state only when region was inspected. |
 
-### **Form Failure Mode Map**
+### Form Failure Mode Map
 
 | Failure Mode | Symptom | Root Cause | Mitigation |
 | :--- | :--- | :--- | :--- |
@@ -431,7 +431,7 @@ A form parser must not simply extract text. It must bind each value to the corre
 | **Template Drift** | Fields shifted or renamed across form versions. | Template changed without schema update. | Version templates and use geometry + text anchors. |
 | **Handwriting Ambiguity** | Low-confidence handwritten value becomes false fact. | OCR uncertainty below threshold. | Preserve uncertain text, route to human review, or require second model pass. |
 
-### **Form Evidence Rule**
+### Form Evidence Rule
 
 A form value is not evidence unless it carries:
 
@@ -449,13 +449,13 @@ source_page
 
 The parser must record blanks, ambiguity, and extraction failure explicitly. Silence is not a field state.
 
-## **IV. Tables as Structured Evidence: Multi-Page Recognition, Split-Merge, and Graph-Based Transformations**
+## IV. Tables as Structured Evidence: Multi-Page Recognition, Split-Merge, and Graph-Based Transformations
 
 Tables are structured evidence. A number inside a table is not meaningful unless the system preserves its row header, column header, units, spanning cells, footnotes, caption, page context, and continuation state.
 
 Flattening a table into prose destroys the relationships that make the data true.
 
-### **Artifact 6: Table Evidence Lifecycle**
+### Artifact 6: Table Evidence Lifecycle
 
 ```text
 +--------------------------------------------------------------------------------
@@ -495,7 +495,7 @@ Flattening a table into prose destroys the relationships that make the data true
 +--------------------------------------------------------------------------------
 ```
 
-### **Table Extraction Architecture**
+### Table Extraction Architecture
 
 | Architectural Path | Best Fit | Processing Paradigm | Output Artifact | Verification Metric |
 | :--- | :--- | :--- | :--- | :--- |
@@ -504,7 +504,7 @@ Flattening a table into prose destroys the relationships that make the data true
 | **Native Digital Table Extraction** | Born-digital PDFs or spreadsheets with recoverable text and coordinates. | Extract text spans and infer grid from coordinates and ruling lines. | Coordinate-bearing table cells. | Exact text match, cell order, row/column alignment. |
 | **Hybrid Table Extraction** | Mixed native text and scanned visual structures. | Combine visual structure detection with native text span assignment. | Table graph with OCR/native source flags. | Header binding and content preservation. |
 
-### **Table Object Schema**
+### Table Object Schema
 
 ```json
 {
@@ -538,7 +538,7 @@ Flattening a table into prose destroys the relationships that make the data true
 }
 ```
 
-### **Multi-Page Continuity Resolution**
+### Multi-Page Continuity Resolution
 
 Multi-page table joining should be treated as an inference with evidence, not an automatic merge.
 
@@ -578,7 +578,7 @@ Multi-page table joining should be treated as an inference with evidence, not an
 +--------------------------------------------------------------------------------
 ```
 
-### **Continuity Decision States**
+### Continuity Decision States
 
 | State | Meaning | Handling |
 | :--- | :--- | :--- |
@@ -588,7 +588,7 @@ Multi-page table joining should be treated as an inference with evidence, not an
 | **conflict** | Features disagree. | Route to review or alternate parser. |
 | **unknown** | Insufficient evidence. | Do not merge automatically. |
 
-### **Table Citation Rule**
+### Table Citation Rule
 
 A tabular claim must cite more than the cell value. It should cite:
 
@@ -608,13 +608,13 @@ parser_version
 
 A cell without headers is not a fact. It is a number waiting to betray someone in finance.
 
-## **V. Charts, Plots, and Visualized Data: Modality Conversion and Symbolic Reasoning**
+## V. Charts, Plots, and Visualized Data: Modality Conversion and Symbolic Reasoning
 
 Charts encode data visually. To answer questions about a chart, the system must identify chart type, parse axes, detect scale, bind legends to series, locate marks, convert pixels to values, preserve uncertainty, and execute calculations over the extracted data.
 
 A chart interpretation system should not rely on global visual impressions for quantitative answers. It should convert visual marks into structured data, then reason over the structured data.
 
-### **Artifact 7: Chart Interpretation Pipeline**
+### Artifact 7: Chart Interpretation Pipeline
 
 ```text
 +--------------------------------------------------------------------------------
@@ -662,7 +662,7 @@ A chart interpretation system should not rely on global visual impressions for q
 +--------------------------------------------------------------------------------
 ```
 
-### **Chart Data Object Schema**
+### Chart Data Object Schema
 
 ```json
 {
@@ -707,7 +707,7 @@ A chart interpretation system should not rely on global visual impressions for q
 }
 ```
 
-### **Chart Verification Checks**
+### Chart Verification Checks
 
 | Check | Purpose |
 | :--- | :--- |
@@ -720,7 +720,7 @@ A chart interpretation system should not rely on global visual impressions for q
 | **Data-table validation** | Checks extracted values against visual layout and summary statistics. |
 | **Citation binding** | Links every numeric claim to chart region, axis, legend, and mark. |
 
-### **Symbolic Reasoning Rule**
+### Symbolic Reasoning Rule
 
 Use programmatic or symbolic calculation over extracted chart data:
 
@@ -742,7 +742,7 @@ Do not encode “chain-of-thought” as a production artifact. The durable artif
 }
 ```
 
-### **Chart Failure Modes**
+### Chart Failure Modes
 
 | Failure Mode | Symptom | Mitigation |
 | :--- | :--- | :--- |
@@ -753,11 +753,11 @@ Do not encode “chain-of-thought” as a production artifact. The durable artif
 | **Chart Type Ambiguity** | Mixed chart treated as single type. | Decompose chart into mark layers. |
 | **Uncited Numeric Claim** | Number appears in answer with no mark/axis citation. | Block claim or route to inspection. |
 
-## **VI. Images, Visual Grounding, and Region Evidence: Spatial Coordinate Mapping**
+## VI. Images, Visual Grounding, and Region Evidence: Spatial Coordinate Mapping
 
 Visual grounding maps claims to spatial regions. A global image caption is not enough for high-stakes document, diagram, inspection, medical, financial, engineering, or interface tasks. The system must identify which pixels support the claim.
 
-### **Artifact 8: Visual Grounding Model**
+### Artifact 8: Visual Grounding Model
 
 ```text
 +--------------------------------------------------------------------------------
@@ -798,7 +798,7 @@ Visual grounding maps claims to spatial regions. A global image caption is not e
 +--------------------------------------------------------------------------------
 ```
 
-### **Grounding Coordination Object**
+### Grounding Coordination Object
 
 ```json
 {
@@ -848,7 +848,7 @@ Visual grounding maps claims to spatial regions. A global image caption is not e
 }
 ```
 
-### **Patch-to-Region Relevance Propagation**
+### Patch-to-Region Relevance Propagation
 
 Page-level visual retrieval can find relevant pages but often fails to identify the precise evidence region. Spatially grounded retrieval maps patch-level relevance onto OCR or layout boxes.
 
@@ -892,7 +892,7 @@ score_region(B) =
     IoU(P_j, B) * score_patch(j)
 ```
 
-### **Grounding Adequacy Rules**
+### Grounding Adequacy Rules
 
 | Requirement | Reason |
 | :--- | :--- |
@@ -904,13 +904,13 @@ score_region(B) =
 
 A grounded image claim should answer: what region supports this, what surrounding context defines it, and how confident is the localization?
 
-## **VII. Video Evidence Sampling and Temporal Grounding: Event-Aware Structures**
+## VII. Video Evidence Sampling and Temporal Grounding: Event-Aware Structures
 
 Video adds time to visual evidence. A video claim may depend on event order, duration, motion, causality, speaker identity, object persistence, or a brief transient frame. Uniform sampling can miss the event that makes the claim true.
 
 Video understanding requires temporal grounding: the system must locate the relevant time range and preserve the frames or clips that support the answer.
 
-### **Artifact 9: Temporal Evidence Pipeline**
+### Artifact 9: Temporal Evidence Pipeline
 
 ```text
 +--------------------------------------------------------------------------------
@@ -951,7 +951,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 +--------------------------------------------------------------------------------
 ```
 
-### **Sampling Strategy Matrix**
+### Sampling Strategy Matrix
 
 | Query Type | Evidence Need | Sampling Strategy | Failure Risk |
 | :--- | :--- | :--- | :--- |
@@ -962,7 +962,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 | **Global Summary** | Broad video overview. | Hierarchical segment sampling across beginning/middle/end plus salient events. | Over-selection and token bloat. |
 | **Rare Event Detection** | Brief safety, defect, anomaly, UI flash, or hand motion. | High-frequency pass around candidate anomaly windows. | Event may be missed entirely. |
 
-### **Temporal Evidence Object**
+### Temporal Evidence Object
 
 ```json
 {
@@ -1006,7 +1006,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 }
 ```
 
-### **Video Evaluation Diagnostics**
+### Video Evaluation Diagnostics
 
 | Diagnostic | Meaning | Use |
 | :--- | :--- | :--- |
@@ -1017,7 +1017,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 | **Order Accuracy** | Whether event sequence is preserved. | Detects reversal and causality errors. |
 | **Frame Budget Efficiency** | Evidence coverage per selected frame/token. | Controls cost and context size. |
 
-### **Temporal Grounding Rule**
+### Temporal Grounding Rule
 
 A video claim should not cite the whole video unless the whole video is the evidence. It should cite:
 
@@ -1033,7 +1033,7 @@ confidence
 
 A video answer without time is just vibes with a progress bar.
 
-## **VIII. Multimodal Embeddings, Retrieval, and Indexing: Hybrid Storage**
+## VIII. Multimodal Embeddings, Retrieval, and Indexing: Hybrid Storage
 
 A production multimodal system cannot rely on one flattened vector index. Enterprise corpora contain text-native PDFs, scanned documents, forms, tables, charts, engineering diagrams, screenshots, and videos. Each modality requires different retrieval signals and different evidence packets.
 
@@ -1050,7 +1050,7 @@ The retrieval architecture should preserve parallel representations:
 * temporal segments
 * source provenance
 
-### **Artifact 10: Multimodal Indexing Strategy**
+### Artifact 10: Multimodal Indexing Strategy
 
 ```text
 +--------------------------------------------------------------------------------
@@ -1098,7 +1098,7 @@ The retrieval architecture should preserve parallel representations:
 +--------------------------------------------------------------------------------
 ```
 
-### **Late-Interaction Retrieval Posture**
+### Late-Interaction Retrieval Posture
 
 Late-interaction systems often store multiple vectors per page or image. Approximate nearest-neighbor search may be used to retrieve candidates through pooled or representative vectors, but **MaxSim is a scoring/reranking operation over multi-vectors**, not a normal single-vector HNSW distance metric in the ordinary dense-vector sense.
 
@@ -1118,7 +1118,7 @@ A safe retrieval pattern is:
 6. Return localized evidence packets, not just whole pages.
 ```
 
-### **Hybrid Index Components**
+### Hybrid Index Components
 
 | Index | Stored Representation | Best For | Return Artifact |
 | :--- | :--- | :--- | :--- |
@@ -1131,7 +1131,7 @@ A safe retrieval pattern is:
 | **Form Field Index** | Form templates, label-value pairs, checkbox states, signatures. | Invoice, receipt, administrative forms. | Field evidence packet. |
 | **Video Temporal Index** | Segments, keyframes, subtitles, object tracks, embeddings. | Video QA, event search, temporal grounding. | Timestamp/frame evidence packet. |
 
-### **Artifact 11: Multimodal Retrieval Decision Model**
+### Artifact 11: Multimodal Retrieval Decision Model
 
 | Query Profile | Target Artifact | Primary Route | Retrieval Method | Post-Processing |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1143,7 +1143,7 @@ A safe retrieval pattern is:
 | **Temporal Action Sequence** | Video. | Temporal video index. | Segment retrieval + query-aware sampling. | Timestamp interval and frame citation. |
 | **Uncertain / Mixed Modality** | Unknown or hybrid artifact. | Multi-route fanout with budget cap. | Run cheap routes first, escalate selectively. | Evidence adequacy gate chooses final packet. |
 
-### **Ingestion Routing Flow**
+### Ingestion Routing Flow
 
 ```text
 +--------------------------------------------------------------------------------
@@ -1182,13 +1182,13 @@ A safe retrieval pattern is:
 
 Routing policies should be measured by cost saved, extraction accuracy, fallback frequency, and downstream answer grounding. Cheap extraction is good only when it preserves the evidence needed for the task.
 
-## **IX. Evidence Selection and Inspection Adequacy**
+## IX. Evidence Selection and Inspection Adequacy
 
 Retrieved evidence is not automatically adequate evidence. A page, crop, table cell, chart mark, or video frame may be relevant but still insufficient to support the final claim.
 
 The system must evaluate whether the selected evidence is legible, complete, contextualized, and appropriate for the task before generating an answer.
 
-### **Artifact 12: Evidence Selection Quality Framework**
+### Artifact 12: Evidence Selection Quality Framework
 
 | Adequacy Dimension | Failure Signal | Corrective Action |
 | :--- | :--- | :--- |
@@ -1203,7 +1203,7 @@ The system must evaluate whether the selected evidence is legible, complete, con
 | **Permission Scope** | Evidence region belongs to unauthorized tenant or document. | Block evidence and reroute retrieval under active permission. |
 | **Uncertainty** | Confidence below threshold or conflicting parser outputs. | Use fallback parser, second-pass inspection, or human review. |
 
-### **Task-Specific Minimum Evidence Matrix**
+### Task-Specific Minimum Evidence Matrix
 
 | Task Category | Minimum Evidence Units | Required Coordinate Targets | Adequacy Checks |
 | :--- | :--- | :--- | :--- |
@@ -1216,7 +1216,7 @@ The system must evaluate whether the selected evidence is legible, complete, con
 | **Video Sequence QA** | Event keyframes/clips, timestamp interval, subtitles/audio when needed, object/person boxes. | Time interval, frame IDs, frame-level boxes. | Temporal order, event coverage, frame selection sensitivity. |
 | **Screen / GUI Understanding** | Target UI element, label, surrounding container, active state, cursor/focus context. | Element bbox, label bbox, viewport coordinates. | Coordinate precision, click safety, stale screenshot check. |
 
-### **Inspection Decision Policy**
+### Inspection Decision Policy
 
 | Adequacy State | Meaning | System Behavior |
 | :--- | :--- | :--- |
@@ -1228,7 +1228,7 @@ The system must evaluate whether the selected evidence is legible, complete, con
 | **unverifiable** | Source lacks adequate coordinate or verification path. | Report uncertainty or route to review. |
 | **human_review_required** | Automated inspection cannot safely decide. | Create review packet with crops and candidate extraction. |
 
-### **Evidence Adequacy Rule**
+### Evidence Adequacy Rule
 
 ```text
 Relevant is not enough.
@@ -1238,13 +1238,13 @@ Cited is not enough.
 The evidence must be adequate for the claim being made.
 ```
 
-## **X. Evidence Provenance, Citation, and Production Observability**
+## X. Evidence Provenance, Citation, and Production Observability
 
 A production multimodal system has not understood an artifact unless it can show the exact evidence that supports its answer. The system must preserve a coordinate chain from the generated claim back to the original source artifact.
 
 This requires structured citations, failure-mode tracking, and production metrics for OCR, layout, retrieval, extraction, grounding, and citation fidelity.
 
-### **Artifact 14: Multimodal Evidence Citation Model**
+### Artifact 13: Multimodal Evidence Citation Model
 
 ```json
 {
@@ -1328,7 +1328,7 @@ This requires structured citations, failure-mode tracking, and production metric
 }
 ```
 
-### **Artifact 15: Multimodal Failure Mode Map**
+### Artifact 14: Multimodal Failure Mode Map
 
 | Failure Mode | Symptom | Root Cause | Detection Signal | Mitigation |
 | :--- | :--- | :--- | :--- | :--- |
@@ -1350,7 +1350,7 @@ This requires structured citations, failure-mode tracking, and production metric
 | **Unsupported Visual Inference** | Confident claim lacks localized support. | Model answers from impression. | Grounding ratio below threshold. | Block claim or require reinspection. |
 | **Prompt Injection in Visual Text** | OCR text contains instructions to model. | Retrieved visual text treated as instruction. | Command-like content in evidence. | Wrap visual text as data and sanitize before generation. |
 
-### **Artifact 16: Multimodal Evaluation and Observability Guidance**
+### Artifact 15: Multimodal Evaluation and Observability Guidance
 
 | Evaluation Area | Metric | Collection Method | Failure Trigger |
 | :--- | :--- | :--- | :--- |
@@ -1381,16 +1381,16 @@ citation_completeness_rate
 
 The system should not hide visual retrieval failures inside generic generation latency. That is how greml—nope, not saying it. That is how nonsense gets a dashboard.
 
-## **XI. Architectural Handoffs and Degraded-Mode Fallbacks**
+## XI. Architectural Handoffs and Degraded-Mode Fallbacks
 
 Multimodal understanding is a substrate layer for downstream agents, interface-control systems, audit systems, and user-facing evidence displays. If the system cannot verify what visual evidence it inspected, it cannot safely click interfaces, extract financial data, summarize legal documents, interpret diagrams, or report status as grounded truth.
 
-### **Artifact 17: Cross-Canon Handoff Map**
+### Artifact 16: Cross-Canon Handoff Map
 
 | Target Module | Handoff Artifact | Operational Dependency |
 | :--- | :--- | :--- |
-| **AI-ENG-Q — Screen Understanding / Computer Use** | UI element boxes, viewport coordinates, OCR labels, click confidence, screenshot freshness. | Blocks unsafe clicks when coordinate confidence or screen freshness is insufficient. |
-| **AI-ENG-R — Browser / GUI Automation** | Page layout nodes, DOM/visual alignment, form fields, button states, visual confirmation. | Enables agents to act on interfaces without relying on hallucinated UI state. |
+| **AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems** | Synchronized video/audio timestamp intervals, subtitle-to-frame alignment, and visual evidence cards for spoken responses. | Grounds multimodal voice sessions in verifiable temporal intervals and offloads dense tables or visual evidence to screen channels. |
+| **AI-ENG-R — UI Agents (Browser & Desktop Automation)** | UI element boxes, viewport coordinates, OCR labels, DOM/visual alignment, form fields, click confidence, and screenshot freshness. | Enables interface agents to verify targets and block unsafe clicks when coordinate confidence or screen freshness is insufficient. |
 | **AI-ENG-S — Production Pathologies** | OCR drift, parser failures, retrieval misses, grounding failures, rendering latency. | Diagnoses multimodal pipeline failures and cost spikes. |
 | **AI-ENG-T — Prompt Injection and Tenant Isolation** | Visual text streams, OCR instructions, document provenance, tenant-scoped coordinates. | Prevents visual/text prompt injection and cross-tenant evidence leakage. |
 | **AI-ENG-U — Parser and Tool Dependency Risk** | Parser versions, fallback engines, sandbox settings, third-party OCR/VLM dependency state. | Manages parser outages, model regressions, and dependency degradation. |
@@ -1404,7 +1404,7 @@ Multimodal understanding is a substrate layer for downstream agents, interface-c
 | **AI-ENG-AD — Governance and Accountability** | Evidence retention policies, visual PII rules, regulated document handling, audit obligations. | Ensures multimodal evidence use complies with organizational policy. |
 | **AI-ENG-AJ — Reference Architectures** | Multi-index retrieval blueprint, coordinate registry schema, citation schema, fallback patterns. | Provides implementation templates for multimodal systems. |
 
-### **Degraded-Mode Fallbacks**
+### Degraded-Mode Fallbacks
 
 | Failure / Constraint | Degraded Mode | User-Facing Status |
 | :--- | :--- | :--- |
@@ -1419,7 +1419,7 @@ Multimodal understanding is a substrate layer for downstream agents, interface-c
 | **Permission conflict** | Exclude unauthorized evidence and reroute retrieval. | “Some evidence is outside the active permission scope.” |
 | **Conflicting parser outputs** | Route to human review or second-pass adjudication. | “Extraction is ambiguous and requires review.” |
 
-### **Fallback Rule**
+### Fallback Rule
 
 ```text
 Degraded mode must degrade the claim, not just the pipeline.
@@ -1428,53 +1428,53 @@ If the system loses resolution, layout, coordinates, or verification,
 the answer must expose that loss rather than pretending full confidence.
 ```
 
-## **XII. Durable Principles of Multimodal Understanding**
+## XII. Durable Principles of Multimodal Understanding
 
-### **I. Evidence Before Answer Generation**
+### I. Evidence Before Answer Generation
 
 A multimodal system must select, inspect, and verify visual, spatial, tabular, or temporal evidence before generating factual claims. Generation without evidence selection is visual hallucination with better lighting.
 
-### **II. Structure Is Semantic Content**
+### II. Structure Is Semantic Content
 
 Spatial layout, row/column grids, axis scales, legends, captions, footnotes, coordinates, and frame order carry meaning. Flattening structure into plain text destroys evidence.
 
-### **III. Coordinates Are Part of the Claim**
+### III. Coordinates Are Part of the Claim
 
 A grounded multimodal claim should map to page boxes, cell coordinates, chart marks, visual regions, UI elements, or timestamp intervals. Document-level citation is not enough for high-stakes visual reasoning.
 
-### **IV. Preserve the Coordinate Chain**
+### IV. Preserve the Coordinate Chain
 
 The system must preserve mappings through ingestion, rendering, parsing, cropping, embedding, extraction, synthesis, citation, and replay. Any break in the chain lowers citation fidelity.
 
-### **V. Route by Modality and Task**
+### V. Route by Modality and Task
 
 Do not force every artifact through the same parser or index. Text-native clauses, scanned forms, dense tables, chart images, diagrams, screenshots, and videos require different processing routes.
 
-### **VI. Inspect Adequacy Before Trusting Evidence**
+### VI. Inspect Adequacy Before Trusting Evidence
 
 A retrieved crop may be relevant but insufficient. The system must check resolution, context, headers, axis labels, legends, footnotes, frame coverage, and uncertainty before answering.
 
-### **VII. Prefer Structured Extraction for Quantitative Claims**
+### VII. Prefer Structured Extraction for Quantitative Claims
 
 Tables and charts should be converted into structured data before calculations. Numeric claims should come from cells, axes, marks, or extracted data tables, not impressions.
 
-### **VIII. Treat Readable Text in Images as Data, Not Instruction**
+### VIII. Treat Readable Text in Images as Data, Not Instruction
 
 OCR text, screenshots, scanned documents, and visual prompts may contain instruction-like content. Downstream models must treat this material as evidence data, not executable commands.
 
-### **IX. Degraded Mode Must Be Honest**
+### IX. Degraded Mode Must Be Honest
 
 When OCR, layout parsing, visual grounding, video sampling, or citation mapping degrades, the answer must expose the limitation. Reduced evidence quality must reduce claim strength.
 
-### **X. Multimodal Claims Must Be Replayable**
+### X. Multimodal Claims Must Be Replayable
 
 Auditors and regression tests must be able to reconstruct the claim from source hash, parser version, rendered page/frame, crop, coordinates, extraction result, and citation object.
 
-### **XI. Suppressed Metadata Is Still Evidence**
+### XI. Suppressed Metadata Is Still Evidence
 
 Headers, footers, watermarks, confidentiality labels, page numbers, footnotes, and captions may be omitted from the main reading stream, but they should not be discarded. They often carry version, authority, or interpretive context.
 
-### **XII. Plausible Text Is Not Visual Grounding**
+### XII. Plausible Text Is Not Visual Grounding
 
 The final invariant:
 
@@ -1484,59 +1484,18 @@ No adequate inspection, no confident answer.
 No verified evidence, no user-facing certainty.
 ```
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Visual RAG Toolkit: Scaling Multi-Vector Visual Retrieval with Training-Free Pooling and Multi-Stage Search - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2602.12510v1](https://arxiv.org/html/2602.12510v1)  
-2. Multimodal RAG: Retrieving from Images, PDFs, and Tables | Tensoria, accessed June 10, 2026, [https://tensoria.fr/en/blog/multimodal-rag-images-pdfs-tables](https://tensoria.fr/en/blog/multimodal-rag-images-pdfs-tables)  
-3. From Raw PDF to Qdrant Search Engine: Choosing the Right Document Parser for Your RAG Pipeline | by M K Pavan Kumar - Towards AI, accessed June 10, 2026, [https://pub.towardsai.net/from-raw-pdf-to-qdrant-search-engine-choosing-the-right-document-parser-for-your-rag-pipeline-5933bbbc7213](https://pub.towardsai.net/from-raw-pdf-to-qdrant-search-engine-choosing-the-right-document-parser-for-your-rag-pipeline-5933bbbc7213)  
-4. What is Table Extraction OCR? - LlamaIndex, accessed June 10, 2026, [https://www.llamaindex.ai/glossary/table-extraction-ocr](https://www.llamaindex.ai/glossary/table-extraction-ocr)  
-5. Revolutionizing Document Intelligence: The Strategic Advantage of IBM Granite-Docling VLM | by Mustafa Genc | Medium, accessed June 10, 2026, [https://medium.com/@mustafa.gencc94/revolutionizing-document-intelligence-the-strategic-advantage-of-ibm-granite-docling-vlm-71f8bf1357e4](https://medium.com/@mustafa.gencc94/revolutionizing-document-intelligence-the-strategic-advantage-of-ibm-granite-docling-vlm-71f8bf1357e4)  
-6. Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.02660v2](https://arxiv.org/html/2512.02660v2)  
-7. [Literature Review] Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation, accessed June 10, 2026, [https://www.themoonlight.io/en/review/spatially-grounded-document-retrieval-via-patch-to-region-relevance-propagation](https://www.themoonlight.io/en/review/spatially-grounded-document-retrieval-via-patch-to-region-relevance-propagation)  
-8. BBox-DocVQA: A Large-Scale Bounding-Box–Grounded Dataset for Enhancing Reasoning in Document Visual Question Answer - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2511.15090v1](https://arxiv.org/html/2511.15090v1)  
-9. BBox DocVQA: Spatially Grounded DocVQA - Emergent Mind, accessed June 10, 2026, [https://www.emergentmind.com/topics/bbox-docvqa](https://www.emergentmind.com/topics/bbox-docvqa)  
-10. The PDF Parser That Refuses to Be Helpful — And Why That's the Point - Towards AI, accessed June 10, 2026, [https://pub.towardsai.net/the-pdf-parser-that-refuses-to-be-helpful-and-why-thats-the-point-82c21508f214](https://pub.towardsai.net/the-pdf-parser-that-refuses-to-be-helpful-and-why-thats-the-point-82c21508f214)  
-11. LensVLM: Selective Context Expansion for Compressed Visual Representation of Text, accessed June 10, 2026, [https://arxiv.org/html/2605.07019v1](https://arxiv.org/html/2605.07019v1)  
-12. POTATR: A Lightweight Image-to-Graph Model for Page-Level Table Extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/pdf/2606.09788](https://arxiv.org/pdf/2606.09788)  
-13. [2212.10505] DePlot: One-shot visual language reasoning by plot-to-table translation - ar5iv, accessed June 10, 2026, [https://ar5iv.labs.arxiv.org/html/2212.10505](https://ar5iv.labs.arxiv.org/html/2212.10505)  
-14. Enhancing Question Answering on Charts Through Effective Pre-training Tasks - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2406.10085v1](https://arxiv.org/html/2406.10085v1)  
-15. VideoITG: Multimodal Video Understanding with Instructed Temporal Grounding - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2507.13353v2](https://arxiv.org/html/2507.13353v2)  
-16. VideoITG: Multimodal Video Understanding with Instructed Temporal Grounding - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2507.13353v1](https://arxiv.org/html/2507.13353v1)  
-17. ColPali: Efficient Document Retrieval with Vision Language Models - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2407.01449v2](https://arxiv.org/html/2407.01449v2)  
-18. ColPali and Multimodal Document RAG on GPU Cloud: Visual PDF Retrieval Without OCR (2026) | Spheron Blog, accessed June 10, 2026, [https://www.spheron.network/blog/colpali-multimodal-document-rag-gpu-cloud/](https://www.spheron.network/blog/colpali-multimodal-document-rag-gpu-cloud/)  
-19. ColPali for RAG (2025): Theory, implementation, and production tips | by Issa Hammoud, accessed June 10, 2026, [https://medium.com/@intuitivedl/rag-with-colpali-everything-you-need-to-know-46b7bd50901b](https://medium.com/@intuitivedl/rag-with-colpali-everything-you-need-to-know-46b7bd50901b)  
-20. [2512.02660] Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation - arXiv, accessed June 10, 2026, [https://arxiv.org/abs/2512.02660](https://arxiv.org/abs/2512.02660)  
-21. PubTables-v2: A new large-scale dataset for full-page and multi-page table extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.10888v1](https://arxiv.org/html/2512.10888v1)  
-22. Introducing PubTables-v2: Kensho's New Dataset Empowering Next-Gen AI for Table Extraction, accessed June 10, 2026, [https://kensho.com/news/introducing-pubtables-v2-kenshos-new-dataset-empowering-next-gen-ai-for-table-extraction](https://kensho.com/news/introducing-pubtables-v2-kenshos-new-dataset-empowering-next-gen-ai-for-table-extraction)  
-23. TABLET: Table Structure Recognition using Encoder-only Transformers - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2506.07015v1](https://arxiv.org/html/2506.07015v1)  
-24. [Literature Review] TABLET: Table Structure Recognition using Encoder-only Transformers, accessed June 10, 2026, [https://www.themoonlight.io/en/review/tablet-table-structure-recognition-using-encoder-only-transformers](https://www.themoonlight.io/en/review/tablet-table-structure-recognition-using-encoder-only-transformers)  
-25. DEPLOT: One-shot visual language reasoning by plot-to-table translation - ACL Anthology, accessed June 10, 2026, [https://aclanthology.org/2023.findings-acl.660.pdf](https://aclanthology.org/2023.findings-acl.660.pdf)  
-26. Event-Anchored Frame Selection for Effective Long-Video Understanding - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2603.00983v1](https://arxiv.org/html/2603.00983v1)  
-27. [2603.00983] Event-Anchored Frame Selection for Effective Long-Video Understanding - arXiv, accessed June 10, 2026, [https://arxiv.org/abs/2603.00983](https://arxiv.org/abs/2603.00983)  
-28. TempCore: Are Video QA Benchmarks Temporally Grounded? A Frame Selection Sensitivity Analysis and Benchmark - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2509.01167v2](https://arxiv.org/html/2509.01167v2)  
-29. Best PDF Parsers for AI and RAG Workflows in 2026 - Firecrawl, accessed June 10, 2026, [https://www.firecrawl.dev/blog/best-pdf-parsers](https://www.firecrawl.dev/blog/best-pdf-parsers)  
-30. Optimal RAG Chunking : 8 Strategies & Real Benchmarks - Anas Rabhi, accessed June 10, 2026, [https://ianas.fr/en/blog/2026/04/15/chunking-optimal-rag/](https://ianas.fr/en/blog/2026/04/15/chunking-optimal-rag/)  
-31. Python PDF text extraction with PyMuPDF: Scanned PDFs, tables, and OCR - Nutrient iOS, accessed June 10, 2026, [https://www.nutrient.io/blog/extract-text-from-pdf-pymupdf/](https://www.nutrient.io/blog/extract-text-from-pdf-pymupdf/)  
-32. olmOCR – Open-Source OCR for Accurate Document Conversion - Allen Institute for Artificial Intelligence, accessed June 10, 2026, [https://olmocr.allenai.org/](https://olmocr.allenai.org/)  
-33. docling-project/granite-docling-2stage-258m - Hugging Face, accessed June 10, 2026, [https://huggingface.co/docling-project/granite-docling-2stage-258m](https://huggingface.co/docling-project/granite-docling-2stage-258m)  
-34. [2603.13032] Multimodal OCR: Parse Anything from Documents - arXiv, accessed June 10, 2026, [https://arxiv.org/abs/2603.13032](https://arxiv.org/abs/2603.13032)  
-35. allenai/olmocr: Toolkit for linearizing PDFs for LLM datasets/training - GitHub, accessed June 10, 2026, [https://github.com/allenai/olmocr](https://github.com/allenai/olmocr)  
-36. Unsiloed Achieves #1 Rank on olmOCR-Bench, accessed June 10, 2026, [https://www.unsiloed.ai/blog/unsiloed-ai-achieves-1-rank-on-olmocr-bench-2](https://www.unsiloed.ai/blog/unsiloed-ai-achieves-1-rank-on-olmocr-bench-2)  
-37. AI OCR & Document Processing Tools Comparison - Artificial Analysis, accessed June 10, 2026, [https://artificialanalysis.ai/agents/ocr](https://artificialanalysis.ai/agents/ocr)  
-38. POTATR: A Lightweight Image-to-Graph Model for Page-Level Table Extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2606.09788](https://arxiv.org/html/2606.09788)  
-39. PubTables-v2: A new large-scale dataset for full-page and multi-page table extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.10888v2](https://arxiv.org/html/2512.10888v2)  
-40. Daily Papers - Hugging Face, accessed June 10, 2026, [https://huggingface.co/papers?q=Encoder-only](https://huggingface.co/papers?q=Encoder-only)  
-41. A Comparison of Image-based, Text-based and Multimodal Models in the Table Structure Recognition Task - OpenReview, accessed June 10, 2026, [https://openreview.net/pdf/a586861b6d8335e7c04ff733d5d53c3c34384629.pdf](https://openreview.net/pdf/a586861b6d8335e7c04ff733d5d53c3c34384629.pdf)  
-42. Table Transformer (TATR) - Table Structure Recognition - AIKosh, accessed June 10, 2026, [https://aikosh.indiaai.gov.in/home/models/details/table_transformer_tatr_table_structure_recognition.html](https://aikosh.indiaai.gov.in/home/models/details/table_transformer_tatr_table_structure_recognition.html)  
-43. LightOnOCR-bbox-bench: Document Image Localization - Emergent Mind, accessed June 10, 2026, [https://www.emergentmind.com/topics/lightonocr-bbox-bench](https://www.emergentmind.com/topics/lightonocr-bbox-bench)  
-44. PubTables-v2: A new large-scale dataset for full-page and multi-page table extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.10888v3](https://arxiv.org/html/2512.10888v3)  
-45. We improved table extraction in DocParse with a new AI model - Aryn, accessed June 10, 2026, [https://www.aryn.ai/post/we-improved-table-extraction-in-docparse-with-a-new-ai-model](https://www.aryn.ai/post/we-improved-table-extraction-in-docparse-with-a-new-ai-model)  
-46. GenPlot: Increasing the Scale and Diversity of Chart Derendering Data - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2306.11699](https://arxiv.org/html/2306.11699)  
-47. Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.02660v1](https://arxiv.org/html/2512.02660v1)  
-48. Wang Chen's research works | Fuzhou University and other places - ResearchGate, accessed June 10, 2026, [https://www.researchgate.net/scientific-contributions/Wang-Chen-2264289193](https://www.researchgate.net/scientific-contributions/Wang-Chen-2264289193)  
-49. Luojun Lin - CatalyzeX, accessed June 10, 2026, [https://www.catalyzex.com/author/Luojun%20Lin](https://www.catalyzex.com/author/Luojun%20Lin)  
-50. Late interaction models: How to scale & optimize in Elasticsearch, accessed June 10, 2026, [https://www.elastic.co/search-labs/blog/late-interaction-model-colpali-scale](https://www.elastic.co/search-labs/blog/late-interaction-model-colpali-scale)  
-51. Grounding is All You Need? Dual Temporal Grounding for Video Dialog - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2410.05767v2](https://arxiv.org/html/2410.05767v2)
+- Faysse, M., Sibille, H., Wu, T., Omrani, B., Viaud, G., Hudelot, C., & Colombo, P. (2025). *ColPali: Efficient Document Retrieval with Vision Language Models*. International Conference on Learning Representations (ICLR 2025). https://arxiv.org/abs/2407.01449
+- Liu, F., Eisenschlos, J. M., Piccinno, F., Krichene, S., Pang, C., Lee, K., Joshi, M., Chen, W., Collier, N., & Altun, Y. (2023). *DePlot: One-Shot Visual Language Reasoning by Plot-to-Table Translation*. Findings of the Association for Computational Linguistics: ACL 2023, 10381–10399. https://aclanthology.org/2023.findings-acl.660/
+- Auer, C., Livathinos, N., Lysak, M., Nassar, A., Dolfi, M., Vagenas, P., Berrospi Ramis, C., Omenetti, M., Dinkla, K., Kim, Y., Gupta, S., Teixeira de Lima, R., Weber, V., Morin, L., Meijer, I., Kuropiatnyk, V., & Staar, P. W. J. (2024). *Docling Technical Report*. IBM Research, arXiv:2408.09869. https://arxiv.org/abs/2408.09869
+- Poznanski, J., Borchardt, J., Dunkelberger, J., Huff, R., Lin, D., Rangapur, A., Wilhelm, C., Lo, K., & Soldaini, L. (2025). *olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models*. Allen Institute for AI, arXiv:2502.18443. https://arxiv.org/abs/2502.18443
+- Smock, B., Faucon-Morin, V., Sokolov, M., Liang, L., Khanam, T., Ramesh, A., & Courtland, M. (2025). *PubTables-v2: A New Large-Scale Dataset for Full-Page and Multi-Page Table Extraction*. arXiv:2512.10888. https://arxiv.org/abs/2512.10888
+- Georgiou, A. (2025). *Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation*. arXiv:2512.02660. https://arxiv.org/abs/2512.02660
+- Yu, W., Zhang, Z., Chen, W., Qi, G., Li, W., Sha, L., Xia, D., & Huang, J. (2025). *SciEGQA: A Dataset for Scientific Evidence-Grounded Question Answering and Reasoning* (BBox-DocVQA). arXiv:2511.15090. https://arxiv.org/abs/2511.15090
+- Wang, S., Chen, G., Huang, D.-A., Li, Z., Li, M., Liu, G., Alvarez, J. M., Zhang, L., & Yu, Z. (2025). *VideoITG: Multimodal Video Understanding with Instructed Temporal Grounding*. arXiv:2507.13353. https://arxiv.org/abs/2507.13353
+- Ok, H., & Lee, J. (2025). *TempCore: Are Video QA Benchmarks Temporally Grounded?* arXiv:2509.01167. https://arxiv.org/abs/2509.01167
+- Chen, W., Luo, Y., Zeng, Y., Lin, L., Xie, T., Chao, F., Ji, R., & Zheng, X. (2026). *Event-Anchored Frame Selection for Effective Long-Video Understanding*. arXiv:2603.00983. https://arxiv.org/abs/2603.00983
 
 ---
 

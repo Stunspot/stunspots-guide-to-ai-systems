@@ -1,32 +1,32 @@
 # AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
-* **AI System Design Pattern**: A formalized, reusable template addressing a recurring coordination and execution challenge in non-deterministic computing environments. Unlike traditional software patterns that assume static control flows, an AI design pattern maps state transitions while managing the variability and latent risks of foundation model completions.1  
-* **Reference Architecture**: A highly structured blueprint defining the canonical components, data flows, integration surfaces, and interface boundaries required to instantiate a specific class of AI system.3 It details both functional blocks and the exact contracts that isolate failures and enforce deterministic behavior at probabilistic boundaries.4  
-* **Failure-Aware Blueprint**: An engineering specification that treats operational failure as a statistical certainty rather than an exceptional anomaly. It embeds detection, mitigation, containment, and recovery mechanisms directly into the system topology to ensure graceful degradation under failure states.4  
+* **AI System Design Pattern**: A formalized, reusable template addressing a recurring coordination and execution challenge in non-deterministic computing environments. Unlike traditional software patterns that assume static control flows, an AI design pattern maps state transitions while managing the variability and latent risks of foundation model completions.  
+* **Reference Architecture**: A highly structured blueprint defining the canonical components, data flows, integration surfaces, and interface boundaries required to instantiate a specific class of AI system. It details both functional blocks and the exact contracts that isolate failures and enforce deterministic behavior at probabilistic boundaries.  
+* **Failure-Aware Blueprint**: An engineering specification that treats operational failure as a statistical certainty rather than an exceptional anomaly. It embeds detection, mitigation, containment, and recovery mechanisms directly into the system topology to ensure graceful degradation under failure states.  
 * **Pattern Card**: A standardized, multi-dimensional specification document used to evaluate, select, implement, and audit a specific AI system design pattern. It operates as the definitive schema of record for an architecture, establishing boundary conditions, testing obligations, and operational controls.  
 * **No-Use Condition**: A set of technical, operational, or business constraints under which a specific AI design pattern must not be deployed. It defines the boundaries of the pattern's viability, routing architects to deterministic or non-AI alternatives when those boundaries are breached.  
-* **Anti-Pattern**: A common, superficially attractive design choice or implementation shortcut that consistently yields systemic failures, uncontrollable costs, security vulnerabilities, or operational degradation in production environments.1  
-* **Degraded Mode**: A predefined, safe, lower-capability operational state that a system autonomously or semi-autonomously downshifts into when its primary probabilistic pathways fail.4 It prioritizes structural safety, data integrity, and predictability over complete functionality.  
-* **Contract Surface Map**: A multi-dimensional cross-reference index defining which structural contracts (such as schema, permission, prompt, and tool contracts) are mandatory, conditional, or optional across a portfolio portfolio of reference architectures.  
-* **Eval-by-Pattern**: The systematic mapping of specialized, quantitative evaluation metrics (e.g., faithfulness, context precision, and tool-call validity) to specific system design patterns to validate execution safety and performance.7  
-* **Telemetry-by-Pattern**: The prescriptive specification of the exact trace elements, telemetry attributes, and state variables that must be captured and logged for a given pattern to ensure comprehensive observability, auditing, and debugging.4  
-* **Human Review Map**: A governance matrix specifying the precise interfaces, roles, and levels of authority reserved for human operators within agentic and semi-autonomous systems, calibrated against operational risk tiers.1  
-* **Security Boundary Map**: A structural specification of the isolation zones, data egress controls, credentials access parameters, and sandboxing requirements across different patterns to defend against prompt injection, privilege escalation, and data exfiltration.9  
+* **Anti-Pattern**: A common, superficially attractive design choice or implementation shortcut that consistently yields systemic failures, uncontrollable costs, security vulnerabilities, or operational degradation in production environments.  
+* **Degraded Mode**: A predefined, safe, lower-capability operational state that a system autonomously or semi-autonomously downshifts into when its primary probabilistic pathways fail. It prioritizes structural safety, data integrity, and predictability over complete functionality.  
+* **Contract Surface Map**: A multi-dimensional cross-reference index defining which structural contracts (such as schema, permission, prompt, and tool contracts) are mandatory, conditional, or optional across a portfolio of reference architectures.  
+* **Eval-by-Pattern**: The systematic mapping of specialized, quantitative evaluation metrics (e.g., faithfulness, context precision, and tool-call validity) to specific system design patterns to validate execution safety and performance.  
+* **Telemetry-by-Pattern**: The prescriptive specification of the exact trace elements, telemetry attributes, and state variables that must be captured and logged for a given pattern to ensure comprehensive observability, auditing, and debugging.  
+* **Human Review Map**: A governance matrix specifying the precise interfaces, roles, and levels of authority reserved for human operators within agentic and semi-autonomous systems, calibrated against operational risk tiers.  
+* **Security Boundary Map**: A structural specification of the isolation zones, data egress controls, credentials access parameters, and sandboxing requirements across different patterns to defend against prompt injection, privilege escalation, and data exfiltration.  
 * **Pattern Maturity**: A six-tier progression framework used to assess the readiness of an AI pattern implementation from initial local prototype (Level 0) to a highly platformized, automated golden path (Level 5).
 
-## **AI Reference Architecture Doctrine**
+## AI Reference Architecture Doctrine
 
 The foundational thesis of high-dimensional AI engineering asserts that a reference architecture is not merely an illustrative collection of boxes and arrows; it is a decision artifact. A pattern is reusable only when its boundaries, assumptions, and breach behaviors are explicit. Probabilistic cores—such as large language and vision models—must be tightly surrounded by deterministic, typed, versioned, and observable edges. Consequently, an effective reference architecture must encode its contract surfaces, evaluation gates, failure modes, anti-patterns, operating controls, degraded modes, and no-use conditions directly into the structural design.  
-Traditional systems engineering optimizes for deterministic reliability: inputs are transformed into outputs via known, verifiable code paths. In contrast, AI engineering systems govern probabilistic engines where identical inputs can yield divergent, semantic completions.1 This non-deterministic quality introduces systemic failure modes—including silent drift, tool-use parameter hallucination, cascade failures, and context attention dilution—which cannot be resolved by standard debugging paradigms.5  
-To build production-grade systems, architects must apply the principles of contract-driven architecture. Every transition point between a deterministic service and a probabilistic model must be governed by an explicit contract stack, as established in the systemic canon. This stack spans user expectations, workflows, policies, prompts, retrievals, routes, schemas, tools, evaluations, deployments, and sourcing models. A design pattern represents the repeatable composition of these contracts to resolve a specific workload class. By structuring patterns as failure-aware blueprints, engineering teams can guarantee that when a probabilistic core fails to meet a contract, the surrounding deterministic architecture isolates the failure, records the complete trajectory, triggers appropriate recovery mechanisms, and downgrades the service controlledly.4
+Traditional systems engineering optimizes for deterministic reliability: inputs are transformed into outputs via known, verifiable code paths. In contrast, AI engineering systems govern probabilistic engines where identical inputs can yield divergent, semantic completions. This non-deterministic quality introduces systemic failure modes—including silent drift, tool-use parameter hallucination, cascade failures, and context attention dilution—which cannot be resolved by standard debugging paradigms.  
+To build production-grade systems, architects must apply the principles of contract-driven architecture. Every transition point between a deterministic service and a probabilistic model must be governed by an explicit contract stack, as established in the systemic canon. This stack spans user expectations, workflows, policies, prompts, retrievals, routes, schemas, tools, evaluations, deployments, and sourcing models. A design pattern represents the repeatable composition of these contracts to resolve a specific workload class. By structuring patterns as failure-aware blueprints, engineering teams can guarantee that when a probabilistic core fails to meet a contract, the surrounding deterministic architecture isolates the failure, records the complete trajectory, triggers appropriate recovery mechanisms, and downgrades the service controlledly.
 
-## **Pattern Card Template**
+## Pattern Card Template
 
 Every reference architecture in this doctrine is documented as a Pattern Card. A Pattern Card is not a decorative summary. It is the reusable architecture record for a workload class: when to use the pattern, when not to use it, what contracts are required, how it fails, how it degrades, how it is evaluated, and who remains accountable.
 
-### **Canonical Pattern Card Schema**
+### Canonical Pattern Card Schema
 
 | Field | Required Content |
 | :---- | :---- |
@@ -53,7 +53,7 @@ Every reference architecture in this doctrine is documented as a Pattern Card. A
 | **Sourcing / Exit** | Portability, vendor dependency, and migration considerations. |
 | **Maturity Target** | Expected implementation maturity level for production use. |
 
-### **Pattern Card Markdown Form**
+### Pattern Card Markdown Form
 
 Each card should be written as real Markdown, not fenced pseudo-documentation. This makes the pattern searchable, linkable, diffable, and indexable.
 
@@ -87,7 +87,7 @@ Each card should be written as real Markdown, not fenced pseudo-documentation. T
 
 The Pattern Card is the handoff object between product architecture, engineering implementation, governance, evaluation, operations, adoption, and sourcing.
 
-## **Architecture Pattern Taxonomy**
+## Architecture Pattern Taxonomy
 
 AI system patterns should be organized by workflow archetype, authority level, state mutation, evidence burden, and user-review structure. A taxonomy is useful only if it helps teams route a real requirement to the correct architecture and reject bad fits early.
 
@@ -128,7 +128,7 @@ AI SYSTEM DESIGN PATTERN TAXONOMY
    └── Evaluation and Shadow-Mode Pattern
 ```
 
-### **Taxonomy by Control Property**
+### Taxonomy by Control Property
 
 | Pattern Family | Primary User Surface | Runtime Authority | Primary Risk | Core Contract Emphasis |
 | :---- | :---- | :---- | :---- | :---- |
@@ -143,7 +143,7 @@ AI SYSTEM DESIGN PATTERN TAXONOMY
 
 Pattern selection is not model selection. It is authority design.
 
-## **Pattern Selection Tree**
+## Pattern Selection Tree
 
 The selection tree routes a workload to the safest viable architecture pattern. It includes deterministic and no-AI paths because not every valuable workflow deserves a model-shaped hole punched through it.
 
@@ -279,15 +279,15 @@ Q21. Is the requirement validating candidate models/prompts/routes without affec
         +-- no  --> [ Return to Product Discovery / Pattern Not Selected ]
 ```
 
-### **Selection Rule**
+### Selection Rule
 
 If two patterns appear plausible, choose the one with less autonomy, clearer evidence, lower integration burden, and safer degraded mode. If the task can be solved cleanly without AI, that is not a failure of imagination. It is architecture doing its job.
 
-## **Reference Blueprint Set**
+## Reference Blueprint Set
 
 The reference blueprint set defines reusable AI system patterns. Each pattern is expressed as a real Markdown card so it can be searched, indexed, diffed, linked, and reused by architecture teams.
 
-### **1. Copilot / Embedded Assistant Pattern**
+### 1. Copilot / Embedded Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -313,7 +313,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep completion interface provider-neutral. |
 | **Maturity Target** | Level 3–4 for production; Level 5 when platformized across teams. |
 
-### **2. Research Agent Pattern**
+### 2. Research Agent Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -339,7 +339,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve outputs and source maps in open formats. |
 | **Maturity Target** | Level 3–4. |
 
-### **3. Support Assistant Pattern**
+### 3. Support Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -365,7 +365,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve KB, intent taxonomy, ticket metadata, and correction logs. |
 | **Maturity Target** | Level 4–5. |
 
-### **4. Document Intelligence Pipeline Pattern**
+### 4. Document Intelligence Pipeline Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -391,7 +391,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve schemas and extraction records in portable formats. |
 | **Maturity Target** | Level 4. |
 
-### **5. Workflow Automation Agent Pattern**
+### 5. Workflow Automation Agent Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -417,7 +417,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep tool schemas and workflow state portable. |
 | **Maturity Target** | Level 4. |
 
-### **6. Coding Agent Pattern**
+### 6. Coding Agent Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -443,7 +443,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Store patches and scripts in standard Git workflows. |
 | **Maturity Target** | Level 3–4. |
 
-### **7. Analytics Assistant Pattern**
+### 7. Analytics Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -469,7 +469,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Use portable semantic-layer definitions and SQL artifacts. |
 | **Maturity Target** | Level 4. |
 
-### **8. Multimodal Review System Pattern**
+### 8. Multimodal Review System Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -495,7 +495,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Store annotations in open schema with media references. |
 | **Maturity Target** | Level 3–4. |
 
-### **9. Enterprise Knowledge System Pattern**
+### 9. Enterprise Knowledge System Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -521,7 +521,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve source documents, metadata, and index rebuild path. |
 | **Maturity Target** | Level 4. |
 
-### **10. Decision-Support Cockpit Pattern**
+### 10. Decision-Support Cockpit Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -547,7 +547,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve case/rationale records and scenario schemas. |
 | **Maturity Target** | Level 4. |
 
-### **11. Background Classifier / Router Pattern**
+### 11. Background Classifier / Router Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -573,7 +573,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve class taxonomy and labeled examples. |
 | **Maturity Target** | Level 4–5. |
 
-### **12. Personal or Team Productivity Assistant Pattern**
+### 12. Personal or Team Productivity Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -599,7 +599,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Export notes/memory/context indexes where appropriate. |
 | **Maturity Target** | Level 2–3, higher if enterprise-governed. |
 
-### **13. Governed Agentic Workflow Pattern**
+### 13. Governed Agentic Workflow Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -625,7 +625,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep graph definitions, state, tools, and checkpoints portable. |
 | **Maturity Target** | Level 4. |
 
-### **14. AI Gateway / Control Plane Pattern**
+### 14. AI Gateway / Control Plane Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -651,7 +651,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Central mechanism for provider exit and route migration. |
 | **Maturity Target** | Level 5. |
 
-### **15. Human Review and Escalation Queue Pattern**
+### 15. Human Review and Escalation Queue Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -677,7 +677,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep review records exportable. |
 | **Maturity Target** | Level 4. |
 
-### **16. Evaluation and Shadow-Mode Pattern**
+### 16. Evaluation and Shadow-Mode Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -703,7 +703,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Enables provider/model migration decisions. |
 | **Maturity Target** | Level 4–5. |
 
-### **17. Selective Capability Runtime Pattern**
+### 17. Selective Capability Runtime Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -731,11 +731,11 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 
 This runtime is not itself an Augment. A Skill is one possible procedural carrier. An Augment is the complete governed product architecture that may contain this runtime alongside interfaces, knowledge, tools, evidence, packaging, support, and delivery surfaces required for a real outcome.
 
-## **Systemic Integration and Control Surfaces**
+## Systemic Integration and Control Surfaces
 
 Patterns become production architectures only when their controls are explicit. The following matrices define required contract packs, evaluation classes, telemetry/evidence boundaries, human authority, security boundaries, and cost drivers.
 
-### **1. Pattern Control Pack Matrix**
+### 1. Pattern Control Pack Matrix
 
 | Pattern | Mandatory Control Pack |
 | :---- | :---- |
@@ -757,7 +757,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **Evaluation / Shadow Mode** | Eval, route, sample/data policy, candidate isolation, deployment, evidence. |
 | **Selective Capability Runtime** | Registry, eligibility, context, package, dependency, permission, tool, eval, lineage, rollback. |
 
-### **2. Eval-by-Pattern Matrix**
+### 2. Eval-by-Pattern Matrix
 
 | Pattern | Core Evaluation Classes |
 | :---- | :---- |
@@ -779,7 +779,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **Evaluation / Shadow Mode** | Candidate delta, regression, cost/latency delta, evaluator reliability, release decision quality. |
 | **Selective Capability Runtime** | Selection precision/recall, contribution delta, context cost, conflict handling, dependency health, regression. |
 
-### **3. Telemetry and Evidence Boundary Matrix**
+### 3. Telemetry and Evidence Boundary Matrix
 
 | Pattern | Operational Telemetry | Evidence / Audit Boundary |
 | :---- | :---- | :---- |
@@ -803,7 +803,7 @@ Patterns become production architectures only when their controls are explicit. 
 
 Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry into an uncontrolled audit landfill.
 
-### **4. Human Authority Matrix**
+### 4. Human Authority Matrix
 
 | Pattern | Human Authority Level |
 | :---- | :---- |
@@ -825,7 +825,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **Evaluation / Shadow Mode** | Release owner approves production promotion. |
 | **Selective Capability Runtime** | Package owners approve artifacts; runtime policy controls exposure; users retain consequential action authority. |
 
-### **5. Security Boundary Matrix**
+### 5. Security Boundary Matrix
 
 | Pattern | Boundary Requirement |
 | :---- | :---- |
@@ -847,7 +847,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **Evaluation / Shadow Mode** | Candidate isolation, no side effects, mirrored-data policy. |
 | **Selective Capability Runtime** | Source and dependency provenance, instruction/data separation, sandboxed executables, scoped tool credentials, egress control. |
 
-### **6. Cost Driver and Mitigation Matrix**
+### 6. Cost Driver and Mitigation Matrix
 
 | Pattern | Primary Cost Driver | Structural Mitigation |
 | :---- | :---- | :---- |
@@ -869,7 +869,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **Evaluation / Shadow Mode** | Duplicate inference and eval cost. | Sampling, offline evals, candidate gating. |
 | **Selective Capability Runtime** | Registry search, context expansion, evals, dependency and conflict maintenance. | Progressive loading, eligibility pruning, cached metadata, package retirement. |
 
-## **Degraded Mode Pattern Library**
+## Degraded Mode Pattern Library
 
 Degraded modes are safe lower-capability states. They must preserve the system’s safety contracts even when capability, provider availability, retrieval, tools, or latency degrade.
 
@@ -895,57 +895,57 @@ Degraded modes are safe lower-capability states. They must preserve the system�
 
 A degraded mode is not “use a weaker model and hope.” It is a controlled reduction in capability that preserves safety, authority, and evidence boundaries.
 
-## **AI Architecture Anti-Pattern Catalog**
+## AI Architecture Anti-Pattern Catalog
 
-### **Chatbox on Everything**
+### Chatbox on Everything
 
 * **Symptoms**: A single, open-ended conversational chat input area is deployed as the primary user interface, replacing structured web forms, nested menus, action tables, and application buttons.  
 * **Why Tempting**: Fast to build and deploy; simplifies UI design; shifts the burden of navigating process complexity directly to the user's phrasing.  
-* **Why It Fails**: Increases cognitive load on users, who must guess which inputs are valid; leads to high task friction; and yields highly inconsistent completions where deterministic data writes are required.1  
+* **Why It Fails**: Increases cognitive load on users, who must guess which inputs are valid; leads to high task friction; and yields highly inconsistent completions where deterministic data writes are required.  
 * **Detection Signals**: Low user engagement metrics; high frequencies of multi-turn user explanation queries; user feedback complaining about lost dashboard features.  
-* **Safer Alternatives**: Use the Copilot pattern, embedding task-specific context suggestions inline within structured user interfaces with explicit, validated operation buttons.13
+* **Safer Alternatives**: Use the Copilot pattern, embedding task-specific context suggestions inline within structured user interfaces with explicit, validated operation buttons.
 
-### **RAG-as-Database**
+### RAG-as-Database
 
 * **Symptoms**: A vector database and Retrieval-Augmented Generation (RAG) pipeline are utilized to perform precise, single-value transactional lookups (e.g., account balances, order status tracking, inventory quantities).  
 * **Why Tempting**: Avoids the engineering effort of building relational database indexes or structured REST APIs, allowing developers to query un-parsed files directly via semantic similarity.  
-* **Why It Fails**: Vector similarity models do not guarantee exact factual retrievals; models frequently miss target numbers or synthesize adjacent data fields.7  
+* **Why It Fails**: Vector similarity models do not guarantee exact factual retrievals; models frequently miss target numbers or synthesize adjacent data fields.  
 * **Detection Signals**: Numeric errors in customer responses; low context precision metrics; database retrieval mismatches.  
 * **Safer Alternatives**: Use deterministic lookup paths (SQL indices, REST endpoints) for structured data queries, and reserve RAG patterns strictly for unstructured document search.
 
-### **Agent as Intern with Admin Rights**
+### Agent as Intern with Admin Rights
 
-* **Symptoms**: An autonomous, model-driven agent is deployed to write directly to enterprise production systems of record (e.g., modifying ERPs, updating cloud server states) without sandbox boundaries or human approval gates.1  
+* **Symptoms**: An autonomous, model-driven agent is deployed to write directly to enterprise production systems of record (e.g., modifying ERPs, updating cloud server states) without sandbox boundaries or human approval gates.  
 * **Why Tempting**: Promises high automation speeds and creates the appearance of a fully automated operational process.  
-* **Why It Fails**: Non-deterministic planner behaviors, tool call hallucinations, or prompt injections can trigger unauthorized database deletions, infinite transaction loops, and data corruption.1  
+* **Why It Fails**: Non-deterministic planner behaviors, tool call hallucinations, or prompt injections can trigger unauthorized database deletions, infinite transaction loops, and data corruption.  
 * **Detection Signals**: Corrupt production databases; billing anomalies; security alerts indicating unauthorized administrative API executions.  
-* **Safer Alternatives**: Deploy the Governed Agentic Workflow pattern with sandboxed transaction runtimes and strict human verification gates.1
+* **Safer Alternatives**: Deploy the Governed Agentic Workflow pattern with sandboxed transaction runtimes and strict human verification gates.
 
-### **Demo Architecture**
+### Demo Architecture
 
-* **Symptoms**: A prototype pipeline using complex multi-agent frameworks is deployed to production with the same configurations used during local development, lacking telemetry logging, error routing, and tracing configurations.2  
+* **Symptoms**: A prototype pipeline using complex multi-agent frameworks is deployed to production with the same configurations used during local development, lacking telemetry logging, error routing, and tracing configurations.  
 * **Why Tempting**: Accelerates initial deployment schedules; minimizes system setup and platform management workloads.  
-* **Why It Fails**: Production data exposes systemic anomalies, rate-limiting failures, token budget overruns, and security exploits that local testing environments hide.2  
+* **Why It Fails**: Production data exposes systemic anomalies, rate-limiting failures, token budget overruns, and security exploits that local testing environments hide.  
 * **Detection Signals**: Uncontrollable API spend; system timeout errors; untraceable transactional failures; lack of structured logging.  
 * **Safer Alternatives**: Implement the AI Gateway pattern to manage credentials, rate-limiting parameters, and open telemetry collections across providers.
 
-### **Citation Theater**
+### Citation Theater
 
-* **Symptoms**: Generated documents feature academic-style footnotes and hyperlink annotations that point to irrelevant sources, hallucinated files, or non-existent document subsections.1  
+* **Symptoms**: Generated documents feature academic-style footnotes and hyperlink annotations that point to irrelevant sources, hallucinated files, or non-existent document subsections.  
 * **Why Tempting**: Footnotes look professional and create the appearance of factual grounding and research reliability.  
-* **Why It Fails**: Undermines system trust; users can be misled by plausible-sounding synthetic text backed by hallucinated references.1  
+* **Why It Fails**: Undermines system trust; users can be misled by plausible-sounding synthetic text backed by hallucinated references.  
 * **Detection Signals**: User feedback flagging broken links; low citation fidelity evaluation scores; automated grounding mismatches.  
 * **Safer Alternatives**: Deploy a dedicated Citation Verifier pipeline to validate visual coordinate maps and link offsets before rendering documents.
 
-### **Workflow Double-Work**
+### Workflow Double-Work
 
 * **Symptoms**: Users spend more time reviewing, correcting, and re-verifying model-generated drafts than they would have spent writing the document manually.  
 * **Why Tempting**: Promises high-volume automated document drafts at low upfront cost.  
 * **Why It Fails**: High-volume, low-quality generations introduce long correction workloads, causing operator fatigue and reducing productivity.  
 * **Detection Signals**: High user reject rates; low adoption metrics; longer document processing timelines.  
-* **Safer Alternatives**: Deploy bounded Copilot models designed to suggest local completions inline, rather than generating entire complex reports at once.13
+* **Safer Alternatives**: Deploy bounded Copilot models designed to suggest local completions inline, rather than generating entire complex reports at once.
 
-### **Model Leaderboard Architecture**
+### Model Leaderboard Architecture
 
 * **Symptoms**: Selecting a core model backend based purely on generic public benchmarks (e.g., MMLU scores) rather than evaluating performance against custom task data.  
 * **Why Tempting**: Avoids the operational cost of building local evaluation test suites and benchmark datasets.  
@@ -953,39 +953,39 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Upgraded models underperforming on custom corporate tasks despite higher public benchmark scores.  
 * **Safer Alternatives**: Build localized evaluation datasets and regression gates based on production telemetry to validate model upgrades.
 
-### **Single-Provider Hardwire**
+### Single-Provider Hardwire
 
 * **Symptoms**: Directly referencing vendor-specific SDK libraries and proprietary API payload formats throughout system controller files, without decoupling layers.  
 * **Why Tempting**: Simplifies initial integration; leverages vendor-specific helper utilities.  
-* **Why It Fails**: Locks the enterprise into a single model provider; introduces operational risk during outages or API deprecations.6  
+* **Why It Fails**: Locks the enterprise into a single model provider; introduces operational risk during outages or API deprecations.  
 * **Detection Signals**: Long refactoring timelines during model migration projects; systemic outages when a primary model provider experiences downtime.  
-* **Safer Alternatives**: Implement the AI Gateway pattern using standard API specifications to decouple application controllers from provider endpoints.9
+* **Safer Alternatives**: Implement the AI Gateway pattern using standard API specifications to decouple application controllers from provider endpoints.
 
-### **Unbounded Research Goblin**
+### Unbounded Research Goblin
 
-* **Symptoms**: Deploying research agents without step execution boundaries, model timeout constraints, or spending ceilings, allowing models to query APIs indefinitely in search of answers.1  
-* **Why Tempting**: Promises deep, thorough research by allowing agents to search iteratively.1  
-* **Why It Fails**: Stochastic loops can trigger hundreds of search queries and model calls, causing token costs to spike rapidly.1  
+* **Symptoms**: Deploying research agents without step execution boundaries, model timeout constraints, or spending ceilings, allowing models to query APIs indefinitely in search of answers.  
+* **Why Tempting**: Promises deep, thorough research by allowing agents to search iteratively.  
+* **Why It Fails**: Stochastic loops can trigger hundreds of search queries and model calls, causing token costs to spike rapidly.  
 * **Detection Signals**: Cost alerts; model requests timing out; execution trace logs showing deep, circular reasoning trees.  
-* **Safer Alternatives**: Implement strict execution budgets, step limits, and timeout boundaries in agent planner configurations.1
+* **Safer Alternatives**: Implement strict execution budgets, step limits, and timeout boundaries in agent planner configurations.
 
-### **Magic Document Reader**
+### Magic Document Reader
 
 * **Symptoms**: Multi-page, visually complex document folders (e.g., scanned PDFs with tables) are sent directly to models as raw file streams, relying on model context to interpret visual and spatial data.  
 * **Why Tempting**: Avoids configuring specialized layout extraction tools and OCR parsers.  
-* **Why It Fails**: Standard models frequently misinterpret multi-column tables, omit visual data, or confuse page-level spatial hierarchies.2  
+* **Why It Fails**: Standard models frequently misinterpret multi-column tables, omit visual data, or confuse page-level spatial hierarchies.  
 * **Detection Signals**: Low extraction precision scores; misread data fields; hallucinated table summaries.  
-* **Safer Alternatives**: Implement a structured Document Intelligence Pipeline with layout parsing and spatial coordinate validation.2
+* **Safer Alternatives**: Implement a structured Document Intelligence Pipeline with layout parsing and spatial coordinate validation.
 
-### **One Pattern to Rule Them All**
+### One Pattern to Rule Them All
 
 * **Symptoms**: Attempting to use a single architectural pattern (e.g., an open-ended conversational agent) to handle all enterprise AI workloads.  
 * **Why Tempting**: Standardizes development on a single framework, simplifying platform team operations.  
 * **Why It Fails**: Different tasks have divergent constraints; forcing low-latency tasks through agent loops or highly structured extractions through chat interfaces degrades quality.  
 * **Detection Signals**: Rising execution latency; user friction; high development costs as teams patch a monolithic system.  
-* **Safer Alternatives**: Select specialized reference patterns matched to the constraints of each task class.14
+* **Safer Alternatives**: Select specialized reference patterns matched to the constraints of each task class.
 
-### **Gateway Bypass**
+### Gateway Bypass
 
 * **Symptoms**: Product development teams bypass central AI Gateways and deploy custom model endpoints directly using local cloud credentials.  
 * **Why Tempting**: Allows developers to prototype and deploy changes without coordination bottlenecks with platform engineering teams.  
@@ -993,15 +993,15 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Hidden API cost increases on cloud billing; security audits finding unmonitored external model traffic.  
 * **Safer Alternatives**: Implement the AI Gateway pattern as a mandatory routing policy at the network boundary.
 
-### **Fake Human-in-the-Loop**
+### Fake Human-in-the-Loop
 
 * **Symptoms**: Human review interfaces are designed as simple confirmation panels with no access to grounding data or verification tools, encouraging rapid clicking.  
 * **Why Tempting**: Minimizes workflow delay and reduces human labor costs while claiming safety compliance.  
-* **Why It Fails**: Humans cannot verify claims without grounding data, leading to automated rubber-stamping and un-vetted errors reaching production.13  
+* **Why It Fails**: Humans cannot verify claims without grounding data, leading to automated rubber-stamping and un-vetted errors reaching production.  
 * **Detection Signals**: 100% manual review approval rates; downstream error occurrences matching automated prototype testing rates.  
 * **Safer Alternatives**: Implement a dedicated Human Review and Escalation Queue with side-by-side evidence, coordinate highlighting, and rejection tools.
 
-### **Deflection Theater**
+### Deflection Theater
 
 * **Symptoms**: Customer support systems are configured to deflect user requests at all costs, blocking access to human agents or escalation queues.  
 * **Why Tempting**: Minimizes customer support center staffing requirements and operational overhead.  
@@ -1009,7 +1009,7 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: High customer exit rates; negative post-chat feedback ratings; rising repeat-contact frequencies.  
 * **Safer Alternatives**: Support Assistant pattern with structured intent classification and low-friction human escalation paths.
 
-### **Metric Hallucination**
+### Metric Hallucination
 
 * **Symptoms**: Models generate business intelligence analytics directly against database tables without using standard, governed semantic metric layer definitions.  
 * **Why Tempting**: Fast to deploy; avoids the engineering effort of building metadata frameworks or semantic layers.  
@@ -1017,23 +1017,23 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Inconsistent business metrics across reports; SQL compilation failures; security policy alerts.  
 * **Safer Alternatives**: Implement the Analytics Assistant pattern with strict SQL validators and a governed semantic metric layer.
 
-### **Vector Dump Knowledge System**
+### Vector Dump Knowledge System
 
-* **Symptoms**: Thousands of un-curated, multi-format documents are uploaded into a single vector index without metadata, access rules, or lifecycle curation.8  
+* **Symptoms**: Thousands of un-curated, multi-format documents are uploaded into a single vector index without metadata, access rules, or lifecycle curation.  
 * **Why Tempting**: Extremely low configuration cost; provides generic conversational answers across the corpus.  
 * **Why It Fails**: Returns outdated, duplicate, or conflicting context chunks, causing model synthesis confusion and access control leaks.  
 * **Detection Signals**: Stale information in answers; high rate of irrelevant citations; unauthorized access to sensitive files.  
-* **Safer Alternatives**: Enterprise Knowledge System pattern with ingestion filters, dynamic chunking, and IAM integration.8
+* **Safer Alternatives**: Enterprise Knowledge System pattern with ingestion filters, dynamic chunking, and IAM integration.
 
-### **Auto-Merge Coding Agent**
+### Auto-Merge Coding Agent
 
-* **Symptoms**: Automated coding tools are configured to commit code patches directly to production branches without developer review or verification testing.1  
+* **Symptoms**: Automated coding tools are configured to commit code patches directly to production branches without developer review or verification testing.  
 * **Why Tempting**: Accelerates feature delivery; minimizes developer review overhead.  
-* **Why It Fails**: Plausible but broken patches, logic errors, or security vulnerabilities are deployed directly to production systems.1  
+* **Why It Fails**: Plausible but broken patches, logic errors, or security vulnerabilities are deployed directly to production systems.  
 * **Detection Signals**: Rising production regressions; build breakages; automated security alert spikes.  
 * **Safer Alternatives**: Enforce sandbox testing and manual peer-developer code reviews for all model-generated patches.
 
-### **Fallback Contract Downgrade**
+### Fallback Contract Downgrade
 
 * **Symptoms**: When a primary, secure model provider fails, the system automatically redirects traffic to a simpler backup model while bypassing security, output validation, or policy contracts.  
 * **Why Tempting**: Prioritizes system availability during primary provider outages.  
@@ -1041,7 +1041,7 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Security anomalies during primary provider outages; format validation failures on backup routes.  
 * **Safer Alternatives**: Fallback configurations must enforce identical security, validation, and policy contracts across all model routes.
 
-## **No-Use Condition Matrix**
+## No-Use Condition Matrix
 
 No-use conditions prevent pattern overreach. They do not always mean “never use AI”; they often mean “use another pattern,” “add a human gate,” “use deterministic software,” or “complete readiness work first.”
 
@@ -1067,7 +1067,7 @@ No-use conditions prevent pattern overreach. They do not always mean “never us
 
 If the no-use condition is true, do not “prompt harder.” Change the architecture.
 
-## **Implementation Maturity Levels**
+## Implementation Maturity Levels
 
 AI architecture maturity describes how safely and repeatably a pattern can be operated. Maturity is not model quality. It is the presence of contracts, evals, telemetry, security, human authority, operations, support, and lifecycle controls.
 
@@ -1080,7 +1080,7 @@ AI architecture maturity describes how safely and repeatably a pattern can be op
 | **4** | **Governed Scale** | Multi-team or high-volume production under platform controls. | Pattern-specific one-off exceptions without review. | Gateway/control plane, standardized evals, policy automation, cost controls, audit evidence, adoption support. | Package as reusable golden path. |
 | **5** | **Platform Golden Path** | Reusable pattern available through developer platform templates. | Bypassing mandatory controls. | Automated scaffolding, contract templates, eval harness, observability, security defaults, documentation, support model. | Continuous lifecycle; no higher maturity required. |
 
-### **Maturity Rules**
+### Maturity Rules
 
 | Rule | Meaning |
 | :---- | :---- |
@@ -1094,12 +1094,21 @@ AI architecture maturity describes how safely and repeatably a pattern can be op
 
 Maturity is not achieved when the demo works. Maturity begins when failure is boring, bounded, and recoverable.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AJ converts the AI Engineering Systems Canon into reusable reference architectures. Earlier reports define the doctrine, constraints, controls, and failure modes. AJ packages them into pattern cards that teams can select, instantiate, evaluate, operate, and govern.
 
 | Canon Report | Input to AJ | How AJ Uses It |
 | :---- | :---- | :---- |
+| **AI-ENG-A — Model Steering** | Behavioral interfaces, canonical prompt sources, and runtime adapters. | Supplies the model-facing behavioral layer inside pattern cards and selective capability runtimes. |
+| **AI-ENG-B — Context Architecture** | Session/persistent state, context compilation, and tenure rules. | Governs context assembly across interactive, RAG, and agentic patterns. |
+| **AI-ENG-C — Economic Physics of Inference** | Latency, throughput, context size, and unit-cost laws. | Grounds pattern cost drivers and route economics. |
+| **AI-ENG-D — Corpus Engineering** | Provenance, permission-aware indexing, and corpus hygiene. | Anchors Enterprise Knowledge, Research Agent, and Support patterns. |
+| **AI-ENG-E — Retrieval Pipeline** | Hybrid search, reranking, citation construction, and context assembly. | Supplies the retrieval architecture for RAG and synthesis patterns. |
+| **AI-ENG-F — Freshness and Conflict Detection** | Temporal scoping, staleness checks, and conflict resolution. | Prevents stale or conflicting evidence inside knowledge and decision patterns. |
+| **AI-ENG-G — Model Selection** | Task fit, modality fit, and failure tolerance. | Drives route-profile selection in pattern cards. |
+| **AI-ENG-H — Model Adaptation** | Fine-tuning, LoRA/QLoRA, preference tuning, and distillation. | Defines when specialist adapted routes replace generalist routes inside patterns. |
+| **AI-ENG-I — Regression Control** | Unified artifact manifests, shadow/canary rollouts, and rollback. | Grounds the Evaluation and Shadow-Mode Pattern and release gates across all cards. |
 | **AI-ENG-AF — Product Architecture** | Use-case fit, workflow value, no-AI decisions, product surface. | Determines whether a pattern should be selected at all. |
 | **AI-ENG-AG — Adoption Systems** | Training, support, feedback loops, user resistance, incentives. | Adds adoption and support requirements to pattern cards. |
 | **AI-ENG-AH — Sourcing and Vendor Strategy** | Build/buy/open/hybrid, vendor exit, control plane. | Adds sourcing and exit fields to every pattern. |
@@ -1126,12 +1135,13 @@ AI-ENG-AJ converts the AI Engineering Systems Canon into reusable reference arch
 | **AI-ENG-AA — Evaluation** | Golden sets, eval gates, regression. | Defines eval-by-pattern. |
 | **AI-ENG-AB — Verification Artifacts** | Evidence packages, replay, audit proof. | Defines evidence boundaries. |
 | **AI-ENG-AC — AI Operations** | Incidents, runbooks, rollback, containment. | Defines operational maturity and breach response. |
+| **AI-ENG-AK — The AI Engineering Mindset** | Operating philosophy of humility, decomposition, and iterative control. | Guides disciplined pattern selection and prevents anti-pattern drift. |
 
-### **MCP and Tooling Note**
+### MCP and Tooling Note
 
 Tooling standards should be referenced carefully. MCP uses JSON-RPC messages over stdio and Streamable HTTP; SSE may be used within Streamable HTTP where supported. Architecture cards should describe the tool contract and transport requirements generically, then name MCP or other protocols as implementation options rather than hard dependencies.
 
-### **Core Handoff Rule**
+### Core Handoff Rule
 
 AJ is where doctrine becomes reusable architecture.
 
@@ -1150,33 +1160,17 @@ It tells engineers:
   and how it fails safely.
 ```
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. What Are Agentic Design Patterns? 2026 Pattern Catalog | Augment ..., accessed June 15, 2026, [https://www.augmentcode.com/guides/agentic-design-patterns](https://www.augmentcode.com/guides/agentic-design-patterns)  
-2. Enterprise AI Agents: Agentic Design Patterns Explained - Tungsten Automation, accessed June 15, 2026, [https://www.tungstenautomation.com/learn/blog/build-enterprise-grade-ai-agents-agentic-design-patterns](https://www.tungstenautomation.com/learn/blog/build-enterprise-grade-ai-agents-agentic-design-patterns)  
-3. Agent system design patterns | Databricks on AWS, accessed June 15, 2026, [https://docs.databricks.com/aws/en/agents/agent-system-design-patterns](https://docs.databricks.com/aws/en/agents/agent-system-design-patterns)  
-4. Reference architecture: The blueprint for safe and scalable autonomy in SRE and DevOps, accessed June 15, 2026, [https://www.ilert.com/blog/reference-architecture-for-scalable-autonomy-in-sre-and-devops](https://www.ilert.com/blog/reference-architecture-for-scalable-autonomy-in-sre-and-devops)  
-5. Design Patterns for Agentic AI and Multi-Agent Systems - AppsTek Corp, accessed June 15, 2026, [https://appstekcorp.com/blog/design-patterns-for-agentic-ai-and-multi-agent-systems/](https://appstekcorp.com/blog/design-patterns-for-agentic-ai-and-multi-agent-systems/)  
-6. AI System Design Patterns for 2026: Architecture That Scales, accessed June 15, 2026, [https://zenvanriel.com/ai-engineer-blog/ai-system-design-patterns-2026/](https://zenvanriel.com/ai-engineer-blog/ai-system-design-patterns-2026/)  
-7. RAG Evaluation Metrics: Assessing Answer Relevancy, Faithfulness, Contextual Relevancy, And More - Confident AI, accessed June 15, 2026, [https://www.confident-ai.com/blog/rag-evaluation-metrics-answer-relevancy-faithfulness-and-more](https://www.confident-ai.com/blog/rag-evaluation-metrics-answer-relevancy-faithfulness-and-more)  
-8. Evaluating the Performance of rag Systems: Metrics Guide ..., accessed June 15, 2026, [https://unstructured.io/insights/rag-evaluation-a-data-pipeline-performance-framework](https://unstructured.io/insights/rag-evaluation-a-data-pipeline-performance-framework)  
-9. AI Gateway Architecture: A Guide for Technical Teams | MLflow, accessed June 15, 2026, [https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/](https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/)  
-10. AI control plane: the architecture for AI governance and security | Speakeasy, accessed June 15, 2026, [https://www.speakeasy.com/resources/ai-control-plane](https://www.speakeasy.com/resources/ai-control-plane)  
-11. What Is An AI Gateway? | IBM, accessed June 15, 2026, [https://www.ibm.com/think/topics/ai-gateway](https://www.ibm.com/think/topics/ai-gateway)  
-12. System Architecture Overview - Envoy AI Gateway, accessed June 15, 2026, [https://aigateway.envoyproxy.io/docs/concepts/architecture/system-architecture](https://aigateway.envoyproxy.io/docs/concepts/architecture/system-architecture)  
-13. Agentic Design Patterns | Terezinha Tech Operations (ttoss), accessed June 15, 2026, [https://ttoss.dev/docs/ai/agentic-design-patterns](https://ttoss.dev/docs/ai/agentic-design-patterns)  
-14. Choosing the Right Agentic Design Pattern: A Decision-Tree Approach, accessed June 15, 2026, [https://machinelearningmastery.com/choosing-the-right-agentic-design-pattern-a-decision-tree-approach/](https://machinelearningmastery.com/choosing-the-right-agentic-design-pattern-a-decision-tree-approach/)  
-15. Model Context Protocol architecture patterns for multi-agent AI systems - IBM Developer, accessed June 15, 2026, [https://developer.ibm.com/articles/mcp-architecture-patterns-ai-systems/](https://developer.ibm.com/articles/mcp-architecture-patterns-ai-systems/)  
-16. Model Context Protocol (MCP) explained: A practical technical overview for developers and architects - CodiLime, accessed June 15, 2026, [https://codilime.com/blog/model-context-protocol-explained/](https://codilime.com/blog/model-context-protocol-explained/)  
-17. Architecture overview - Model Context Protocol, accessed June 15, 2026, [https://modelcontextprotocol.io/docs/learn/architecture](https://modelcontextprotocol.io/docs/learn/architecture)  
-18. What is the Model Context Protocol (MCP)? - Databricks, accessed June 15, 2026, [https://www.databricks.com/blog/what-is-model-context-protocol](https://www.databricks.com/blog/what-is-model-context-protocol)  
-19. What is an AI Gateway? The Complete Guide (2026) - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/blog/ai-gateway](https://www.truefoundry.com/blog/ai-gateway)  
-20. AI Gateway & LLM Gateway: How They Work and What They Miss - Atlan, accessed June 15, 2026, [https://atlan.com/know/what-is-ai-gateway-llm-gateway/](https://atlan.com/know/what-is-ai-gateway-llm-gateway/)  
-21. How to Evaluate RAG Systems: Metrics, Methods, and What to Measure First - Comet, accessed June 15, 2026, [https://www.comet.com/site/blog/rag-evaluation/](https://www.comet.com/site/blog/rag-evaluation/)  
-22. RAG Deep Dive Series: Evaluation & Production - Kalvad Blog, accessed June 15, 2026, [https://blog.kalvad.com/rag-deep-dive-series-evaluation-production/](https://blog.kalvad.com/rag-deep-dive-series-evaluation-production/)  
-23. AI Gateway Patterns: Cost Control and Reliability at Scale [2026] - Virtido, accessed June 15, 2026, [https://virtido.com/blog/ai-gateway-patterns-production-guide](https://virtido.com/blog/ai-gateway-patterns-production-guide)  
-24. Multi Agent Architecture: Patterns, Use Cases & Production Reality - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/blog/multi-agent-architecture](https://www.truefoundry.com/blog/multi-agent-architecture)
-
+- Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994). *Design Patterns: Elements of Reusable Object-Oriented Software*. Addison-Wesley.
+- Nygard, M. T. (2018). *Release It! Design and Deploy Production-Ready Software* (2nd ed.). Pragmatic Bookshelf.
+- Huyen, C. (2025). *AI Engineering: Building Applications with Foundation Models*. O'Reilly Media.
+- Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Kuettler, H., Lewis, M., Yih, W.-t., Rocktaeschel, T., Riedel, S., & Kiela, D. (2020). "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks." *Advances in Neural Information Processing Systems (NeurIPS 2020)*, 33, 9459–9474.
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). "ReAct: Synergizing Reasoning and Acting in Language Models." *International Conference on Learning Representations (ICLR 2023)*.
+- Model Context Protocol Authors (2025). *Model Context Protocol Architecture and Transport Specification*. Anthropic / Linux Foundation AAIF.
+- Envoy AI Gateway Authors (2025–2026). *Envoy AI Gateway System Architecture*. Cloud Native Computing Foundation (CNCF).
+- Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2024). "RAGAS: Automated Evaluation of Retrieval Augmented Generation." *Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (EACL 2024): System Demonstrations*, 150–158.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 ## Attribution

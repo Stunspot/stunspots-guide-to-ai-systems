@@ -1,6 +1,6 @@
 # AI-ENG-AK — The AI Engineering Mindset - Probabilistic Systems, Human Judgment & Iterative Control
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 The formalization of AI engineering as a distinct systems discipline requires a rigorous, shared vocabulary. The following glossary establishes the technical definitions and operational boundaries for the core concepts that define the modern AI engineering mindset.
 
@@ -20,14 +20,14 @@ The formalization of AI engineering as a distinct systems discipline requires a 
 | **Failure as Signal** | The practice of treating operational errors not as isolated bugs to patch, but as systemic data points that expose flaws in offline evaluations, context boundaries, or architectural constraints. |
 | **Anti-Mindset** | A recurring cognitive shortcut or architectural shortcut—such as benchmark theology or prompt mysticism—that introduces systemic risk and operational instability. |
 
-## **AI Engineering Mindset Doctrine**
+## AI Engineering Mindset Doctrine
 
 AI engineering is the discipline of designing probabilistic cognitive capabilities inside bounded, observable, testable, human-governed operational systems. Its mindset is humility under uncertainty, decomposition before automation, measurement before trust, iteration before scale, and production proof before belief.  
 The foundational thesis of high-dimensional AI engineering is that a reference architecture is a decision artifact. The useful question is not "Can the model do it?" but rather: "Under what conditions does it do it, how do we know, what happens when it does not, who catches it, what does it cost, what does the user believe, what evidence survives, and why should production trust this behavior?"  
 This doctrine shifts the locus of engineering rigor. In classical systems, rigor was embodied in hand-coded algorithms and extensive pre-production unit testing. In probabilistic cognitive systems, rigor relocates to defining clear specifications, upfront guardrails, and architectures that make systems verifiable by design.  
 The goal of the AI engineer is to build a system where the internal model behaves probabilistically, but the external system behaves deterministically. The model may be probabilistic; the system must not be confused.
 
-## **AI Engineering Is Not Normal Software Engineering**
+## AI Engineering Is Not Normal Software Engineering
 
 AI engineering is not ordinary software engineering with model calls attached. Traditional software engineering assumes that deterministic components, typed interfaces, unit tests, and controlled deployments can produce predictable behavior. AI systems include those same deterministic components, but they also include probabilistic cognitive engines whose outputs vary with context, phrasing, data distribution, model route, retrieval state, and user behavior.
 
@@ -48,7 +48,7 @@ AI engineering therefore borrows from several traditions at once:
 
 System-theoretic safety thinking, including STAMP/STPA where consequences justify it, is especially useful because AI failures are often interaction failures: the model, retrieval system, tool, user interface, workflow, and governance layer each behaved locally “as designed,” while the assembled system produced unsafe behavior.
 
-### **Traditional Software vs. AI Systems Engineering**
+### Traditional Software vs. AI Systems Engineering
 
 | Dimensional Vector | Traditional Software Engineering | AI Systems Engineering |
 | :---- | :---- | :---- |
@@ -76,7 +76,7 @@ AI engineering asks:
 
 Rigor does not disappear. It relocates to boundaries, measurements, contracts, evals, telemetry, human authority, and recovery behavior.
 
-## **Probabilistic Cognitive Infrastructure Model**
+## Probabilistic Cognitive Infrastructure Model
 
 An enterprise AI application is not a model wrapped in an API call. It is probabilistic cognitive capability embedded inside a deterministic operational system. Reliability emerges from the interaction of model behavior, context, retrieval, tools, permissions, human judgment, telemetry, governance, adoption, sourcing, and operations.
 
@@ -106,7 +106,7 @@ PROBABILISTIC COGNITIVE INFRASTRUCTURE
 
 These are not perfectly separable boxes. They are interacting control loops. A failure in one layer often appears as a symptom in another: stale retrieval looks like hallucination; weak UI disclosure looks like overtrust; poor adoption looks like model failure; provider drift looks like prompt regression.
 
-### **Infrastructure Layers**
+### Infrastructure Layers
 
 | Layer | Responsibility | Common Failure Mode | Control Mechanism |
 | :---- | :---- | :---- | :---- |
@@ -121,19 +121,19 @@ These are not perfectly separable boxes. They are interacting control loops. A f
 | **9. Adoption / Workflow / Support Layer** | Ensures humans can use the system safely and productively. | Tool is installed but not adopted, trusted, supported, or understood. | Training, support, incentives, workflow redesign, feedback loops. |
 | **10. Sourcing / Infrastructure / Vendor Layer** | Provides compute, models, APIs, hosting, contracts, and exit paths. | Vendor lock-in, route drift, cost shock, data-rights failure. | Gateway abstraction, vendor review, route manifests, exit drills. |
 
-### **Core Principle**
+### Core Principle
 
 The model is not the system. The system is the coordination of probabilistic cognition with deterministic accountability.
 
 A model can produce language. The infrastructure must decide whether that language may become a claim, a recommendation, a memory, a tool call, a record, a decision, or an action.
 
-## **Humility as Engineering Practice**
+## Humility as Engineering Practice
 
 Humility in AI engineering is pre-incident realism. It is the discipline of treating unproven assumptions as untrusted until measurement, production evidence, and failure analysis justify confidence.
 
 Humility is not pessimism. It is how professionals avoid being surprised by obvious things slightly later and more expensively.
 
-### **Assumption Audit**
+### Assumption Audit
 
 | Assumption to Distrust | Production Countercondition | Required Control |
 | :---- | :---- | :---- |
@@ -151,7 +151,7 @@ Humility is not pessimism. It is how professionals avoid being surprised by obvi
 | **Fluent output is good output.** | High fluency can hide unsupported claims, wrong calculations, or unsafe advice. | Grounding, semantic validation, source-of-record checks. |
 | **Fallbacks are safe by default.** | Backup routes may weaken privacy, capability, policy, or output contracts. | Approved fallback manifests and authority downgrade. |
 
-### **Humility Operating Rule**
+### Humility Operating Rule
 
 Every new AI capability should ship with a written list of assumptions and the evidence required to retire them.
 
@@ -161,7 +161,7 @@ Assumption → Test → Evidence → Boundary → Owner → Review Trigger
 
 Until that chain exists, confidence is storytelling.
 
-## **Demo-to-Production Skepticism Model**
+## Demo-to-Production Skepticism Model
 
 A polished demo proves that a system can succeed under cooperative conditions. Production asks whether it can remain useful, safe, affordable, and recoverable under uncooperative conditions.
 
@@ -180,13 +180,13 @@ Every impressive demo is a suspect until production evidence proves otherwise.
 | **Humans can approve output** | Humans have evidence, time, authority, and veto power. | Review UI test, reviewer feedback, approval-quality metrics. | Human-review gate. |
 | **Provider route works today** | Route remains stable through drift, outage, rate limits, and migration. | Shadow test, fallback test, vendor review, route manifest. | Sourcing/ops gate. |
 
-### **Skepticism Rule**
+### Skepticism Rule
 
 A demo is allowed to earn attention. It is not allowed to earn trust.
 
 Trust requires production-shaped evidence.
 
-## **Decomposition Discipline**
+## Decomposition Discipline
 
 The primary failure mode of naive AI design is delegating open-ended tasks to autonomous model loops. Professional AI engineering enforces a strict decomposition discipline: breaking workflows down until the safe automation boundary becomes obvious.  
 Before any cognitive workflow is automated, the systems engineer must answer eleven distinct questions:
@@ -200,12 +200,12 @@ Before any cognitive workflow is automated, the systems engineer must answer ele
 * **Which steps can be automated safely?** Identify low-risk, verifiable steps that can run in the background under strict constraints.  
 * **Which steps require approval?** Define the verification boundaries where system execution halts until explicit human sign-off is logged.  
 * **Which outputs are verifiable?** Establish which model-generated outputs can be parsed and verified against hard schemas, rules, or test suites.  
-* **Which failures are reversible?** Distinguish between actions that can be undone (e.g., drafting an email) and actions that are permanent (e.g., sending an payment).  
+* **Which failures are reversible?** Distinguish between actions that can be undone (e.g., drafting an email) and actions that are permanent (e.g., sending a payment).  
 * **Which parts should be no-AI?** Identify steps that must be routed completely away from models to ensure absolute determinism and compliance.
 
 Through this decomposition, the engineer isolates the probabilistic core, surrounding it with deterministic verification steps.
 
-## **Uncertainty Management Model**
+## Uncertainty Management Model
 
 AI engineering does not eliminate uncertainty. It prevents uncertainty from silently becoming authority.
 
@@ -226,7 +226,7 @@ A mature AI system detects uncertainty, classifies it, chooses a safe response, 
 | **Human-Review Uncertainty** | Very fast approvals, low disagreement, reviewer overload, high correction fatigue. | Rubber-stamping or review collapse. | Add evidence friction, sample secondary review, rebalance queue, or reduce automation. | Human Review / Adoption Owner | Review time bucket, correction/override rate, queue state. |
 | **Vendor Uncertainty** | Terms, model behavior, price, rate limit, region, or subprocessor changes. | Contract, quality, or compliance regression. | Trigger vendor review, route eval, fallback test, or exit plan. | Procurement / Platform Owner | Vendor notice, contract ref, route eval result. |
 
-### **Uncertainty Rule**
+### Uncertainty Rule
 
 Uncertainty should change system authority.
 
@@ -238,7 +238,7 @@ unknown permission → deny
 unknown state → verify before proceeding
 ```
 
-## **Measurement-Before-Trust Framework**
+## Measurement-Before-Trust Framework
 
 Trust is not granted by fluency, novelty, confidence, or benchmark rank. Trust is earned through repeated measurement inside bounded contexts.
 
@@ -255,7 +255,7 @@ with this evidence,
 how often does the system behave acceptably?
 ```
 
-### **Metric Families**
+### Metric Families
 
 | Metric Family | What It Measures | Example Signals |
 | :---- | :---- | :---- |
@@ -270,13 +270,13 @@ how often does the system behave acceptably?
 | **Drift and Regression** | Whether behavior changes over time. | Eval regression, correction clusters, route drift, corpus freshness decay. |
 | **Governance and Evidence** | Whether the organization can prove what happened. | Deployment manifest, policy decision, audit evidence, retention compliance. |
 
-### **Metric Selection Rule**
+### Metric Selection Rule
 
 Metrics must be selected by pattern, task, and risk tier. A support assistant needs resolution and repeat-contact metrics. A document pipeline needs field precision and coordinate grounding. A workflow agent needs postcondition success and idempotency. A research agent needs claim support and source authority.
 
 Generic model scores are not enough. Usage is not enough. Token volume is not enough. User delight is not enough.
 
-### **Trust Gate**
+### Trust Gate
 
 | Condition | Trust Decision |
 | :---- | :---- |
@@ -288,7 +288,7 @@ Generic model scores are not enough. Usage is not enough. Token volume is not en
 
 Trust is bounded by evidence. Evidence expires when the system changes.
 
-## **Iterative Control Loop**
+## Iterative Control Loop
 
 AI engineering is an empirical control discipline. Production behavior teaches the system what the original design, evals, prompts, data, policies, users, and assumptions missed.
 
@@ -324,7 +324,7 @@ rollback / recalibrate
 repeat
 ```
 
-### **Control Loop Stages**
+### Control Loop Stages
 
 | Stage | Core Question | Primary Artifact | Owner |
 | :---- | :---- | :---- | :---- |
@@ -342,7 +342,7 @@ repeat
 | **Monitor Drift** | Is behavior changing as data, users, models, or vendors change? | Drift dashboard, shadow evals. | Platform / Eval |
 | **Rollback / Recalibrate** | Should we revert, degrade, pause, or continue? | Rollback manifest, incident/postmortem. | Ops / Governance |
 
-### **Developer Feedback Speedups**
+### Developer Feedback Speedups
 
 Iteration fails when feedback is too slow. Mature AI platforms build speed without removing gates.
 
@@ -355,7 +355,7 @@ Iteration fails when feedback is too slow. Mature AI platforms build speed witho
 | **Contract Unit Tests** | Quickly test schemas, tool preconditions, policy decisions, and prompt variables. |
 | **Shadow Evaluation** | Compare candidate routes without changing production behavior. |
 
-### **Control Loop Question**
+### Control Loop Question
 
 The recurring engineering question is:
 
@@ -365,7 +365,7 @@ that our design, evals, prompts, data, policies, users,
 and assumptions missed?
 ```
 
-## **Human Judgment Integration Model**
+## Human Judgment Integration Model
 
 Enterprise AI systems must reject both extremes:
 
@@ -376,7 +376,7 @@ Humans are safely in control because someone clicked approve.
 
 Human judgment must be designed into the workflow. A human who cannot inspect, refuse, correct, or understand the output is not in the loop; they are a liability sponge.
 
-### **Human Judgment Requirements**
+### Human Judgment Requirements
 
 | Requirement | What It Provides | Pattern Examples |
 | :---- | :---- | :---- |
@@ -392,7 +392,7 @@ Human judgment must be designed into the workflow. A human who cannot inspect, r
 | **Anti-Pressure Controls** | System detects review overload, rushed approval, or rubber-stamping risk. | High-risk queues and regulated workflows. |
 | **Feedback Capture** | Corrections improve evals, prompts, data, and training. | All review-enabled patterns. |
 
-### **Risk-Tiered Human Authority**
+### Risk-Tiered Human Authority
 
 | Risk Tier | Human Role |
 | :---- | :---- |
@@ -401,7 +401,7 @@ Human judgment must be designed into the workflow. A human who cannot inspect, r
 | **High** | Human approves action with evidence, rationale, and audit record. |
 | **Regulated / Critical** | Human authority is primary; AI may organize evidence, draft, or check but not decide. |
 
-### **Human Review Anti-Patterns**
+### Human Review Anti-Patterns
 
 | Anti-Pattern | Failure |
 | :---- | :---- |
@@ -414,13 +414,13 @@ Human judgment must be designed into the workflow. A human who cannot inspect, r
 
 Meaningful human control is not a checkbox. It is an interface, workflow, evidence package, authority model, and organizational practice.
 
-## **Bounded Belief Doctrine**
+## Bounded Belief Doctrine
 
 A professional AI engineer never believes in a model generally. Belief is bounded by task, data, route, user, policy, evidence, time, and observed behavior.
 
 Believe an AI system only within the boundaries where it has been evaluated, observed, and operationally constrained.
 
-### **Belief Boundaries**
+### Belief Boundaries
 
 | Boundary | What May Be Believed | Evidence Required | Breach Behavior |
 | :---- | :---- | :---- | :---- |
@@ -437,7 +437,7 @@ Believe an AI system only within the boundaries where it has been evaluated, obs
 | **Governance Approval** | Risk tier is organizationally accepted. | Approval record proportional to risk. | Require review before expansion. |
 | **Time Window** | Evidence remains current enough. | Review date, model/corpus/vendor-change status. | Revalidate before relying. |
 
-### **Bounded Belief Rule**
+### Bounded Belief Rule
 
 ```text
 No evidence outside the boundary.
@@ -447,11 +447,11 @@ No authority outside the boundary.
 
 The boundary is part of the system.
 
-## **Failure as Signal Doctrine**
+## Failure as Signal Doctrine
 
 Operational failures are inevitable in probabilistic environments. The wrong response is to patch the nearest prompt and declare the system healed. A failure is information about which assumption was false, which boundary was weak, which metric was missing, or which workflow was misunderstood.
 
-### **Failure Learning Matrix**
+### Failure Learning Matrix
 
 | Failure Reveals | Update Target | Artifact Changed | Owner |
 | :---- | :---- | :---- | :---- |
@@ -470,7 +470,7 @@ Operational failures are inevitable in probabilistic environments. The wrong res
 | **Incident response was slow** | Runbook. | Alert threshold, owner, escalation, rollback drill. | Operations |
 | **Pattern was wrong** | Architecture pattern card. | No-use condition, pattern selection rule, reference blueprint. | Architect |
 
-### **Failure Handling Rule**
+### Failure Handling Rule
 
 A failure should produce at least one durable artifact update:
 
@@ -487,7 +487,7 @@ route manifest change
 
 If nothing durable changed, the system learned nothing.
 
-## **Anti-Mindset Catalog**
+## Anti-Mindset Catalog
 
 Systemic failures in enterprise AI projects are often caused by the adoption of flawed mental models.  
 These "Anti-Mindsets" treat probabilistic systems as if they were simple, deterministic, or inherently safe, leading to poor designs, security vulnerabilities, and project failures.
@@ -510,7 +510,7 @@ These "Anti-Mindsets" treat probabilistic systems as if they were simple, determ
 | **Governance Theater** | Writing extensive legal and policy guidelines while lacking real-time runtime control enforcement. | Satisfies compliance audits on paper; avoids the technical work of building gateway filter systems. | Policy guidelines are bypassed by users or ignored by models; security breaches occur despite written policies. | Implement real-time policy evaluation and runtime gatekeeping at the API gateway layer. |
 | **Cost Blindness** | Designing complex agentic chains without tracking token volume, support costs, or review overhead. | Simplifies initial prototyping; assumes API tokens are too cheap to impact business viability. | Runaway operating costs, high cloud bills, and low ROI when human review and support burdens are counted. | Calculate the cost per successful outcome; track token and model execution costs for every user flow. |
 
-## **AI Engineering Maxims**
+## AI Engineering Maxims
 
 These maxims define the professional operating code of AI engineering.
 
@@ -534,7 +534,7 @@ These maxims define the professional operating code of AI engineering.
 | **The system should be more deterministic than the model.** | Variance belongs inside bounded cognitive work, not at state, permission, evidence, or action boundaries. |
 | **Inside the box, the model may dance; at the edges, it signs paperwork.** | Let models synthesize internally; enforce strict contracts at every system boundary. |
 
-## **Professional Practices of AI Engineers**
+## Professional Practices of AI Engineers
 
 AI engineering is a professional discipline. It requires repeatable habits, not heroic prompt tinkering or prose-shaped programming.
 
@@ -562,38 +562,39 @@ The professional AI engineer does not ask, “How impressive can this be?” fir
 
 They ask, “How does this fail, and what survives?”
 
-## **Capstone Cross-Canon Synthesis**
+## Capstone Cross-Canon Synthesis
 
 AI-ENG-AK is the operating philosophy that binds the AI Engineering Systems Canon together. Each prior domain provides a specialized discipline. AK defines the mindset required to use those disciplines without being seduced by demos, benchmarks, or model fluency.
 
 | Canon Domain | Engineering Contribution | AK Mindset Commitment |
 | :---- | :---- | :---- |
-| **Prompt and Context Architecture** | Behavioral interface, instruction hierarchy, context windows, memory, state, assembly, and runtime adapters. | Treat prompt bodies as versioned probabilistic artifacts governed by deterministic assembly, lineage, evaluation, and rollback. |
-| **Corpus Engineering** | Data provenance, metadata, document lifecycle, source authority. | Treat knowledge as governed infrastructure, not loose text dumped into a model. |
-| **Retrieval and Freshness** | Search, RAG, reranking, citation, source conflict, freshness. | Treat retrieved context as candidate evidence requiring verification. |
-| **Model Selection and Routing** | Model choice, capability profile, cost, route class, fallback. | Trust routes only inside evaluated task/data/risk boundaries. |
-| **Model Adaptation** | Fine-tuning, adapters, specialization, weight behavior. | Treat adaptation as a new system behavior requiring regression evidence. |
-| **Regression Control** | Evals, golden sets, shadow testing, release gates. | Treat every change as a hypothesis that must survive measurement. |
-| **Throughput and Serving** | Latency, batching, queues, streaming, model serving. | Treat performance as part of reliability and user trust. |
-| **Agentic Orchestration** | Planning, graph execution, multi-agent workflows. | Constrain autonomy with state machines, budgets, checkpoints, and human authority. |
-| **Tool Contracts and Action Verification** | Tools, APIs, idempotency, postconditions, source-of-record checks. | Never confuse generated action text with authorized completed action. |
-| **Multimodal and Realtime Systems** | Images, audio, video, speech, streaming interaction. | Treat non-text evidence and realtime behavior as special uncertainty surfaces. |
-| **UI Agents** | Browser/UI state, visual control, interface actions. | Give agents no UI authority without permission, verification, and rollback. |
-| **Production Pathologies** | Failure modes, retry storms, silent regressions, brittle chains. | Expect failure; design containment before incidents teach it violently. |
-| **Boundary Defense and Supply Chain** | Prompt injection, tenant isolation, SBOM/AI-BOM, artifact provenance. | Treat every model, tool, corpus, and vendor dependency as untrusted until bounded. |
-| **Resource Abuse** | Cost bombs, loops, denial-of-wallet, resource exhaustion. | Bound every loop, token budget, tool call, retry, and route. |
-| **UX Resilience and Trust** | Degraded modes, transparency, contestability, expectation management. | Make uncertainty, authority, fallback, and evidence visible to users. |
-| **Human Review** | Review queues, maker-checker, escalation, reviewer burden. | Human approval is meaningful only with evidence, time, veto, and accountability. |
-| **Telemetry, Evaluation, and Evidence** | Observability, eval suites, traces, proof artifacts. | Production is the primary teacher; evidence must be scoped, structured, and usable. |
-| **Operations and Governance** | Runbooks, incidents, policy, audit, accountability. | Governance must execute at runtime, not merely decorate documents. |
-| **Sustainability** | Energy, carbon, cost, routing, lifecycle impact. | Route by value, quality, cost, resource impact, and lifecycle—not model spectacle. |
-| **Product Architecture** | Use-case selection, workflow fit, value design, no-AI path. | Ask whether AI belongs before asking which model to use. |
-| **Adoption Systems** | Training, incentives, support, workflow redesign, skill preservation. | Adoption is architecture; humans are part of the system. |
-| **Sourcing Strategy** | Build/buy/open/vendor, data rights, exit, control plane. | Own or control the surfaces that define safety, value, evidence, and exit. |
-| **Contract Thinking** | Deterministic boundaries around probabilistic cores. | Every seam needs an owner, enforcer, validation method, and breach behavior. |
-| **Reference Architectures** | Failure-aware pattern cards and no-use conditions. | Reuse patterns only when their assumptions, controls, and degraded modes fit. |
+| **Model Steering & Context Architecture (`AI-ENG-A`, `AI-ENG-B`)** | Behavioral interfaces, instruction hierarchy, context windows, memory, state, assembly, and runtime adapters. | Treat prompt bodies as versioned probabilistic artifacts governed by deterministic assembly, lineage, evaluation, and rollback. |
+| **Economic Physics of Inference (`AI-ENG-C`)** | Latency, quality, reliability, context size, throughput, and unit-margin tradeoffs. | Design within physical and economic laws before scaling traffic. |
+| **Corpus Engineering (`AI-ENG-D`)** | Data provenance, metadata, document lifecycle, source authority. | Treat knowledge as governed infrastructure, not loose text dumped into a model. |
+| **Retrieval and Freshness (`AI-ENG-E`, `AI-ENG-F`)** | Search, RAG, reranking, citation, source conflict, freshness. | Treat retrieved context as candidate evidence requiring verification. |
+| **Model Selection (`AI-ENG-G`)** | Model choice, capability profile, deployment fit, cost, failure tolerance. | Trust routes only inside evaluated task, data, and risk boundaries. |
+| **Model Adaptation (`AI-ENG-H`)** | Fine-tuning, LoRA/QLoRA, preference tuning, distillation, adapter management. | Treat adaptation as a new system behavior requiring regression evidence. |
+| **Regression Control (`AI-ENG-I`)** | Unified artifact manifests, canaries, shadow testing, rollbacks, drift detection. | Treat every behavioral change as a hypothesis that must survive measurement. |
+| **Throughput, Weights & Serving (`AI-ENG-J`, `AI-ENG-K`, `AI-ENG-L`)** | KV cache, quantization, decoding, batching, routing, queues, serving topologies. | Treat runtime performance and serving mechanics as part of reliability and user trust. |
+| **Agentic Orchestration (`AI-ENG-M`)** | Agents, Skills, Augments, delegation, planning, loop budgets, termination. | Constrain autonomy with state machines, budgets, checkpoints, and human authority. |
+| **Tool Contracts and Action Verification (`AI-ENG-N`, `AI-ENG-O`)** | Tools, schemas, idempotency, postconditions, source-of-record checks. | Never confuse generated action text with authorized completed action. |
+| **Multimodal and Realtime Systems (`AI-ENG-P`, `AI-ENG-Q`)** | Documents, images, tables, video, speech, streaming interaction. | Treat non-text evidence and realtime behavior as special uncertainty surfaces. |
+| **UI Agents (`AI-ENG-R`)** | Browser/UI state, visual control, interface actions, sandboxing. | Give agents no UI authority without permission, verification, and rollback. |
+| **Production Pathologies (`AI-ENG-S`)** | Failure modes, malformed output, false success, retry storms, brittle chains. | Expect failure; design containment before incidents teach it violently. |
+| **Boundary Defense and Supply Chain (`AI-ENG-T`, `AI-ENG-U`)** | Prompt injection, tenant isolation, SBOM/AI-BOM, package trust, artifact provenance. | Treat every model, tool, package, corpus, and vendor dependency as untrusted until bounded. |
+| **Resource Abuse (`AI-ENG-V`)** | Cost bombs, loops, denial-of-wallet, resource exhaustion. | Bound every loop, token budget, tool call, retry, and route. |
+| **UX Resilience and Trust (`AI-ENG-W`, `AI-ENG-X`)** | Degraded modes, transparency, contestability, expectation management. | Make uncertainty, authority, fallback, and evidence visible to users. |
+| **Human Review (`AI-ENG-Y`)** | Review queues, maker-checker, escalation, reviewer burden. | Human approval is meaningful only with evidence, time, veto, and accountability. |
+| **Telemetry, Evaluation, and Evidence (`AI-ENG-Z`, `AI-ENG-AA`, `AI-ENG-AB`)** | Observability, eval suites, golden sets, traces, replayable verification artifacts. | Production is the primary teacher; evidence must be scoped, structured, and usable. |
+| **Operations and Governance (`AI-ENG-AC`, `AI-ENG-AD`)** | Runbooks, incidents, rollback, policy-as-code, audit, accountability. | Governance must execute at runtime, not merely decorate documents. |
+| **Sustainability (`AI-ENG-AE`)** | Energy, carbon, water, routing, lifecycle impact. | Route by value, quality, cost, resource impact, and lifecycle—not model spectacle. |
+| **Product Architecture (`AI-ENG-AF`)** | Use-case selection, workflow fit, value design, no-AI path. | Ask whether AI belongs before asking which model to use. |
+| **Adoption Systems (`AI-ENG-AG`)** | Training, incentives, support, workflow redesign, skill preservation. | Adoption is architecture; humans are part of the system. |
+| **Sourcing Strategy (`AI-ENG-AH`)** | Build/buy/open/vendor, licensing, data rights, exit, control plane. | Own or control the surfaces that define safety, value, evidence, and exit. |
+| **Contract Thinking (`AI-ENG-AI`)** | Deterministic boundaries around probabilistic cores. | Every seam needs an owner, enforcer, validation method, and breach behavior. |
+| **Reference Architectures (`AI-ENG-AJ`)** | Failure-aware pattern cards and no-use conditions. | Reuse patterns only when their assumptions, controls, and degraded modes fit. |
 
-### **Canonical Integration**
+### Canonical Integration
 
 ```text
 AI engineering is probabilistic capability
@@ -609,7 +610,7 @@ Durability comes from iteration.
 
 AK is the mindset that keeps all of those truths active at the same time.
 
-## **Final Canon Handoff Statement**
+## Final Canon Handoff Statement
 
 The AI Engineering Systems Canon closes with a simple discipline:
 
@@ -659,6 +660,19 @@ The future of AI engineering will not be won by whoever worships the largest mod
 Inside the box, the model may dance.
 
 At the edges, it signs paperwork.
+
+## Primary Anchor Bibliography
+
+- Leveson, N. G. (2011). *Engineering a Safer World: Systems Thinking Applied to Safety*. MIT Press.
+- Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., & Dennison, D. (2015). "Hidden Technical Debt in Machine Learning Systems." *Advances in Neural Information Processing Systems (NeurIPS 2015)*, 28, 2503–2511.
+- Bainbridge, L. (1983). "Ironies of Automation." *Automatica*, 19(6), 775–779.
+- Meyer, B. (1992). "Applying 'Design by Contract'." *IEEE Computer*, 25(10), 40–51.
+- Shneiderman, B. (2022). *Human-Centered AI*. Oxford University Press.
+- Parasuraman, R., Sheridan, T. B., & Wickens, C. D. (2000). "A Model for Types and Levels of Human Interaction with Automation." *IEEE Transactions on Systems, Man, and Cybernetics — Part A: Systems and Humans*, 30(3), 286–297.
+- Lee, J. D., & See, K. A. (2004). "Trust in Automation: Designing for Appropriate Reliance." *Human Factors*, 46(1), 50–80.
+- Huyen, C. (2025). *AI Engineering: Building Applications with Foundation Models*. O'Reilly Media.
+- Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.) (2016). *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 
 ---
 

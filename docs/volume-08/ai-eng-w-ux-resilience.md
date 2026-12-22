@@ -1,16 +1,20 @@
 # AI-ENG-W - UX Resilience - Model Routing, Fallback Chains & Degraded-Mode Grace
 
-## **Doctrinal Foundations of UX Resilience**
+## Doctrinal Foundations of UX Resilience
 
-Production reliability in high-dimensional artificial intelligence systems is fundamentally distinct from traditional software availability.1 In legacy web architectures, system health is treated as a binary state: a service is either operational or throwing exceptions, and mitigation relies on standard redundant failovers and load balancers.2 In modern systems driven by probabilistic large language models, however, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.1 An artificial intelligence gateway may return a successful HTTP 200 payload that contains a complete structural schema failure, a hallucinated tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, transient network congestion, upstream rate limits, or regional outages can trigger sudden API timeouts that interrupt multi-turn workflows and erase critical user progress.1  
-This gap establishes the systems-engineering discipline of User Experience (UX) Resilience.1 UX Resilience is the user-facing practice of preserving continuity, honesty, usefulness, and safety when backend systems degrade, slow down, or fail.1 Rather than treating service exceptions as terminal application crashes covered by generic error messages, a resilient system treats degraded capability as an explicitly designed product state.2 The system may route to fallback models, use cached answers, narrow the search space of retrieval-augmented systems, deliver partial answers, pause automated tool executions, escalate to human reviewers, or present safe retry options—but it must do so without silently violating user expectations around quality, freshness, evidence, cost, latency, privacy, or task completion.1  
-The architecture must distinguish clearly between a backend fallback and a user-facing degraded mode.1 A backend fallback is a silent transport-layer redirection that shifts a request from a failing primary endpoint to a secondary provider or model.6 While fallback routing is a necessary infrastructure primitive, it is not automatically a resilient experience.1 If a primary, logic-heavy model fails and the gateway silently routes the query to a smaller model, the user may receive an answer that loses structural formatting, drops citation tracking, fails to execute nested tools, or violates safety boundaries.1 A user-facing degraded mode, by contrast, preserves the task state, avoids duplicate actions on state-changing APIs, enforces safety floors, and communicates the platform's active limitations transparently.1 This distinction is governed by the core doctrine:  
+Production reliability in high-dimensional artificial intelligence systems is fundamentally distinct from traditional software availability. In legacy web architectures, system health is treated as a binary state: a service is either operational or throwing exceptions, and mitigation relies on standard redundant failovers and load balancers. In modern systems driven by probabilistic large language models, however, backend availability does not guarantee a successful, safe, or contextually coherent user transaction. An artificial intelligence gateway may return a successful HTTP 200 payload that contains a complete structural schema failure, a hallucinated tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, transient network congestion, upstream rate limits, or regional outages can trigger sudden API timeouts that interrupt multi-turn workflows and erase critical user progress.  
+This gap establishes the systems-engineering discipline of User Experience (UX) Resilience. UX Resilience is the user-facing practice of preserving continuity, honesty, usefulness, and safety when backend systems degrade, slow down, or fail. Rather than treating service exceptions as terminal application crashes covered by generic error messages, a resilient system treats degraded capability as an explicitly designed product state. The system may route to fallback models, use cached answers, narrow the search space of retrieval-augmented systems, deliver partial answers, pause automated tool executions, escalate to human reviewers, or present safe retry options—but it must do so without silently violating user expectations around quality, freshness, evidence, cost, latency, privacy, or task completion.  
+The architecture must distinguish clearly between a backend fallback and a user-facing degraded mode. A backend fallback is a silent transport-layer redirection that shifts a request from a failing primary endpoint to a secondary provider or model. While fallback routing is a necessary infrastructure primitive, it is not automatically a resilient experience. If a primary, logic-heavy model fails and the gateway silently routes the query to a smaller model, the user may receive an answer that loses structural formatting, drops citation tracking, fails to execute nested tools, or violates safety boundaries. A user-facing degraded mode, by contrast, preserves the task state, avoids duplicate actions on state-changing APIs, enforces safety floors, and communicates the platform's active limitations transparently. This distinction is governed by the core doctrine:  
 **AI systems should degrade along explicit quality, cost, latency, evidence, and safety dimensions while preserving user intent, session continuity, and transparent status. A fallback is not successful because something answered; it is successful because the user receives the best safe answer the system can honestly provide under degraded conditions.**  
-The primary engineering question shifts from "Do we have a fallback model?" to "When the ideal path is unavailable, expensive, slow, partial, or unsafe, can the system still provide a coherent next-best experience without lying about quality, losing state, duplicating actions, or forcing the user to restart?" 1 To resolve this, the system must balance provider-optimal cost metrics with user-preferred utility.8 In a single-provider, multi-tenant interaction, the relationship between the provider's cost and the user's utility can be modeled as a Stackelberg game.8 Let U_a represent the user utility derived from model action a, let t_a represent the latency delay associated with that action, and let c_a represent the monetary cost of the inference execution to the provider.8 The user's action selection seeks to maximize utility minus latency delay 8:  
-max_{a in A} (U_a - beta * t_a)  
-where beta is a normalization parameter representing user sensitivity to delay.8 The provider, as the leader, optimizes its routing policies to minimize operational service costs (sum of c_i) while maintaining user retention.8 Under high load or system degradation, providers may be incentivized to throttle latency or downgrade model tiers to minimize costs, creating a misalignment gap that depresses user utility.8 A resilient UX architecture reconciles this misalignment by making degradation explicit, giving the user control over the tradeoff between speed, cost, and output quality.5
+The primary engineering question shifts from "Do we have a fallback model?" to "When the ideal path is unavailable, expensive, slow, partial, or unsafe, can the system still provide a coherent next-best experience without lying about quality, losing state, duplicating actions, or forcing the user to restart?" To resolve this, the system must balance provider-optimal cost metrics with user-preferred utility. In a single-provider, multi-tenant interaction, the relationship between the provider's cost and the user's utility can be modeled as a Stackelberg game. Let `U_a` represent the user utility derived from model action `a`, let `t_a` represent the latency delay associated with that action, and let `c_a` represent the monetary cost of the inference execution to the provider. The user's action selection seeks to maximize utility minus latency delay:
 
-### **Conceptual Glossary**
+```text
+max_{a in A} (U_a - beta * t_a)
+```
+
+where `beta` is a normalization parameter representing user sensitivity to delay. The provider, as the leader, optimizes its routing policies to minimize operational service costs (`sum_i c_i`) while maintaining user retention. Under high load or system degradation, providers may be incentivized to throttle latency or downgrade model tiers to minimize costs, creating a misalignment gap that depresses user utility. A resilient UX architecture reconciles this misalignment by making degradation explicit, giving the user control over the tradeoff between speed, cost, and output quality.
+
+### Conceptual Glossary
 
 This glossary defines the core operational metrics and terms governing UX resilience and degraded-mode orchestration:
 
@@ -30,7 +34,7 @@ This glossary defines the core operational metrics and terms governing UX resili
 | **Escalation Package** | A structured, redacted, scoped payload containing the information a human reviewer needs to continue or resolve a degraded workflow. | Post-Escalation Resolution Time | Escalation packets are complete enough for review without exposing unnecessary sensitive data. |
 | **Fail-Closed Mode** | A protective terminal state where execution halts because no available fallback can satisfy safety, privacy, quality, evidence, or verification requirements. | Uncontained Unsafe Completion Rate | Unsafe fallback completion is blocked; user receives saved-state and recovery options. |
 
-## **Degraded Mode Taxonomy**
+## Degraded Mode Taxonomy
 
 Failures in AI systems are rarely binary. A platform may still respond while losing freshness, grounding, tool capability, latency guarantees, multimodal fidelity, or action authority. Degraded-mode handling must therefore identify which capability changed, preserve state, disclose the change when it affects user expectations, and prevent unsafe fallback.
 
@@ -47,35 +51,39 @@ Failures in AI systems are rarely binary. A platform may still respond while los
 | **Cache Degradation** | Fresh route unavailable and verified cache exists, or cache is stale/partial. | Timestamped cached answer, freshness warning, limited interaction. | Serve cache only if permission, source version, policy version, freshness, and task risk allow. | Serve stale or cross-scope cache as fresh. | Display timestamp, source/freshness status, and limitation. | Preserve query parameters, source IDs, cache key scope, and freshness metadata. | `cache_degraded` | Force fresh route or review for high-impact/current tasks. |
 | **Human-Review Degradation** | Escalation queue full, reviewer unavailable, or review SLA exceeded. | “Awaiting review,” delayed completion, limited automation. | Pause high-impact decisions, triage low-risk cases, or provide saved-state options. | Auto-approve unverified high-risk mutations or fabricate review outcome. | Explain review delay and what remains blocked. | Preserve escalation package, evidence, approvals, and user-visible status. | `review_degraded` | Route to priority queue or accountable owner. |
 
-## **Model Routing Policy**
+## Model Routing Policy
 
-A production-grade AI platform must avoid hardcoding model choices inside application services.27 Instead, the architecture routes traffic through a centralized, budget-aware gateway that dynamically evaluates where to direct each query.28 This routing layer evaluates multiple dimensions, balancing quality demands against real-time cost, latency, and system availability constraints.11  
-Model routing must not operate as a simple cost-reduction engine.1 Routing a task to a cheaper model to save token spend is an anti-pattern if that model lacks the necessary capabilities.1 For example, directing a long-context legal query to a model with a small context window causes silent truncation and critical instruction loss.1 Similarly, routing a financial transaction query to a model that cannot process structured JSON schemas leads to parsing exceptions and downstream system crashes.1  
+A production-grade AI platform must avoid hardcoding model choices inside application services. Instead, the architecture routes traffic through a centralized, budget-aware gateway that dynamically evaluates where to direct each query. This routing layer evaluates multiple dimensions, balancing quality demands against real-time cost, latency, and system availability constraints.  
+Model routing must not operate as a simple cost-reduction engine. Routing a task to a cheaper model to save token spend is an anti-pattern if that model lacks the necessary capabilities. For example, directing a long-context legal query to a model with a small context window causes silent truncation and critical instruction loss. Similarly, routing a financial transaction query to a model that cannot process structured JSON schemas leads to parsing exceptions and downstream system crashes.  
 To manage these tradeoffs, the gateway classifies routing decisions across four distinct visibility levels:
 
-* **Silent Routing Allowed**: The system may route requests silently when the target models are functionally equivalent (e.g., load balancing across identical model deployments or switching between equivalent providers).4 The user experience remains consistent in quality, speed, safety, and correctness, leaving no reason to interrupt the transaction flow.11  
-* **Disclosure Required**: The system must notify the user when the fallback route changes the response quality, latency, data freshness, or citation completeness.5 For example, if a primary, deliberative model is unavailable and the system falls back to a standard model, the UI must disclose that the answer may be less detailed or lack complete source grounding.5  
-* **User Choice Required**: The user must explicitly approve the routing decision when the fallback path alters the financial cost, uses stale cached data for time-sensitive tasks, returns a partial answer, or escalates to a human operator.8 The system presents these options clearly, allowing the user to select the best tradeoff for their task.8  
-* **Blocked Routing Required**: The system must block routing entirely when no available fallback model can satisfy the task's safety, privacy, compliance, or accuracy floors.1 In these scenarios, the platform must fail-closed, returning a managed exception rather than risking data leaks, security breaches, or corrupted transactions.1
+* **Silent Routing Allowed**: The system may route requests silently when the target models are functionally equivalent (e.g., load balancing across identical model deployments or switching between equivalent providers). The user experience remains consistent in quality, speed, safety, and correctness, leaving no reason to interrupt the transaction flow.  
+* **Disclosure Required**: The system must notify the user when the fallback route changes the response quality, latency, data freshness, or citation completeness. For example, if a primary, deliberative model is unavailable and the system falls back to a standard model, the UI must disclose that the answer may be less detailed or lack complete source grounding.  
+* **User Choice Required**: The user must explicitly approve the routing decision when the fallback path alters the financial cost, uses stale cached data for time-sensitive tasks, returns a partial answer, or escalates to a human operator. The system presents these options clearly, allowing the user to select the best tradeoff for their task.  
+* **Blocked Routing Required**: The system must block routing entirely when no available fallback model can satisfy the task's safety, privacy, compliance, or accuracy floors. In these scenarios, the platform must fail-closed, returning a managed exception rather than risking data leaks, security breaches, or corrupted transactions.
 
-### **Model Routing Policy Matrix**
+### Model Routing Policy Matrix
 
 The gateway enforces this model selection policy using a structured multi-dimensional matrix:
 
 | Task Type | Risk Class | Latency Target | Quality Floor | Cost Ceiling | Allowed Routes | Disclosure Rule | Blocked Routes |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Financial Ledger Mutation** 1 | High | < 1500 ms 3 | High capability; structured FSM JSON output; strict semantic checks.1 | $0.05 / request | Primary deliberative model; multi-provider equivalent models.4 | Silent Routing Allowed (if performance is equivalent).11 | Smaller models lacking strict JSON compilation or float-point precision.1 |
-| **Customer Support FAQ** 1 | Low | < 500 ms 3 | Efficient model; basic context extraction.1 | $0.001 / request | Standard model; semantic cache; local keyword search.10 | Silent Routing Allowed (if standard model handles query).11 | None; standard and cached routes are acceptable.10 |
-| **Legal Contract Auditing** 3 | High | < 8000 ms | Deep analytical tracking; long-context (128K); source citation precision.1 | $0.15 / request | Flagship deliberative model; long-context optimized models.1 | Disclosure Required (if falling back to standard long-context model).5 | Models lacking citation tracking or context window lengths < 100K tokens.1 |
-| **Real-time Voice Navigation** 3 | Medium | < 300 ms 3 | Voice-optimized model; low TTFT; semantic turn-taking.3 | $0.01 / minute | Edge voice-tuned model; streaming speech API fallback.3 | Silent Routing Allowed (to balance latency across local/cloud engines).3 | Non-streaming models; high-latency deliberation routes (>1s TTFT).3 |
-| **Interactive Code Generation** 1 | Medium | < 2000 ms | Code-specialized model; exact syntax matching.1 | $0.02 / request | Code-expert model; standard model with syntax validators.1 | User Choice Required (if switching to a less capable model for edits).30 | Models failing syntax-compilation checks or lacking schema compliance.1 |
-| **Enterprise Medical Diagnosis** 23 | High | < 5000 ms | Flagship deliberative model; expert-level accuracy; strict safety bounds.23 | $0.20 / request | Flagship deliberative model with human-in-the-loop gate.23 | User Choice Required (before escalating to human review desk).23 | Any automated route lacking active safety filters or human-review paths.23 |
+| **Financial Ledger Mutation** | High | < 1500 ms | High capability; structured FSM JSON output; strict semantic checks. | $0.05 / request | Primary deliberative model; multi-provider equivalent models. | Silent Routing Allowed (if performance is equivalent). | Smaller models lacking strict JSON compilation or float-point precision. |
+| **Customer Support FAQ** | Low | < 500 ms | Efficient model; basic context extraction. | $0.001 / request | Standard model; semantic cache; local keyword search. | Silent Routing Allowed (if standard model handles query). | None; standard and cached routes are acceptable. |
+| **Legal Contract Auditing** | High | < 8000 ms | Deep analytical tracking; long-context (128K); source citation precision. | $0.15 / request | Flagship deliberative model; long-context optimized models. | Disclosure Required (if falling back to standard long-context model). | Models lacking citation tracking or context window lengths < 100K tokens. |
+| **Real-time Voice Navigation** | Medium | < 300 ms | Voice-optimized model; low TTFT; semantic turn-taking. | $0.01 / minute | Edge voice-tuned model; streaming speech API fallback. | Silent Routing Allowed (to balance latency across local/cloud engines). | Non-streaming models; high-latency deliberation routes (>1s TTFT). |
+| **Interactive Code Generation** | Medium | < 2000 ms | Code-specialized model; exact syntax matching. | $0.02 / request | Code-expert model; standard model with syntax validators. | User Choice Required (if switching to a less capable model for edits). | Models failing syntax-compilation checks or lacking schema compliance. |
+| **Enterprise Medical Diagnosis** | High | < 5000 ms | Flagship deliberative model; expert-level accuracy; strict safety bounds. | $0.20 / request | Flagship deliberative model with human-in-the-loop gate. | User Choice Required (before escalating to human review desk). | Any automated route lacking active safety filters or human-review paths. |
 
-## **Fallback Chain Contract Model**
+## Fallback Chain Contract Model
 
-A fallback chain must operate as a declarative, testable, and observable software contract rather than an ad-hoc loop of cheaper model attempts.10 Each fallback step defines what triggers it, what capability is sacrificed, and how the user's progress and safety bounds are preserved.1 This fallback path is structured as a progressive degradation loop:  
-Primary Model Route --> Context Pruning --> Efficient Model Route --> Cache Lookup --> Partial Answer --> Human Escalation --> Fail-Closed  
-By formalizing this sequence, the system avoids random model-switching loops.1 Each transition is governed by a strict, declarative schema that preserves the user's context across different platforms and providers.6 The following YAML manifest defines a resilient fallback chain contract managed centrally at the gateway:
+A fallback chain must operate as a declarative, testable, and observable software contract rather than an ad-hoc loop of cheaper model attempts. Each fallback step defines what triggers it, what capability is sacrificed, and how the user's progress and safety bounds are preserved. This fallback path is structured as a progressive degradation loop:  
+
+```text
+Primary Model Route --> Context Pruning --> Efficient Model Route --> Cache Lookup --> Partial Answer --> Human Escalation --> Fail-Closed
+```
+
+By formalizing this sequence, the system avoids random model-switching loops. Each transition is governed by a strict, declarative schema that preserves the user's context across different platforms and providers. The following YAML manifest defines a resilient fallback chain contract managed centrally at the gateway:
 
 ```yaml
 route_id: "contract_audit_resilience_v1"
@@ -201,7 +209,7 @@ fallback_chain:
     disclosure_rule: "managed_failure_message"
 ```
 
-### **Fallback Chain Contract Table**
+### Fallback Chain Contract Table
 
 The fallback chain is safe only when every transition preserves the relevant quality floor. The system should not move “down” the chain merely to get any answer. It should move only to a route that can still satisfy the task’s required safety, evidence, privacy, and action-verification constraints.
 
@@ -216,39 +224,41 @@ The fallback chain is safe only when every transition preserves the relevant qua
 | **6** | High-impact uncertainty, policy block, failed verification, or review requirement. | Human review. | Instant automated completion. | Redacted context, evidence IDs, action ledger, user goal, approval state. | Review status card. | None; enters review workflow. | Package minimum necessary context. | Provide reviewer evidence links, not uncontrolled raw dumps. | Move to Step 7 if review is unavailable and no safe automated option exists. |
 | **7** | No safe fallback path remains. | Fail-closed managed state. | Availability. | Saved progress, security, privacy, audit trace, recovery options. | Required. | Disabled until recovery path exists. | Save state and block risky execution. | Preserve evidence trace for replay. | Terminal; surface support/retry options. |
 
-## **Quality, Cost, and Latency Tradeoff Model**
+## Quality, Cost, and Latency Tradeoff Model
 
-Managing degraded states requires a structured approach to quality, cost, and latency tradeoffs.11 When a platform experiences high traffic or component failures, it must know exactly which features can be sacrificed and which must remain protected to preserve system integrity.1  
+Managing degraded states requires a structured approach to quality, cost, and latency tradeoffs. When a platform experiences high traffic or component failures, it must know exactly which features can be sacrificed and which must remain protected to preserve system integrity.  
 To guide these decisions, system features are divided into two clear operational classes:
 
-* **Sacrificable Dimensions**: Under high system load, the platform can reduce response verbosity, limit the depth of multi-step tool logic-planning, prune the number of retrieved context citations, lower image resolution from 300 to 150 DPI, or serve cached data within acceptable freshness limits.2 These adjustments reduce compute and network overhead without impacting the core transaction.1  
-* **Non-Sacrificable Dimensions**: The system must never compromise tenant isolation, data privacy, security permissions, database transaction verification, or user consent for irreversible actions.1 Security controls must remain strict in all degraded states: a system must never default to an open state or bypass authorization checks to keep a service online.34
+* **Sacrificable Dimensions**: Under high system load, the platform can reduce response verbosity, limit the depth of multi-step tool logic-planning, prune the number of retrieved context citations, lower image resolution from 300 to 150 DPI, or serve cached data within acceptable freshness limits. These adjustments reduce compute and network overhead without impacting the core transaction.  
+* **Non-Sacrificable Dimensions**: The system must never compromise tenant isolation, data privacy, security permissions, database transaction verification, or user consent for irreversible actions. Security controls must remain strict in all degraded states: a system must never default to an open state or bypass authorization checks to keep a service online.
 
 These tradeoffs are managed across seven distinct quality bands, allowing the platform to adapt its behavior to the complexity of the incoming query and the health of the underlying services:
 
+```text
 [Full Fidelity] ──(High Load)──> [Efficient Mode] ──(Quota Limit)──> [Cached Mode] ──(Timeout)──> [Partial Mode] ──(Policy Block)──> [Assistive Mode] ──(Failure)──> [Escalation Mode] ──(Saturated)──> [Fail-Closed]
+```
 
-### **Quality Bands and Operational Parameters**
+### Quality Bands and Operational Parameters
 
 The operating boundaries of these seven quality bands are defined in the following matrix:
 
 | Quality Band | Processing Characteristics | Allowed Sacrifices | Non-Sacrificable Dimensions | User-Visible Signatures |
 | :---- | :---- | :---- | :---- | :---- |
-| **Full Fidelity** | Primary deliberative model; fresh document retrieval; full multi-step tool execution; complete citation mapping.1 | None; all features run at peak capability. | Strict data permissions; database-level tenant isolation; full safety verification.1 | Default platform UI; complete citation coordinates and rich layout structures.3 |
-| **Efficient Mode** | Smaller model; pruned context window; single-pass tool execution; limited retrieval citations.1 | Language style; summary depth; number of background search turns.1 | Structured JSON schema compliance; input validation; user access tokens.1 | Light banner notification; slightly shorter, more direct responses.5 |
-| **Cached Mode** | Immediate response served from the semantic cache; no model inference executed.14 | Real-time data freshness; interactive dialogue adjustments.14 | Hashed tenant access checks; cache key permission scopes.1 | Freshness badge: "Showing verified response from [timestamp]." 5 |
-| **Partial Mode** | Delivers completed subtasks; flags failed tool integrations or retrieval blocks.17 | Task completeness; execution of secondary backend tools.17 | Verification of completed transactions; clear state tracking.1 | Status card showing completed subtasks alongside unexecuted blocks.36 |
-| **Assistive Mode** | Pauses automation; guides the user to perform actions manually.1 | Autonomous agent actions and background process runs.1 | Security sandboxes; local device directory restrictions.1 | Informational walkthroughs: "I've drafted the data. Click here to submit." 26 |
-| **Escalation Mode** | Suspends automation; compiles and packages active session state for manual human review.19 | Instant response latency; automated transaction processing.1 | Complete trace logging; compliance audit trails; data masking.1 | Loading indicator: "Routing task to a specialist. Your progress is saved." 7 |
-| **Fail-Closed Mode** | Halts execution; revokes active tool credentials; saves state and terminates connection.1 | All service availability and interactive features.1 | Session security; database transaction rollbacks; credential safety.1 | Error message overlay: "System offline. Progress saved securely." 1 |
+| **Full Fidelity** | Primary deliberative model; fresh document retrieval; full multi-step tool execution; complete citation mapping. | None; all features run at peak capability. | Strict data permissions; database-level tenant isolation; full safety verification. | Default platform UI; complete citation coordinates and rich layout structures. |
+| **Efficient Mode** | Smaller model; pruned context window; single-pass tool execution; limited retrieval citations. | Language style; summary depth; number of background search turns. | Structured JSON schema compliance; input validation; user access tokens. | Light banner notification; slightly shorter, more direct responses. |
+| **Cached Mode** | Immediate response served from the semantic cache; no model inference executed. | Real-time data freshness; interactive dialogue adjustments. | Hashed tenant access checks; cache key permission scopes. | Freshness badge: "Showing verified response from [timestamp]." |
+| **Partial Mode** | Delivers completed subtasks; flags failed tool integrations or retrieval blocks. | Task completeness; execution of secondary backend tools. | Verification of completed transactions; clear state tracking. | Status card showing completed subtasks alongside unexecuted blocks. |
+| **Assistive Mode** | Pauses automation; guides the user to perform actions manually. | Autonomous agent actions and background process runs. | Security sandboxes; local device directory restrictions. | Informational walkthroughs: "I've drafted the data. Click here to submit." |
+| **Escalation Mode** | Suspends automation; compiles and packages active session state for manual human review. | Instant response latency; automated transaction processing. | Complete trace logging; compliance audit trails; data masking. | Loading indicator: "Routing task to a specialist. Your progress is saved." |
+| **Fail-Closed Mode** | Halts execution; revokes active tool credentials; saves state and terminates connection. | All service availability and interactive features. | Session security; database transaction rollbacks; credential safety. | Error message overlay: "System offline. Progress saved securely." |
 
-## **Cached Answer Validity Model**
+## Cached Answer Validity Model
 
 Serving cached answers can preserve continuity and reduce cost during outages, rate limits, or repeated queries. But cached answers are not automatically safe. A cache entry can be stale, cross-scoped, unsupported by current policy, or semantically similar while being wrong for the user’s actual task.
 
 Shared prefix and semantic caching can also create side-channel risks in multi-tenant systems. Defenses such as tenant-scoped keys, permission-aware cache lookup, selective prefix isolation, timing padding, and cache-key versioning should be selected according to serving architecture and threat model. The point is not that one named framework must always be used; the point is that cache reuse must be scoped, fresh enough, and honest.
 
-### **Cached Answer Validity Matrix**
+### Cached Answer Validity Matrix
 
 | Cache Class | Typical TTL Profile | Permission Scope | Source / Policy Versioning | Must Block When | User UI Labeling |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -272,16 +282,16 @@ Cache eligibility checks should include:
 | **Freshness Requirement** | Ensure current questions receive current answers. |
 | **Disclosure Requirement** | Make freshness and degraded state visible to the user. |
 
-## **Partial Answer Policy**
+## Partial Answer Policy
 
-During multi-step AI agent workflows or distributed database queries, a single subtask failure—such as a tool timeout, a failed document parse, or a locked database record—should not force the entire session to crash.1 A resilient platform applies a Partial Answer Policy, isolating the failure and delivering the successfully processed components rather than returning a generic error page.5  
+During multi-step AI agent workflows or distributed database queries, a single subtask failure—such as a tool timeout, a failed document parse, or a locked database record—should not force the entire session to crash. A resilient platform applies a Partial Answer Policy, isolating the failure and delivering the successfully processed components rather than returning a generic error page.  
 The system's generation layer must clearly separate and label different informational boundaries to maintain readability and trust:
 
-* **What Is Known**: The system displays the successfully processed data points, validated tool outputs, and verified facts, ensuring the user has access to all currently available information.5  
-* **What Is Unavailable**: The system explicitly lists the failed tool connections, offline databases, or unreadable files, preventing the model from generating speculative or ungrounded answers for these missing components.1  
-* **Next Steps and Alternatives**: The interface presents clear, actionable options, allowing the user to retry the failed step manually, adjust their inputs, or escalate the task for human review.5
+* **What Is Known**: The system displays the successfully processed data points, validated tool outputs, and verified facts, ensuring the user has access to all currently available information.  
+* **What Is Unavailable**: The system explicitly lists the failed tool connections, offline databases, or unreadable files, preventing the model from generating speculative or ungrounded answers for these missing components.  
+* **Next Steps and Alternatives**: The interface presents clear, actionable options, allowing the user to retry the failed step manually, adjust their inputs, or escalate the task for human review.
 
-### **Partial Answer Formulation Model**
+### Partial Answer Formulation Model
 
 | Ingestion / Execution Failure | What Is Known | What Is Unavailable | User Disclosure Prompt | Continuity Action | Retry Safety |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -292,40 +302,44 @@ The system's generation layer must clearly separate and label different informat
 | **Partial Tool Workflow Failure** | Completed tool steps and verified results. | Failed, pending, or unverified tool steps. | “Some steps completed; the remaining steps were not executed or could not be verified.” | Save action ledger with completed/pending/failed statuses. | Retry depends on idempotency and verification status. |
 | **Human Review Delayed** | Escalation package status and submitted time. | Reviewer decision or approval. | “Your request is waiting for review. I won’t complete the high-impact action until it is approved.” | Preserve escalation packet and notify when status changes. | Not automatically retryable; waits for reviewer or user decision. |
 
-## **Graceful Error State Model**
+## Graceful Error State Model
 
-When fallback chains are exhausted or a task hits a critical safety block, the platform must transition to a terminal error state.10 A graceful error must focus on preserving user orientation and state rather than simply displaying polite apologies.1  
+When fallback chains are exhausted or a task hits a critical safety block, the platform must transition to a terminal error state. A graceful error must focus on preserving user orientation and state rather than simply displaying polite apologies.  
 A graceful error state must satisfy five core design requirements:
 
-1. **Explain What Failed**: Use plain, non-technical language to explain what broke, avoiding cryptic system codes or stack traces (e.g., "The payment database is not responding" instead of "Error 503: Connection Refused on Shard 4").1  
-2. **Declare What Succeeded**: Confirm which parts of the task were completed successfully and highlight any saved progress to reduce user anxiety.1  
-3. **State Save Condition**: Provide a clear, visual indicator (such as a green checkmark) showing that draft inputs, files, and variables were saved securely.7  
-4. **Enforce Retry Safety**: Explicitly state whether retrying is safe, preventing duplicate submissions on state-changing actions.1  
-5. **Provide Clear Next Steps**: Present 2-3 prominent recovery options, such as retrying with backoff, switching to basic mode, or escalating to human support.1
+1. **Explain What Failed**: Use plain, non-technical language to explain what broke, avoiding cryptic system codes or stack traces (e.g., "The payment database is not responding" instead of "Error 503: Connection Refused on Shard 4").  
+2. **Declare What Succeeded**: Confirm which parts of the task were completed successfully and highlight any saved progress to reduce user anxiety.  
+3. **State Save Condition**: Provide a clear, visual indicator (such as a green checkmark) showing that draft inputs, files, and variables were saved securely.  
+4. **Enforce Retry Safety**: Explicitly state whether retrying is safe, preventing duplicate submissions on state-changing actions.  
+5. **Provide Clear Next Steps**: Present 2-3 prominent recovery options, such as retrying with backoff, switching to basic mode, or escalating to human support.
 
-### **Graceful Error State Matrix**
+### Graceful Error State Matrix
 
 The platform maps specific system failures to these graceful error patterns:
 
 | Failure Cause | User-Facing Plain Language | Preserved State | Action Status | Retry Safety | Alternative Options | Human Escalation |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Model Outage (HTTP 503)** 1 | "Our core logic-processing system is temporarily over capacity. We've saved your draft." 7 | All typed form fields, chat history, and uploaded files.1 | Blocked; not submitted.1 | Safe to retry; no side effects.1 | "Switch to basic high-speed mode" or "Wait in queue".7 | Automatically route to review queue after 3 failed retries.23 |
-| **Rate Limit / Quota Hit (HTTP 429)** 1 | "You've reached your hourly message limit. Your workspace is saved." | All active session variables and draft documents.1 | Throttled; paused. | Safe to retry after the specified reset window.4 | "Use cached search mode" or "View remaining quota".1 | Route session to priority support desk for tier upgrades. |
-| **Tool Execution Timeout** 1 | "We could not verify your payment status because the bank's API timed out." 1 | Populated payment arguments and transaction details.1 | Unverified; transaction state is pending.1 | **Unsafe to retry automatically**; risk of duplicate payment.1 | "Check account status manually" or "Draft transaction details".26 | Route the pending transaction to the bank audit queue.19 |
-| **Parser Crash on Document** 3 | "We could not read the layout of your scanned document. Your file is saved." 3 | Raw uploaded file and basic metadata.3 | Failed.3 | Safe to retry; read-only action.3 | "Use standard OCR text mode" or "Manually enter key fields".3 | Route document to data entry verification desk.3 |
-| **Unsafe Output Blocked** 1 | "Our safety filters blocked this response. Your chat history is preserved." 1 | Safe conversational turns and user settings.1 | Blocked and purged.1 | Unsafe to retry with identical input.1 | "Rephrase your query" or "Review our safety guidelines".1 | Route the blocked interaction flag to trust-and-safety team.1 |
+| **Model Outage (HTTP 503)** | "Our core logic-processing system is temporarily over capacity. We've saved your draft." | All typed form fields, chat history, and uploaded files. | Blocked; not submitted. | Safe to retry; no side effects. | "Switch to basic high-speed mode" or "Wait in queue". | Automatically route to review queue after 3 failed retries. |
+| **Rate Limit / Quota Hit (HTTP 429)** | "You've reached your hourly message limit. Your workspace is saved." | All active session variables and draft documents. | Throttled; paused. | Safe to retry after the specified reset window. | "Use cached search mode" or "View remaining quota". | Route session to priority support desk for tier upgrades. |
+| **Tool Execution Timeout** | "We could not verify your payment status because the bank's API timed out." | Populated payment arguments and transaction details. | Unverified; transaction state is pending. | **Unsafe to retry automatically**; risk of duplicate payment. | "Check account status manually" or "Draft transaction details". | Route the pending transaction to the bank audit queue. |
+| **Parser Crash on Document** | "We could not read the layout of your scanned document. Your file is saved." | Raw uploaded file and basic metadata. | Failed. | Safe to retry; read-only action. | "Use standard OCR text mode" or "Manually enter key fields". | Route document to data entry verification desk. |
+| **Unsafe Output Blocked** | "Our safety filters blocked this response. Your chat history is preserved." | Safe conversational turns and user settings. | Blocked and purged. | Unsafe to retry with identical input. | "Rephrase your query" or "Review our safety guidelines". | Route the blocked interaction flag to trust-and-safety team. |
 
-## **Retry UX and Duplicate Action Prevention**
+## Retry UX and Duplicate Action Prevention
 
-When transient network errors or rate limits disrupt an interaction, backend recovery logic must be aligned with the user interface.4 In traditional web systems, a simple retry loop runs silently in the background. In AI systems, however, retries can consume significant token budgets and, if they involve state-changing tools, can cause duplicate database writes or duplicate financial transactions.1  
+When transient network errors or rate limits disrupt an interaction, backend recovery logic must be aligned with the user interface. In traditional web systems, a simple retry loop runs silently in the background. In AI systems, however, retries can consume significant token budgets and, if they involve state-changing tools, can cause duplicate database writes or duplicate financial transactions.  
 To manage this, the system enforces a strict division between interaction types:
 
-* **Idempotent / Read-Only Actions**: Tasks like text generation, database searches, or document parsing carry no risk of side effects.1 The system runs automatic retries using exponential backoff with randomized jitter to desynchronize requests and avoid thundering-herd storms 4:  
-  T_wait = 2^attempt * base_delay +/- jitter  
-  The UI displays a gentle, non-obtrusive activity indicator, allowing the user to pause or cancel the retry loop at any point.25  
-* **Non-Idempotent / State-Changing Actions**: Tasks like processing payments, sending emails, or updating database records must never be retried automatically without strict validation.1 Every write transaction must carry a unique, cryptographically signed idempotency key generated at the client boundary.1 The backend uses this key to deduplicate incoming requests, ensuring that even if a network timeout forces a retry, the transaction is executed exactly once.1
+* **Idempotent / Read-Only Actions**: Tasks like text generation, database searches, or document parsing carry no risk of side effects. The system runs automatic retries using exponential backoff with bounded randomized jitter (`|jitter| <= 2^attempt * base_delay`, clamped non-negative) to desynchronize requests and avoid thundering-herd storms:
 
-### **Retry UX Model**
+  ```text
+  T_wait = max(0, 2^attempt * base_delay +/- jitter)
+  ```
+
+  The UI displays a gentle, non-obtrusive activity indicator, allowing the user to pause or cancel the retry loop at any point.  
+* **Non-Idempotent / State-Changing Actions**: Tasks like processing payments, sending emails, or updating database records must never be retried automatically without strict validation. Every write transaction must carry a unique, cryptographically signed idempotency key generated at the client boundary. The backend uses this key to deduplicate incoming requests, ensuring that even if a network timeout forces a retry, the transaction is executed exactly once.
+
+### Retry UX Model
 
 | Interaction Type | Idempotency Key Required | UI State Transition | Waiting Indicator | User Interruption Path | Max Retries | Fail-Through Target |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -337,47 +351,47 @@ To manage this, the system enforces a strict division between interaction types:
 | **Email Send / External Message** | Yes for send operation. | draft -> reviewing -> sending -> sent / failed / unknown | Send status with recipient summary. | User can cancel before send; after send verify provider status. | No duplicate send retries without provider/idempotency verification. | Preserve draft and delivery status. |
 | **Browser Automation** | Action/session ID required. | observing -> acting -> verifying -> paused / complete | Visible automation status. | “Pause automation” stops future actions. | Bounded retries only after re-observation. | Pause and hand control to user. |
 
-## **Continuity State Model**
+## Continuity State Model
 
-When backend services degrade, model routes switch, or an active session is escalated to a human operator, the user must not lose their progress.1 A resilient platform serializes and preserves the complete session state, ensuring that the transition across quality bands is seamless and transparent.16  
+When backend services degrade, model routes switch, or an active session is escalated to a human operator, the user must not lose their progress. A resilient platform serializes and preserves the complete session state, ensuring that the transition across quality bands is seamless and transparent.  
 The Continuity State Model structures this session metadata across ten distinct categories:
 
 | State Category | Physical Data Schema | Storage Substrate | Lifetime (TTL) | Route-Switch Handling | Preservation Verification |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **User Goal** 1 | {"goal_id": "str", "intent": "str", "parameters": "dict"} | Redis Session Store 42 | 24 Hours 35 | Passed unchanged to fallback model context.1 | Schema match against primary validation templates.1 |
-| **Task Plan** 1 | {"steps": [{"step": "int", "status": "enum", "payload": "json"}]} | PostgreSQL state database.1 | 48 Hours | The system pauses the active plan, flags unexecuted blocks, and updates the UI.36 | Plan step hash matches the system execution log.1 |
-| **Files & Artifacts** 1 | {"file_id": "uuid", "filename": "str", "storage_path": "str"} | Encrypted Object Storage (MinIO) 3 | 30 Days | Retains file links in the user's workspace; blocks reprocessing.16 | Cryptographic file checksum (SHA-256) match.3 |
-| **Evidence & Citations** 1 | {"citation_id": "str", "source_id": "uuid", "coordinates": "array"} | pgvector document registry.3 | 24 Hours | Converts coordinate maps to standard text snippets if visual engines fail.3 | Coordinate overlap checks (Intersection-over-Union >= 0.90).3 |
-| **Form Values** | {"form_id": "str", "fields": [{"field": "str", "value": "any"}]} | Redis ephemeral cache 42 | 4 Hours 35 | Retains typed inputs in form elements; marks failed fields.3 | Input validation check against JSON schemas.1 |
-| **Draft Work** | {"draft_id": "str", "content_type": "str", "body": "str"} | Redis Session Store 42 | 24 Hours 35 | Retains active text or code drafts; blocks overwrite cycles.26 | Diff validation checks against prior session saves. |
-| **Transcripts** 3 | {"session_id": "str", "messages": [{"timestamp": "int", "text": "str"}]} | Redis Time-Series DB 42 | 7 Days | Streaming segments are locked and appended to chat history.3 | Sequence number continuity check on transcript logs.3 |
-| **Tool Results** 1 | {"tool_id": "str", "args": "json", "result": "json", "status": "enum"} | PostgreSQL transaction log.1 | 48 Hours | Retains completed tool outputs; skips re-execution on retry.1 | Transaction database commit verification checks.1 |
-| **Confirmations** | {"confirm_id": "str", "action_id": "str", "user_approved": "bool"} | PostgreSQL audit tables.1 | Permanent | Clears temporary approval flags if parameters change.1 | Cryptographic signature match on approval tokens.3 |
-| **Action Ledger** 1 | {"ledger_id": "str", "transactions": [{"tx_id": "str", "status": "str"}]} | Append-only audit database.1 | Permanent | Locked to prevent modifications; serves as audit source.1 | Hash-chain integrity check across ledger blocks.3 |
+| **User Goal** | `{"goal_id": "str", "intent": "str", "parameters": "dict"}` | Redis Session Store | 24 Hours | Passed unchanged to fallback model context. | Schema match against primary validation templates. |
+| **Task Plan** | `{"steps": [{"step": "int", "status": "enum", "payload": "json"}]}` | PostgreSQL state database. | 48 Hours | The system pauses the active plan, flags unexecuted blocks, and updates the UI. | Plan step hash matches the system execution log. |
+| **Files & Artifacts** | `{"file_id": "uuid", "filename": "str", "storage_path": "str"}` | Encrypted Object Storage (MinIO) | 30 Days | Retains file links in the user's workspace; blocks reprocessing. | Cryptographic file checksum (SHA-256) match. |
+| **Evidence & Citations** | `{"citation_id": "str", "source_id": "uuid", "coordinates": "array"}` | pgvector document registry. | 24 Hours | Converts coordinate maps to standard text snippets if visual engines fail. | Coordinate overlap checks (Intersection-over-Union >= 0.90). |
+| **Form Values** | `{"form_id": "str", "fields": [{"field": "str", "value": "any"}]}` | Redis ephemeral cache | 4 Hours | Retains typed inputs in form elements; marks failed fields. | Input validation check against JSON schemas. |
+| **Draft Work** | `{"draft_id": "str", "content_type": "str", "body": "str"}` | Redis Session Store | 24 Hours | Retains active text or code drafts; blocks overwrite cycles. | Diff validation checks against prior session saves. |
+| **Transcripts** | `{"session_id": "str", "messages": [{"timestamp": "int", "text": "str"}]}` | Redis Time-Series DB | 7 Days | Streaming segments are locked and appended to chat history. | Sequence number continuity check on transcript logs. |
+| **Tool Results** | `{"tool_id": "str", "args": "json", "result": "json", "status": "enum"}` | PostgreSQL transaction log. | 48 Hours | Retains completed tool outputs; skips re-execution on retry. | Transaction database commit verification checks. |
+| **Confirmations** | `{"confirm_id": "str", "action_id": "str", "user_approved": "bool"}` | PostgreSQL audit tables. | Permanent | Clears temporary approval flags if parameters change. | Cryptographic signature match on approval tokens. |
+| **Action Ledger** | `{"ledger_id": "str", "transactions": [{"tx_id": "str", "status": "str"}]}` | Append-only audit database. | Permanent | Locked to prevent modifications; serves as audit source. | Hash-chain integrity check across ledger blocks. |
 
-## **Human Escalation Packaging Model**
+## Human Escalation Packaging Model
 
-Human escalation must be designed as an active, stateful model route rather than a simple helpdesk redirect.19 When an AI system encounters high-risk uncertainty, a policy block, or repeated failures, it must package and transfer the complete session context.19 This ensures the human reviewer has all necessary information immediately, preventing the user from having to repeat their request from scratch.19  
-To protect user privacy and comply with regional regulations (such as GDPR and HIPAA), the escalation engine runs an automated redactor (such as the ARGUS system).1 This engine scans the payload and masks personally identifiable information (PII), payment details, and system credentials before they enter the reviewer interface.1
+Human escalation must be designed as an active, stateful model route rather than a simple helpdesk redirect. When an AI system encounters high-risk uncertainty, a policy block, or repeated failures, it must package and transfer the complete session context. This ensures the human reviewer has all necessary information immediately, preventing the user from having to repeat their request from scratch.  
+To protect user privacy and comply with regional regulations (such as GDPR and HIPAA), the escalation engine runs an automated redactor (such as the ARGUS system). This engine scans the payload and masks personally identifiable information (PII), payment details, and system credentials before they enter the reviewer interface.
 
-### **Escalation Package Model**
+### Escalation Package Model
 
 The structure and data parameters of the escalation package are defined below:
 
 | Packaged Component | Data Type / Format | Operational Purpose | Security / Privacy Isolation | Reviewer UI Representation |
 | :---- | :---- | :---- | :---- | :---- |
-| **Dialogue History** | JSON Array of Message Objects | Provides full conversational context and user inputs.19 | PII, credentials, and payment details redacted via the ARGUS engine.1 | Chronological chat bubble timeline with highlighted user queries.3 |
-| **User Goal** | Structured JSON Object | Establishes the user's primary intent and requested parameters.1 | Field-level column masking on sensitive identifiers.1 | Focus card: "Target Action: Bank Wire Transfer of $500".3 |
-| **Attempted Task Plan** | JSON State Array 1 | Illustrates the agent's planned steps and subtasks.1 | None; technical workflow logs only.1 | Step-by-step progress checklist with status indicators.36 |
-| **Failed Component Trace** | Standardized Stack Trace JSON | Pinpoints the exact tool, parser, or database failure point.1 | Mask API keys and internal database server paths.1 | Technical diagnostic card showing the exception error.5 |
-| **Partial Output** | Markdown Text / JSON String 1 | Displays the successfully generated draft or text components.1 | Redact sensitive entities from generated text blocks.1 | Editable text draft block for manual adjustment.43 |
-| **Evidence & Citations** | Bounding Box Coordinate Arrays 3 | Highlights the exact document page regions used for system logic.3 | Access control list filters verify document permissions.1 | Split-screen document viewer with orange bounding highlights.3 |
-| **Tool Call Ledger** | Append-Only Transaction Ledger 1 | Shows all completed, pending, and unexecuted API mutations.1 | Scoped tool credentials are redacted and invalidated.1 | Log timeline: "Tool billing_lookup succeeded; payment failed".1 |
-| **State Checkpoint** | Serialized Binary / JSON 32 | Allows the human reviewer to resume or modify the active session.32 | Cryptographically signed payload bound to user session.3 | Interactive control panel: "Approve," "Modify," or "Reject".19 |
+| **Dialogue History** | JSON Array of Message Objects | Provides full conversational context and user inputs. | PII, credentials, and payment details redacted via the ARGUS engine. | Chronological chat bubble timeline with highlighted user queries. |
+| **User Goal** | Structured JSON Object | Establishes the user's primary intent and requested parameters. | Field-level column masking on sensitive identifiers. | Focus card: "Target Action: Bank Wire Transfer of $500". |
+| **Attempted Task Plan** | JSON State Array | Illustrates the agent's planned steps and subtasks. | None; technical workflow logs only. | Step-by-step progress checklist with status indicators. |
+| **Failed Component Trace** | Standardized Stack Trace JSON | Pinpoints the exact tool, parser, or database failure point. | Mask API keys and internal database server paths. | Technical diagnostic card showing the exception error. |
+| **Partial Output** | Markdown Text / JSON String | Displays the successfully generated draft or text components. | Redact sensitive entities from generated text blocks. | Editable text draft block for manual adjustment. |
+| **Evidence & Citations** | Bounding Box Coordinate Arrays | Highlights the exact document page regions used for system logic. | Access control list filters verify document permissions. | Split-screen document viewer with orange bounding highlights. |
+| **Tool Call Ledger** | Append-Only Transaction Ledger | Shows all completed, pending, and unexecuted API mutations. | Scoped tool credentials are redacted and invalidated. | Log timeline: "Tool `billing_lookup` succeeded; payment failed". |
+| **State Checkpoint** | Serialized Binary / JSON | Allows the human reviewer to resume or modify the active session. | Cryptographically signed payload bound to user session. | Interactive control panel: "Approve," "Modify," or "Reject". |
 
-## **Degraded-Mode Observability**
+## Degraded-Mode Observability
 
-Maintaining platform reliability requires comprehensive, real-time observability of degraded states.2 When an AI system shifts traffic to fallback routes, serves cached answers, or generates partial responses, platform teams must track these transitions using detailed telemetry.1 This observability prevents silent failures from going unnoticed, where the platform continues responding but at a significantly reduced level of accuracy or utility.5  
+Maintaining platform reliability requires comprehensive, real-time observability of degraded states. When an AI system shifts traffic to fallback routes, serves cached answers, or generates partial responses, platform teams must track these transitions using detailed telemetry. This observability prevents silent failures from going unnoticed, where the platform continues responding but at a significantly reduced level of accuracy or utility.  
 Every degraded response must emit a structured trace containing the following metadata parameters:
 
 ```json
@@ -405,29 +419,29 @@ Every degraded response must emit a structured trace containing the following me
 }
 ```
 
-This trace telemetry allows platform SREs to monitor system health and detect service anomalies before they impact the user experience.2
+This trace telemetry allows platform SREs to monitor system health and detect service anomalies before they impact the user experience.
 
-### **Degraded-Mode Observability Metrics**
+### Degraded-Mode Observability Metrics
 
 The platform tracks and evaluates these key reliability metrics:
 
 | Metric Name | Technical Formula | Primary System Source | SLA Alert Threshold |
 | :---- | :---- | :---- | :---- |
-| **Fallback Rate** | R_fallback = N_fallback_calls / N_total_requests 1 | AI Gateway Routing Logs.29 | > 2.0% of total hourly traffic |
-| **Downgrade Rate** | R_downgrade = N_downgraded_sessions / N_total_sessions | AI Gateway Performance Telemetry. | > 5.0% of active daily sessions |
-| **Cache Hit Rate** | R_cache = N_cache_hits / N_total_requests 1 | Redis Semantic Cache Logs.15 | Target: 20% to 30% on repeat volumes 14 |
-| **Stale Cache Rate** | R_stale = N_stale_cache_hits / N_total_requests | Redis Cache TTL Metadata.40 | > 1.0% of total requests |
-| **Partial Answer Rate** | R_partial = N_partial_responses / N_total_responses | Dialogue State Machine Logs.17 | > 3.0% of multi-agent runs |
-| **Retry Count** | C_retries = sum(attempts_per_request) 31 | AI Gateway Outbound Logs.31 | > 2 average attempts per failure |
-| **Retry Success Rate** | R_retry_success = N_resolved_retries / N_total_retry_attempts 1 | AI Gateway Exception Tracker.31 | < 95.0% of retried transactions |
-| **Graceful Error Rate** | R_graceful_err = N_graceful_errors / N_total_system_errors | Client-side Error Handler Logs.7 | Target: 100.0% of terminal failures |
-| **User Abandonment** | R_abandon = N_abandoned_sessions_on_degrade / N_total_degraded_sessions | Client Web Analytics / Session Logs.21 | > 8.0% of degraded interactions |
-| **Session Resume Rate** | R_resume = N_resumed_sessions_post_degrade / N_total_degraded_sessions 1 | PostgreSQL Session State Registry.1 | < 90.0% of interrupted sessions |
-| **Escalation Rate** | R_escalation = N_escalations / N_total_sessions 1 | Human-in-the-Loop Queue Database.21 | > 5.0% of active sessions 1 |
-| **State Preservation Success** | A_state = N_successful_state_restorations / N_total_session_resumptions | PostgreSQL Session State Registry.1 | < 100.0% of session resumptions |
-| **Recovery Time (MTTR)** | T_recovery = t_healthy_state - t_degradation_onset | Prometheus System Monitors.34 | > 15 minutes recovery window |
+| **Fallback Rate** | `R_fallback = N_fallback_calls / N_total_requests` | AI Gateway Routing Logs. | > 2.0% of total hourly traffic |
+| **Downgrade Rate** | `R_downgrade = N_downgraded_sessions / N_total_sessions` | AI Gateway Performance Telemetry. | > 5.0% of active daily sessions |
+| **Cache Hit Rate** | `R_cache = N_cache_hits / N_total_requests` | Redis Semantic Cache Logs. | Target: 20% to 30% on repeat volumes |
+| **Stale Cache Rate** | `R_stale = N_stale_cache_hits / N_total_requests` | Redis Cache TTL Metadata. | > 1.0% of total requests |
+| **Partial Answer Rate** | `R_partial = N_partial_responses / N_total_responses` | Dialogue State Machine Logs. | > 3.0% of multi-agent runs |
+| **Retry Count** | `C_retries = sum(attempts_per_request)` | AI Gateway Outbound Logs. | > 2 average attempts per failure |
+| **Retry Success Rate** | `R_retry_success = N_resolved_retries / N_total_retry_attempts` | AI Gateway Exception Tracker. | < 95.0% of retried transactions |
+| **Graceful Error Rate** | `R_graceful_err = N_graceful_errors / N_total_system_errors` | Client-side Error Handler Logs. | Target: 100.0% of terminal failures |
+| **User Abandonment** | `R_abandon = N_abandoned_sessions_on_degrade / N_total_degraded_sessions` | Client Web Analytics / Session Logs. | > 8.0% of degraded interactions |
+| **Session Resume Rate** | `R_resume = N_resumed_sessions_post_degrade / N_total_degraded_sessions` | PostgreSQL Session State Registry. | < 90.0% of interrupted sessions |
+| **Escalation Rate** | `R_escalation = N_escalations / N_total_sessions` | Human-in-the-Loop Queue Database. | > 5.0% of active sessions |
+| **State Preservation Success** | `A_state = N_successful_state_restorations / N_total_session_resumptions` | PostgreSQL Session State Registry. | < 100.0% of session resumptions |
+| **Recovery Time (MTTR)** | `T_recovery = t_healthy_state - t_degradation_onset` | Prometheus System Monitors. | > 15 minutes recovery window |
 
-## **Degraded-Mode Test Matrix**
+## Degraded-Mode Test Matrix
 
 To verify fallback logic and degraded states under pressure, teams should run degraded-mode and chaos tests in staging. Tests should assert not only that the backend recovers, but that the user experience remains honest, state-preserving, and safe.
 
@@ -446,7 +460,7 @@ To verify fallback logic and degraded states under pressure, teams should run de
 | **UI-Agent Drift** | Change DOM between observe and click. | Agent re-observes, re-plans, or pauses. | UI shows automation paused; no blind click occurs. | Browser automation chaos test. |
 | **Voice Degradation** | Inject noisy audio or STT instability. | System switches to confirmation/text fallback for important fields. | User is told voice capture is unreliable; task state preserved. | Audio/STT fault simulation. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The UX resilience architecture establishes user-facing degraded states, fallback contracts, continuity-state requirements, retry UX, partial answer policy, graceful error handling, and escalation packaging. These patterns connect broadly across the canon because degraded mode is where backend failures become user-visible product behavior.
 
@@ -475,18 +489,18 @@ The UX resilience architecture establishes user-facing degraded states, fallback
 | **AI-ENG-AD** | Governance & Accountability | Policy for disclosure, fallback eligibility, and user choice. | Governance defines which degraded states need disclosure, consent, review, or blocking. | Route policy exceptions to accountable owner. |
 | **AI-ENG-AJ** | Reference Architectures | Resilience gateway, state store, fallback manifest, review queue. | Reference systems should include degraded-mode UX as a first-class architecture component. | Implement declarative fallback contracts and state-preserving error flows. |
 
-## **Strategic Conclusions and Architectural Recommendations**
+## Strategic Conclusions and Architectural Recommendations
 
-Building a resilient user experience in production AI environments requires a fundamental shift in engineering posture.1 Probabilistic systems fail in complex, non-deterministic ways that traditional web infrastructure is not designed to contain.1 Platforms that rely on system prompts or inline instructions to control resource limits, formatting compliance, or safety boundaries remain highly vulnerable to context dilution, prompt injection, and catastrophic session crashes.1 True resilience is achieved by enforcing strict software controls, state-verification loops, and budget limits entirely outside the model's execution path.3  
+Building a resilient user experience in production AI environments requires a fundamental shift in engineering posture. Probabilistic systems fail in complex, non-deterministic ways that traditional web infrastructure is not designed to contain. Platforms that rely on system prompts or inline instructions to control resource limits, formatting compliance, or safety boundaries remain highly vulnerable to context dilution, prompt injection, and catastrophic session crashes. True resilience is achieved by enforcing strict software controls, state-verification loops, and budget limits entirely outside the model's execution path.  
 To implement a robust, production-grade UX Resilience architecture, organizations should adopt the following strategic principles:
 
-* **Enforce State Verification Before Confirmations**: The dialogue coordinator must never generate verbal or text-based confirmations (e.g., "Your payment has been sent") until the underlying API transaction has been successfully committed and verified inside the database of record.3 Spoken or generated claims must never outrun physical reality.3  
-* **Consolidate Resilience at the Gateway Layer**: Avoid writing separate retry, fallback, and rate-limiting logic inside individual application services.10 Centralize these capabilities within a high-performance, self-hostable AI gateway (such as Bifrost or LiteLLM) to ensure consistent policy enforcement, cost tracking, and provider failovers across the entire organization.4  
-* **Secure Caching Layers Against Timing Side-Channels**: Sharing semantic or prefix caches globally across mutually untrusted tenants introduces timing side-channel risks.37 All cache keys must be cryptographically bound to tenant identity and user permissions, and serving runtimes must deploy selective prefix isolation (CacheSolidarity) to block adversarial timing probes.37  
-* **Enforce Strict Least-Privilege Tool Credentials**: Model-driven agents must never run with broad administrative service tokens or "god-mode" database accounts.3 Every tool invocation must be mediated by a secure credential broker that validates user identity and mints short-lived, highly restricted OAuth tokens (validity < 900 seconds) specifically for that single execution.3  
-* **Treat Escalation and Partial States as First-Class Workflows**: Human-in-the-loop review and partial answer delivery are not system exceptions; they are designed, stateful product phases.32 Ensure every escalation is accompanied by a structured evidence package, preserving the user's progress and orientation without forcing them to restart their journey.19
+* **Enforce State Verification Before Confirmations**: The dialogue coordinator must never generate verbal or text-based confirmations (e.g., "Your payment has been sent") until the underlying API transaction has been successfully committed and verified inside the database of record. Spoken or generated claims must never outrun physical reality.  
+* **Consolidate Resilience at the Gateway Layer**: Avoid writing separate retry, fallback, and rate-limiting logic inside individual application services. Centralize these capabilities within a high-performance, self-hostable AI gateway (such as Bifrost or LiteLLM) to ensure consistent policy enforcement, cost tracking, and provider failovers across the entire organization.  
+* **Secure Caching Layers Against Timing Side-Channels**: Sharing semantic or prefix caches globally across mutually untrusted tenants introduces timing side-channel risks. All cache keys must be cryptographically bound to tenant identity and user permissions, and serving runtimes must deploy selective prefix isolation (CacheSolidarity) to block adversarial timing probes.  
+* **Enforce Strict Least-Privilege Tool Credentials**: Model-driven agents must never run with broad administrative service tokens or "god-mode" database accounts. Every tool invocation must be mediated by a secure credential broker that validates user identity and mints short-lived, highly restricted OAuth tokens (validity < 900 seconds) specifically for that single execution.  
+* **Treat Escalation and Partial States as First-Class Workflows**: Human-in-the-loop review and partial answer delivery are not system exceptions; they are designed, stateful product phases. Ensure every escalation is accompanied by a structured evidence package, preserving the user's progress and orientation without forcing them to restart their journey.
 
-## **Durable Principles of UX Resilience**
+## Durable Principles of UX Resilience
 
 1. **Fallback Is Not Success**  
    A fallback succeeds only when it preserves the task’s safety, quality, state, privacy, evidence, and user expectations.
@@ -524,54 +538,18 @@ To implement a robust, production-grade UX Resilience architecture, organization
 12. **Degradation Must Be Observable**  
    Every fallback, cache response, partial answer, retry sequence, fail-closed event, and escalation should emit traceable telemetry.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-2. What is graceful degradation? Meaning, Examples, Use Cases & Complete Guide?, accessed June 11, 2026, [https://www.devopsschool.nl/graceful-degradation/](https://www.devopsschool.nl/graceful-degradation/)  
-3. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-4. LLM Failover & Load Balancing for Provider Outages - Truefoundry, accessed June 11, 2026, [https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages](https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages)  
-5. After months with Claude Code, the biggest time sink isn't bugs — it's silent fake success, accessed June 11, 2026, [https://www.reddit.com/r/ClaudeAI/comments/1sdmohb/after_months_with_claude_code_the_biggest_time/](https://www.reddit.com/r/ClaudeAI/comments/1sdmohb/after_months_with_claude_code_the_biggest_time/)  
-6. Adaptive Model Routing and Fallback Logic: Routing Around LLM Provider Outages with Bifrost - DEV Community, accessed June 11, 2026, [https://dev.to/kuldeep_paul/adaptive-model-routing-and-fallback-logic-routing-around-llm-provider-outages-with-bifrost-4g3m](https://dev.to/kuldeep_paul/adaptive-model-routing-and-fallback-logic-routing-around-llm-provider-outages-with-bifrost-4g3m)  
-7. Error Recovery & Graceful Degradation - Free AI UX Audit Tool, accessed June 11, 2026, [https://www.aiuxdesign.guide/patterns/error-recovery](https://www.aiuxdesign.guide/patterns/error-recovery)  
-8. Routing, Cascades, and User Choice for LLMs - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2602.09902](https://arxiv.org/pdf/2602.09902)  
-9. [2602.09902] Routing, Cascades, and User Choice for LLMs - arXiv, accessed June 11, 2026, [https://arxiv.org/abs/2602.09902](https://arxiv.org/abs/2602.09902)  
-10. Rate Limiting AI Agents: Preventing LLM API Exhaustion with a 3-Layer Gateway, accessed June 11, 2026, [https://www.truefoundry.com/fr/blog/rate-limiting-ai-agents-preventing-llm-api-exhaustion](https://www.truefoundry.com/fr/blog/rate-limiting-ai-agents-preventing-llm-api-exhaustion)  
-11. Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2603.04445](https://arxiv.org/pdf/2603.04445)  
-12. Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2603.04445v2](https://arxiv.org/html/2603.04445v2)  
-13. LLM Routing and Model Cascades: How to Cut AI Costs Without Sacrificing Quality, accessed June 11, 2026, [https://tianpan.co/blog/2025-11-03-llm-routing-model-cascades](https://tianpan.co/blog/2025-11-03-llm-routing-model-cascades)  
-14. Semantic Caching and Intent-Driven Context Optimization for Multi-Agent Natural Language to Code Systems A Production Study in Enterprise Analytics - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2601.11687v1](https://arxiv.org/html/2601.11687v1)  
-15. Speed, Context, and Savings: Mastering Caching in the Capella AI Model Service, accessed June 11, 2026, [https://www.couchbase.com/blog/speed-context-and-savings-mastering-caching-in-the-capella-ai-model-service/](https://www.couchbase.com/blog/speed-context-and-savings-mastering-caching-in-the-capella-ai-model-service/)  
-16. 100 Tips & Tricks for Building Your Own Personal AI Agent | by Shubh Jain - Stackademic, accessed June 11, 2026, [https://blog.stackademic.com/100-tips-tricks-for-building-your-own-personal-ai-agent-a05468c68473](https://blog.stackademic.com/100-tips-tricks-for-building-your-own-personal-ai-agent-a05468c68473)  
-17. What Is the ReAct Loop? How AI Agents Reason, Act, and Iterate Toward a Goal, accessed June 11, 2026, [https://www.mindstudio.ai/blog/what-is-react-loop-ai-agents-reason-act-iterate](https://www.mindstudio.ai/blog/what-is-react-loop-ai-agents-reason-act-iterate)  
-18. Retries, Fallbacks, and Circuit Breakers in LLM Apps: A Production Guide - Maxim AI, accessed June 11, 2026, [https://www.getmaxim.ai/articles/retries-fallbacks-and-circuit-breakers-in-llm-apps-a-production-guide/](https://www.getmaxim.ai/articles/retries-fallbacks-and-circuit-breakers-in-llm-apps-a-production-guide/)  
-19. The Human-in-the-Loop (HITL) Pattern for Voice Agents | LiveKit, accessed June 11, 2026, [https://livekit.com/blog/human-in-the-loop-voice-agents](https://livekit.com/blog/human-in-the-loop-voice-agents)  
-20. 7 Leading Enterprise Platforms for Hybrid AI-Human Support Operations [2026 Comparison], accessed June 11, 2026, [https://www.usefini.com/guides/leading-enterprise-platforms-hybrid-ai-human-support-operations](https://www.usefini.com/guides/leading-enterprise-platforms-hybrid-ai-human-support-operations)  
-21. Human-in-the-loop AI in CX explained - Parloa, accessed June 11, 2026, [https://www.parloa.com/knowledge-hub/human-in-the-loop-ai/](https://www.parloa.com/knowledge-hub/human-in-the-loop-ai/)  
-22. The Dependency Trap: Why Modern Software Fails Through Third-Party Fragility - Medium, accessed June 11, 2026, [https://medium.com/@Iyanudavid/the-dependency-trap-why-modern-software-fails-through-third-party-fragility-2d307dfd9fbd](https://medium.com/@Iyanudavid/the-dependency-trap-why-modern-software-fails-through-third-party-fragility-2d307dfd9fbd)  
-23. Cascaded Language Models for Cost-Effective Human–AI Decision-Making - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2506.11887v3](https://arxiv.org/html/2506.11887v3)  
-24. How to Handle Graceful Service Degradation with Istio - OneUptime, accessed June 11, 2026, [https://oneuptime.com/blog/post/2026-02-24-how-to-handle-graceful-service-degradation-with-istio/view](https://oneuptime.com/blog/post/2026-02-24-how-to-handle-graceful-service-degradation-with-istio/view)  
-25. Degraded experiences - Primer, accessed June 11, 2026, [https://primer.style/ui-patterns/degraded-experiences](https://primer.style/ui-patterns/degraded-experiences)  
-26. How to Build a Vibe Coding Chatbot with AI in 2026 | QuantumByte Success Story, accessed June 11, 2026, [https://quantumbyte.ai/articles/how-to-build-a-vibe-coding-chatbot-with-ai-in-2026](https://quantumbyte.ai/articles/how-to-build-a-vibe-coding-chatbot-with-ai-in-2026)  
-27. Best Enterprise AI Gateway for Intelligent Routing - Maxim AI, accessed June 11, 2026, [https://www.getmaxim.ai/articles/best-enterprise-ai-gateway-for-intelligent-routing/](https://www.getmaxim.ai/articles/best-enterprise-ai-gateway-for-intelligent-routing/)  
-28. Top 5 LLM Routing Techniques - Maxim AI, accessed June 11, 2026, [https://www.getmaxim.ai/articles/top-5-llm-routing-techniques/](https://www.getmaxim.ai/articles/top-5-llm-routing-techniques/)  
-29. LLM Gateway Architecture: 2026 Engineering Reference - Digital Applied, accessed June 11, 2026, [https://www.digitalapplied.com/blog/llm-gateway-architecture-2026-engineering-reference](https://www.digitalapplied.com/blog/llm-gateway-architecture-2026-engineering-reference)  
-30. Ask HN: What's your biggest LLM cost multiplier? - Hacker News, accessed June 11, 2026, [https://news.ycombinator.com/item?id=46838390](https://news.ycombinator.com/item?id=46838390)  
-31. Retries and Fallbacks - Orq.ai Documentation - AI Gateway & LLM Collaboration Platform, accessed June 11, 2026, [https://docs.orq.ai/docs/proxy/retries](https://docs.orq.ai/docs/proxy/retries)  
-32. AI Human in the Loop: Production Oversight Patterns - Redis, accessed June 11, 2026, [https://redis.io/blog/ai-human-in-the-loop/](https://redis.io/blog/ai-human-in-the-loop/)  
-33. LLM Cost Optimization Techniques: A Production Playbook, accessed June 11, 2026, [https://bigdataboutique.com/blog/llm-cost-optimization-techniques](https://bigdataboutique.com/blog/llm-cost-optimization-techniques)  
-34. Comprehensive Tutorial on Graceful Degradation in Site Reliability Engineering, accessed June 11, 2026, [https://sreschool.com/blog/comprehensive-tutorial-on-graceful-degradation-in-site-reliability-engineering/](https://sreschool.com/blog/comprehensive-tutorial-on-graceful-degradation-in-site-reliability-engineering/)  
-35. Best practices - Amazon ElastiCache, accessed June 11, 2026, [https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html)  
-36. Agent UX Patterns: Chat-First UX Fails. Use These Patterns Instead - HatchWorks AI, accessed June 11, 2026, [https://hatchworks.com/blog/ai-agents/agent-ux-patterns/](https://hatchworks.com/blog/ai-agents/agent-ux-patterns/)  
-37. CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-tenant LLM Serving Systems - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2603.10726v1](https://arxiv.org/html/2603.10726v1)  
-38. CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-tenant LLM Serving Systems - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2603.10726](https://arxiv.org/pdf/2603.10726)  
-39. PrefixWall: Mitigating Prefix Caching Side Channels in Shared LLM Systems - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2603.10726v2](https://arxiv.org/html/2603.10726v2)  
-40. Implementing a semantic cache with ElastiCache for Valkey - AWS Documentation, accessed June 11, 2026, [https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-implementation.html](https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-implementation.html)  
-41. Advanced Error Handling and Retry Patterns in Enterprise REST Integrations - DZone, accessed June 11, 2026, [https://dzone.com/articles/rest-error-retry-patterns](https://dzone.com/articles/rest-error-retry-patterns)  
-42. redis-ai-resources/python-recipes/semantic-cache/03_context_enabled_semantic_caching.ipynb at main - GitHub, accessed June 11, 2026, [https://github.com/redis-developer/redis-ai-resources/blob/main/python-recipes/semantic-cache/03_context_enabled_semantic_caching.ipynb](https://github.com/redis-developer/redis-ai-resources/blob/main/python-recipes/semantic-cache/03_context_enabled_semantic_caching.ipynb)  
-43. What is human in the loop (HITL) in AI? Definition & examples | Decagon, accessed June 11, 2026, [https://decagon.ai/glossary/what-is-human-in-the-loop-hitl](https://decagon.ai/glossary/what-is-human-in-the-loop-hitl)  
-44. Building Conversational Analytics on Databricks: What Survives Production and What Doesn't | by Himanshu Gaurav | Towards Data Experience | Medium, accessed June 11, 2026, [https://medium.com/towards-data-experience/building-ai-analytics-on-databricks-what-survives-production-and-what-doesnt-176fc5f54aec](https://medium.com/towards-data-experience/building-ai-analytics-on-databricks-what-survives-production-and-what-doesnt-176fc5f54aec)  
-45. Google SRE lessons - key principles of site reliability engineering, accessed June 11, 2026, [https://sre.google/resources/practices-and-processes/twenty-years-of-sre-lessons-learned/](https://sre.google/resources/practices-and-processes/twenty-years-of-sre-lessons-learned/)  
-46. Best AI Gateway to Route Codex CLI to Any Model - Maxim AI, accessed June 11, 2026, [https://www.getmaxim.ai/articles/best-ai-gateway-to-route-codex-cli-to-any-model/](https://www.getmaxim.ai/articles/best-ai-gateway-to-route-codex-cli-to-any-model/)
+- Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.). (2016). *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media. https://sre.google/sre-book/table-of-contents/
+- Nygard, M. T. (2018). *Release It!: Design and Deploy Production-Ready Software* (2nd ed.). Pragmatic Bookshelf.
+- Ong, I., Almahairi, A., Wu, V., Chiang, W.-L., Wu, T., Gonzalez, J. E., Kadous, M. W., & Stoica, I. (2025). *RouteLLM: Learning to Route LLMs with Preference Data*. International Conference on Learning Representations (ICLR 2025). https://arxiv.org/abs/2406.18665
+- Fanconi, C., & van der Schaar, M. (2025). *Cascaded Language Models for Cost-Effective Human-AI Decision-Making*. arXiv:2506.11887. https://arxiv.org/abs/2506.11887
+- Singh, H. (2026). *Semantic Caching and Intent-Driven Context Optimization for Multi-Agent Natural Language to Code Systems*. arXiv:2601.11687. https://arxiv.org/abs/2601.11687
+- Mahmood, R. (2026). *Routing, Cascades, and User Choice for LLMs*. International Conference on Learning Representations (ICLR 2026). https://arxiv.org/abs/2602.09902
+- Moslem, Y., & Kelleher, J. D. (2026). *Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey*. arXiv:2603.04445. https://arxiv.org/abs/2603.04445
+- Pennas, P. G., Papaioannou, K., Guarnieri, M., & Doudali, T. D. (2026). *CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-Tenant LLM Serving Systems* (PrefixWall). arXiv:2603.10726. https://arxiv.org/abs/2603.10726
+- Amazon Web Services. (2025). *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
+- GitHub Design Systems. (2025). *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
 
 ---
 

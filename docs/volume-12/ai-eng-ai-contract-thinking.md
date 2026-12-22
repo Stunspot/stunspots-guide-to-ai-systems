@@ -1,32 +1,32 @@
 # AI-ENG-AI — Contract Thinking - Deterministic Edges Around Probabilistic Cores
 
-## **Doctrinal Introduction & The Contract Thinking Doctrine**
+## Doctrinal Introduction & The Contract Thinking Doctrine
 
 In high-dimensional artificial intelligence engineering, the primary challenge is not the elimination of model non-determinism, but rather the containment of that non-determinism within safe, verifiable boundaries. This paradigm, formulated as probabilistic containment architecture, recognizes that the cognitive flexibility of large language models is highly valuable during internal inference, but presents severe risks when allowed to interface directly with stateful, authoritative, or public-facing systems. Good systems design does not attempt to force the entire model into absolute predictability; instead, it establishes a rigid, deterministic envelope around the model's probabilistic core. The model may execute complex synthesis, logical deduction, and creative planning within this bounded space, but every boundary crossing—or seam—must conform to a strict, typed, and enforceable contract.  
-This methodology generalizes Bertrand Meyer’s Design by Contract (DbC) framework, originally formulated in 1986 to improve traditional software reliability.1 Meyer identified correctness—the ability of software to perform its exact tasks as defined by its specification—as the supreme quality of software, supplemented by robustness, efficiency, extendibility, reusability, and compatibility.3 While defensive programming suggests adding redundant checks everywhere, it leads to code complexity—the primary obstacle to software quality.2 DbC advocates an "offensive programming" posture: establish clear preconditions, postconditions, and invariants, and "fail hard" immediately when assertions are violated, simplifying debugging and ensuring correctness.1  
-Applying the Liskov Substitution Principle to AI contract boundaries establishes clear constraints on function execution 4:
+This methodology generalizes Bertrand Meyer’s Design by Contract (DbC) framework, originally formulated in 1986 to improve traditional software reliability. Meyer identified correctness—the ability of software to perform its exact tasks as defined by its specification—as the supreme quality of software, supplemented by robustness, efficiency, extendibility, reusability, and compatibility. While defensive programming suggests adding redundant checks everywhere, it leads to code complexity—the primary obstacle to software quality. DbC advocates an "offensive programming" posture: establish clear preconditions, postconditions, and invariants, and "fail hard" immediately when assertions are violated, simplifying debugging and ensuring correctness.  
+Applying the Liskov Substitution Principle to AI contract boundaries establishes clear constraints on function execution:
 
-* **Preconditions cannot be strengthened:** An implementation must not accept a narrower range of input than the interface specification dictates.4  
-* **Postconditions cannot be weakened:** An implementation must not return a wider, more ambiguous range of output than the specification guarantees.4  
-* **Invariants cannot be weakened:** An implementation must maintain core system state within specified tolerances throughout execution.4
+* **Preconditions cannot be strengthened:** An implementation must not accept a narrower range of input than the interface specification dictates.  
+* **Postconditions cannot be weakened:** An implementation must not return a wider, more ambiguous range of output than the specification guarantees.  
+* **Invariants cannot be weakened:** An implementation must maintain core system state within specified tolerances throughout execution.
 
 In AI engineering, the model is inherently probabilistic. We cannot make the model itself fully deterministic. The useful question is: *Can we make every boundary around the model explicit, enforceable, observable, testable, and safe to breach-handle?* Inside the box, the model operates with probabilistic freedom; at the edges, it must sign deterministic paperwork.  
 To establish this discipline, systems architects must maintain clean distinctions across multiple operational dimensions:
 
-* **Flexibility versus Authority:** The generative core is permitted to reason, draft, and propose, but it holds zero administrative authority. Any execution of state changes, data mutation, or outbound communication must be mediated by a deterministic runtime that validates permissions and rules before execution.5  
-* **Schema Validity versus Truth:** A model output conforming perfectly to a JSON schema is structurally valid, but syntactic correctness does not imply factual accuracy. Structuring constraints ensure format compliance; separate semantic and factual verifications are required to confirm truth.7  
-* **Prompt Instruction versus Enforceable Boundary:** Instructions embedded within prompts (e.g., "never reveal system keys") are instructions, not security controls.6 Actual boundaries must be enforced by isolated software filters, input-scrubbing routines, and policy-as-code sidecars that are completely outside the model's context window.  
-* **Model Capability versus System Permission:** A model’s computational ability to generate a tool invocation, generate SQL, or draft a financial transaction must never be confused with systemic authorization to perform that action.5  
-* **Generated Action versus Authorized Action:** Actions drafted by the model are treated as unauthenticated proposals. They are only translated into physical side effects after passing through a deterministic authorization engine (such as Open Policy Agent or Cedar).6  
-* **Grounding versus Citation-Shaped Decoration:** The presence of inline footnotes and citation links in a generated output often serves as a persuasive UX element rather than factual proof.8 Rigid grounding contracts must programmatically verify that claims are supported by retrieved sources, with proper temporal and logical qualifiers.7  
-* **Memory versus Surveillance:** Persistent agentic memory must not become an unconstrained data sink. It requires strict tenant isolation, local pseudonymization, automatic retention rules, and user-controlled deletion paths to prevent liability and privacy leakage.9  
-* **Eval Score versus Release Contract:** An eval is a formal release gate, not a subjective vibe check.14  
-* **Logs versus Compliance Evidence:** Raw diagnostic logs track errors; immutable, cryptographically signed events serve as compliance evidence.11  
-* **User Trust versus User Expectation Contract:** UX must cultivate calibrated trust, ensuring users rely on the system when correct and override it when it fails.17  
-* **Vendor Route versus Model-Route Contract:** Gateway abstraction maintains system stability across changing provider deployments.20  
-* **Fallback versus Contract Downgrade:** Fault tolerance must preserve safety properties even when dropping back to less capable local models.20
+* **Flexibility versus Authority:** The generative core is permitted to reason, draft, and propose, but it holds zero administrative authority. Any execution of state changes, data mutation, or outbound communication must be mediated by a deterministic runtime that validates permissions and rules before execution.  
+* **Schema Validity versus Truth:** A model output conforming perfectly to a JSON schema is structurally valid, but syntactic correctness does not imply factual accuracy. Structuring constraints ensure format compliance; separate semantic and factual verifications are required to confirm truth.  
+* **Prompt Instruction versus Enforceable Boundary:** Instructions embedded within prompts (e.g., "never reveal system keys") are instructions, not security controls. Actual boundaries must be enforced by isolated software filters, input-scrubbing routines, and policy-as-code sidecars that are completely outside the model's context window.  
+* **Model Capability versus System Permission:** A model’s computational ability to generate a tool invocation, generate SQL, or draft a financial transaction must never be confused with systemic authorization to perform that action.  
+* **Generated Action versus Authorized Action:** Actions drafted by the model are treated as unauthenticated proposals. They are only translated into physical side effects after passing through a deterministic authorization engine (such as Open Policy Agent or Cedar).  
+* **Grounding versus Citation-Shaped Decoration:** The presence of inline footnotes and citation links in a generated output often serves as a persuasive UX element rather than factual proof. Rigid grounding contracts must programmatically verify that claims are supported by retrieved sources, with proper temporal and logical qualifiers.  
+* **Memory versus Surveillance:** Persistent agentic memory must not become an unconstrained data sink. It requires strict tenant isolation, local pseudonymization, automatic retention rules, and user-controlled deletion paths to prevent liability and privacy leakage.  
+* **Eval Score versus Release Contract:** An eval is a formal release gate, not a subjective vibe check.  
+* **Logs versus Compliance Evidence:** Raw diagnostic logs track errors; immutable, cryptographically signed events serve as compliance evidence.  
+* **User Trust versus User Expectation Contract:** UX must cultivate calibrated trust, ensuring users rely on the system when correct and override it when it fails.  
+* **Vendor Route versus Model-Route Contract:** Gateway abstraction maintains system stability across changing provider deployments.  
+* **Fallback versus Contract Downgrade:** Fault tolerance must preserve safety properties even when dropping back to less capable local models.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 The following standardized terms form the core vocabulary of the contract thinking doctrine and are defined for uniform engineering application:
 
@@ -37,23 +37,23 @@ The following standardized terms form the core vocabulary of the contract thinki
 | **Deterministic Edge** | The rigid, software-enforced boundary surrounding a probabilistic core that validates inputs, filters outputs, enforces budgets, checks permissions, and handles failures. |
 | **Contract Surface** | Any distinct architectural seam where model outputs or inputs interface with structured systems, human users, external APIs, or storage. |
 | **Contract Stack** | The layered hierarchy of active agreements (from user expectations to deployment manifests) that must remain aligned to prevent silent system failures. |
-| **Schema Contract** | A programmatically enforced definition of output structure, typing, and constraints, typically implemented via constrained decoding at the token level.22 |
+| **Schema Contract** | A programmatically enforced definition of output structure, typing, and constraints, typically implemented via constrained decoding at the token level. |
 | **Prompt Artifact** | A versioned model-facing behavioral interface—language, examples, structure, and context frames—whose effects remain probabilistic and must be evaluated on its target runtime. |
 | **Prompt Contract** | An executable deployment agreement that binds a prompt artifact to its assembly rules, runtime adapter, model route, schemas, enforcement points, evaluation gate, and rollback target. |
-| **Retrieval Contract** | An agreement governing context injection, specifying source authority, permission filtering, freshness tolerances, and citation requirements.14 |
-| **Tool Contract** | A highly specific API interface that maps natural language intents to deterministic code execution, enforcing schema validation, auth, and idempotency.5 |
-| **Permission Contract** | A zero-trust authorization boundary that separates model-generated proposals from system-level action execution based on the underlying user's identity.6 |
-| **Resource Contract** | A set of hard runtime constraints governing execution envelopes, including token budgets, call limits, latency ceilings, and cost budgets.16 |
-| **Memory Contract** | Rules governing long-term writable state, defining write validation, retention periods, read scoping, and on-device privacy mapping.12 |
-| **Model Route Contract** | The operational envelope defining which task classes and risk tiers are mapped to specific models, providers, and fallbacks.21 |
+| **Retrieval Contract** | An agreement governing context injection, specifying source authority, permission filtering, freshness tolerances, and citation requirements. |
+| **Tool Contract** | A highly specific API interface that maps natural language intents to deterministic code execution, enforcing schema validation, auth, and idempotency. |
+| **Permission Contract** | A zero-trust authorization boundary that separates model-generated proposals from system-level action execution based on the underlying user's identity. |
+| **Resource Contract** | A set of hard runtime constraints governing execution envelopes, including token budgets, call limits, latency ceilings, and cost budgets. |
+| **Memory Contract** | Rules governing long-term writable state, defining write validation, retention periods, read scoping, and on-device privacy mapping. |
+| **Model Route Contract** | The operational envelope defining which task classes and risk tiers are mapped to specific models, providers, and fallbacks. |
 | **Eval Contract** | The quantifiable release gate specifying the performance benchmarks, regression thresholds, and behavioral tests a configuration must pass to ship. |
 | **Deployment Contract** | A cryptographically signed or version-pinned bundle containing prompts, schemas, routing policies, and verification artifacts. |
-| **Observability Contract** | The schema defining tracing spans, telemetry events, redacted logs, and compliance evidence emitted during system execution.16 |
-| **User Expectation Contract** | The user interface patterns and disclosure frameworks that align human trust with actual system competence, preventing automation bias.17 |
+| **Observability Contract** | The schema defining tracing spans, telemetry events, redacted logs, and compliance evidence emitted during system execution. |
+| **User Expectation Contract** | The user interface patterns and disclosure frameworks that align human trust with actual system competence, preventing automation bias. |
 | **Breach Behavior** | The deterministic error-handling pipeline executed immediately when any contract boundary is violated at runtime. |
 | **Contract Drift** | A progressive misalignment between layered contracts (e.g., a product promise exceeding model capability) that leads to silent, systemic failure. |
 
-## **The Contract Stack Model & Drift Diagnostic**
+## The Contract Stack Model & Drift Diagnostic
 
 AI systems fail when contract layers silently diverge. A product promise may imply current policy compliance, while retrieval pulls stale documents. A schema may require citations, while the citation verifier only checks that a field exists. A UI may show an action as complete, while the downstream transaction failed. Contract thinking prevents these failures by aligning every layer from user expectation to deployment evidence.
 
@@ -83,7 +83,7 @@ CONTRACT STACK
 
 Each layer must be supported by the layers beneath it. The user interface must not promise a capability the product workflow cannot verify. The prompt must not request evidence the retrieval system cannot supply. The model route must not be assigned to a task class it has not passed. The tool contract must not execute an action the permission contract has not authorized.
 
-### **Contract Drift Diagnostic**
+### Contract Drift Diagnostic
 
 | Drift Pattern | Detection Signal | Safe Runtime Response | Structural Owner | Preventive Practice |
 | :---- | :---- | :---- | :---- | :---- |
@@ -100,7 +100,7 @@ Each layer must be supported by the layers beneath it. The user interface must n
 | **Cost vs. Loop Design** | Spend spike from retries, tool loops, long context, or agent recursion. | Terminate loop, return partial result, alert owner. | Platform / FinOps Owner | Hard budgets, retry caps, loop limits, task-level cost telemetry. |
 | **Observability vs. Evidence** | Logs exist but cannot prove what happened for audit or incident review. | Preserve scoped evidence package; open evidence-quality issue. | Observability / Compliance Owner | Separate telemetry schema from audit-evidence schema. |
 
-### **Drift Response Rule**
+### Drift Response Rule
 
 When drift is detected, the system should prefer:
 
@@ -115,7 +115,7 @@ open review when drift repeats
 
 It should not silently “repair” contract drift in ways that hide misalignment. A patched-looking response can be worse than a clean refusal.
 
-## **Contract Surface Inventory**
+## Contract Surface Inventory
 
 A contract surface is any seam where probabilistic behavior touches structured systems, users, tools, memory, retrieval, policy, deployment, or evidence. Every surface needs an owner, enforcer, validation method, breach behavior, and evidence boundary.
 
@@ -141,9 +141,9 @@ A contract surface is any seam where probabilistic behavior touches structured s
 
 The inventory should be maintained as a registry, not as prose buried in a design doc. If a surface has no owner, it has no contract.
 
-## **Prompt Artifact and Prompt Contract Specification**
+## Prompt Artifact and Prompt Contract Specification
 
-A prompt is not decorative prose, but neither is it production code. It is a **versioned model-facing behavioral artifact** whose wording, examples, ordering, and form can change the probability of useful behavior without making that behavior deterministic. Research has found consequential format sensitivity in some models and tasks, while later work shows that rigid evaluation methods can overstate it.31,32 The engineering response is disciplined evaluation—not pretending natural language has acquired software semantics.
+A prompt is not decorative prose, but neither is it production code. It is a **versioned model-facing behavioral artifact** whose wording, examples, ordering, and form can change the probability of useful behavior without making that behavior deterministic. Research has found consequential format sensitivity in some models and tasks, while later work shows that rigid evaluation methods can overstate it. The engineering response is disciplined evaluation—not pretending natural language has acquired software semantics.
 
 Production systems therefore use a two-layer model:
 
@@ -154,9 +154,9 @@ Production systems therefore use a two-layer model:
 
 The distinction is categorical. YAML can deterministically identify which prompt was assembled, which variables were admitted, which route received it, and which eval gate approved it. YAML cannot make the model's interpretation of the prompt deterministic. The contract governs **custody and execution around the artifact**; the artifact shapes **behavior inside the probabilistic core**.
 
-Official provider documentation publishes model-specific prompting and migration guidance, confirming that prompt behavior is runtime-dependent rather than a write-once universal configuration.33,34,35 A canonical semantic source should therefore remain distinct from runtime adapters. Each adapter records its parent, target model and API, changed passages or assembly rules, reason for change, evaluation evidence, and compatibility status.
+Official provider documentation publishes model-specific prompting and migration guidance, confirming that prompt behavior is runtime-dependent rather than a write-once universal configuration. A canonical semantic source should therefore remain distinct from runtime adapters. Each adapter records its parent, target model and API, changed passages or assembly rules, reason for change, evaluation evidence, and compatibility status.
 
-### **Prompt Artifact Requirements**
+### Prompt Artifact Requirements
 
 | Requirement | Purpose |
 | :---- | :---- |
@@ -168,7 +168,7 @@ Official provider documentation publishes model-specific prompting and migration
 | **Behavioral evaluation** | Tests success, failure, sparse input, conflicting evidence, missing capability, authority boundaries, and apparent completion. |
 | **Known limits** | Records model/task conditions where the intended behavior is unproven or unreliable. |
 
-### **Prompt Contract Requirements**
+### Prompt Contract Requirements
 
 | Requirement | Deterministic Responsibility |
 | :---- | :---- |
@@ -263,7 +263,7 @@ Behavioral constraints may still include explicit negative invariants, especiall
 
 The context contract remains separate. It determines what state enters the model, from where, under whose authority, and with what provenance. Context isolation must be enforced by the runtime so data cannot leak across principals or tasks; XML labels and prose reminders may aid interpretation but are not isolation controls.
 
-## **Schema Contract Model & Multi-Layer Validation**
+## Schema Contract Model & Multi-Layer Validation
 
 Schemas turn model output into typed artifacts that software can inspect. A schema contract proves structure, not truth. A perfectly valid JSON object can still contain false claims, unsupported citations, unsafe recommendations, or unauthorized actions.
 
@@ -305,7 +305,7 @@ SCHEMA VALIDATION STACK
 [ Accepted Artifact or Breach Behavior ]
 ```
 
-### **Validation Layers**
+### Validation Layers
 
 | Layer | What It Proves | What It Does Not Prove | Enforcement Point | Breach Behavior |
 | :---- | :---- | :---- | :---- | :---- |
@@ -316,7 +316,7 @@ SCHEMA VALIDATION STACK
 | **Policy Validation** | Output is allowed under safety, privacy, tenant, and compliance policy. | Output is useful or complete. | Policy engine / gateway. | Block or redact. |
 | **Action Validation** | Proposed side effect satisfies preconditions, authorization, and postconditions. | User expectation is calibrated. | Tool execution harness. | Deny, compensate, rollback, or escalate. |
 
-### **Schema Contract Requirements**
+### Schema Contract Requirements
 
 | Requirement | Purpose |
 | :---- | :---- |
@@ -330,7 +330,7 @@ SCHEMA VALIDATION STACK
 | **Evidence fields** | Links claims to source IDs or verification references. |
 | **Breach behavior** | Defines reject, repair, clarify, or escalate. |
 
-### **Important Rule**
+### Important Rule
 
 Do not treat schema adherence as success.
 
@@ -344,7 +344,7 @@ completed action ≠ user understood the result
 
 Each equality must be earned by a separate contract.
 
-## **Retrieval Contract Model & RAG Grounding Verification**
+## Retrieval Contract Model & RAG Grounding Verification
 
 Retrieval determines what reality enters the model. The retrieval contract defines which sources may be used, who may access them, how fresh they must be, how conflicts are handled, and what level of evidence is required before the model may make a claim.
 
@@ -358,7 +358,7 @@ Stale evidence, time-bounded claim.
 Unauthorized evidence, no context injection.
 ```
 
-### **Retrieval Contract Specification**
+### Retrieval Contract Specification
 
 | Contract Element | Required Definition |
 | :---- | :---- |
@@ -374,7 +374,7 @@ Unauthorized evidence, no context injection.
 | **Grounding Verification** | How claims are checked against cited evidence. |
 | **Retrieval Telemetry** | Source IDs, rank, freshness, permission result, and verifier status. |
 
-### **Grounding Verification Checks**
+### Grounding Verification Checks
 
 | Check | Purpose |
 | :---- | :---- |
@@ -390,7 +390,7 @@ Unauthorized evidence, no context injection.
 | **Answer-Context Sensitivity** | Removing or changing evidence changes the answer appropriately. |
 | **Human Replayability** | A reviewer can verify the claim from the cited evidence without archaeology. |
 
-### **Retrieval Breach Behaviors**
+### Retrieval Breach Behaviors
 
 | Breach | Runtime Behavior |
 | :---- | :---- |
@@ -404,13 +404,13 @@ Unauthorized evidence, no context injection.
 
 A retrieval pipeline that cannot refuse unsupported claims is not grounded. It is just hallucination with footnotes.
 
-## **Tool and Action Contract Model**
+## Tool and Action Contract Model
 
 Language becomes operationally dangerous at the tool seam. A model may propose an action, but only deterministic code may authorize, execute, verify, and record that action.
 
 A tool contract defines the complete boundary between a model proposal and a real side effect.
 
-### **Tool Contract Structure**
+### Tool Contract Structure
 
 | Contract Field | Meaning |
 | :---- | :---- |
@@ -427,7 +427,7 @@ A tool contract defines the complete boundary between a model proposal and a rea
 | **evidence_policy** | What evidence is retained and for how long. |
 | **breach_behavior** | Deny, retry, compensate, escalate, or open incident. |
 
-### **Idempotency Key Doctrine**
+### Idempotency Key Doctrine
 
 An idempotency key must identify the same logical operation across retries. It should not depend on attempt-specific IDs that change when the framework retries, unless those IDs are guaranteed stable for the logical operation.
 
@@ -452,7 +452,7 @@ idempotency_key =
 | **normalized_arguments** | Ensures equivalent retries deduplicate. |
 | **authorization_context_hash** | Prevents reuse under changed permission conditions. |
 
-### **Action State Machine**
+### Action State Machine
 
 ```text
 ACTION CONTRACT STATE MACHINE
@@ -489,7 +489,7 @@ ACTION CONTRACT STATE MACHINE
 [ Completed ]
 ```
 
-### **Postcondition Verification**
+### Postcondition Verification
 
 A tool call is not complete when the API returns. It is complete when the source of record confirms the expected state.
 
@@ -503,7 +503,7 @@ A tool call is not complete when the API returns. It is complete when the source
 | **Booking / Reservation** | Reservation exists with correct time, party, price, and cancellation terms. |
 | **Permission Change** | Policy state reflects intended access and no unintended grants. |
 
-### **Tool Breach Behavior**
+### Tool Breach Behavior
 
 | Breach | Behavior |
 | :---- | :---- |
@@ -517,13 +517,13 @@ A tool call is not complete when the API returns. It is complete when the source
 
 The model proposes. The tool contract disposes.
 
-## **Permission and Security Contract Model**
+## Permission and Security Contract Model
 
 A model’s ability to generate an action is not permission to execute it. Permission must be evaluated by deterministic policy outside the model, using the authenticated subject, tenant, resource, action, arguments, environment, risk tier, and approval state.
 
 The default decision is deny.
 
-### **Permission Decision Inputs**
+### Permission Decision Inputs
 
 | Input | Meaning |
 | :---- | :---- |
@@ -538,7 +538,7 @@ The default decision is deny.
 | **approval_state** | Whether required maker-checker, human approval, or dual control exists. |
 | **policy_version** | Active policy bundle used to decide. |
 
-### **Permission Contract Outcomes**
+### Permission Contract Outcomes
 
 | Outcome | Meaning |
 | :---- | :---- |
@@ -549,7 +549,7 @@ The default decision is deny.
 | **degrade_authority** | System may draft or review but not execute. |
 | **escalate** | Route to security, compliance, or workflow owner. |
 
-### **Policy Contract Pattern**
+### Policy Contract Pattern
 
 ```json
 {
@@ -585,7 +585,7 @@ The default decision is deny.
 }
 ```
 
-### **Security Contract Controls**
+### Security Contract Controls
 
 | Control | Purpose |
 | :---- | :---- |
@@ -599,7 +599,7 @@ The default decision is deny.
 | **Policy Reason Codes** | Denials should be explainable to system owners and users where safe. |
 | **Policy Versioning** | Every decision references the active policy bundle. |
 
-### **Anti-Patterns**
+### Anti-Patterns
 
 | Anti-Pattern | Why It Fails |
 | :---- | :---- |
@@ -612,11 +612,11 @@ The default decision is deny.
 
 Security contracts must be enforced before side effects, not explained after them.
 
-## **Resource, Memory, and Model Route Contracts**
+## Resource, Memory, and Model Route Contracts
 
 Resource, memory, and model-route contracts define the runtime envelope around model behavior. They prevent runaway loops, privacy leakage, stale personalization, unsafe fallback, and provider-specific dependency drift.
 
-### **Resource Contract Model**
+### Resource Contract Model
 
 A resource contract constrains the amount of time, money, context, concurrency, and retry effort a model workflow may consume.
 
@@ -633,7 +633,7 @@ A resource contract constrains the amount of time, money, context, concurrency, 
 | **concurrency_limit** | Prevents overload and rate-limit exhaustion. | Queue or reject. |
 | **queue_deadline** | Prevents stale work. | Expire or revalidate task. |
 
-### **Resource Contract Template**
+### Resource Contract Template
 
 ```yaml
 resource_contract:
@@ -658,7 +658,7 @@ resource_contract:
     latency_timeout: "fallback_or_queue"
 ```
 
-### **Memory Contract Model**
+### Memory Contract Model
 
 Memory is writable state. It must be scoped, permissioned, reviewable, and deletable. Memory should not become a surveillance landfill or a prompt-injection persistence layer.
 
@@ -674,7 +674,7 @@ Memory is writable state. It must be scoped, permissioned, reviewable, and delet
 | **User Control** | Provides inspect, edit, disable, and delete where appropriate. |
 | **Rollback / Quarantine** | Allows poisoned or harmful memory to be removed. |
 
-### **Memory Contract Template**
+### Memory Contract Template
 
 ```yaml
 memory_contract:
@@ -710,7 +710,7 @@ memory_contract:
     conflict: "ask_user_or_disclose_conflict"
 ```
 
-### **Model Route Contract Model**
+### Model Route Contract Model
 
 A model route contract maps task classes and risk tiers to approved execution routes. Routes should be expressed as capability profiles, not as brittle vendor catalogs.
 
@@ -728,7 +728,7 @@ A model route contract maps task classes and risk tiers to approved execution ro
 | **observability** | Required telemetry emitted by route. |
 | **cost_budget** | Cost limits for route use. |
 
-### **Model Route Contract Template**
+### Model Route Contract Template
 
 ```yaml
 model_route_contract:
@@ -766,11 +766,11 @@ model_route_contract:
 
 A fallback route must preserve the safety contract. If the fallback cannot meet the same permission, privacy, grounding, or action-verification requirements, it is not a fallback. It is a contract downgrade and must reduce authority.
 
-## **Evaluation, Deployment, and Observability Contracts**
+## Evaluation, Deployment, and Observability Contracts
 
 Evaluation, deployment, and observability contracts turn AI behavior from a demo into an operated system. The eval contract decides whether a configuration may ship. The deployment contract defines exactly what shipped. The observability contract proves what happened at runtime.
 
-### **Evaluation Contract Model**
+### Evaluation Contract Model
 
 An evaluation contract defines the test suite, dataset, metrics, thresholds, owners, and release decision for a model route, prompt, schema, retrieval pipeline, tool, or full workflow.
 
@@ -787,7 +787,7 @@ An evaluation contract defines the test suite, dataset, metrics, thresholds, own
 | **failure_behavior** | Block release, allow canary, require mitigation, or rollback. |
 | **owner** | Person/team accountable for eval validity. |
 
-### **Risk-Tiered Evaluation Gates**
+### Risk-Tiered Evaluation Gates
 
 | Risk Tier | Evaluation Posture |
 | :---- | :---- |
@@ -798,7 +798,7 @@ An evaluation contract defines the test suite, dataset, metrics, thresholds, own
 
 Avoid universal thresholds like “1,000 cases” or “100% refusal” unless the workflow justifies them. Thresholds must match task consequence, data quality, and measurement confidence.
 
-### **Deployment Contract Model**
+### Deployment Contract Model
 
 A deployment contract is the signed manifest of the active AI system configuration.
 
@@ -840,7 +840,7 @@ deployment_manifest:
 
 Any change to prompt, schema, route, retrieval, memory, tool, policy, eval threshold, or resource envelope is a deployment event.
 
-### **Observability Contract Model**
+### Observability Contract Model
 
 The observability contract defines runtime telemetry. It should record enough to debug, evaluate, and govern the system without overcollecting sensitive data.
 
@@ -856,7 +856,7 @@ The observability contract defines runtime telemetry. It should record enough to
 | **user decisions** | Accept, reject, edit, approve, override, escalate. |
 | **redaction status** | Whether sensitive fields were removed or referenced securely. |
 
-### **Telemetry vs. Audit Evidence**
+### Telemetry vs. Audit Evidence
 
 | Dimension | Telemetry | Audit Evidence |
 | :---- | :---- | :---- |
@@ -868,13 +868,13 @@ The observability contract defines runtime telemetry. It should record enough to
 
 Audit evidence should not be raw logs with a fancy hat. It should be scoped, structured, minimized, and defensible.
 
-## **User Expectation & Trust Calibration Contract**
+## User Expectation & Trust Calibration Contract
 
 The user interface is a contract boundary. It tells the user what the system can do, what it cannot do, what evidence it used, what was excluded, what authority it has, and when the user must verify or decide.
 
 Trust calibration means user reliance matches system competence. Overtrust creates rubber-stamping. Undertrust creates abandonment. The contract must make the system’s role legible.
 
-### **Expectation Contract Elements**
+### Expectation Contract Elements
 
 | Element | User-Facing Question |
 | :---- | :---- |
@@ -888,7 +888,7 @@ Trust calibration means user reliance matches system competence. Overtrust creat
 | **Correction Path** | How can the user reject, edit, appeal, override, or report an issue? |
 | **Fallback State** | Is the system in degraded, reduced-fidelity, or fallback mode? |
 
-### **Trust Calibration Controls**
+### Trust Calibration Controls
 
 | Control | Purpose |
 | :---- | :---- |
@@ -903,7 +903,7 @@ Trust calibration means user reliance matches system competence. Overtrust creat
 | **Undo / Appeal / Correction Path** | Supports trust repair and contestability. |
 | **Degraded Mode Indicator** | Shows when capability or evidence has been reduced. |
 
-### **Confidence Display Rule**
+### Confidence Display Rule
 
 Raw model confidence can mislead users. Prefer concrete status labels tied to verification:
 
@@ -915,7 +915,7 @@ Raw model confidence can mislead users. Prefer concrete status labels tied to ve
 | “Low confidence” | “Missing required evidence.” |
 | “AI completed this” | “Submitted; awaiting source-of-record confirmation.” |
 
-### **Expectation Breach Examples**
+### Expectation Breach Examples
 
 | Breach | Example | Required Response |
 | :---- | :---- | :---- |
@@ -927,7 +927,7 @@ Raw model confidence can mislead users. Prefer concrete status labels tied to ve
 
 The UI should not ask users to trust the model. It should give users enough context to trust, verify, correct, or refuse the system appropriately.
 
-## **Contract Breach Playbook**
+## Contract Breach Playbook
 
 A contract breach occurs when any deterministic edge rejects, cannot verify, or cannot safely process model behavior, context, retrieval, memory, tool execution, policy, route, deployment, or user expectation.
 
@@ -962,7 +962,7 @@ CONTRACT BREACH FLOW
 [ Notify / Recover / Review ]
 ```
 
-### **Breach Response Matrix**
+### Breach Response Matrix
 
 | Breach Type | Default Response | Notes |
 | :---- | :---- | :---- |
@@ -982,7 +982,7 @@ CONTRACT BREACH FLOW
 | **Observability Breach** | Spool locally, alert owner, or block high-risk route. | Systems without evidence may be unsafe to operate. |
 | **User Expectation Breach** | Update UI state, disclose limitation, require confirmation. | Trust repair is part of breach handling. |
 
-### **Evidence Preservation Rule**
+### Evidence Preservation Rule
 
 Preserve enough evidence to investigate, prove, and repair the breach without creating an uncontrolled sensitive-data archive.
 
@@ -998,7 +998,7 @@ Preserve enough evidence to investigate, prove, and repair the breach without cr
 
 Raw payload capture should be reserved for incident classes and environments where policy, legal basis, access control, and retention are explicitly defined.
 
-### **Incident Escalation Triggers**
+### Incident Escalation Triggers
 
 | Trigger | Escalation |
 | :---- | :---- |
@@ -1012,11 +1012,11 @@ Raw payload capture should be reserved for incident classes and environments whe
 
 A breach is not just an error. It is a signal that a contract boundary either worked, failed, or was missing.
 
-## **Contract Review and Lifecycle Model**
+## Contract Review and Lifecycle Model
 
 Contracts are living system artifacts. They must be created, approved, tested, released, monitored, reviewed, migrated, deprecated, and retired. A contract that exists only in prose is not a contract; it is a wish with headers.
 
-### **Contract Lifecycle**
+### Contract Lifecycle
 
 | Stage | Required Activity | Output |
 | :---- | :---- | :---- |
@@ -1030,7 +1030,7 @@ Contracts are living system artifacts. They must be created, approved, tested, r
 | **8. Deprecation** | Mark old contract as no longer preferred; route traffic away. | Deprecation notice and timeline. |
 | **9. Retirement** | Disable execution and preserve required evidence. | Archived contract and retirement record. |
 
-### **Review Triggers**
+### Review Triggers
 
 | Trigger | Contracts Affected |
 | :---- | :---- |
@@ -1050,7 +1050,7 @@ Contracts are living system artifacts. They must be created, approved, tested, r
 | **User trust/adoption failure** | User expectation, workflow, prompt, evaluation. |
 | **Repeated contract breach** | Affected contract and upstream/downstream layers. |
 
-### **Contract Registry Fields**
+### Contract Registry Fields
 
 | Field | Purpose |
 | :---- | :---- |
@@ -1070,16 +1070,21 @@ Contracts are living system artifacts. They must be created, approved, tested, r
 
 Contract lifecycle management is the maintenance discipline that keeps probabilistic systems from becoming folklore.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AI defines the seam discipline that unifies the AI Engineering Systems Canon. Contract thinking turns prompts, schemas, retrieval, memory, tools, permissions, resources, model routes, evaluations, deployments, observability, vendor dependencies, and user expectations into enforceable boundaries around probabilistic cores.
 
 | Canon Report | Handoff Into AI | Contract-Thinking Integration |
 | :---- | :---- | :---- |
+| **AI-ENG-A — Model Steering** | Behavioral interfaces, performance seeds, canonical sources, and runtime adapters. | Prompt Artifact and Prompt Contract separate probabilistic behavioral steering from deterministic assembly, route binding, and release gates. |
 | **AI-ENG-B — Context Architecture** | Context windows, state, instruction hierarchy, authority. | Context Contract and Prompt Contract define what enters the model and under what priority. |
+| **AI-ENG-C — Economic Physics of Inference** | Latency, throughput, token cost, and margin laws. | Resource and Model Route Contracts encode economic ceilings at runtime. |
 | **AI-ENG-D — Corpus Engineering** | Source ownership, lineage, metadata, lifecycle. | Retrieval Contract requires source authority, provenance, and corpus lifecycle state. |
 | **AI-ENG-E — Retrieval Pipeline** | Chunking, ranking, reranking, citation, retrieval telemetry. | Retrieval and Grounding Contracts define evidence admission and claim support. |
 | **AI-ENG-F — Freshness and Conflict Detection** | Source freshness, conflict packets, source-of-record logic. | Retrieval Contract requires time scope, freshness, and conflict behavior. |
+| **AI-ENG-G — Model Selection** | Capability fit, deployment fit, and failure tolerance. | Model Route Contract binds each task and risk tier to verified route profiles. |
+| **AI-ENG-H — Model Adaptation** | Fine-tuning, LoRA/QLoRA, preference tuning, and distillation. | Eval and Deployment Contracts gate adapted weights against baseline and safety regressions. |
+| **AI-ENG-I — Regression Control** | Unified artifact manifests, canaries, rollbacks, and drift detection. | Deployment and Eval Contracts enforce behavioral release gates and rollback targets. |
 | **AI-ENG-J — Throughput Mechanics** | Latency, batching, queues, prefill/decode constraints. | Resource and Model Route Contracts define runtime envelopes and latency ceilings. |
 | **AI-ENG-K — Weight Dynamics** | Quantization, adapters, model behavior shifts. | Model Route and Eval Contracts bind model variants to tested task classes. |
 | **AI-ENG-L — Serving Architecture** | Gateways, routing, failover, deployment patterns. | Model Route and Deployment Contracts control route manifests and fallback safety. |
@@ -1105,9 +1110,10 @@ AI-ENG-AI defines the seam discipline that unifies the AI Engineering Systems Ca
 | **AI-ENG-AF — Product Architecture** | Use-case fit, workflow value, product surface. | User Expectation and Product/Workflow Contracts bind promises to capability. |
 | **AI-ENG-AG — Adoption Systems** | Training, feedback loops, incentives, change. | User Expectation and Observability Contracts feed adoption telemetry and correction loops. |
 | **AI-ENG-AH — Sourcing and Vendor Strategy** | Build/buy/open/vendor decisions, exit plans. | Vendor and Model Route Contracts prevent sourcing decisions from becoming invisible lock-in. |
-| **AI-ENG-AJ — Reference Architectures** | Reusable implementation patterns. | AI-ENG-AI supplies the contract surfaces each reference architecture must instantiate. |
+| **AI-ENG-AJ — AI System Design Patterns** | Reusable implementation patterns. | AI-ENG-AI supplies the contract surfaces each reference architecture must instantiate. |
+| **AI-ENG-AK — The AI Engineering Mindset** | Operating philosophy for probabilistic systems inside deterministic accountability. | Contract Thinking is the structural discipline operationalizing that mindset at every seam. |
 
-### **Core Canon Rule**
+### Core Canon Rule
 
 Every probabilistic capability must cross deterministic boundaries before it can affect users, systems, memory, tools, money, permissions, evidence, or production state.
 
@@ -1116,44 +1122,19 @@ Every probabilistic capability must cross deterministic boundaries before it can
 > The **system** must not be.
 
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Design by contract - Wikipedia, accessed June 15, 2026, [https://en.wikipedia.org/wiki/Design_by_contract](https://en.wikipedia.org/wiki/Design_by_contract)  
-2. Applying 'design by contract' - Michigan Technological University, accessed June 15, 2026, [https://pages.mtu.edu/~aebnenas/teaching/spring2010/cs3141/readings/meyerPDF.pdf](https://pages.mtu.edu/~aebnenas/teaching/spring2010/cs3141/readings/meyerPDF.pdf)  
-3. Design By Contract: A Missing Link In The Quest For Quality Software, accessed June 15, 2026, [https://wstomv.win.tue.nl/edu/2ip30/references/design-by-contract/index.html](https://wstomv.win.tue.nl/edu/2ip30/references/design-by-contract/index.html)  
-4. API Security through Contract-Driven Programming | CMU Software Engineering Institute, accessed June 15, 2026, [https://www.sei.cmu.edu/blog/api-security-through-contract-driven-programming/](https://www.sei.cmu.edu/blog/api-security-through-contract-driven-programming/)  
-5. AI Agent Tool Use Best Practices for Practitioners - MLflow, accessed June 15, 2026, [https://mlflow.org/articles/ai-agent-tool-use-best-practices-for-practitioners/](https://mlflow.org/articles/ai-agent-tool-use-best-practices-for-practitioners/)  
-6. Why Open Policy Agent is the Missing Guardrail for Your AI Agents, accessed June 15, 2026, [https://codilime.com/blog/why-use-open-policy-agent-for-your-ai-agents/](https://codilime.com/blog/why-use-open-policy-agent-for-your-ai-agents/)  
-7. Groundedness detection in Azure AI Content Safety - Microsoft Learn, accessed June 15, 2026, [https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/groundedness](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/groundedness)  
-8. RAG Grounding: 11 Tests That Expose Fake Citations | by Nexumo ..., accessed June 15, 2026, [https://medium.com/@Nexumo_/rag-grounding-11-tests-that-expose-fake-citations-30d84140831a](https://medium.com/@Nexumo_/rag-grounding-11-tests-that-expose-fake-citations-30d84140831a)  
-9. LLMs and Data Privacy: How to Protect Sensitive Information - Duality Technologies, accessed June 15, 2026, [https://dualitytech.com/blog/llm-data-privacy/](https://dualitytech.com/blog/llm-data-privacy/)  
-10. OPA Guardrails - TrueFoundry Docs, accessed June 15, 2026, [https://www.truefoundry.com/docs/ai-gateway/opa-guardrails](https://www.truefoundry.com/docs/ai-gateway/opa-guardrails)  
-11. Enforce least-privilege authorization in multi-agent AI delegation chains using Cedar on AWS - GitHub, accessed June 15, 2026, [https://github.com/aws-samples/sample-cedar-agentic-ai-authorization](https://github.com/aws-samples/sample-cedar-agentic-ai-authorization)  
-12. A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle - arXiv, accessed June 15, 2026, [https://arxiv.org/html/2604.16548v2](https://arxiv.org/html/2604.16548v2)  
-13. MemPrivacy is a privacy-preserving personalized memory management framework for edge-cloud agents. - GitHub, accessed June 15, 2026, [https://github.com/MemTensor/MemPrivacy](https://github.com/MemTensor/MemPrivacy)  
-14. RAG Evals: Retrieval Relevance, Grounding, and Citation Fidelity - Vikas Goyal, accessed June 15, 2026, [https://vikasgoyal.github.io/agentic/observe/rag-evals.html](https://vikasgoyal.github.io/agentic/observe/rag-evals.html)  
-15. RAG Testing — Validating Retrieval Accuracy, Grounding, and Context Leakage - Medium, accessed June 15, 2026, [https://medium.com/@gunashekarr11/rag-testing-validating-retrieval-accuracy-grounding-and-context-leakage-b3145e3a7b26](https://medium.com/@gunashekarr11/rag-testing-validating-retrieval-accuracy-grounding-and-context-leakage-b3145e3a7b26)  
-16. Building Idempotent Tools for Long-Running Agents | PADISO Blog, accessed June 15, 2026, [https://www.padiso.co/blog/building-idempotent-tools-for-long-running-agents/](https://www.padiso.co/blog/building-idempotent-tools-for-long-running-agents/)  
-17. Designing for Trust Calibration: Why AI Tools Need to Stop Pretending to Be Certain | by Lena C | Bootcamp | Medium, accessed June 15, 2026, [https://medium.com/design-bootcamp/designing-for-trust-calibration-why-ai-tools-need-to-stop-pretending-to-be-certain-0e7b74d285be](https://medium.com/design-bootcamp/designing-for-trust-calibration-why-ai-tools-need-to-stop-pretending-to-be-certain-0e7b74d285be)  
-18. Design Patterns For Building Trust, accessed June 15, 2026, [https://smart-interface-design-patterns.com/articles/the-trust-calibration-spectrum-in-ux/](https://smart-interface-design-patterns.com/articles/the-trust-calibration-spectrum-in-ux/)  
-19. From Trust in Automation to Trust in AI in Healthcare: A 30-Year Longitudinal Review and an Interdisciplinary Framework - PMC, accessed June 15, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC12562135/](https://pmc.ncbi.nlm.nih.gov/articles/PMC12562135/)  
-20. Best LLM Router and AI Gateway (2026) - Inworld AI, accessed June 15, 2026, [https://inworld.ai/resources/best-llm-router-ai-gateway](https://inworld.ai/resources/best-llm-router-ai-gateway)  
-21. What Is an AI Gateway? Why Your Enterprise LLM Infrastructure Needs One - LiteLLM, accessed June 15, 2026, [https://www.litellm.ai/blog/what-is-an-ai-gateway](https://www.litellm.ai/blog/what-is-an-ai-gateway)  
-22. Structured outputs with OpenAI and Pydantic - dida.do, accessed June 15, 2026, [https://dida.do/blog/structured-outputs-with-openai-and-pydantic](https://dida.do/blog/structured-outputs-with-openai-and-pydantic)  
-23. Agent Idempotency: Build Tool Calls That Are Safe to Retry | Chanl ..., accessed June 15, 2026, [https://www.channel.tel/blog/idempotent-tool-calls-agent-retry-safety](https://www.channel.tel/blog/idempotent-tool-calls-agent-retry-safety)  
-24. Explainable recommendation: when design meets trust calibration - PMC, accessed June 15, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC8327305/](https://pmc.ncbi.nlm.nih.gov/articles/PMC8327305/)  
-25. Memory scaling for AI agents | Databricks Blog, accessed June 15, 2026, [https://www.databricks.com/blog/memory-scaling-ai-agents](https://www.databricks.com/blog/memory-scaling-ai-agents)  
-26. Structured model outputs | OpenAI API, accessed June 15, 2026, [https://developers.openai.com/api/docs/guides/structured-outputs](https://developers.openai.com/api/docs/guides/structured-outputs)  
-27. Stop Parsing JSON by Hand: Structured LLM Outputs With Pydantic - DEV Community, accessed June 15, 2026, [https://dev.to/klement_gunndu/stop-parsing-json-by-hand-structured-llm-outputs-with-pydantic-1pg0](https://dev.to/klement_gunndu/stop-parsing-json-by-hand-structured-llm-outputs-with-pydantic-1pg0)  
-28. NeurIPS Poster SeCon-RAG: A Two-Stage Semantic Filtering and Conflict-Free Framework for Trustworthy RAG, accessed June 15, 2026, [https://neurips.cc/virtual/2025/poster/115589](https://neurips.cc/virtual/2025/poster/115589)  
-29. LLM Gateway Comparison 2025 - what I learned testing 5 options in production : r/AIQuality, accessed June 15, 2026, [https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/](https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/)  
-30. The Complete Guide to Using Pydantic for Validating LLM Outputs, accessed June 15, 2026, [https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/](https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/)
-31. Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design, ICLR 2024, [https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf](https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf)
-32. Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs, EMNLP 2025, [https://aclanthology.org/2025.emnlp-main.1006/](https://aclanthology.org/2025.emnlp-main.1006/)
-33. Model guidance - OpenAI API, accessed August 30, 2026, [https://developers.openai.com/api/docs/guides/latest-model](https://developers.openai.com/api/docs/guides/latest-model)
-34. Prompting best practices - Claude Platform Docs, accessed August 30, 2026, [https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
-35. Prompt design strategies - Gemini API, accessed August 30, 2026, [https://ai.google.dev/gemini-api/docs/prompting-strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies)
-
+- Meyer, B. (1992). "Applying 'Design by Contract'." *IEEE Computer*, 25(10), 40–51.
+- Meyer, B. (1997). *Object-Oriented Software Construction* (2nd ed.). Prentice Hall.
+- Liskov, B. H., & Wing, J. M. (1994). "A Behavioral Notion of Subtyping." *ACM Transactions on Programming Languages and Systems (TOPLAS)*, 16(6), 1811–1841.
+- Sclar, M., Choi, Y., Tsvetkov, Y., & Suhr, A. (2024). "Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design." *International Conference on Learning Representations (ICLR 2024)*.
+- Hua, A., Tang, K., Gu, C., Gu, J., Wong, E., & Qin, Y. (2025). "Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs." *Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP 2025)*, 19956–19972.
+- Lin, Z., Hao, X., Fu, R., Cui, S., Chen, K., Li, C., Li, Z., & Xiong, F. (2026). "A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle." *Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP 2026)* (arXiv:2604.16548).
+- Open Policy Agent Authors (2024–2026). *Open Policy Agent (OPA) Policy-as-Code Specification*. Cloud Native Computing Foundation (CNCF).
+- Cedar Policy Language Authors (2023–2026). *Cedar Authorization Policy Language Specification*. Amazon Web Services / Open Source Cedar Project.
+- OpenAI (2025–2026). *Structured Outputs and Model Prompting Guidance*. OpenAI API Documentation.
+- Anthropic (2025–2026). *Prompting Best Practices for Claude*. Anthropic Platform Documentation.
+- Google DeepMind / Google AI (2025–2026). *Gemini API Prompt Design Strategies*. Google AI for Developers Documentation.
 ---
 
 ## Attribution

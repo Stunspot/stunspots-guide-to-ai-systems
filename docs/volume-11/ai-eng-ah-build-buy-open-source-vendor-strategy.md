@@ -1,6 +1,6 @@
 # AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture
 
-## **Conceptual Glossary of AI Sourcing Architecture**
+## Conceptual Glossary of AI Sourcing Architecture
 
 To establish a mathematically precise and legally rigorous foundation for enterprise technology acquisition, the vocabulary of artificial intelligence sourcing must be strictly standardized:
 
@@ -9,22 +9,22 @@ To establish a mathematically precise and legally rigorous foundation for enterp
 * **Buy**: The commercial acquisition of fully integrated, vendor-hosted applications where the software vendor defines the user interface, workflow engine, orchestration logic, and underlying model endpoints.  
 * **Managed API**: A consumption-based cloud endpoint hosted by a model provider that delivers inference outputs via standard HTTPS requests, charging fees based on token or request volume while withholding access to model weights and parameters.  
 * **Vendor Application**: A finished software-as-a-service (SaaS) product that wraps model capabilities within a specific business workflow, assuming operational control over retrieval pipelines, model routing, and output formatting.  
-* **Open Source Software (OSS)**: Code distributed under licenses approved by the Open Source Initiative (OSI) that grant the unrestricted rights to use, study, modify, and share the software system.1  
-* **Open Weight Model**: An artificial intelligence model whose learned parameters and weights are made available for download, but whose commercial distribution, training modifications, and usage scale are governed by custom, non-OSI-compliant community agreements.3  
-* **Source-Available Model**: A machine learning model whose code and parameter architectures are visible for audit and study, but whose licensing explicitly restricts commercial application, redistribution, or competitive derivative creation.3  
+* **Open Source Software (OSS)**: Code distributed under licenses approved by the Open Source Initiative (OSI) that grant the unrestricted rights to use, study, modify, and share the software system.  
+* **Open Weight Model**: An artificial intelligence model whose learned parameters and weights are made available for download, but whose commercial distribution, training modifications, and usage scale are governed by custom, non-OSI-compliant community agreements.  
+* **Source-Available Model**: A machine learning model whose code and parameter architectures are visible for audit and study, but whose licensing explicitly restricts commercial application, redistribution, or competitive derivative creation.  
 * **Self-Hosting**: The operation of open-weight or proprietary models on infrastructure directly leased, owned, or logically isolated by the deploying organization, including virtual private clouds (VPCs) and private hardware clusters.  
 * **Local Deployment**: The execution of models on physical, non-cloud edge hardware, local workstations, or closed on-premises data centers, operating entirely decoupled from external network dependencies.  
-* **Hybrid Architecture**: An engineering pattern that partitions execution across both proprietary managed endpoints and self-hosted models, controlled by an internally owned gateway layer to balance cost, latency, and compliance constraints.5  
-* **Control Plane**: The central architectural layer that governs routing, identity and access management, policy enforcement, semantic caching, rate limiting, and audit logging across all underlying model executions.5  
-* **Execution Plane**: The runtime infrastructure where raw inference calculations are executed, whether hosted on a vendor's public cloud API, a private GPU cluster, or a localized edge device.8  
-* **Data Rights**: The contractual terms governing who owns, can access, and can use inputs (prompts), outputs (completions), vector embeddings, telemetry logs, and user feedback generated during model operations.9  
-* **Lock-In**: The structural, mathematical, and financial coupling of an application to a specific model provider's API, prompt formatting, embedding coordinate geometry, or commercial terms.11  
-* **Exit Plan**: A pre-vetted, contractually supported, and technically validated decommissioning protocol that details how an organization can transition a workload away from a vendor without service interruption, data loss, or degradation of system behavior.10  
-* **Real Total Cost of Ownership (TCO)**: The comprehensive, fully loaded financial calculation of all capital and operational expenditures associated with an AI system throughout its lifecycle, extending far beyond raw infrastructure or subscription pricing.14
+* **Hybrid Architecture**: An engineering pattern that partitions execution across both proprietary managed endpoints and self-hosted models, controlled by an internally owned gateway layer to balance cost, latency, and compliance constraints.  
+* **Control Plane**: The central architectural layer that governs routing, identity and access management, policy enforcement, semantic caching, rate limiting, and audit logging across all underlying model executions.  
+* **Execution Plane**: The runtime infrastructure where raw inference calculations are executed, whether hosted on a vendor's public cloud API, a private GPU cluster, or a localized edge device.  
+* **Data Rights**: The contractual terms governing who owns, can access, and can use inputs (prompts), outputs (completions), vector embeddings, telemetry logs, and user feedback generated during model operations.  
+* **Lock-In**: The structural, mathematical, and financial coupling of an application to a specific model provider's API, prompt formatting, embedding coordinate geometry, or commercial terms.  
+* **Exit Plan**: A pre-vetted, contractually supported, and technically validated decommissioning protocol that details how an organization can transition a workload away from a vendor without service interruption, data loss, or degradation of system behavior.  
+* **Real Total Cost of Ownership (TCO)**: The comprehensive, fully loaded financial calculation of all capital and operational expenditures associated with an AI system throughout its lifecycle, extending far beyond raw infrastructure or subscription pricing.
 
-## **AI Sourcing Strategy Doctrine**
+## AI Sourcing Strategy Doctrine
 
-The core tenet of modern enterprise system design is that sourcing decisions must not be driven by model leaderboard rankings, developer advocacy, or temporary demonstration quality. Sourcing strategy is a discipline of strategic dependency design. The primary objective is to optimize for capability, control, cost, compliance, security, portability, and long-term lifecycle viability. The modern enterprise must operate under a foundational mandate: **own the control plane; vary the execution plane**.5
+The core tenet of modern enterprise system design is that sourcing decisions must not be driven by model leaderboard rankings, developer advocacy, or temporary demonstration quality. Sourcing strategy is a discipline of strategic dependency design. The primary objective is to optimize for capability, control, cost, compliance, security, portability, and long-term lifecycle viability. The modern enterprise must operate under a foundational mandate: **own the control plane; vary the execution plane**.
 
 ```
                   ┌──────────────────────────────────────────────┐  
@@ -47,16 +47,16 @@ The core tenet of modern enterprise system design is that sourcing decisions mus
 ```
 
 An organization cedes strategic viability when it allows its core business logic, proprietary data representations, and user feedback systems to become trapped inside vendor-owned wrappers. The strategic value of artificial intelligence does not reside in the commodity intelligence rented from frontier foundation model providers; it resides in the proprietary data corpus, the domain-specific evaluation metrics, the workflow integration, and the accumulated user interaction loops.  
-Consequently, enterprise architects must construct an internal control plane that abstracts away provider-specific dependencies.12 By intercepting all traffic through an internally managed gateway, the enterprise can dynamically direct workloads to the cheapest, fastest, or most compliant execution environment without altering application code.12  
-Workloads must be ruthlessly classified. Generic reasoning tasks can be rented from managed APIs, provided robust data boundaries and zero-data-retention terms are contractually guaranteed.9 Conversely, core product differentiators, regulated data pipelines, and high-frequency automated workflows must utilize self-hosted open-weight models, private clouds, or hybrid routing to preserve operational autonomy, ensure cost predictability at scale, and eliminate the existential risk of vendor deprecation.16  
+Consequently, enterprise architects must construct an internal control plane that abstracts away provider-specific dependencies. By intercepting all traffic through an internally managed gateway, the enterprise can dynamically direct workloads to the cheapest, fastest, or most compliant execution environment without altering application code.  
+Workloads must be ruthlessly classified. Generic reasoning tasks can be rented from managed APIs, provided robust data boundaries and zero-data-retention terms are contractually guaranteed. Conversely, core product differentiators, regulated data pipelines, and high-frequency automated workflows must utilize self-hosted open-weight models, private clouds, or hybrid routing to preserve operational autonomy, ensure cost predictability at scale, and eliminate the existential risk of vendor deprecation.  
 This approach inherits critical constraints from surrounding engineering disciplines:
 
-* **Product-Fit Alignment**: Sourcing choices must directly map to real, validated user workflows and acceptable latency bounds, rejecting complex multi-billion parameter configurations if an optimized small local model satisfies the use case.6  
-* **Adoption Compatibility**: Vendor selections must integrate cleanly with corporate training infrastructures, ensuring model behaviors are explainable, supportable, and aligned with real feedback loops.9  
-* **Environmental Sustainability**: Sourcing decisions must calculate hardware utilization, power consumption, and carbon impact, balancing local GPU operations against the efficiency gains of centralized cloud architectures.16  
-* **Supply Chain Resilience**: Downloaded models, libraries, and containers must undergo rigorous Software Bill of Materials (SBOM) audits to verify provenance, validate cryptographic trust, and eliminate unpatched vulnerability vectors.24
+* **Product-Fit Alignment**: Sourcing choices must directly map to real, validated user workflows and acceptable latency bounds, rejecting complex multi-billion parameter configurations if an optimized small local model satisfies the use case.  
+* **Adoption Compatibility**: Vendor selections must integrate cleanly with corporate training infrastructures, ensuring model behaviors are explainable, supportable, and aligned with real feedback loops.  
+* **Environmental Sustainability**: Sourcing decisions must calculate hardware utilization, power consumption, and carbon impact, balancing local GPU operations against the efficiency gains of centralized cloud architectures.  
+* **Supply Chain Resilience**: Downloaded models, libraries, and containers must undergo rigorous Software Bill of Materials (SBOM) audits to verify provenance, validate cryptographic trust, and eliminate unpatched vulnerability vectors.
 
-## **Build, Buy, Open, and Hybrid Decision Matrix**
+## Build, Buy, Open, and Hybrid Decision Matrix
 
 AI sourcing strategy is not a binary build-versus-buy question. Enterprises must choose among finished vendor applications, managed APIs, hosted open models, self-hosted models, open-source stack assembly, in-house build, and hybrid control-plane architectures. The right answer depends on workflow differentiation, data sensitivity, latency, cost profile, internal engineering capacity, compliance exposure, portability needs, and exit risk.
 
@@ -70,7 +70,7 @@ AI sourcing strategy is not a binary build-versus-buy question. Enterprises must
 | **In-House Build** | Core differentiating capability; proprietary data/feedback loop; no vendor product fits. | Maximum strategic control and differentiation. | Scope creep, long timelines, high staffing cost, eval failures, maintenance burden. | Full lifecycle governance, model/data lineage, eval program, security and compliance review. | High to extreme. | Extreme. | Low for ownership; high for internal maintenance obligations. |
 | **Hybrid Architecture** | Mixed sensitivity, variable workload classes, need cost optimization and resilience. | Best balance of control, flexibility, and execution-plane diversity when done well. | Orchestration complexity, split debugging, inconsistent behavior across routes. | Owned control plane, policy-as-code, route manifests, eval-by-route, fallback tests. | Potentially optimized, but not automatically cheaper. | High. | Low if abstraction is real; high if “hybrid” is only informal provider sprawl. |
 
-### **Decision Rule**
+### Decision Rule
 
 The preferred architecture is the lowest-complexity sourcing posture that satisfies:
 
@@ -86,7 +86,7 @@ workflow fit
 
 Do not self-host to look sophisticated. Do not buy a vendor app that captures the core workflow. Do not use managed APIs without an exit route. The goal is controlled optionality, not ideological purity.
 
-## **AI Stack Ownership Map**
+## AI Stack Ownership Map
 
 An AI system is a layered dependency graph. Each layer should be classified by the degree of strategic control required. Not every layer must be literally owned, but every critical layer must be controlled through architecture, contract, abstraction, export rights, or operational policy.
 
@@ -112,7 +112,7 @@ AI STACK CONTROL MAP
 [ Compute Infrastructure / Hosting Region ]
 ```
 
-### **Control States**
+### Control States
 
 | Control State | Meaning |
 | :---- | :---- |
@@ -123,7 +123,7 @@ AI STACK CONTROL MAP
 | **Escrow / Export** | Enterprise requires contractual recovery, migration, or extraction rights. |
 | **Avoid** | Layer creates unacceptable lock-in, data exposure, legal, or operational risk. |
 
-### **Layer Ownership and Control Requirements**
+### Layer Ownership and Control Requirements
 
 | AI Stack Layer | Target Control State | Rationale | Minimum Control Requirement |
 | :---- | :---- | :---- | :---- |
@@ -146,7 +146,7 @@ AI STACK CONTROL MAP
 
 The durable rule is: own what differentiates you, control what can harm you, abstract what changes quickly, and rent what is commodity.
 
-## **Open Source, Open Weight, and License Model**
+## Open Source, Open Weight, and License Model
 
 A downloadable model is not automatically open source. AI sourcing must distinguish open-source software, open-source AI systems, permissive open-weight models, restricted open-weight models, research-only models, source-available systems, and hosted proprietary APIs.
 
@@ -177,7 +177,7 @@ MODEL / AI ASSET LICENSING FLOW
 [ Open Source AI Candidate ]
 ```
 
-### **License and Asset Taxonomy**
+### License and Asset Taxonomy
 
 | Asset Class | Typical Artifacts Available | Commercial Rights | Strategic Risk | Procurement Treatment |
 | :---- | :---- | :---- | :---- | :---- |
@@ -189,7 +189,19 @@ MODEL / AI ASSET LICENSING FLOW
 | **Source-Available System** | Code or architecture visible but rights restricted. | Limited by license. | Misclassified as open source; legal exposure. | Treat as proprietary for procurement purposes. |
 | **Hosted Proprietary API** | No weights; behavior exposed through service endpoint. | Governed by contract and terms of service. | Provider lock-in, data rights, drift, deprecation. | Contract, DPA, SLA, data-use review, exit plan. |
 
-### **Required License Review Questions**
+### Representative Model License Comparison
+
+Procurement must inspect the exact license attached to the specific model release rather than assuming a model family's license is uniform across versions or parameter sizes:
+
+| License / Family Example | OSI-Approved? | Commercial & Scale Terms | Key Obligations & Restrictions | Enterprise Risk Notes |
+| :---- | :---- | :---- | :---- | :---- |
+| **Apache 2.0** (e.g., Qwen3 family, Gemma 4, Mistral 7B/Apache releases) | Yes (for software/weights; OSAID 1.0 also requires training data info for full Open Source AI). | Unrestricted commercial use, modification, derivative creation, and redistribution; no MAU or revenue cap. | Preserve copyright/license/NOTICE files; explicit patent grant with patent-retaliation clause. | Strongest enterprise baseline for weights; still requires provenance, security, and export-control checks. |
+| **MIT License** (e.g., select open-weight checkpoints and inference libraries) | Yes (permissive OSS). | Unrestricted commercial use, modification, and redistribution; no scale caps. | Preserve copyright and permission notice; no explicit patent-grant clause. | Simple and permissive, though legal teams in patent-sensitive domains often prefer Apache 2.0's explicit patent grant. |
+| **Meta Llama Community License** (e.g., Llama 3 / Llama 4) | No (custom community license). | Free commercial use and fine-tuning unless deploying entity or affiliates exceed **700 million monthly active users (MAU)** on the release date (separate Meta license required). | Attribution ("Built with Llama"), derivative naming conventions, incorporated Acceptable Use Policy, and restrictions on using outputs to improve non-Llama models in certain versions. | Affiliate/parent MAU aggregation, M&A diligence, and AUP incorporation require explicit legal sign-off. |
+| **Google Gemma Terms vs. Gemma 4** | Earlier Gemma 1–3: No (custom terms). Gemma 4 (2026): Yes (Apache 2.0). | Commercial use permitted under both, but Gemma 1–3 imposed custom Prohibited Use Policy and redistribution flow-down terms removed in Gemma 4's move to Apache 2.0. | Verify exact version in the AI-BOM; Gemma 1–3 flow-down notices differ materially from Gemma 4's Apache 2.0 terms. | Illustrates why family-level assumptions fail: pin and verify the exact artifact release license. |
+| **Qwen Custom / Research Licenses** (select legacy or specialized Qwen checkpoints) | Mixed (most Qwen 2.5 / Qwen 3 checkpoints are Apache 2.0; select checkpoints use custom Qwen or Research terms). | Apache 2.0 checkpoints carry no scale cap; custom Qwen License checkpoints historically imposed commercial/MAU thresholds (e.g., 100M MAU) or non-commercial research limits. | Audit every individual Hugging Face / registry checkpoint's `LICENSE` file before ingestion. | Mixing an Apache 2.0 base model with a research-only adapter or checkpoint contaminates commercial rights. |
+
+### Required License Review Questions
 
 | Review Question | Why It Matters |
 | :---- | :---- |
@@ -204,7 +216,7 @@ MODEL / AI ASSET LICENSING FLOW
 | Are acceptable-use policies incorporated by reference? | Policy changes may alter usable scope over time. |
 | Does the license survive acquisition, affiliate use, and subcontractor deployment? | Enterprise usage rarely maps cleanly to one legal entity. |
 
-### **Procurement Rule**
+### Procurement Rule
 
 Do not ask, “Is the model open?” Ask:
 
@@ -221,11 +233,11 @@ With what exit path?
 
 The answer should be recorded in the AI inventory before production use.
 
-## **Managed API Evaluation Model**
+## Managed API Evaluation Model
 
 Managed APIs provide rapid access to high-capability models without operating the underlying infrastructure. They are often the correct sourcing choice for frontier reasoning, variable demand, multimodal workloads, and fast experimentation. They also introduce dependency, drift, data, availability, cost, and portability risks.
 
-### **Managed API Risk and Control Matrix**
+### Managed API Risk and Control Matrix
 
 | Evaluation Vector | Risk | Required Control | Risk-Tier Notes |
 | :---- | :---- | :---- | :---- |
@@ -240,7 +252,7 @@ Managed APIs provide rapid access to high-capability models without operating th
 | **Provider-Specific Behavior** | Prompts and outputs become tuned to one model’s quirks. | Multi-model evals, prompt compiler, response schemas, portability tests. | Critical workflows should run migration drills. |
 | **Security Boundary** | API keys, files, tool outputs, or PII can leak through integration paths. | Key vaulting, secret rotation, DLP, request filtering, tenant isolation. | Central gateway strongly preferred. |
 
-### **Gateway Abstraction Imperative**
+### Gateway Abstraction Imperative
 
 Application code should call an internal AI gateway rather than directly hardcoding provider SDKs and endpoints.
 
@@ -258,7 +270,7 @@ Application code should call an internal AI gateway rather than directly hardcod
       +--> Degraded deterministic route
 ```
 
-### **Gateway Responsibilities**
+### Gateway Responsibilities
 
 | Responsibility | Purpose |
 | :---- | :---- |
@@ -274,7 +286,7 @@ Application code should call an internal AI gateway rather than directly hardcod
 
 Managed APIs are rented capability. The enterprise control plane is what prevents rented capability from becoming strategic captivity.
 
-## **Vendor Application Evaluation Model**
+## Vendor Application Evaluation Model
 
 Buying a finished AI vendor application can be the right decision when the workflow is commodity, the vendor product fits the user surface, internal engineering capacity is limited, and speed-to-market matters. The risk is that the vendor may capture the workflow, user feedback, data flows, evaluation surface, and operational dependency.
 
@@ -294,7 +306,7 @@ VENDOR APPLICATION DEPENDENCY CHAIN
         +--> data stores
 ```
 
-### **Vendor Application Evaluation Matrix**
+### Vendor Application Evaluation Matrix
 
 | Evaluation Area | Risk Question | Required Evidence / Control |
 | :---- | :---- | :---- |
@@ -309,7 +321,7 @@ VENDOR APPLICATION DEPENDENCY CHAIN
 | **Operational Stability** | What happens if the vendor changes models, pricing, roadmap, or support? | SLA, deprecation notice, change notice, financial health review. |
 | **Exit Path** | Can the enterprise leave without losing data, workflow continuity, or audit evidence? | Export format, termination assistance, deletion certificate, migration plan. |
 
-### **Wrapper Risk**
+### Wrapper Risk
 
 A vendor application may be a thin workflow layer over a foundation model API. This is not automatically bad, but the buyer must understand what value the vendor actually provides.
 
@@ -322,13 +334,13 @@ A vendor application may be a thin workflow layer over a foundation model API. T
 | **Model Operations** | Provider changes are tested and communicated. | Silent model swaps and no version visibility. |
 | **Support** | Clear incident path and customer success process. | No meaningful escalation beyond generic support. |
 
-### **Federal Procurement Planning Note**
+### Federal Procurement Planning Note
 
 Some federal procurement environments may impose special AI disclosure, data-handling, domestic-sourcing, or use-rights requirements. Proposed GSA AI terms in 2026 illustrate the direction of travel: disclosure of AI systems used in contract performance, downstream provider visibility, data segregation, and special government-use rights may become relevant for contractors.
 
 Treat these requirements as jurisdiction- and contract-specific. Do not generalize draft federal procurement terms into universal enterprise doctrine. For government-related work, legal and contracts teams must verify the current clause status before procurement approval.
 
-### **Vendor Application Decision Rule**
+### Vendor Application Decision Rule
 
 Buy the application when:
 
@@ -343,11 +355,11 @@ workflow is commodity
 
 Do not buy when the vendor would own the enterprise’s strategic workflow, feedback loop, evaluation surface, or customer relationship.
 
-## **Open Model and Self-Hosting Strategy**
+## Open Model and Self-Hosting Strategy
 
 Self-hosting open-weight or proprietary models can improve data control, cost predictability, latency, and sovereign deployment posture. It also transfers operational responsibility to the enterprise. The organization becomes responsible for serving reliability, GPU capacity, memory pressure, patching, model upgrades, telemetry, security, evaluation, and incident response.
 
-### **Self-Hosting Decision Drivers**
+### Self-Hosting Decision Drivers
 
 | Driver | Self-Hosting Is Attractive When | Warning |
 | :---- | :---- | :---- |
@@ -358,7 +370,7 @@ Self-hosting open-weight or proprietary models can improve data control, cost pr
 | **Portability** | Organization needs model and route independence. | Quantization/runtime choices can create new lock-in. |
 | **Regulatory / Sovereign Need** | Contract or law requires controlled environment. | Governance burden usually rises, not falls. |
 
-### **VRAM and Memory Planning**
+### VRAM and Memory Planning
 
 VRAM is often the binding constraint in self-hosted inference. A simple parameter-memory heuristic is useful for early planning, but production sizing must include KV cache, batch size, context length, precision, runtime overhead, parallelism, and fragmentation.
 
@@ -372,7 +384,7 @@ Approximate model memory:
 <= available_accelerator_memory
 ```
 
-### **Parameter Memory Heuristic**
+### Parameter Memory Heuristic
 
 | Precision / Quantization | Approximate Weight Memory Per Billion Parameters | Notes |
 | :---- | :---- | :---- |
@@ -381,7 +393,7 @@ Approximate model memory:
 | **4-bit** | ~0.5 GB per 1B parameters. | Useful heuristic; actual memory varies by quantization method and runtime. |
 | **Lower than 4-bit** | Less than ~0.5 GB per 1B parameters. | Requires careful quality and compatibility testing. |
 
-### **KV Cache Scaling**
+### KV Cache Scaling
 
 The KV cache scales with:
 
@@ -395,7 +407,7 @@ context length
 
 Longer context windows and larger batches can exhaust VRAM even when model weights fit. Increasing context is not free. It can reduce throughput, increase memory pressure, and force smaller batch sizes. For many enterprise workflows, better retrieval, chunking, reranking, and context compression are more efficient than simply expanding the active context window.
 
-### **Common Self-Hosting Failure Modes**
+### Common Self-Hosting Failure Modes
 
 | Failure Mode | Cause | Mitigation |
 | :---- | :---- | :---- |
@@ -408,21 +420,21 @@ Longer context windows and larger batches can exhaust VRAM even when model weigh
 
 Self-hosting is a control strategy, not a virtue signal. It should be chosen when the organization can operate the system better than it can rent it.
 
-## **Local Deployment Readiness Model**
+## Local Deployment Readiness Model
 
 Local, on-premises, private-cloud, or edge deployment requires more than purchasing GPUs. The organization must be ready to operate hardware, serving runtimes, security controls, telemetry, model lifecycle, incident response, and user support.
 
-### **Readiness Tiers**
+### Readiness Tiers
 
 | Readiness Tier | Description | Allowed Use |
 | :---- | :---- | :---- |
-| **Tier 0: Not Ready** | No clear owner, hardware plan, security model, evals, or operations path. | No deployment. |
-| **Tier 1: Prototype Only** | Small team can run local models experimentally, but no production SLO or governance. | Offline experiments with non-sensitive or approved test data. |
-| **Tier 2: Pilot Ready** | Serving runtime, access controls, evals, telemetry, and support path exist for bounded scope. | Limited pilot with explicit rollback and human oversight. |
-| **Tier 3: Production Ready** | Capacity, reliability, security, evals, monitoring, incident response, and lifecycle management are in place. | Production deployment for approved risk tier. |
-| **Tier 4: Regulated / Sovereign Ready** | Strong isolation, audit evidence, data residency, supply-chain controls, and compliance operating model exist. | Regulated, high-sensitivity, sovereign, or air-gapped workflows where appropriate. |
+| **Tier: Not Ready** | No clear owner, hardware plan, security model, evals, or operations path. | No deployment. |
+| **Tier: Prototype Only** | Small team can run local models experimentally, but no production SLO or governance. | Offline experiments with non-sensitive or approved test data. |
+| **Tier: Pilot Ready** | Serving runtime, access controls, evals, telemetry, and support path exist for bounded scope. | Limited pilot with explicit rollback and human oversight. |
+| **Tier: Production Ready** | Capacity, reliability, security, evals, monitoring, incident response, and lifecycle management are in place. | Production deployment for approved risk tier. |
+| **Tier: Regulated / Sovereign Ready** | Strong isolation, audit evidence, data residency, supply-chain controls, and compliance operating model exist. | Regulated, high-sensitivity, sovereign, or air-gapped workflows where appropriate. |
 
-### **Readiness Assessment**
+### Readiness Assessment
 
 | Dimension | Prototype Only | Pilot Ready | Production Ready | Regulated / Sovereign Ready |
 | :---- | :---- | :---- | :---- | :---- |
@@ -436,12 +448,12 @@ Local, on-premises, private-cloud, or edge deployment requires more than purchas
 | **Operations** | Best effort. | Named owner and pilot runbook. | On-call path, incident response, rollback, patch cadence. | Formal operating procedures and audit trail. |
 | **Support and Training** | Expert-only usage. | Pilot support channel. | User onboarding, support desk, escalation path. | Role-based training and access gating. |
 
-### **Consumer GPU and Commodity Hardware Note**
+### Consumer GPU and Commodity Hardware Note
 
 Consumer or prosumer GPUs can be useful for prototyping, labs, edge cases, and cost-sensitive internal workflows. They may also introduce warranty, availability, driver, cooling, power, memory, and support limitations. Use them deliberately, not because the spreadsheet looked heroic before anyone added operations.
 
 
-## **Hybrid Architecture Pattern Library**
+## Hybrid Architecture Pattern Library
 
 Hybrid AI architectures combine owned control surfaces with multiple execution environments. Their purpose is not complexity for its own sake. A hybrid pattern is justified when it improves cost, privacy, reliability, latency, compliance, or capability while preserving a coherent control plane.
 
@@ -457,15 +469,15 @@ Hybrid AI architectures combine owned control surfaces with multiple execution e
 | **Multi-Provider Resilience Route** | Gateway routes across multiple providers based on health, cost, latency, and eval. | Availability-sensitive and provider-risk-sensitive workloads. | Provider abstraction, health checks, eval parity, fallback policy. | Lowest-common-denominator API design. | Strong if route-specific quality is validated. |
 | **Batch-Private / Interactive-Managed Split** | Offline jobs use self-hosted batch capacity; interactive tasks use managed API. | Heavy batch workloads plus variable user-facing demand. | Scheduler, workload classifier, cost/carbon telemetry. | Queue delays and inconsistent output profile. | Good if artifacts and evals are shared. |
 
-### **Hybrid Architecture Rule**
+### Hybrid Architecture Rule
 
 Hybrid systems need a single owned policy, telemetry, evaluation, and routing story. Without that, “hybrid” means vendor sprawl wearing a fake mustache.
 
-## **Vendor Selection Scorecard**
+## Vendor Selection Scorecard
 
 AI vendors should be evaluated by risk tier, not by a single universal score threshold. A low-risk internal productivity tool, a customer-facing support agent, and a regulated decision-support workflow do not require identical evidence. They do require a consistent review structure.
 
-### **Scoring Dimensions**
+### Scoring Dimensions
 
 | Dimension | Review Question | Evidence Examples |
 | :---- | :---- | :---- |
@@ -480,7 +492,7 @@ AI vendors should be evaluated by risk tier, not by a single universal score thr
 | **Portability and Exit** | Can the enterprise leave without losing strategic assets? | Export rights, data format, termination assistance, deletion certificate. |
 | **Financial and Strategic Viability** | Will the vendor survive and remain aligned with the buyer’s needs? | Funding/financial review, customer references, roadmap dependency assessment. |
 
-### **Risk-Tier Evidence Requirements**
+### Risk-Tier Evidence Requirements
 
 | Risk Tier | Minimum Review Posture |
 | :---- | :---- |
@@ -489,7 +501,7 @@ AI vendors should be evaluated by risk tier, not by a single universal score thr
 | **High** | Legal/security/governance review, data-flow diagram, subprocessor review, SLA, eval evidence, incident process. |
 | **Regulated / Critical** | Formal risk assessment, contractual controls, strong auditability, region controls, exit plan, business-continuity review. |
 
-### **Fatal Flaws**
+### Fatal Flaws
 
 | Fatal Flaw | Applies Especially To | Decision |
 | :---- | :---- | :---- |
@@ -504,11 +516,11 @@ AI vendors should be evaluated by risk tier, not by a single universal score thr
 
 A scorecard should support judgment, not replace it. Procurement decisions should record risk tier, accepted residual risks, required mitigations, and the named owner of the vendor relationship.
 
-## **Data Rights and Training-Use Checklist**
+## Data Rights and Training-Use Checklist
 
 AI contracts must define rights and restrictions for prompts, completions, uploaded files, embeddings, vector indexes, telemetry, user corrections, fine-tunes, adapters, logs, and derived artifacts. Marketing assurances are not enough. The controlling terms must appear in the contract, DPA, order form, enterprise settings, or incorporated policy.
 
-### **Contract Review Checklist**
+### Contract Review Checklist
 
 | Checklist Item | Required Question | Required Evidence |
 | :---- | :---- | :---- |
@@ -526,7 +538,7 @@ AI contracts must define rights and restrictions for prompts, completions, uploa
 | **Audit Rights** | Can the customer verify compliance with data terms? | Audit reports, certifications, contractual audit language. |
 | **Termination Export** | Can the customer export data before termination? | Export format, timeline, assistance clause. |
 
-### **Consumer and Shadow-AI Caution**
+### Consumer and Shadow-AI Caution
 
 Consumer AI tools often have different data-use, retention, training, and admin-control terms than enterprise products. Current provider policies may allow users to opt out of training or choose data-use settings, but those defaults change and vary by product tier. Enterprises should not rely on consumer settings for corporate data protection.
 
@@ -537,7 +549,7 @@ Consumer AI tools often have different data-use, retention, training, and admin-
 | **Enterprise contract** | Require negotiated data rights, DPA, retention, audit, and no-training language. |
 | **Vendor-embedded AI feature** | Treat as a subprocessed AI system and review data flow. |
 
-### **Data Rights Rule**
+### Data Rights Rule
 
 No production AI system should launch until the organization can answer:
 
@@ -553,7 +565,7 @@ Can we delete it?
 Can we prove the answers?
 ```
 
-## **AI Security Review Checklist**
+## AI Security Review Checklist
 
 AI security review must cover software supply chain, model artifacts, provider infrastructure, tenant isolation, prompt/tool boundaries, data egress, secrets, and incident response. Traditional SaaS security review is necessary but not sufficient.
 
@@ -575,13 +587,13 @@ AI security review must cover software supply chain, model artifacts, provider i
 
 AI security review should be performed before procurement approval, before production launch, and after material model, provider, tool, or data-flow changes.
 
-## **Integration Cost Model**
+## Integration Cost Model
 
 The purchase price of an AI dependency is only one part of integration cost. Real integration cost includes identity, permissions, data preparation, retrieval, evals, telemetry, support, governance, fallback, migration, and user enablement.
 
 Avoid universal engineering-hour estimates. Instead, estimate each cost center from system complexity, number of integrations, data volume, risk tier, and required assurance level.
 
-### **Integration Cost Centers**
+### Integration Cost Centers
 
 | Cost Center | Work Included | Estimation Drivers |
 | :---- | :---- | :---- |
@@ -598,7 +610,7 @@ Avoid universal engineering-hour estimates. Instead, estimate each cost center f
 | **Resilience and Fallback** | Circuit breakers, retry queues, degraded modes, alternate providers. | Criticality, SLA, provider dependence, traffic volume. |
 | **Exit and Migration** | Export tooling, reindexing, prompt migration, eval comparison, user retraining. | Lock-in dimensions, data volume, workflow coupling. |
 
-### **Reindexing and Embedding Migration Cost**
+### Reindexing and Embedding Migration Cost
 
 Changing embedding models often requires rebuilding the vector index. The cost depends on:
 
@@ -614,7 +626,7 @@ number of source documents
 
 The safe planning assumption is that embedding migration is a project, not a config flip.
 
-### **Integration Cost Estimate Template**
+### Integration Cost Estimate Template
 
 | Estimate Field | Value |
 | :---- | :---- |
@@ -638,7 +650,7 @@ The safe planning assumption is that embedding migration is a project, not a con
 
 Integration cost is where “cheap API” fantasies go to be politely mugged by reality.
 
-## **Lock-In Taxonomy**
+## Lock-In Taxonomy
 
 Lock-in is not a singular commercial concern; it is a multi-dimensional technical dependency. Enterprise architects must identify, track, and mitigate eleven distinct dimensions of lock-in.
 
@@ -662,23 +674,23 @@ Lock-in is not a singular commercial concern; it is a multi-dimensional technica
                                    └───────────┘
 ```
 
-1. **Model Lock-In**: Product functionality depends on the unique edge-case behaviors, formatting styles, or reasoning quirks of a specific provider's model.12  
-2. **API Lock-In**: Application code directly imports vendor-specific SDKs and endpoints, requiring a codebase refactor to swap providers.12  
-3. **Prompt Lock-In**: System prompts are highly optimized and tuned to one model architecture, producing degraded or incorrect outputs when sent to other models.12  
-4. **Embedding Lock-In (Representation Lock-In)**: Stored vector indexes are tied to the specific mathematical coordinate system and dimensionality of a single embedding model.11 Upgrading or changing the model renders the entire index obsolete overnight.11  
-5. **Data Lock-In**: Interaction history, training data, and user correction logs are stored in a vendor's proprietary cloud and cannot be easily exported.9  
-6. **Workflow Lock-In**: Internal business processes are redesigned around a vendor's custom SaaS user interface, making system migration difficult.10  
-7. **Eval Lock-In**: Performance monitoring and evaluation metrics are managed exclusively inside a vendor’s proprietary dashboard, preventing independent verification.21  
-8. **Agent & Tool Lock-In**: The orchestration platform is tied to a vendor's proprietary tool-calling schema, blocking migration to open-source agent runtimes.23  
-9. **Commercial Lock-In**: High usage-based discounts or multi-year commitments hide future pricing increases and limit bargaining leverage.10  
-10. **Compliance Lock-In**: Audit records, safety proofs, and regulatory reports reside inside a vendor's system, leaving the organization vulnerable during external compliance audits.27  
-11. **Adoption Lock-In**: Staff are trained exclusively on a vendor-specific interface, requiring retraining during system migrations.22
+1. **Model Lock-In**: Product functionality depends on the unique edge-case behaviors, formatting styles, or reasoning quirks of a specific provider's model.  
+2. **API Lock-In**: Application code directly imports vendor-specific SDKs and endpoints, requiring a codebase refactor to swap providers.  
+3. **Prompt Lock-In**: System prompts are highly optimized and tuned to one model architecture, producing degraded or incorrect outputs when sent to other models.  
+4. **Embedding Lock-In (Representation Lock-In)**: Stored vector indexes are tied to the specific mathematical coordinate system and dimensionality of a single embedding model. Upgrading or changing the model renders the entire index obsolete overnight.  
+5. **Data Lock-In**: Interaction history, training data, and user correction logs are stored in a vendor's proprietary cloud and cannot be easily exported.  
+6. **Workflow Lock-In**: Internal business processes are redesigned around a vendor's custom SaaS user interface, making system migration difficult.  
+7. **Eval Lock-In**: Performance monitoring and evaluation metrics are managed exclusively inside a vendor’s proprietary dashboard, preventing independent verification.  
+8. **Agent & Tool Lock-In**: The orchestration platform is tied to a vendor's proprietary tool-calling schema, blocking migration to open-source agent runtimes.  
+9. **Commercial Lock-In**: High usage-based discounts or multi-year commitments hide future pricing increases and limit bargaining leverage.  
+10. **Compliance Lock-In**: Audit records, safety proofs, and regulatory reports reside inside a vendor's system, leaving the organization vulnerable during external compliance audits.  
+11. **Adoption Lock-In**: Staff are trained exclusively on a vendor-specific interface, requiring retraining during system migrations.
 
-## **AI Vendor Exit Plan Template**
+## AI Vendor Exit Plan Template
 
 Every production AI dependency must have an exit plan before launch. Exit planning is not pessimism. It is dependency hygiene. Vendors change prices, models, policies, regions, roadmaps, ownership, and terms. Systems that cannot leave cannot negotiate.
 
-### **Exit Plan Summary**
+### Exit Plan Summary
 
 | Field | Required Detail |
 | :---- | :---- |
@@ -694,7 +706,7 @@ Every production AI dependency must have an exit plan before launch. Exit planni
 | User impact | retraining, UI change, workflow disruption. |
 | Owner | named business, technical, legal, and operational owners. |
 
-### **Exit Phases**
+### Exit Phases
 
 | Phase | Purpose | Required Actions | Acceptance Criteria |
 | :---- | :---- | :---- | :---- |
@@ -708,7 +720,7 @@ Every production AI dependency must have an exit plan before launch. Exit planni
 | **8. Deletion and Termination** | End dependency cleanly. | Request deletion/return, revoke access, rotate keys, obtain deletion attestation where contractually available. | Legal/procurement sign-off complete. |
 | **9. Post-Exit Review** | Improve future sourcing. | Document causes, surprises, missing clauses, migration pain, residual risks. | Lessons feed procurement and architecture standards. |
 
-### **Exit Drill Requirements**
+### Exit Drill Requirements
 
 | Dependency Criticality | Drill Cadence |
 | :---- | :---- |
@@ -719,7 +731,7 @@ Every production AI dependency must have an exit plan before launch. Exit planni
 
 Exit plans should define thresholds by workload. A support chatbot and a regulated transaction system do not need the same RTO, but both need to know how they leave.
 
-## **Real Total Cost of Ownership (TCO) Model**
+## Real Total Cost of Ownership (TCO) Model
 
 AI sourcing decisions must be evaluated using real total cost of ownership, not subscription price or token price alone.
 
@@ -752,7 +764,7 @@ Real TCO =
 | **C_lifecycle** | Upgrades, patching, hardware refresh, model migration, data retention, decommissioning. |
 | **C_exit** | Export, reindexing, prompt migration, retraining, contract termination, deletion verification. |
 
-### **TCO Worksheet**
+### TCO Worksheet
 
 | Cost Center | Year 0 / Setup | Annual Recurring | Scaling Driver | Confidence |
 | :---- | :---- | :---- | :---- | :---- |
@@ -767,7 +779,7 @@ Real TCO =
 | Lifecycle |  |  | hardware / model changes / retention | High / Medium / Low |
 | Exit |  |  | lock-in dimensions / data volume / migration complexity | High / Medium / Low |
 
-### **Sensitivity Variables**
+### Sensitivity Variables
 
 | Variable | Why It Matters |
 | :---- | :---- |
@@ -782,7 +794,7 @@ Real TCO =
 | Risk tier changes | Increases governance, eval, and audit cost. |
 | Migration frequency | Turns exit cost into recurring architecture burden. |
 
-### **TCO Comparison Template**
+### TCO Comparison Template
 
 | Decision Option | Strength | Major Cost Driver | Major Risk | Exit Burden | Best When |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -794,7 +806,7 @@ Real TCO =
 
 TCO should be recalculated at renewal, major model migration, workload growth, incident, regulatory change, and hardware refresh.
 
-## **Procurement Reality Model**
+## Procurement Reality Model
 
 AI procurement is a multi-disciplinary operating process. Legal, security, engineering, governance, finance, product, operations, and the business owner must review different parts of the dependency. The goal is not to slow every request equally. The goal is to route each request through the review depth appropriate to its risk.
 
@@ -838,17 +850,17 @@ AI PROCUREMENT FLOW
 [ Inventory + Monitoring + Renewal Review ]
 ```
 
-### **Risk-Tier Review Matrix**
+### Risk-Tier Review Matrix
 
 | Procurement Tier | Example Use | Review Requirements | Decision Options | Review Cadence |
 | :---- | :---- | :---- | :---- | :---- |
-| **Tier 1: Low Risk** | Internal productivity tool with non-sensitive data. | Lightweight security/privacy review, acceptable-use rules, vendor terms check. | Approve, approve with limits, sandbox only. | Renewal or material change. |
-| **Tier 2: Medium Risk** | Customer-facing drafting, internal RAG, workflow automation with limited data. | DPA, security evidence, data-flow review, admin controls, eval/pilot. | Approve with controls, pilot, revise. | Annual or material change. |
-| **Tier 3: High Risk** | Sensitive data, external outputs, important business decisions, automated tool use. | Legal, security, governance, eval, incident plan, exit plan, SLA, subprocessor review. | Controlled approval, limited scope, revise, reject. | Semiannual, renewal, incident, model/provider change. |
-| **Tier 4: Regulated / Critical** | High-impact, regulated, safety, employment, finance, healthcare, law, or irreversible actions. | Formal risk assessment, human oversight, audit evidence, model documentation, operational controls. | Executive/legal approval, manual-only support, reject. | Continuous or event-triggered review. |
+| **Tier: Low Risk** | Internal productivity tool with non-sensitive data. | Lightweight security/privacy review, acceptable-use rules, vendor terms check. | Approve, approve with limits, sandbox only. | Renewal or material change. |
+| **Tier: Medium Risk** | Customer-facing drafting, internal RAG, workflow automation with limited data. | DPA, security evidence, data-flow review, admin controls, eval/pilot. | Approve with controls, pilot, revise. | Annual or material change. |
+| **Tier: High Risk** | Sensitive data, external outputs, important business decisions, automated tool use. | Legal, security, governance, eval, incident plan, exit plan, SLA, subprocessor review. | Controlled approval, limited scope, revise, reject. | Semiannual, renewal, incident, model/provider change. |
+| **Tier: Regulated / Critical** | High-impact, regulated, safety, employment, finance, healthcare, law, or irreversible actions. | Formal risk assessment, human oversight, audit evidence, model documentation, operational controls. | Executive/legal approval, manual-only support, reject. | Continuous or event-triggered review. |
 | **Prohibited / Unacceptable** | Unlawful, discriminatory, non-consensual, unsafe, or policy-prohibited use. | Legal escalation and technical block. | Reject/block. | Immediate. |
 
-### **Review Workstreams**
+### Review Workstreams
 
 | Workstream | Reviews |
 | :---- | :---- |
@@ -861,7 +873,7 @@ AI PROCUREMENT FLOW
 | **Operations / Support** | Runbooks, owner, help desk, user support, escalation, incident handling. |
 | **Adoption / Enablement** | Training, role impact, champion needs, communication, feedback loop. |
 
-### **Mandatory Procurement Artifacts**
+### Mandatory Procurement Artifacts
 
 | Artifact | Required When |
 | :---- | :---- |
@@ -878,7 +890,7 @@ AI PROCUREMENT FLOW
 
 Procurement should end with an owned inventory record, not an email saying “approved.” The inventory record is what enables renewal review, incident response, audit, and exit.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AH defines sourcing architecture and strategic dependency design. It determines when to build, buy, self-host, use open-weight models, consume managed APIs, assemble open-source stacks, or route across hybrid execution planes. It connects product strategy, governance, runtime architecture, security, sustainability, telemetry, evaluation, procurement, and exit planning.
 
@@ -905,7 +917,7 @@ AI-ENG-AH defines sourcing architecture and strategic dependency design. It dete
 | **AI-ENG-AC — AI Operations** | Incident response, rollback, runbooks, containment. | Requires vendor incident terms, fallback routes, and exit drills. | Procurement decisions become operational dependencies. |
 | **AI-ENG-AJ — Reference Architectures** | Reusable enterprise architecture patterns. | Converts sourcing doctrine into implementation blueprints. | AH patterns become reference architecture variants. |
 
-### **Core Handoff Rule**
+### Core Handoff Rule
 
 Sourcing is architecture. A vendor contract, model license, API endpoint, embedding model, gateway, support term, or export clause can determine whether an AI system is portable, governable, profitable, safe, and durable.
 
@@ -925,48 +937,16 @@ How do we operate them?
 How do we leave?
 ```
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Open Source AI, accessed June 15, 2026, [https://opensource.org/ai](https://opensource.org/ai)  
-2. The Open Source AI Definition – 1.0 – Open Source Initiative, accessed June 15, 2026, [https://opensource.org/ai/open-source-ai-definition](https://opensource.org/ai/open-source-ai-definition)  
-3. The Future of Open Source in the AI Era - Blog - One Horizon, accessed June 15, 2026, [https://onehorizon.ai/blog/the-future-of-open-source-in-the-ai-era](https://onehorizon.ai/blog/the-future-of-open-source-in-the-ai-era)  
-4. Meta Llama 3 and the 700M MAU Limit: Who This License Does Not ..., accessed June 15, 2026, [https://wcr.legal/llama-3-license-700m-mau-limit/](https://wcr.legal/llama-3-license-700m-mau-limit/)  
-5. AI Gateway Architecture: A Guide for Technical Teams | MLflow, accessed June 15, 2026, [https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/](https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/)  
-6. Hybrid AI routing | Services - SLM-Works, accessed June 15, 2026, [https://slm-works.ai/services/hybrid-routing](https://slm-works.ai/services/hybrid-routing)  
-7. LLM Gateway: Architecture, Routing & Governance Guide | Axiom Studio, accessed June 15, 2026, [https://axiomstudio.ai/learn/what-is-an-llm-gateway](https://axiomstudio.ai/learn/what-is-an-llm-gateway)  
-8. Deployment - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/deployment](https://www.truefoundry.com/deployment)  
-9. Enterprise AI Procurement & Contract Negotiation: The Complete Guide (2026), accessed June 15, 2026, [https://thenegotiationexperts.com/blog/ai-complete-guide](https://thenegotiationexperts.com/blog/ai-complete-guide)  
-10. AI Vendor Agreements & Enterprise AI Transactions Explained - Altawil Law Group, accessed June 15, 2026, [https://thepathtojustice.com/ai-vendor-agreements-enterprise-ai-transactions/](https://thepathtojustice.com/ai-vendor-agreements-enterprise-ai-transactions/)  
-11. Vendor Lock-In in the Embedding Layer: A Migration Story | by Vassiliki Dalakiari | ITNEXT, accessed June 15, 2026, [https://itnext.io/vendor-lock-in-in-the-embedding-layer-a-migration-story-183ea58e3668](https://itnext.io/vendor-lock-in-in-the-embedding-layer-a-migration-story-183ea58e3668)  
-12. What Is an LLM Gateway and How Does It Work? - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/blog/llm-gateway](https://www.truefoundry.com/blog/llm-gateway)  
-13. Vector Migration Explained: 7 Reasons Moving Vector Data Is Harder Than It Looks | by Syed | Medium, accessed June 15, 2026, [https://medium.com/@syed_33931/vector-migration-explained-7-reasons-moving-vector-data-is-harder-than-it-looks-1edd66f6c439](https://medium.com/@syed_33931/vector-migration-explained-7-reasons-moving-vector-data-is-harder-than-it-looks-1edd66f6c439)  
-14. LLM Hosting Cost 2026: Self-Host vs API Pricing Guide - AI Superior, accessed June 15, 2026, [https://aisuperior.com/llm-hosting-cost/](https://aisuperior.com/llm-hosting-cost/)  
-15. Self-Hosting LLMs: Hidden Costs You're Missing - Azumo, accessed June 15, 2026, [https://azumo.com/artificial-intelligence/ai-insights/self-hosting-llms-cost](https://azumo.com/artificial-intelligence/ai-insights/self-hosting-llms-cost)  
-16. Self-Hosted LLM Guide: Costs, Architecture & Breakeven Point ..., accessed June 15, 2026, [https://alpacked.io/blog/self-hosted-llm-guide/](https://alpacked.io/blog/self-hosted-llm-guide/)  
-17. The LLM layer you're probably missing (LLM gateway pattern explained) - Redgate, accessed June 15, 2026, [https://www.red-gate.com/simple-talk/ai/the-llm-layer-youre-probably-missing-llm-gateway-pattern-explained/](https://www.red-gate.com/simple-talk/ai/the-llm-layer-youre-probably-missing-llm-gateway-pattern-explained/)  
-18. Top 5 Enterprise AI Gateways for Multi-Model Routing in 2026 - Maxim AI, accessed June 15, 2026, [https://www.getmaxim.ai/articles/top-5-enterprise-ai-gateways-for-multi-model-routing-in-2026/](https://www.getmaxim.ai/articles/top-5-enterprise-ai-gateways-for-multi-model-routing-in-2026/)  
-19. DPA for AI vendors: what to actually check before you sign ..., accessed June 15, 2026, [https://companyscope.io/topics/dpa-for-ai-vendors](https://companyscope.io/topics/dpa-for-ai-vendors)  
-20. Vector Database Pricing Models: The Hidden Cost, accessed June 15, 2026, [https://www.actian.com/blog/databases/the-hidden-cost-of-vector-database-pricing-models/](https://www.actian.com/blog/databases/the-hidden-cost-of-vector-database-pricing-models/)  
-21. LLM Gateway Architecture: 2026 Engineering Reference - Digital Applied, accessed June 15, 2026, [https://www.digitalapplied.com/blog/llm-gateway-architecture-2026-engineering-reference](https://www.digitalapplied.com/blog/llm-gateway-architecture-2026-engineering-reference)  
-22. Preparing for EU AI Act Compliance with ISO 42001 - A-LIGN, accessed June 15, 2026, [https://www.a-lign.com/articles/preparing-for-eu-ai-act-compliance](https://www.a-lign.com/articles/preparing-for-eu-ai-act-compliance)  
-23. The Full Picture of 2026 Enterprise AI Architecture: A New World of Autonomous Infrastructure Opened by Hybrid LLMs, AI Gateways, and AgentOS - note, accessed June 15, 2026, [https://note.com/betaitohuman/n/n1c9b6d466f6b?hl=en](https://note.com/betaitohuman/n/n1c9b6d466f6b?hl=en)  
-24. SOFTWARE BILL OF MATERIAL FOR AI - BSI, accessed June 15, 2026, [https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/KI/SBOM-for-AI_minimum-elements.pdf?__blob=publicationFile&v=4](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/KI/SBOM-for-AI_minimum-elements.pdf?__blob=publicationFile&v=4)  
-25. What Is an AI-BOM (AI Bill of Materials)? & How to Build It - Palo Alto ..., accessed June 15, 2026, [https://www.paloaltonetworks.com/cyberpedia/what-is-an-ai-bom](https://www.paloaltonetworks.com/cyberpedia/what-is-an-ai-bom)  
-26. What Is an LLM Gateway? The Missing Layer Between Your App and AI Models, accessed June 15, 2026, [https://openrouter.ai/blog/insights/llm-gateway/](https://openrouter.ai/blog/insights/llm-gateway/)  
-27. ISO 42001 Documentation: What's Required for Compliance? - Hicomply, accessed June 15, 2026, [https://www.hicomply.com/en-us/hub/documentation-requirements](https://www.hicomply.com/en-us/hub/documentation-requirements)  
-28. ISO 42001 Checklist (2026): 38 Controls for AI Management | Knowlee, accessed June 15, 2026, [https://www.knowlee.ai/blog/iso-42001-checklist-ai-management](https://www.knowlee.ai/blog/iso-42001-checklist-ai-management)  
-29. What Is Gemma 4's Apache 2.0 License? Why It Matters More Than the Model Itself, accessed June 15, 2026, [https://www.mindstudio.ai/blog/gemma-4-apache-2-license-commercial-use](https://www.mindstudio.ai/blog/gemma-4-apache-2-license-commercial-use)  
-30. Vector Database: Everything You Need to Know - WEKA, accessed June 15, 2026, [https://www.weka.io/learn/guide/ai-ml/vector-database/](https://www.weka.io/learn/guide/ai-ml/vector-database/)  
-31. The State of “Open” Source AI – Gabriel Toscano - Sites@Duke Express, accessed June 15, 2026, [https://sites.duke.edu/gabrieltoscano/2026/02/05/the-state-of-open-source-ai/](https://sites.duke.edu/gabrieltoscano/2026/02/05/the-state-of-open-source-ai/)  
-32. FinOps for AI: Tools & Services Considerations, accessed June 15, 2026, [https://www.finops.org/wg/finops-for-ai-tools-services-considerations/](https://www.finops.org/wg/finops-for-ai-tools-services-considerations/)  
-33. What Is the Gemma 4 Apache 2.0 License? Why It Changes ..., accessed June 15, 2026, [https://www.mindstudio.ai/blog/what-is-gemma-4-apache-2-license-commercial-ai-deployment](https://www.mindstudio.ai/blog/what-is-gemma-4-apache-2-license-commercial-ai-deployment)  
-34. GSA AI Procurement Rules Would Introduce New Disclosure and Use-Rights Requirements for Federal Contractors - Gibson Dunn, accessed June 15, 2026, [https://www.gibsondunn.com/gsa-ai-procurement-rules-would-introduce-new-disclosure-and-use-rights-requirements-for-federal-contractors/](https://www.gibsondunn.com/gsa-ai-procurement-rules-would-introduce-new-disclosure-and-use-rights-requirements-for-federal-contractors/)  
-35. "Additional Commercial Terms" must be removed from LICENSE to make Llama 3 open source #156 - GitHub, accessed June 15, 2026, [https://github.com/meta-llama/llama3/issues/156](https://github.com/meta-llama/llama3/issues/156)  
-36. meta-llama/Llama-3.3-70B-Instruct - Hugging Face, accessed June 15, 2026, [https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct)  
-37. Significant Risks in Using AI Models Governed by the Llama License - Open Source Guy, accessed June 15, 2026, [https://shujisado.org/2025/01/27/significant-risks-in-using-ai-models-governed-by-the-llama-license/](https://shujisado.org/2025/01/27/significant-risks-in-using-ai-models-governed-by-the-llama-license/)  
-38. Eight essential clauses for AI contracts: A guide for vendors and customers in Northern Ireland - A&L Goodbody, accessed June 15, 2026, [https://www.algoodbody.com/insights-publications/eight-essential-clauses-for-ai-contracts-a-guide-for-vendors-and-customers-in-northern-ireland](https://www.algoodbody.com/insights-publications/eight-essential-clauses-for-ai-contracts-a-guide-for-vendors-and-customers-in-northern-ireland)  
-39. Vector Database Challenges: What Breaks in Production - Redis, accessed June 15, 2026, [https://redis.io/blog/common-challenges-working-with-vector-databases/](https://redis.io/blog/common-challenges-working-with-vector-databases/)
-
+- Open Source Initiative (2024). *The Open Source AI Definition (OSAID) v1.0*. Open Source Initiative, October 2024.
+- Apache Software Foundation (2004). *Apache License, Version 2.0*. Apache Software Foundation.
+- Meta Platforms, Inc. (2024–2025). *Llama 3 and Llama 4 Community License Agreements and Acceptable Use Policies*. Meta AI.
+- Federal Office for Information Security (BSI) (2025). *Software Bill of Material for AI (AI-BOM): Minimum Elements*. Bundesamt fuer Sicherheit in der Informationstechnik (BSI).
+- FinOps Foundation (2025–2026). *FinOps for AI: Cloud, GPU, and Model Spend Governance*. The Linux Foundation.
+- International Organization for Standardization (2023). *ISO/IEC 42001:2023 — Information Technology — Artificial Intelligence — Management System*. ISO/IEC.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
+- European Parliament and Council of the European Union (2024). *Regulation (EU) 2024/1689 (Artificial Intelligence Act)*. Official Journal of the European Union.
 ---
 
 ## Attribution

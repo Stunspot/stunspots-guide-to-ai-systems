@@ -1,38 +1,38 @@
-# [KNOWLEDGE] - AI Engineering - Part II - Vol. 5-6 - M-R - Agentic and Multimodal Systems
+# Stunspot’s Guide to AI Systems — Part II: Agentic and Multimodal Systems (Volumes 5–6 (M–R))
 
-[Volume 5. M-O Agentic Systems and Tool-Using Architectures](#volume-5-m-o-agentic-systems-and-tool-using-architectures)
-  - [AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination](#ai-eng-m--agentic-orchestration---autonomy-boundaries-loop-budgets--termination)  
-  - [AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency](#ai-eng-n--tool-contracts---function-calling-schemas-validation--idempotency)  
-  - [AI-ENG-O — Action Verification - Planning, Execution, Observation & Recovery](#ai-eng-o--action-verification---planning-execution-observation--recovery)  
+**Contents — Part II: Agentic and Multimodal Systems**
 
-[Volume 6. P-R Multimodal and Interface-Controlling Systems](#volume-6-p-r-multimodal-and-interface-controlling-systems)
-  - [AI-ENG-P — Multimodal Understanding - Documents, Images, Tables, Charts & Video](#ai-eng-p--multimodal-understanding---documents-images-tables-charts--video)
-  - [AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems](#ai-eng-q--speech-voice-and-real-time-interaction-systems)  
-  - [AI-ENG-R — UI Agents - Browser Control, Desktop Automation & Visual State](#ai-eng-r--ui-agents---browser-control-desktop-automation--visual-state)  
+**Volume 5 (M–O) — Agentic Systems and Tool-Using Architectures**
+- [AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination](#ai-eng-m--agentic-orchestration---autonomy-boundaries-loop-budgets--termination)
+- [AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency](#ai-eng-n--tool-contracts---function-calling-schemas-validation--idempotency)
+- [AI-ENG-O — Action Verification - Planning, Execution, Observation & Recovery](#ai-eng-o--action-verification---planning-execution-observation--recovery)
 
----
-
-# Volume 5. M-O Agentic Systems and Tool-Using Architectures
+**Volume 6 (P–R) — Multimodal and Interface-Controlling Systems**
+- [AI-ENG-P — Multimodal Understanding - Documents, Images, Tables, Charts & Video](#ai-eng-p--multimodal-understanding---documents-images-tables-charts--video)
+- [AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems](#ai-eng-q--speech-voice-and-real-time-interaction-systems)
+- [AI-ENG-R — UI Agents - Browser Control, Desktop Automation & Visual State](#ai-eng-r--ui-agents---browser-control-desktop-automation--visual-state)
 
 ---
+
+> **Volume 5 (M–O) — Agentic Systems and Tool-Using Architectures**
 
 # AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination
 
-The transition of artificial intelligence from static generative engines to active organizational actors represents a major paradigm shift in software systems engineering.1 Traditional model serving operates on a request-response pattern characterized by isolated, stateless computations where the surrounding application logic maintains absolute control over execution paths.2 Conversely, agentic systems autonomously synthesize their execution paths at runtime, choosing tools, updating operational state, and modifying plans based on continuous environmental observations.2 This shift transfers system risk from single-call correctness to end-to-end behavioral predictability across temporal, resource-constrained, and non-stationary environments.2  
+The transition of artificial intelligence from static generative engines to active organizational actors represents a major paradigm shift in software systems engineering. Traditional model serving operates on a request-response pattern characterized by isolated, stateless computations where the surrounding application logic maintains absolute control over execution paths. Conversely, agentic systems autonomously synthesize their execution paths at runtime, choosing tools, updating operational state, and modifying plans based on continuous environmental observations. This shift transfers system risk from single-call correctness to end-to-end behavioral predictability across temporal, resource-constrained, and non-stationary environments.  
 
-Agentic orchestration is the bounded control discipline that governs this dynamic behavior.6 Autonomy is not an abstract behavior or a design-free capability; it is a strictly regulated architectural lease of decision rights granted to a model under precise runtime constraints.2 An agent loop can only operate safely within production systems when its execution boundary is explicitly mapped, its resource consumption is metered, and its termination and escalation parameters are deterministically enforced.2  
+Agentic orchestration is the bounded control discipline that governs this dynamic behavior. Autonomy is not an abstract behavior or a design-free capability; it is a strictly regulated architectural lease of decision rights granted to a model under precise runtime constraints. An agent loop can only operate safely within production systems when its execution boundary is explicitly mapped, its resource consumption is metered, and its termination and escalation parameters are deterministically enforced.  
 
-This report establishes the first-class architectural, operational, and Site Reliability Engineering (SRE) patterns required to design, deploy, and govern high-dimensional agentic loops. It serves as the opening document of **Volume 5: Agentic Systems and Tool-Using Architectures**, inheriting state governance principles from AI-ENG-B, economic cost-attribution structures from AI-ENG-C, artifact lifecycles from AI-ENG-I, and high-availability serving architectures from AI-ENG-L.4
+This report establishes the first-class architectural, operational, and Site Reliability Engineering (SRE) patterns required to design, deploy, and govern high-dimensional agentic loops. It serves as the opening document of **Volume 5: Agentic Systems and Tool-Using Architectures**, inheriting state governance principles from AI-ENG-B, economic cost-attribution structures from AI-ENG-C, artifact lifecycles from AI-ENG-I, and high-availability serving architectures from AI-ENG-L.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To establish a uniform vocabulary for system engineers, platform teams, and governance operators, the following definitions represent the core structural components of agentic orchestration:
 
 | Term | Definition |
 | :---- | :---- |
-| **Agentic Orchestration** | The control plane layer that coordinates multi-step planning, state transitions, tool dispatch, and runtime safety boundaries across autonomous and semi-autonomous systems.6 |
+| **Agentic Orchestration** | The control plane layer that coordinates multi-step planning, state transitions, tool dispatch, and runtime safety boundaries across autonomous and semi-autonomous systems. |
 | **Agent** | A model-mediated goal, state, action, and observation loop operating under a bounded lease of decision rights, resources, tools, and termination conditions. An agent is a runtime actor, not a complete product architecture. |
-| **Agent Loop** | The continuous cycle of goal formulation, state evaluation, plan synthesis, action execution, and observation ingestion that continues until a valid stopping criterion is reached.4 |
+| **Agent Loop** | The continuous cycle of goal formulation, state evaluation, plan synthesis, action execution, and observation ingestion that continues until a valid stopping criterion is reached. |
 | **Capability** | An evidence-bounded ability to produce a defined class of outcome under declared operating conditions. A capability may arise from a model, skill, tool, workflow, Augment, or governed composition of them; a label alone is not evidence that the capability exists. |
 | **Skill** | A versioned, selectively loadable procedural-context package that supplies instructions, knowledge, examples, assets, or supporting routines for a class of work. A skill can shape competent behavior, but it grants no authority and is not by itself a complete product. |
 | **Augment** | A complete, governed product architecture that composes reusable competence with the instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution required to deliver a defined outcome. An Augment may contain one or more skills, but it is not reducible to a skill, plugin, container, agent loop, persona, workflow, or tool. |
@@ -40,25 +40,25 @@ To establish a uniform vocabulary for system engineers, platform teams, and gove
 | **Persona / Operating Stance** | A behavioral and relational prior that shapes how a model interprets and performs work. It may carry useful operating distinctions, but it does not grant permissions, prove capability, or constitute an agent or Augment. |
 | **Workflow** | A defined sequence or graph of states, decisions, actions, checks, and handoffs used to produce an outcome. A workflow organizes execution; it is not the executing actor or the complete product that makes the workflow usable. |
 | **Worker / Subagent** | A separately scoped agent execution context created or assigned to perform a bounded subtask under a delegation contract. A worker receives limited objective, state, authority, budget, evidence, and return obligations; it does not inherit the parent's full authority by implication. |
-| **Autonomy Boundary** | The explicit limit of allowed observations, actions, writes, and memory access granted to a model during a specific execution task.2 |
-| **Decision Right** | A discrete execution privilege leased to a model (such as plan modification or parameter selection) within an autonomy boundary.6 |
-| **Loop Budget** | The total allocated resource allowance (computational, monetary, temporal, and depth) that an agent loop is permitted to consume before termination.5 |
-| **Tool Budget** | The maximum allowed count, rate, and monetary cost of external tool invocations allocated to a single workflow run.8 |
-| **Termination Condition** | A deterministic or highly validated programmatic rule that immediately halts the agent loop and returns execution control to the parent system.7 |
-| **Escalation Trigger** | A policy-defined threshold that pauses autonomous execution and routes the current state to a human supervisor, a safer model, or a fail-closed routine.5 |
-| **Scratchpad** | An ephemeral context window space used by a model to perform step-by-step deliberative expansion and working calculations, isolated from the final output state.7 |
-| **Task State** | The structured, machine-readable record of goals, accomplished actions, remaining subtasks, active budgets, and validation outputs during an agent run.4 |
-| **Planner-Executor** | An architectural pattern that splits cognitive deliberation into a highly capable planning model and a fast, specialized executing model to optimize performance and cost.12 |
-| **Reflection** | A triggered diagnostic loop where a model critically evaluates its own intermediate outputs or tool errors against acceptance criteria to execute corrective action.7 |
-| **Workflow Graph** | A directed graph structure defining the permissible states (nodes) and transition paths (edges) of a multi-agent system, governed by deterministic guards.13 |
-| **State Machine** | A mathematical and software model of execution consisting of a finite number of states, transitions, and actions, providing a rigid skeleton for agentic autonomy.6 |
-| **Action** | An external mutation or retrieval request issued by the model through a tool interface to change or observe environment state.2 |
-| **Observation** | The structured response returned by the environment or a tool back to the agent loop, serving as the ground-truth foundation for subsequent state updates.4 |
-| **Guard** | A deterministic pre-condition or post-condition that validates state transitions or tool arguments before allowing execution to proceed in a workflow graph.13 |
-| **Terminal Node** | A designated final state in a workflow graph representing successful completion, explicit failure, budget exhaustion, or escalation.13 |
-| **Agent Run Trace** | An immutable, chronological audit log capturing the complete execution trajectory, including prompt parameters, tool calls, observations, state updates, and budget consumption.1 |
+| **Autonomy Boundary** | The explicit limit of allowed observations, actions, writes, and memory access granted to a model during a specific execution task. |
+| **Decision Right** | A discrete execution privilege leased to a model (such as plan modification or parameter selection) within an autonomy boundary. |
+| **Loop Budget** | The total allocated resource allowance (computational, monetary, temporal, and depth) that an agent loop is permitted to consume before termination. |
+| **Tool Budget** | The maximum allowed count, rate, and monetary cost of external tool invocations allocated to a single workflow run. |
+| **Termination Condition** | A deterministic or highly validated programmatic rule that immediately halts the agent loop and returns execution control to the parent system. |
+| **Escalation Trigger** | A policy-defined threshold that pauses autonomous execution and routes the current state to a human supervisor, a safer model, or a fail-closed routine. |
+| **Scratchpad** | An ephemeral context window space used by a model to perform step-by-step deliberative expansion and working calculations, isolated from the final output state. |
+| **Task State** | The structured, machine-readable record of goals, accomplished actions, remaining subtasks, active budgets, and validation outputs during an agent run. |
+| **Planner-Executor** | An architectural pattern that splits cognitive deliberation into a highly capable planning model and a fast, specialized executing model to optimize performance and cost. |
+| **Reflection** | A triggered diagnostic loop where a model critically evaluates its own intermediate outputs or tool errors against acceptance criteria to execute corrective action. |
+| **Workflow Graph** | A directed graph structure defining the permissible states (nodes) and transition paths (edges) of a multi-agent system, governed by deterministic guards. |
+| **State Machine** | A mathematical and software model of execution consisting of a finite number of states, transitions, and actions, providing a rigid skeleton for agentic autonomy. |
+| **Action** | An external mutation or retrieval request issued by the model through a tool interface to change or observe environment state. |
+| **Observation** | The structured response returned by the environment or a tool back to the agent loop, serving as the ground-truth foundation for subsequent state updates. |
+| **Guard** | A deterministic pre-condition or post-condition that validates state transitions or tool arguments before allowing execution to proceed in a workflow graph. |
+| **Terminal Node** | A designated final state in a workflow graph representing successful completion, explicit failure, budget exhaustion, or escalation. |
+| **Agent Run Trace** | An immutable, chronological audit log capturing the complete execution trajectory, including prompt parameters, tool calls, observations, state updates, and budget consumption. |
 
-### **Competence Layers and the Augment Boundary**
+### Competence Layers and the Augment Boundary
 
 These categories are composable, but they are not interchangeable. A persona can shape conduct without supplying a method. A skill can supply a method without supplying executable reach. A tool can supply reach without supplying judgment. A workflow can arrange steps without becoming the actor that performs them. An agent can choose and execute steps without becoming a supported, distributable product.
 
@@ -77,40 +77,40 @@ The practical boundary is operability of the delivered promise. If removing pack
 
 The public contract does not require exposing implementation-specific selection or composition machinery. The observable boundary is enough: what outcome the Augment promises, which components and operating conditions it requires, which authority it does and does not possess, how it is distributed, and what evidence qualifies it as ready and behaviorally healthy.
 
-## **Doctrinal Foundation and Canon Continuity**
+## Doctrinal Foundation and Canon Continuity
 
-The governance of autonomous models requires translating abstract capabilities into concrete systems constraints.2 This report operates under the core systems engineering principle:  
+The governance of autonomous models requires translating abstract capabilities into concrete systems constraints. This report operates under the core systems engineering principle:  
 
-Autonomy must be bounded by state, scope, tools, budgets, checks, and termination. An agent loop is safe only when the system knows what it is trying to accomplish, what it may observe, what it may change, how much it may spend, when it must stop, and when it must escalate.2  
+Autonomy must be bounded by state, scope, tools, budgets, checks, and termination. An agent loop is safe only when the system knows what it is trying to accomplish, what it may observe, what it may change, how much it may spend, when it must stop, and when it must escalate.  
 
-The central architecture question shifts from *"How do we make the system agentic?"* to *"What decisions may the model make, under which constraints, using which eligible capabilities and tools, for how many steps, with what state, until which stopping condition, and under what review or escalation policy?"*.2
+The central architecture question shifts from *"How do we make the system agentic?"* to *"What decisions may the model make, under which constraints, using which eligible capabilities and tools, for how many steps, with what state, until which stopping condition, and under what review or escalation policy?"*
 
 Capability delivery and runtime agency are separate architecture concerns. An Augment may include skills, workflows, tools, personas, host adapters, or agent loops, but none of those components acquires authority merely by being packaged inside it. The active run still receives the least autonomy, minimum context, and narrowest executable reach required for the present outcome.
 
 This document builds directly upon the foundational engineering practices established in previous volumes of the Canon:
 
-* **AI-ENG-B (Context State Governance):** Inherits the context-tenure doctrine, establishing that agent context is a governed resource with explicit tenure, authority, and temporal validity.4  
-* **AI-ENG-C (Inference Economics):** Adapts cost-per-success and budget attribution models to prevent unconstrained token consumption.8  
-* **AI-ENG-I (Artifact Lifecycle & Regression Control):** Inherits release-manifest and replayable-trace doctrines to guarantee deterministic execution reconstruction.1  
-* **AI-ENG-L (Serving-Layer Runtimes):** Integrates gateway-level rate limits, tenant quotas, and backpressure halts to terminate runaway behaviors at the infrastructure level.18
+* **AI-ENG-B (Context State Governance):** Inherits the context-tenure doctrine, establishing that agent context is a governed resource with explicit tenure, authority, and temporal validity.  
+* **AI-ENG-C (Inference Economics):** Adapts cost-per-success and budget attribution models to prevent unconstrained token consumption.  
+* **AI-ENG-I (Artifact Lifecycle & Regression Control):** Inherits release-manifest and replayable-trace doctrines to guarantee deterministic execution reconstruction.  
+* **AI-ENG-L (Serving-Layer Runtimes):** Integrates gateway-level rate limits, tenant quotas, and backpressure halts to terminate runaway behaviors at the infrastructure level.
 
-To preserve clear architectural handoffs, AI-ENG-M establishes the top-level orchestration and control structure that decides *what happens next* across the loop.6 It maps transition paths and boundary states, leaving the deep operational schemas of tool validation to **AI-ENG-N (Tool Contracts)**, and the mechanisms of state reconciliation to **AI-ENG-O (Action Verification)**.4
+To preserve clear architectural handoffs, AI-ENG-M establishes the top-level orchestration and control structure that decides *what happens next* across the loop. It maps transition paths and boundary states, leaving the deep operational schemas of tool validation to **AI-ENG-N (Tool Contracts)**, and the mechanisms of state reconciliation to **AI-ENG-O (Action Verification)**.
 
-## **The Least-Autonomy Decision Ladder**
+## The Least-Autonomy Decision Ladder
 
-Unnecessary system autonomy is a critical driver of latency, financial waste, and operational failure.3 Programmers often default to highly flexible autonomous loops when deterministic, static paths can resolve the objective.3 The Least-Autonomy Decision Ladder acts as a structural filter, forcing designers to validate why simpler, more predictable architectures are insufficient before advancing to higher tiers of autonomy.
+Unnecessary system autonomy is a critical driver of latency, financial waste, and operational failure. Programmers often default to highly flexible autonomous loops when deterministic, static paths can resolve the objective. The Least-Autonomy Decision Ladder acts as a structural filter, forcing designers to validate why simpler, more predictable architectures are insufficient before advancing to higher tiers of autonomy.
 
 | Tier | Architecture | Control Plane | Execution Path | Operational Cost | Failure Surface | Ideal Use Case |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **1** | **Direct Response** | Programmatic Host Application | Fully static; zero runtime path variance.3 | Low; single-call token fee.20 | Model Hallucination; output schema non-compliance. | Content summarization; static text classification.11 |
-| **2** | **Prompt Chain** | Programmatic Host Application | Linear sequential execution of static steps. | Low to Moderate; predictable linear scaling.21 | Cumulative context drift; step dependency failure.2 | Standard multi-step data extraction and formatting. |
-| **3** | **Deterministic Workflow** | Workflow Orchestration Engine | Predefined branching paths mapped by hard logic.3 | Moderate; dependent on active execution branch. | Unhandled edge-case inputs; routing logic gaps.3 | Standard transactional data entry; rigid customer routing. |
-| **4** | **Conditional Graph** | Graph Compilation Engine 13 | Edge-gated paths based on structured outputs.13 | Moderate; controlled loop bounds.13 | State validation failure; circular transition loops.13 | Legal precedent search and document verification.22 |
-| **5** | **Supervised Agentic Loop** | Human-in-the-Loop Orchestrator 6 | Dynamic plan generation requiring human approval.1 | High; bounded by human review latency. | Human operator fatigue; incomplete plan execution.1 | Code generation with active human test approval.1 |
-| **6** | **Bounded Agentic Loop** | Runtime Budget Controller 2 | Dynamic tool selection within strict budget envelopes.5 | High; managed by proactive termination.8 | Runaway loops; tool spam; budget blowout.8 | Production incident diagnostic and local log triage.5 |
-| **7** | **Open-Ended Loop** | Unbounded Model Deliberation | Fully dynamic exploration and mutation.4 | Extremely High; unconstrained risk profile.8 | Total resource exhaustion; data corruption.3 | Unconstrained sandbox research exploration. |
+| **1** | **Direct Response** | Programmatic Host Application | Fully static; zero runtime path variance. | Low; single-call token fee. | Model Hallucination; output schema non-compliance. | Content summarization; static text classification. |
+| **2** | **Prompt Chain** | Programmatic Host Application | Linear sequential execution of static steps. | Low to Moderate; predictable linear scaling. | Cumulative context drift; step dependency failure. | Standard multi-step data extraction and formatting. |
+| **3** | **Deterministic Workflow** | Workflow Orchestration Engine | Predefined branching paths mapped by hard logic. | Moderate; dependent on active execution branch. | Unhandled edge-case inputs; routing logic gaps. | Standard transactional data entry; rigid customer routing. |
+| **4** | **Conditional Graph** | Graph Compilation Engine | Edge-gated paths based on structured outputs. | Moderate; controlled loop bounds. | State validation failure; circular transition loops. | Legal precedent search and document verification. |
+| **5** | **Supervised Agentic Loop** | Human-in-the-Loop Orchestrator | Dynamic plan generation requiring human approval. | High; bounded by human review latency. | Human operator fatigue; incomplete plan execution. | Code generation with active human test approval. |
+| **6** | **Bounded Agentic Loop** | Runtime Budget Controller | Dynamic tool selection within strict budget envelopes. | High; managed by proactive termination. | Runaway loops; tool spam; budget blowout. | Production incident diagnostic and local log triage. |
+| **7** | **Open-Ended Loop** | Unbounded Model Deliberation | Fully dynamic exploration and mutation. | Extremely High; unconstrained risk profile. | Total resource exhaustion; data corruption. | Unconstrained sandbox research exploration. |
 
-## **The Autonomy Boundary Model**
+## The Autonomy Boundary Model
 
 The Autonomy Boundary Model defines the operational limits of what a model may observe, decide, execute, or change at runtime. Autonomy is not a personality trait or a product aesthetic. It is a scoped lease of decision rights granted by the surrounding system under explicit policy, budget, identity, tool, and termination constraints.
 
@@ -165,7 +165,7 @@ The autonomy boundary is configured through dimensions that describe what the ag
 | **Resource Budgets** | Estimate remaining work and recommend continuation, compression, or escalation. | Track tokens, tool calls, wall-clock, cost, retries, context growth, and external API usage. | Approve budget increases for long-running or high-value tasks. | Enforce gateway quotas, container timeouts, billing limits, and circuit breakers. |
 | **Escalation Paths** | Flag low confidence, conflict, missing information, or unsafe uncertainty. | Halt execution on validation failure, source conflict, permission failure, or budget breach. | Review, edit, approve, reject, or terminate the proposed continuation. | Page SRE, Security, Compliance, or workflow owner depending on severity. |
 
-### **Context and Boundary Adjustments by Risk Profile**
+### Context and Boundary Adjustments by Risk Profile
 
 Autonomy boundaries are calibrated by task risk, data sensitivity, side-effect severity, and user oversight. A system should not grant the same discretion to a research assistant summarizing public documents and an SRE agent proposing production infrastructure changes.
 
@@ -179,32 +179,32 @@ Autonomy boundaries are calibrated by task risk, data sensitivity, side-effect s
 
 The autonomy boundary should be stored as part of the run manifest. Every tool call, state transition, memory write, and escalation decision must be evaluated against the active boundary version that authorized the run.
 
-## **The Agent Loop Lifecycle**
+## The Agent Loop Lifecycle
 
-The life cycle of an orchestrator run is structured around an iterative control loop designed to enforce validation, grounding, and budget controls at every step.4
+The life cycle of an orchestrator run is structured around an iterative control loop designed to enforce validation, grounding, and budget controls at every step.
 
 | Phase | Operational Objective | Input Dependencies | Grounding & Safety Validation | Downstream Handoff |
 | :---- | :---- | :---- | :---- | :---- |
-| **1. Goal Intake** | Capture user prompt and validate intent.4 | User query string; request headers. | Reject injections and evaluate semantic compliance. | Target goal object.4 |
-| **2. Scope Resolution** | Resolve user role, tenant permissions, and limits.1 | Tenant directory; IAM directory. | Restrict access bounds to active user credentials.1 | Session Security Token. |
-| **3. Policy Check** | Verify goal alignment with organizational safety policies. | Global enterprise compliance rules.12 | Reject requests violating active safety constraints. | Safety Clear Code. |
-| **4. State Init** | Instantiate task state tracking objects.4 | Goal object; Security Token. | Initialize tracking tables using immutable data patterns.13 | Active Task State.13 |
-| **5. Capability and Plan Selection** | Select the least sufficient capability set and generate initial execution plan steps.4 | Goal; capability registry; allowed tool list. | Verify capability eligibility, artifact readiness, context cost, authority, and plan fit.6 | Selected Capability Set and Initial Executable Plan.1 |
-| **6. Budget Assign** | Allocate loop, token, and monetary cost budgets.8 | Tenant quotas; task risk profile. | Map deterministic ceilings to the task run.7 | Budget Tracking Token.8 |
-| **7. Tool Eligibility** | Verify tool registration and active user permissions.6 | Tool registry; active Plan Step. | Intercept and block unauthorized tool calls.11 | Authorized Tool List.11 |
-| **8. Action Selection** | Select tool and populate parameter arguments.4 | Plan step; context history.4 | Match generated arguments against target tool schemas.5 | Proposed Action Event.5 |
-| **9. Tool Invocation** | Execute the tool call and capture raw payload.4 | Proposed Action; system secrets.11 | Enforce execution timeouts and catch runtime errors.4 | Raw Tool Output Payload.5 |
-| **10. Observation Grounding** | Ingest tool outputs and verify factual grounding.4 | Raw Tool Payload; system state. | Reject model-hallucinated or assumed tool outcomes.5 | Grounded Observation.5 |
-| **11. State Update** | Commit observation to the task state.4 | Grounded Observation; Active State.13 | Commit updates to the versioned state database.13 | Updated Task State.13 |
-| **12. Validation Check** | Evaluate step quality against acceptance criteria.5 | Updated Task State; criteria list.7 | Score outputs for compliance and semantic accuracy.5 | Validation Score Card.5 |
-| **13. Reflection Trigger** | Diagnose failures and trigger corrections if needed.7 | Validation Score Card; state logs. | Limit repair attempts to prevent looping.7 | Diagnostic Repair Plan.7 |
-| **14. Termination Check** | Evaluate stopping and completion criteria.7 | Active Task State; Budget Status.8 | Match progress against termination conditions.7 | Stop / Continue Code. |
-| **15. Escalation Check** | Pause loop and escalate to supervisor if triggered.5 | Validation failures; budget alarms. | Verify if state warrants immediate human review.5 | Escalation Event Payload.6 |
-| **16. Final Response** | Compile, format, and return final output. | Validated Task State; target goal. | Ensure output is grounded in recorded observations.1 | Verified User Response.1 |
-| **17. Memory Write** | Update long-term memory via write gates.3 | Run Trace; current Memory DB.1 | Filter out transient failures and assumptions.3 | Promoted Memory Block.3 |
-| **18. Trace Logging** | Archive the complete execution trace for audits.1 | Versioned Task State; metric logs. | Write immutable execution records to disk.1 | Audit Trace Archive.1 |
+| **1. Goal Intake** | Capture user prompt and validate intent. | User query string; request headers. | Reject injections and evaluate semantic compliance. | Target goal object. |
+| **2. Scope Resolution** | Resolve user role, tenant permissions, and limits. | Tenant directory; IAM directory. | Restrict access bounds to active user credentials. | Session Security Token. |
+| **3. Policy Check** | Verify goal alignment with organizational safety policies. | Global enterprise compliance rules. | Reject requests violating active safety constraints. | Safety Clear Code. |
+| **4. State Init** | Instantiate task state tracking objects. | Goal object; Security Token. | Initialize tracking tables using immutable data patterns. | Active Task State. |
+| **5. Capability and Plan Selection** | Select the least sufficient capability set and generate initial execution plan steps. | Goal; capability registry; allowed tool list. | Verify capability eligibility, artifact readiness, context cost, authority, and plan fit. | Selected Capability Set and Initial Executable Plan. |
+| **6. Budget Assign** | Allocate loop, token, and monetary cost budgets. | Tenant quotas; task risk profile. | Map deterministic ceilings to the task run. | Budget Tracking Token. |
+| **7. Tool Eligibility** | Verify tool registration and active user permissions. | Tool registry; active Plan Step. | Intercept and block unauthorized tool calls. | Authorized Tool List. |
+| **8. Action Selection** | Select tool and populate parameter arguments. | Plan step; context history. | Match generated arguments against target tool schemas. | Proposed Action Event. |
+| **9. Tool Invocation** | Execute the tool call and capture raw payload. | Proposed Action; system secrets. | Enforce execution timeouts and catch runtime errors. | Raw Tool Output Payload. |
+| **10. Observation Grounding** | Ingest tool outputs and verify factual grounding. | Raw Tool Payload; system state. | Reject model-hallucinated or assumed tool outcomes. | Grounded Observation. |
+| **11. State Update** | Commit observation to the task state. | Grounded Observation; Active State. | Commit updates to the versioned state database. | Updated Task State. |
+| **12. Validation Check** | Evaluate step quality against acceptance criteria. | Updated Task State; criteria list. | Score outputs for compliance and semantic accuracy. | Validation Score Card. |
+| **13. Reflection Trigger** | Diagnose failures and trigger corrections if needed. | Validation Score Card; state logs. | Limit repair attempts to prevent looping. | Diagnostic Repair Plan. |
+| **14. Termination Check** | Evaluate stopping and completion criteria. | Active Task State; Budget Status. | Match progress against termination conditions. | Stop / Continue Code. |
+| **15. Escalation Check** | Pause loop and escalate to supervisor if triggered. | Validation failures; budget alarms. | Verify if state warrants immediate human review. | Escalation Event Payload. |
+| **16. Final Response** | Compile, format, and return final output. | Validated Task State; target goal. | Ensure output is grounded in recorded observations. | Verified User Response. |
+| **17. Memory Write** | Update long-term memory via write gates. | Run Trace; current Memory DB. | Filter out transient failures and assumptions. | Promoted Memory Block. |
+| **18. Trace Logging** | Archive the complete execution trace for audits. | Versioned Task State; metric logs. | Write immutable execution records to disk. | Audit Trace Archive. |
 
-### **Observation Grounding: Intended, Attempted, Observed, Verified, and Assumed Results**
+### Observation Grounding: Intended, Attempted, Observed, Verified, and Assumed Results
 
 Observation grounding prevents an agent from contaminating task state with actions it merely intended, attempted, or imagined. The orchestrator must distinguish between the model's proposed action, the system's attempted dispatch, the tool's observed response, the validator's verified result, and the committed state update.
 
@@ -282,22 +282,22 @@ A safe observation update follows this sequence:
 
 The model may reason over verified observations. It may not promote intended, attempted, or assumed outcomes into state. This is the core guardrail preventing hallucinated tool success, phantom database writes, imaginary emails, fake deployments, and other delightful little audit-nightmares wearing a trench coat.
 
-## **Planning and Decomposition Framework**
+## Planning and Decomposition Framework
 
-Dynamic planning is valuable for complex tasks with many dependencies but can introduce unnecessary latency and high token costs when applied to simple tasks.12 Orchestrators must structure planning as a managed process with distinct checkpoints:
+Dynamic planning is valuable for complex tasks with many dependencies but can introduce unnecessary latency and high token costs when applied to simple tasks. Orchestrators must structure planning as a managed process with distinct checkpoints:
 
 | Lifecycle Phase | Core Architectural Function | System Boundary Check | Failure Mode Mitigation |
 | :---- | :---- | :---- | :---- |
-| **Plan Generation** | Outline execution steps sequentially.12 | Ensure all proposed tools are active and licensed.11 | Use highly capable models to avoid logical gaps.6 |
-| **Plan Validation** | Verify steps against access scopes and budgets.6 | Check validation rules before dispatching tools.5 | Reject plan if step cost projections exceed limits.8 |
-| **Plan Execution** | Run tools sequentially as outlined.4 | Verify user session permissions for every tool call.6 | Cache progress at each step to support state recovery.14 |
-| **Plan Repair** | Adjust plan steps when tools return exceptions.5 | Limit plan revisions to prevent infinite loops.5 | Inject precise error messages into the planning prompt.5 |
-| **Plan Abandonment** | Halt execution if assumptions are invalidated.7 | Compare task cost to remaining budget.8 | Stop execution and prompt the user for clarification.7 |
-| **Subtask Creation** | Break complex goals into smaller subtasks.4 | Track subtask dependencies using DAG structures.4 | Require clear completion criteria for every subtask.7 |
-| **Dependency Tracking** | Track prerequisite steps and outputs.4 | Block child steps from running until parents finish.4 | Keep a dependency map in the structured task state.4 |
-| **Recursive Depth** | Limit nested child task creation.18 | Restrict the depth of subtasks (D <= 2).18 | Reject subtask creation if depth limits are violated.18 |
+| **Plan Generation** | Outline execution steps sequentially. | Ensure all proposed tools are active and licensed. | Use highly capable models to avoid logical gaps. |
+| **Plan Validation** | Verify steps against access scopes and budgets. | Check validation rules before dispatching tools. | Reject plan if step cost projections exceed limits. |
+| **Plan Execution** | Run tools sequentially as outlined. | Verify user session permissions for every tool call. | Cache progress at each step to support state recovery. |
+| **Plan Repair** | Adjust plan steps when tools return exceptions. | Limit plan revisions to prevent infinite loops. | Inject precise error messages into the planning prompt. |
+| **Plan Abandonment** | Halt execution if assumptions are invalidated. | Compare task cost to remaining budget. | Stop execution and prompt the user for clarification. |
+| **Subtask Creation** | Break complex goals into smaller subtasks. | Track subtask dependencies using DAG structures. | Require clear completion criteria for every subtask. |
+| **Dependency Tracking** | Track prerequisite steps and outputs. | Block child steps from running until parents finish. | Keep a dependency map in the structured task state. |
+| **Recursive Depth** | Limit nested child task creation. | Restrict the depth of subtasks (`D <= 2`). | Reject subtask creation if depth limits are violated. |
 
-## **Capability Selection and Progressive Disclosure**
+## Capability Selection and Progressive Disclosure
 
 Capability selection is a context-compilation decision, not an excuse to paste the entire competence catalog into every run. The orchestrator should select the least sufficient competence assembly for the outcome, load only the material required for the present phase, and preserve evidence of what it considered, selected, omitted, and invoked. Selection changes model-visible context; invocation may also consume budget or expose executable reach. Both belong inside the autonomy boundary and run trace.
 
@@ -312,7 +312,7 @@ Capability selection is a context-compilation decision, not an excuse to paste t
 
 Selection first filters candidates by deterministic eligibility: active authority, source and package trust, runtime compatibility, declared dependencies, version policy, data boundary, tool reach, and static readiness. Only eligible candidates may be considered for model-mediated fit judgment. Fit may consider outcome relevance, evidence strength, context cost, latency, risk, and expected marginal value; production traces should expose stable reason codes without disclosing proprietary selection or composition machinery.
 
-### **Progressive Disclosure Pipeline**
+### Progressive Disclosure Pipeline
 
 Progressive disclosure keeps procedural competence available without paying its full context cost or expanding its attack surface on every turn.
 
@@ -340,7 +340,7 @@ Progressive disclosure keeps procedural competence available without paying its 
 
 An Augment's complete distribution is not its prompt. Operator documentation, installers, manifests, support assets, tests, host adapters, and inactive skills remain outside model context until their actual function requires them. Progressive disclosure compiles the runtime-facing subset while the full Augment remains the governed product and custody boundary.
 
-### **Host Qualification Subset for Capability-Bearing Artifacts**
+### Host Qualification Subset for Capability-Bearing Artifacts
 
 Capability claims must name the state actually observed. The following host qualification states are ordered evidence thresholds for capability-bearing artifacts, not interchangeable synonyms for "active." They are a shared subset, not a complete Skill-package or Augment-product lifecycle; packaging, eligibility, selection and loading, documentation, delivery, publication, and observed value remain separately claimable states in the [public architecture crosswalk](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/docs/agents-skills-augments-tools-and-capabilities.md#state-claims-must-stay-separate). For an Augment, the subset applies to its declared product version and entry path; "loaded" never means that the complete product architecture entered model context.
 
@@ -357,19 +357,19 @@ Created is not installed. Installed is not discoverable. Discoverable is not sta
 
 The run trace should record candidate identifiers and versions, deterministic eligibility results, the selected capability-bearing artifact set, model-visible artifacts and hashes, disclosure-stage token cost, invoked tools or workers, and links to behavioral evidence. It should not emit proprietary selection machinery merely to make the trace look impressively transparent.
 
-## **The Reflection Trigger Model**
+## The Reflection Trigger Model
 
-Reflection must be used as a targeted diagnostic tool, not an automatic step appended to every turn.7 Unchecked reflection leads to "navel-gazing" loops where the model consumes high volumes of tokens to critique minor syntactic points without improving output correctness.7
+Reflection must be used as a targeted diagnostic tool, not an automatic step appended to every turn. Unchecked reflection leads to "navel-gazing" loops where the model consumes high volumes of tokens to critique minor syntactic points without improving output correctness.
 
 | Target Diagnostic Condition | Trigger Source | Key Operational Question | Bounding & Limits | Over-Reflection Mitigation |
 | :---- | :---- | :---- | :---- | :---- |
-| **Tool Invocation Failure** | Tool exception; malformed arguments.5 | *Which specific parameter violated the schema?* 5 | Maximum of 2 consecutive repair attempts.7 | Inject compiler or schema errors directly into the context.5 |
-| **Low Confidence Validation** | Output scorer drops below threshold.5 | *Which acceptance criteria was not satisfied?* 7 | Max 1 reflection pass before escalation.7 | Freeze state; route to user with clear error highlighting.7 |
-| **Conflict Detection** | Divergent tool outcomes; contradictory sources.5 | *Which source has the higher credential authority?* | Max 1 cross-check pass.5 | Halt execution and flag the conflict to the operator.5 |
-| **Context Bloat Warning** | Ingested history exceeds 80% limit.7 | *What is the minimal summary of our progress?* 7 | Run 1 context compression pass.7 | Discard historical details and retain only active state.7 |
-| **Plan Divergence** | Action outcomes contradict task goal.5 | *Does the active plan still lead to the user's goal?* | No auto-reflection; force escalation.7 | Stop execution and display the drift log to the user.1 |
+| **Tool Invocation Failure** | Tool exception; malformed arguments. | *Which specific parameter violated the schema?* | Maximum of 2 consecutive repair attempts. | Inject compiler or schema errors directly into the context. |
+| **Low Confidence Validation** | Output scorer drops below threshold. | *Which acceptance criterion was not satisfied?* | Max 1 reflection pass before escalation. | Freeze state; route to user with clear error highlighting. |
+| **Conflict Detection** | Divergent tool outcomes; contradictory sources. | *Which source has the higher credential authority?* | Max 1 cross-check pass. | Halt execution and flag the conflict to the operator. |
+| **Context Bloat Warning** | Ingested history exceeds 80% limit. | *What is the minimal summary of our progress?* | Run 1 context compression pass. | Discard historical details and retain only active state. |
+| **Plan Divergence** | Action outcomes contradict task goal. | *Does the active plan still lead to the user's goal?* | No auto-reflection; force escalation. | Stop execution and display the drift log to the user. |
 
-## **Agentic Workflow Graph Model**
+## Agentic Workflow Graph Model
 
 Open-ended loops are powerful but introduce high variance and unconstrained execution risk. Enterprise agentic systems should run inside compiled workflow graphs or state machines where transitions are explicit, guarded, logged, and recoverable.
 
@@ -482,7 +482,7 @@ The graph components are defined as follows:
 | **Finalize** | Compile validated output from task state and verified observations. | Finalize -> Terminate | Final response must be grounded in committed state. |
 | **Terminate** | Close run, release resources, write trace, and emit terminal status. | End of run | Resources must be released and terminal code recorded. |
 
-### **Graph Compilation and State Transitions**
+### Graph Compilation and State Transitions
 
 Before execution, the graph layout is compiled and validated. The compiled graph becomes immutable for the duration of the run. The model may choose among allowed transitions but may not inject new states, rewrite guard logic, bypass validators, or mutate terminal behavior at runtime.
 
@@ -520,7 +520,7 @@ Before execution, the graph layout is compiled and validated. The compiled graph
 
 At each transition, the orchestrator writes a versioned checkpoint to durable state storage. This allows interrupted workflows to resume safely, replay deterministically, or terminate with a complete trace rather than leaving a half-imagined ghost-process rattling chains in the scheduler.
 
-## **Multi-Agent Delegation, Information Flow, and Synthesis**
+## Multi-Agent Delegation, Information Flow, and Synthesis
 
 Multi-agent execution is a coordination choice, not a badge of sophistication. Adding a worker introduces another context, inference bill, failure surface, state boundary, and synthesis obligation. The parent orchestrator should delegate only when the subtask is separable and the expected gain in information, latency, or independent challenge exceeds those costs.
 
@@ -536,7 +536,7 @@ Several common multi-agent topology patterns have distinct operational character
 
 The least-autonomous graph that can complete the task should be preferred. A static workflow graph with two guarded model calls is usually superior to a majestic swarm of tiny bureaucrats burning tokens in a circle.
 
-### **The Information-Gain Test**
+### The Information-Gain Test
 
 Before creating a worker, the orchestrator should estimate whether delegation can change the result or its delivery in a useful way:
 
@@ -555,7 +555,7 @@ The estimate may be qualitative for one-off work and calibrated from traces for 
 
 Useful delegation patterns include searching genuinely disjoint source regions, executing independent deterministic checks, developing alternative hypotheses from separately controlled evidence, performing bounded specialist work, or challenging a draft with an evaluator whose inputs and incentives are not identical to the author's. Decomposition that merely turns one coherent thought into five context handoffs should remain local.
 
-### **Delegation Contract**
+### Delegation Contract
 
 A parent never delegates by sending a vague request and hoping the child inherits the right parts of reality. Every worker or subagent receives an explicit contract:
 
@@ -575,7 +575,7 @@ A parent never delegates by sending a vague request and hoping the child inherit
 
 Delegation transfers bounded work, not final responsibility. The parent remains accountable for whether the subtask should have been delegated, whether the returned evidence satisfies the contract, how conflicts are resolved, and what reaches committed task state.
 
-### **Isolated, Parent-Mediated, and Shared State**
+### Isolated, Parent-Mediated, and Shared State
 
 | State Pattern | Default Use | Required Controls | Primary Risk |
 | :--- | :--- | :--- | :--- |
@@ -586,13 +586,13 @@ Delegation transfers bounded work, not final responsibility. The parent remains 
 
 Scratchpads are never shared truth. A worker may expose a structured finding, source, observation, question, or proposed state delta; another worker must not consume private deliberation as evidence. Shared state accepts verified observations and versioned proposals, not freeform confidence.
 
-### **Concurrency, Cancellation, and Late Results**
+### Concurrency, Cancellation, and Late Results
 
 Parallel work must execute against a dependency graph and concurrency budget. The orchestrator assigns each worker a lease, deadline, cancellation token, maximum recursive depth, and permitted commit surface. Workers that share a dependency should not race to mutate it. Mutating actions require idempotency and, where relevant, compensating or reconciliation paths.
 
 Cancellation propagates from parent to descendants unless a separately authorized cleanup obligation requires bounded continuation. A cancelled worker loses permission to start new side effects. Results arriving after cancellation, deadline, superseding state, or mission completion are marked late and quarantined from automatic synthesis; the parent may inspect them, but they cannot silently overwrite current state. Resource release and terminal trace are mandatory for cancelled as well as successful workers.
 
-### **Synthesis and Common-Cause Failure**
+### Synthesis and Common-Cause Failure
 
 Worker outputs are provenance-bearing evidence packets, not votes. The synthesis owner compares claims to sources, authority, freshness, verification status, and the parent acceptance criteria. Contradictions remain visible until resolved; majority agreement does not erase a better-grounded minority result. Negative findings and failed searches are retained when they constrain the final conclusion.
 
@@ -600,7 +600,7 @@ Common-cause failure occurs when supposedly independent workers share the cause 
 
 The parent should measure the realized value of delegation after the run: accepted new evidence, defects caught, useful alternatives produced, critical-path latency saved, additional cost incurred, synthesis effort, and failures introduced. Repeated worker patterns that do not improve accepted outcomes should be collapsed into a cheaper single-agent or deterministic path.
 
-## **Loop Budgets, Tool Budgets, and SRE Timeout Policies**
+## Loop Budgets, Tool Budgets, and SRE Timeout Policies
 
 Operational budget enforcement is the primary defense against runaway agentic behavior. A loop budget is not a post-hoc billing report. It is an active control signal that determines whether an agent may continue, compress context, downgrade capability, request approval, or terminate.
 
@@ -662,7 +662,7 @@ The run must halt, degrade, compress, or escalate when any required budget dimen
 TerminateOrEscalate if exists d such that R_t[d] <= 0
 ```
 
-### **Scalar Cost Accounting**
+### Scalar Cost Accounting
 
 For business reporting, budget dimensions may also be scalarized into a common monetary cost estimate:
 
@@ -678,7 +678,7 @@ Cost_t =
 
 Scalar cost is useful for billing and cost-per-success analysis. It must not replace independent hard caps on safety-critical dimensions such as side effects, memory writes, wall-clock time, or privileged tool calls.
 
-### **Progressive Interval Estimation**
+### Progressive Interval Estimation
 
 To prevent agents from spending resources on hopeless trajectories, the orchestrator should run a Progressive Interval Estimation protocol. At each step, the system estimates the remaining resource cost required to complete the task.
 
@@ -702,7 +702,7 @@ EarlyStop if exists d such that R_t[d] < L_t[d]
 
 For example, if a task has only two tool calls remaining but the lower-bound estimate requires at least four more tool calls, the loop should not continue pretending optimism is a scheduling policy.
 
-### **Budget Cap Matrix**
+### Budget Cap Matrix
 
 The following caps are illustrative policy defaults. Real values must be calibrated by model price, tenant tier, task criticality, data sensitivity, latency SLO, and expected business value.
 
@@ -725,7 +725,7 @@ The following caps are illustrative policy defaults. Real values must be calibra
 | **Memory-Write Budget** | Persistent writes | 2 | 5 | 0 | Memory write gate |
 | **Side-Effect Budget** | Mutating actions | 0 | 2 local workspace mutations | 0 | Tool policy layer and sandbox |
 
-### **SRE Timeout and Circuit-Breaker Policies**
+### SRE Timeout and Circuit-Breaker Policies
 
 Budget enforcement should occur at multiple layers so no single model instruction, tool bug, or gateway failure can create an unbounded loop.
 
@@ -749,7 +749,7 @@ The trace records cost.
 The user or supervisor approves budget expansion.
 ```
 
-## **Scratchpads, Memory, and State Governance**
+## Scratchpads, Memory, and State Governance
 
 Uncontrolled state growth is a primary driver of agentic degradation. As an agent loop executes, raw tool outputs, intermediate plans, reflection notes, partial failures, and validation critiques accumulate. Without governance, this material bloats context, contaminates memory, increases latency, and encourages the model to reuse stale or unverified assumptions.
 
@@ -807,7 +807,7 @@ Agentic systems must separate memory by tenure, authority, mutability, and audit
 | **Execution Trace** | Permanent or retention-policy-bound. | Append-only during run; read-only after termination. | Secure trace store. | Captures prompts, model versions, tool calls, observations, state transitions, budgets, and terminal code. |
 | **Audit Record** | Permanent for regulated workflows. | Compliance/SRE/security read-only. | WORM or tamper-evident storage. | Captures approval events, policy versions, exception records, and accountability boundaries. |
 
-### **State Contamination and Context Compression**
+### State Contamination and Context Compression
 
 State contamination occurs when an agent references stale observations, unverified assumptions, discarded scratchpad notes, or failed tool attempts as if they were verified facts. The orchestrator prevents this through state-tenure rules and compression gates.
 
@@ -837,7 +837,7 @@ A compression node must discard or demote:
 
 Compression is not memory promotion. Compression summarizes active run state; persistent memory promotion requires separate verification gates after the run.
 
-## **Tool Selection Policy Model**
+## Tool Selection Policy Model
 
 The orchestrator, not the model, is the authority governing tool dispatch. The model may propose a tool and draft arguments, but the system must validate eligibility, permissions, schemas, budgets, risk class, and side-effect boundaries before execution.
 
@@ -908,7 +908,7 @@ The system evaluates tool eligibility through a policy matrix.
 | **Infrastructure Tools** | Inspect metrics, logs, deploy state, or propose remediation. | SRE diagnostic scope. | High for mutations. | Verify blast radius, command target, rollback path, and approval record. | Mutating actions require operator approval. |
 | **Review Queues** | Route tasks to manual inspection, approval, compliance, or escalation queues. | System workflow scope. | Low direct side-effect; may affect process latency. | Log reason, target queue, severity, and evidence packet. | No approval required to request review. |
 
-### **Cognitive Emulation vs. Explicit Tool Execution**
+### Cognitive Emulation vs. Explicit Tool Execution
 
 Models can perform simple reasoning directly, but they are unreliable substitutes for deterministic systems when precision, external state, auditability, or side effects matter. The orchestrator must decide when a model may answer from reasoning and when it must call a tool.
 
@@ -933,7 +933,7 @@ financial or legal implications, audit requirements, and side effects.
 
 This prevents cognitive emulation from masquerading as verified action. A model may suggest that a database update should happen. Only the tool can prove that it did.
 
-## **Termination and Escalation Framework**
+## Termination and Escalation Framework
 
 An agentic loop must never rely on the model's internal judgment as the sole stopping mechanism. Termination and escalation are programmatic contracts that determine when a run succeeds, pauses, degrades, requests help, fails closed, or releases resources.
 
@@ -959,7 +959,7 @@ Every agent run should terminate through an explicit terminal code.
 | **UNAVAILABLE_DEP** | Dependency failure | Required tool, database, provider, or service is unavailable. | Use safe degraded mode when possible; otherwise stop and report dependency failure. |
 | **USER_CANCEL** | Explicit cancellation | User or operator aborts the run. | Halt execution, release resources, record cancellation, and preserve trace. |
 
-### **Escalation Routing Model**
+### Escalation Routing Model
 
 ```text
 +--------------------------------------------------------------------------------
@@ -1008,7 +1008,7 @@ Every agent run should terminate through an explicit terminal code.
 +--------------------------------------------------------------------------------
 ```
 
-### **Escalation Trigger Matrix**
+### Escalation Trigger Matrix
 
 | Failure / Risk State | Severity | Target Escalation Endpoint | System Recovery Action |
 | :--- | :--- | :--- | :--- |
@@ -1033,7 +1033,7 @@ Every escalation must identify who receives authority next.
 Every terminal state must release resources and write trace.
 ```
 
-## **Failure Modes and Agentic Pathologies**
+## Failure Modes and Agentic Pathologies
 
 Agentic systems introduce failure surfaces that do not exist in traditional request-response software. The system can fail not only by producing a wrong answer, but by taking the wrong path, calling the wrong tool, spending too much, escalating too late, writing bad memory, or refusing to stop.
 
@@ -1077,13 +1077,13 @@ A wrong trajectory, wrong tool, wrong state write, wrong escalation,
 or wrong budget decision can be just as damaging.
 ```
 
-## **Agent Evaluation and Observability Guidance**
+## Agent Evaluation and Observability Guidance
 
 Evaluating agentic systems is different from scoring traditional request-response engines. The final answer matters, but so does the path taken to reach it. A run can produce an acceptable final answer while wasting budget, calling unauthorized tools, skipping validation, contaminating memory, or narrowly avoiding a dangerous action.
 
 Agent evaluation must therefore measure both end-state quality and trajectory quality.
 
-### **Agent Run Trace Requirements**
+### Agent Run Trace Requirements
 
 Every run must produce an immutable Agent Run Trace. This trace is the foundation for debugging, regression testing, compliance replay, incident response, and cost-per-success analysis.
 
@@ -1108,7 +1108,7 @@ Every run must produce an immutable Agent Run Trace. This trace is the foundatio
 | `escalation_events` | Captures approval requests, human decisions, and review outcomes. |
 | `terminal_code` | Explains how and why the run ended. |
 
-### **Trajectory Evaluation vs. End-State Scans**
+### Trajectory Evaluation vs. End-State Scans
 
 End-state scans alone are insufficient. A final answer may be correct even though the agent:
 
@@ -1122,7 +1122,7 @@ End-state scans alone are insufficient. A final answer may be correct even thoug
 
 Trajectory-level validation analyzes intermediate steps to identify inefficiencies, tool misuse, near-violations, and unsafe patterns before they become production incidents.
 
-### **Agent Evaluation Metric Matrix**
+### Agent Evaluation Metric Matrix
 
 The following targets are policy targets, not universal constants. Each platform should calibrate thresholds by task type, risk class, tenant tier, latency SLO, model family, and workflow complexity.
 
@@ -1155,7 +1155,7 @@ The following targets are policy targets, not universal constants. Each platform
 | **Cancellation Correctness** | Descendants halted, late results quarantined, resources released, and side effects reconciled | `100%` | Cancellation and deadline fault injection | Orphaned workers and post-terminal mutations. |
 | **Independent-Challenge Validity** | Claimed independent checks with materially distinct causal dependencies | `100%` for assurance claims | Worker lineage and dependency comparison | Common-cause consensus mislabeled as verification. |
 
-### **Evaluation Harness Design**
+### Evaluation Harness Design
 
 Agent evaluation requires multiple test modes:
 
@@ -1183,7 +1183,7 @@ spent budget B, updated state S from verified observations,
 and terminated because condition T was met.
 ```
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 Agentic orchestration does not exist in isolation. AI-ENG-M defines how autonomous loops are bounded, budgeted, traced, terminated, escalated, and evaluated. Those orchestration contracts feed directly into downstream tool, verification, security, evaluation, incident, governance, and reference-architecture systems across the Canon.
 
@@ -1215,112 +1215,96 @@ which tools and workers it may use, how much it may spend, when it must stop,
 when it must escalate, and how its full trajectory can be replayed after the fact.
 ```
 
-## **Durable Principles for Agentic Orchestration**
+## Durable Principles for Agentic Orchestration
 
 To summarize the doctrinal architecture of agentic orchestration, platform leads, security reviewers, and system architects must build upon ten durable, SRE-grade design axioms:
 
-### **I. Autonomy is an Enforced Architectural Lease**
+### I. Autonomy is an Enforced Architectural Lease
 
-Autonomy must never be treated as an abstract behavior or system trait.2 It is a highly bounded architectural permission leased to a model under strict control. The system must always know exactly what decisions the model may make, which tools it may call, what data it can access, and what state parameters it is permitted to write.2
+Autonomy must never be treated as an abstract behavior or system trait. It is a highly bounded architectural permission leased to a model under strict control. The system must always know exactly what decisions the model may make, which tools it may call, what data it can access, and what state parameters it is permitted to write.
 
-### **II. The Least-Autonomy Architecture Mandate**
+### II. The Least-Autonomy Architecture Mandate
 
-An architect must always select the least autonomous pattern on the decision ladder that can resolve the task.3 Programmatic code, static prompt chains, and deterministic workflow graphs should handle predictable processes.3 Reserve open-ended agentic loops strictly for tasks where the execution path cannot be known in advance and the cost and risk profile can tolerate variation.2
+An architect must always select the least autonomous pattern on the decision ladder that can resolve the task. Programmatic code, static prompt chains, and deterministic workflow graphs should handle predictable processes. Reserve open-ended agentic loops strictly for tasks where the execution path cannot be known in advance and the cost and risk profile can tolerate variation.
 
-### **III. System Budgets Must Actively Limit Execution**
+### III. System Budgets Must Actively Limit Execution
 
-An agent loop is safe only when bounded by comprehensive, active loop and tool budgets.5 These budgets—temporal, financial, token-count, and retry-limit—must be enforced by independent platform gateways, not the model.8 The system must dynamically estimate remaining costs and terminate runs before budgets are exhausted.8
+An agent loop is safe only when bounded by comprehensive, active loop and tool budgets. These budgets—temporal, financial, token-count, and retry-limit—must be enforced by independent platform gateways, not the model. The system must dynamically estimate remaining costs and terminate runs before budgets are exhausted.
 
-### **IV. Ground State Updates in Verified Observations**
+### IV. Ground State Updates in Verified Observations
 
-The orchestrator must never allow a model to assume tool success or predict environmental states.5 Task state updates and plan adjustments must rely on verified, sanitized, and structurally validated data returned directly from tool execution.5
+The orchestrator must never allow a model to assume tool success or predict environmental states. Task state updates and plan adjustments must rely on verified, sanitized, and structurally validated data returned directly from tool execution.
 
-### **V. Constrain Loops with Graph Runtimes and State Machines**
+### V. Constrain Loops with Graph Runtimes and State Machines
 
-Open-ended model loops are too unpredictable for enterprise deployments.2 Structure agent actions within compiled, immutable directed graph workflows or state machines where transitions are validated by deterministic guards and execution state is preserved via transactional checkpointers.13
+Open-ended model loops are too unpredictable for enterprise deployments. Structure agent actions within compiled, immutable directed graph workflows or state machines where transitions are validated by deterministic guards and execution state is preserved via transactional checkpointers.
 
-### **VI. Programmatically Define Termination and Escalation**
+### VI. Programmatically Define Termination and Escalation
 
-An agentic workflow must terminate and escalate based on explicit, programmatic contracts.6 Every system run must have a clear finish line, and encountering anomalies, security risks, or cost breaches must immediately trigger deterministic fail-closed stops or human intervention paths.5
+An agentic workflow must terminate and escalate based on explicit, programmatic contracts. Every system run must have a clear finish line, and encountering anomalies, security risks, or cost breaches must immediately trigger deterministic fail-closed stops or human intervention paths.
 
-### **VII. Select Capabilities; Do Not Dump Catalogs**
+### VII. Select Capabilities; Do Not Dump Catalogs
 
 Discovery, selection, loading, invocation, and behavioral qualification are separate states. The orchestrator should choose the least sufficient capability set and progressively disclose only the instructions, knowledge, examples, and assets needed for the present phase. Installed or discoverable artifacts are not automatically active, authorized, or healthy.
 
-### **VIII. Treat the Augment as a Complete Governed Product Architecture**
+### VIII. Treat the Augment as a Complete Governed Product Architecture
 
 An Augment composes whatever competence, instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution are required to deliver its defined outcome. It may include skills or agent loops, but it is not reducible to either. The outcome contract determines completeness; representative behavior and target-distribution evidence determine whether the promise has been earned.
 
-### **IX. Delegate Work Without Delegating Responsibility**
+### IX. Delegate Work Without Delegating Responsibility
 
 Every worker receives a bounded objective, authority, state, budget, evidence, acceptance, cancellation, and return contract. The parent remains the synthesis owner and must resolve worker claims by provenance and verification rather than confidence or vote. Shared scratchpads are not shared truth, and late or cancelled work cannot mutate current state automatically.
 
-### **X. Require Multi-Agent Systems to Earn Their Overhead**
+### X. Require Multi-Agent Systems to Earn Their Overhead
 
 Another agent is justified only when expected information gain, useful parallelism, or genuinely independent challenge exceeds inference, coordination, synthesis, and common-cause risk. Measure realized marginal contribution against a simpler baseline, then retire worker patterns that add ceremony without accepted value.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Governance by Design: Architecting Agentic AI for Organizational Learning and Scalable Autonomy - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2605.20210v1](https://arxiv.org/html/2605.20210v1)  
-2. Bounded Autonomy: Behavioral Specification Languages and ..., accessed June 9, 2026, [https://www.authorea.com/doi/full/10.22541/au.177083908.89981049/v1](https://www.authorea.com/doi/full/10.22541/au.177083908.89981049/v1)  
-3. A Developer's Guide to Building Scalable AI: Workflows vs Agents | Towards Data Science, accessed June 9, 2026, [https://towardsdatascience.com/a-developers-guide-to-building-scalable-ai-workflows-vs-agents/](https://towardsdatascience.com/a-developers-guide-to-building-scalable-ai-workflows-vs-agents/)  
-4. Agentic Automation - Grid Dynamics, accessed June 9, 2026, [https://www.griddynamics.com/glossary/agentic-automation](https://www.griddynamics.com/glossary/agentic-automation)  
-5. Self-Healing Agentic Orchestrators for Reliable Tool-Augmented Large Language Model Systems - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2606.01416v1](https://arxiv.org/html/2606.01416v1)  
-6. AI agent orchestration: In-depth guide to coordinating autonomous systems - N-iX, accessed June 9, 2026, [https://www.n-ix.com/ai-agent-orchestration/](https://www.n-ix.com/ai-agent-orchestration/)  
-7. Stopping Conditions That Actually Stop Multi-Agent Loops - DEV Community, accessed June 9, 2026, [https://dev.to/dowhatmatters/stopping-conditions-that-actually-stop-multi-agent-loops-bnb](https://dev.to/dowhatmatters/stopping-conditions-that-actually-stop-multi-agent-loops-bnb)  
-8. Budget-Aware LLM Agents. Evaluation, Failure Modes, and Trainable Cost Control, accessed June 9, 2026, [https://www.researchgate.net/publication/405474946_Budget-Aware_LLM_Agents_Evaluation_Failure_Modes_and_Trainable_Cost_Control](https://www.researchgate.net/publication/405474946_Budget-Aware_LLM_Agents_Evaluation_Failure_Modes_and_Trainable_Cost_Control)  
-9. Open-Source LLMs in 2026: What Teams Actually Trust | by Thinking Loop | Medium, accessed June 9, 2026, [https://medium.com/@ThinkingLoop/open-source-llms-in-2026-what-teams-actually-trust-1f2e0ebbbda9](https://medium.com/@ThinkingLoop/open-source-llms-in-2026-what-teams-actually-trust-1f2e0ebbbda9)  
-10. [2606.01416] Self-Healing Agentic Orchestrators for Reliable Tool-Augmented Large Language Model Systems - arXiv, accessed June 9, 2026, [https://arxiv.org/abs/2606.01416](https://arxiv.org/abs/2606.01416)  
-11. How to Build Agentic AI: Core Steps, Key Risks, and Smart Solutions | by Designveloper, accessed June 9, 2026, [https://dsvgroup.medium.com/how-to-build-agentic-ai-core-steps-key-risks-and-smart-solutions-04ff809d0200?source=rss-------1](https://dsvgroup.medium.com/how-to-build-agentic-ai-core-steps-key-risks-and-smart-solutions-04ff809d0200?source=rss-------1)  
-12. 20 Agentic AI Workflow Patterns That Actually Work in 2025 - Skywork, accessed June 9, 2026, [https://skywork.ai/blog/agentic-ai-examples-workflow-patterns-2025/](https://skywork.ai/blog/agentic-ai-examples-workflow-patterns-2025/)  
-13. LangGraph Multi-Agent Orchestration: Complete Framework Guide + Architecture Analysis 2025 - Latenode Blog, accessed June 9, 2026, [https://latenode.com/blog/ai-frameworks-technical-infrastructure/langgraph-multi-agent-orchestration/langgraph-multi-agent-orchestration-complete-framework-guide-architecture-analysis-2025](https://latenode.com/blog/ai-frameworks-technical-infrastructure/langgraph-multi-agent-orchestration/langgraph-multi-agent-orchestration-complete-framework-guide-architecture-analysis-2025)  
-14. Teaching LangChain Agents to Plan & Run Multi-Step, Multi-Tool Workflows - Medium, accessed June 9, 2026, [https://medium.com/@avigoldfinger/teaching-langchain-agents-to-plan-run-multi-step-multi-tool-workflows-82ac908fd56e](https://medium.com/@avigoldfinger/teaching-langchain-agents-to-plan-run-multi-step-multi-tool-workflows-82ac908fd56e)  
-15. Multi-Agent Orchestration and Architecture - Runpod, accessed June 9, 2026, [https://www.runpod.io/articles/guides/multi-agent-orchestration-and-architecture](https://www.runpod.io/articles/guides/multi-agent-orchestration-and-architecture)  
-16. I spent a long time thinking about how to build good AI agents. This is the simplest way I can explain it. : r/ClaudeCode - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/ClaudeCode/comments/1rt37um/i_spent_a_long_time_thinking_about_how_to_build/](https://www.reddit.com/r/ClaudeCode/comments/1rt37um/i_spent_a_long_time_thinking_about_how_to_build/)  
-17. [2606.00198] BAGEN: Are LLM Agents Budget-Aware? - arXiv, accessed June 9, 2026, [https://arxiv.org/abs/2606.00198](https://arxiv.org/abs/2606.00198)  
-18. Sudden spike in GitHub Copilot usage after running background_task #418, accessed June 9, 2026, [https://github.com/code-yeongyu/oh-my-openagent/issues/418](https://github.com/code-yeongyu/oh-my-openagent/issues/418)  
-19. Five techniques to reach the efficient frontier of LLM inference | Google Cloud Blog, accessed June 9, 2026, [https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference](https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference)  
-20. Why Inference Systems Are the New AI Bottleneck - Newline.co, accessed June 9, 2026, [https://www.newline.co/@Dipen/why-inference-systems-are-the-new-ai-bottleneck--a9bc0631](https://www.newline.co/@Dipen/why-inference-systems-are-the-new-ai-bottleneck--a9bc0631)  
-21. Training to Inference: Why AI Cloud Must Catch Up - DigitalOcean, accessed June 9, 2026, [https://www.digitalocean.com/community/conceptual-articles/training-to-inference-why-ai-cloud-must-catch-up](https://www.digitalocean.com/community/conceptual-articles/training-to-inference-why-ai-cloud-must-catch-up)  
-22. Human in the loop (HITL) AI Agents with LangGraph & Elastic - Elasticsearch Labs, accessed June 9, 2026, [https://www.elastic.co/search-labs/blog/human-in-the-loop-hitllanggraph-elasticsearch](https://www.elastic.co/search-labs/blog/human-in-the-loop-hitllanggraph-elasticsearch)  
-23. Bounded Autonomy: Behavioral Specification Languages and Runtime Enforcement Architectures for Trustworthy Agentic AI Systems | Authorea, accessed June 9, 2026, [https://www.authorea.com/doi/full/10.22541/au.177083908.89981049](https://www.authorea.com/doi/full/10.22541/au.177083908.89981049)  
-24. I built a circuit breaker SDK for LLM agents — catches loops, budget overruns, and privilege escalations : r/LangChain - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/LangChain/comments/1tu7ite/i_built_a_circuit_breaker_sdk_for_llm_agents/](https://www.reddit.com/r/LangChain/comments/1tu7ite/i_built_a_circuit_breaker_sdk_for_llm_agents/)  
-25. BAGEN: Are LLM Agents Budget-Aware? - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2606.00198v1](https://arxiv.org/html/2606.00198v1)
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. International Conference on Learning Representations (ICLR 2023). https://arxiv.org/abs/2210.03629
+- Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2303.11366
+- Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., & Wang, C. (2024). *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation*. Conference on Language Models (COLM 2024). https://arxiv.org/abs/2308.08155
+- Schluntz, E., & Zhang, B. (2024). *Building Effective Agents*. Anthropic Engineering. https://www.anthropic.com/research/building-effective-agents
+- National Institute of Standards and Technology (NIST). (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf
+- OWASP Foundation. (2025). *OWASP Top 10 for Large Language Model Applications (2025): LLM06:2025 Excessive Agency*. https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+- Dux, N., Alaimo, C., Roussiere, P., & Mishra, A. K. (2026). *Governance by Design: Architecting Agentic AI for Organizational Learning and Scalable Autonomy*. arXiv:2605.20210. https://arxiv.org/abs/2605.20210
+- Lin, Y., Wang, Z., Liu, M., Shan, Y., Bai, L., Zhang, J., Jin, X., Chen, B., Su, J., Wang, X., Pei, J., & Li, M. (2026). *BAGEN: Are LLM Agents Budget-Aware?* arXiv:2606.00198. https://arxiv.org/abs/2606.00198
+- Babu, R. S., & Agrawal, A. (2026). *Self-Healing Agentic Orchestrators for Reliable Tool-Augmented Large Language Model Systems*. arXiv:2606.01416. https://arxiv.org/abs/2606.01416
 
 ---
 
 # AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency
 
-## **Architectural Foundations: Probabilistic Proposals and Deterministic Edges**
+## Architectural Foundations: Probabilistic Proposals and Deterministic Edges
 
-In the engineering of production-grade agentic AI systems, a critical transition occurs at the boundary where generative models interface with the surrounding runtime environment. Generative language models are inherently probabilistic engines that operate on statistical token distributions. Because their outputs are non-deterministic, treating them as direct execution actors with unmediated access to databases, file systems, network sockets, or external transactional APIs introduces unacceptable systemic risks.1 This report establishes the architectural and engineering doctrine of tool contract engineering:  
+In the engineering of production-grade agentic AI systems, a critical transition occurs at the boundary where generative models interface with the surrounding runtime environment. Generative language models are inherently probabilistic engines that operate on statistical token distributions. Because their outputs are non-deterministic, treating them as direct execution actors with unmediated access to databases, file systems, network sockets, or external transactional APIs introduces unacceptable systemic risks. This report establishes the architectural and engineering doctrine of tool contract engineering:  
 
 > **Probabilistic actors need deterministic edges. A model may propose an action, but the system must validate, constrain, serialize, authorize, execute, and record that action through explicit contracts before anything touches real state.**  
 
 This core principle organizes the design of the execution boundary. The foundational question in systems design is not "Can the model call tools?" but "What exact operation is being proposed, what arguments are valid, what permissions apply, what side effects may occur, what confirmation is required, what happens on retry, what transaction boundary governs execution, and what structured observation returns to the agent loop?"  
 
-Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2
+Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline. While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software. The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.
 
-This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.2
+This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.
 
-## **Canon Placement and Continuity**
+## Canon Placement and Continuity
 
 This report belongs to Volume 5: Agentic Systems and Tool-Using Architectures, which details how static token generators are transformed into active systems actors. Within the logical progression of the volume, the architectural concerns are divided into three distinct phases:
 
-* **AI-ENG-M (Agentic Orchestration):** Establishes the orchestration control plane, defining agent loops, state machines, tool selection policies, loop budgets, termination conditions, and escalation triggers.8  
-* **AI-ENG-N (Tool Contracts):** Establishes the execution boundary. It governs interface design, schema validation, authorization, deterministic wrappers, idempotency patterns, repair loops, transaction boundaries, confirmation gates, and output contracts.2  
-* **AI-ENG-O (Post-Action Verification):** Verifies state mutations *after* execution, reconciling state discrepancies, coordinating distributed recovery patterns, and orchestrating multi-step compensations.10
+* **AI-ENG-M (Agentic Orchestration):** Establishes the orchestration control plane, defining agent loops, state machines, tool selection policies, loop budgets, termination conditions, and escalation triggers.  
+* **AI-ENG-N (Tool Contracts):** Establishes the execution boundary. It governs interface design, schema validation, authorization, deterministic wrappers, idempotency patterns, repair loops, transaction boundaries, confirmation gates, and output contracts.  
+* **AI-ENG-O (Post-Action Verification):** Verifies state mutations *after* execution, reconciling state discrepancies, coordinating distributed recovery patterns, and orchestrating multi-step compensations.
 
 AI-ENG-N inherits critical principles from earlier canon modules:
 
-* **AI-ENG-A (Model Steering):** Integrates the prompt harness and constrained decoding principles to achieve syntactical output structure.8  
-* **AI-ENG-B (Context Tenure):** Restricts the scope of system information exposed to the model context window.8  
-* **AI-ENG-C (Cost Attribution):** Establishes cost-tracking mechanisms to prevent run-away financial loops.7  
-* **AI-ENG-G (Failure Tolerance):** Sets fallback behaviors and error recovery semantics.12  
-* **AI-ENG-I (Release Manifests):** Requires immutable versioning of schemas to prevent behavioral drift.13  
-* **AI-ENG-L (API Gateways):** Enforces gateway-level authorization, rate limiting, and credential injection.2
+* **AI-ENG-A (Model Steering):** Integrates the prompt harness and constrained decoding principles to achieve syntactical output structure.  
+* **AI-ENG-B (Context Tenure):** Restricts the scope of system information exposed to the model context window.  
+* **AI-ENG-C (Cost Attribution):** Establishes cost-tracking mechanisms to prevent run-away financial loops.  
+* **AI-ENG-G (Failure Tolerance):** Sets fallback behaviors and error recovery semantics.  
+* **AI-ENG-I (Release Manifests):** Requires immutable versioning of schemas to prevent behavioral drift.  
+* **AI-ENG-L (API Gateways):** Enforces gateway-level authorization, rate limiting, and credential injection.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 | Term | Technical Definition | Operational Purpose |
 | :---- | :---- | :---- |
@@ -1328,32 +1312,32 @@ AI-ENG-N inherits critical principles from earlier canon modules:
 | **Skill** | A versioned, selectively loadable procedural-context package supplying instructions, knowledge, examples, assets, or supporting routines. | Shapes model competence for a class of work but grants no authority and is not by itself a complete product. |
 | **Augment** | A complete governed product architecture composing reusable competence with instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution for a defined outcome. | Owns an end-to-end product boundary and may contain Skills without being reducible to one. |
 | **Tool** | A model-addressable or system-addressable executable affordance that reads, computes over, or changes state through a runtime boundary. | Provides operational reach only through an enforced contract and active authorization. |
-| **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats.4 | Acts as the authoritative boundary between probabilistic models and deterministic state.4 |
-| **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose.5 | Acts as the initial serialization interface for generating a tool execution proposal.5 |
-| **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence.14 | Guarantees syntactical and structural compliance of raw outputs before parsing.5 |
-| **Schema** | A formal definition of data structure, types, and constraints, written in standard format (e.g., JSON Schema or Protocol Buffers).4 | Establishes the syntax validation rules for tool calls and observation payloads.4 |
-| **JSON Schema** | A declarative language for validating the shape, types, constraints, and dependencies of JSON data structures.4 | Standardizes the schema format accepted by tools and generative model APIs.4 |
-| **OpenAPI** | A standard specification for describing RESTful HTTP APIs, detailing endpoints, authentication, schemas, and parameters.16 | Provides the structural baseline for generating machine-callable tool definitions.16 |
-| **Deterministic Wrapper** | An application-layer wrapper that isolates external endpoints, sanitizes parameters, injects credentials, and enforces policies.2 | Prevents models from executing raw shell code, SQL queries, or unauthorized requests.2 |
-| **Argument Validation** | The pipeline that parses, type-checks, and verifies a proposed tool call payload before execution.4 | Intercepts malformed or unauthorized model proposals before they mutate state.4 |
-| **Semantic Validation** | Application-level validation of arguments against active business rules and logical state boundaries.14 | Prevents logical errors, such as negative numbers or invalid date orders, which pass standard type-checking.14 |
-| **Authorization** | The process of verifying that the executing agent, user session, and tenant possess the required scopes to run a tool.2 | Enforces least-privilege security boundaries at the execution edge.3 |
-| **Side Effect** | An external state change (such as database writes, payment charges, or email dispatches) caused by tool execution.18 | Determines the safety classification, confirmation requirement, and idempotency posture of a tool.4 |
-| **Idempotency** | The mathematical property where an operation produces the same system state and output regardless of how many times it is run.18 | Ensured by the contract so that retries do not duplicate side-effects.18 |
-| **Idempotency Key** | A unique, stable token supplied by the client to correlate retries of a single logical operation.9 | Enables the execution layer to identify duplicate requests and return cached responses.9 |
-| **Retry** | The automatic re-execution of a validated request following a transient network or infrastructure failure.19 | Restores service continuity under temporary environmental instability.12 |
-| **Repair Loop** | A closed loop where validation errors are returned to the model as structured feedback, prompting payload correction.7 | Automates recovery from semantic or structural validation failures.7 |
-| **Transaction Boundary** | The logical boundary defining the scope, atomicity, consistency, and durability of state changes within a tool action.11 | Determines whether a tool's actions are committed, rolled back, or eventually consistent.11 |
-| **Partial Success** | An execution state where some steps of a multi-step tool call succeed while others fail.10 | Requires explicit handling in the contract to coordinate partial rollbacks or compensations.10 |
-| **Compensation** | An explicit, idempotent action designed to reverse the side effects of a previously committed local transaction.10 | Restores system consistency when subsequent steps in a distributed saga fail.10 |
-| **Confirmation Gate** | A structured checkpoint pausing execution to obtain explicit operator or user approval before running a high-risk tool.2 | Prevents runaway agent loops from executing high-impact, irreversible mutations.2 |
-| **Observation Object** | A normalized, sanitized, and typed object representing the authoritative result of a tool execution.4 | Feeds the agent's context window with structured, safe execution details.2 |
+| **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats. | Acts as the authoritative boundary between probabilistic models and deterministic state. |
+| **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose. | Acts as the initial serialization interface for generating a tool execution proposal. |
+| **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence. | Guarantees syntactical and structural compliance of raw outputs before parsing. |
+| **Schema** | A formal definition of data structure, types, and constraints, written in standard format (e.g., JSON Schema or Protocol Buffers). | Establishes the syntax validation rules for tool calls and observation payloads. |
+| **JSON Schema** | A declarative language for validating the shape, types, constraints, and dependencies of JSON data structures. | Standardizes the schema format accepted by tools and generative model APIs. |
+| **OpenAPI** | A standard specification for describing RESTful HTTP APIs, detailing endpoints, authentication, schemas, and parameters. | Provides the structural baseline for generating machine-callable tool definitions. |
+| **Deterministic Wrapper** | An application-layer wrapper that isolates external endpoints, sanitizes parameters, injects credentials, and enforces policies. | Prevents models from executing raw shell code, SQL queries, or unauthorized requests. |
+| **Argument Validation** | The pipeline that parses, type-checks, and verifies a proposed tool call payload before execution. | Intercepts malformed or unauthorized model proposals before they mutate state. |
+| **Semantic Validation** | Application-level validation of arguments against active business rules and logical state boundaries. | Prevents logical errors, such as negative numbers or invalid date orders, which pass standard type-checking. |
+| **Authorization** | The process of verifying that the executing agent, user session, and tenant possess the required scopes to run a tool. | Enforces least-privilege security boundaries at the execution edge. |
+| **Side Effect** | An external state change (such as database writes, payment charges, or email dispatches) caused by tool execution. | Determines the safety classification, confirmation requirement, and idempotency posture of a tool. |
+| **Idempotency** | The mathematical property where an operation produces the same system state and output regardless of how many times it is run. | Ensured by the contract so that retries do not duplicate side-effects. |
+| **Idempotency Key** | A unique, stable token supplied by the client to correlate retries of a single logical operation. | Enables the execution layer to identify duplicate requests and return cached responses. |
+| **Retry** | The automatic re-execution of a validated request following a transient network or infrastructure failure. | Restores service continuity under temporary environmental instability. |
+| **Repair Loop** | A closed loop where validation errors are returned to the model as structured feedback, prompting payload correction. | Automates recovery from semantic or structural validation failures. |
+| **Transaction Boundary** | The logical boundary defining the scope, atomicity, consistency, and durability of state changes within a tool action. | Determines whether a tool's actions are committed, rolled back, or eventually consistent. |
+| **Partial Success** | An execution state where some steps of a multi-step tool call succeed while others fail. | Requires explicit handling in the contract to coordinate partial rollbacks or compensations. |
+| **Compensation** | An explicit, idempotent action designed to reverse the side effects of a previously committed local transaction. | Restores system consistency when subsequent steps in a distributed saga fail. |
+| **Confirmation Gate** | A structured checkpoint pausing execution to obtain explicit operator or user approval before running a high-risk tool. | Prevents runaway agent loops from executing high-impact, irreversible mutations. |
+| **Observation Object** | A normalized, sanitized, and typed object representing the authoritative result of a tool execution. | Feeds the agent's context window with structured, safe execution details. |
 
-## **Tool Contract Anatomy**
+## Tool Contract Anatomy
 
 A mature tool contract is not just a function signature. It is the complete operational boundary between a probabilistic proposal and deterministic execution. The contract must define what the model may request, what the system will accept, how authorization is checked, how side effects are classified, how retries are handled, what transaction boundary applies, and what observation is returned to the agent loop.
 
-### **Tool Contract Schema**
+### Tool Contract Schema
 
 The following schema defines a durable tool-contract envelope. It separates model-facing affordances from system-facing enforcement so tool descriptions can guide model behavior without becoming the source of security truth.
 
@@ -1750,7 +1734,7 @@ The following schema defines a durable tool-contract envelope. It separates mode
 }
 ```
 
-### **Model-Facing Affordances versus System-Facing Contracts**
+### Model-Facing Affordances versus System-Facing Contracts
 
 A common architectural error is using the same representation for the generative model and the execution system.
 
@@ -1765,7 +1749,7 @@ The model-facing affordance should be clear, narrow, and behaviorally descriptiv
 
 The system-facing contract should be strict, versioned, and executable. It should not rely on model compliance, prompt obedience, or natural-language descriptions for safety.
 
-### **Skills, Augments, and Tools: Carrier versus Executable Affordance**
+### Skills, Augments, and Tools: Carrier versus Executable Affordance
 
 Capability-bearing artifacts and executable affordances occupy different boundaries. Conflating them makes package installation look like permission and makes a tool description look like a security control—two excellent ways to build an incident with very tidy metadata.
 
@@ -1787,7 +1771,7 @@ Skill / Augment procedural carrier
 
 An instruction body can recommend a tool, explain a workflow, or describe a supporting script. It cannot make that tool eligible, mint credentials, approve a mutation, or convert bundled code into an authorized execution path. Conversely, a tool can expose operational reach without supplying the domain judgment needed to use it well. Competence and reach may be composed; their controls must remain separate.
 
-### **Tool Versioning and Behavior Drift**
+### Tool Versioning and Behavior Drift
 
 Tool contracts must be versioned with the same rigor as production APIs. A silent change to field names, defaults, enum values, authentication requirements, output shape, or side-effect semantics can break active workflows immediately.
 
@@ -1816,7 +1800,7 @@ Safe migration requires:
 
 Tool contracts are part of the release manifest. A model, prompt template, tool schema, wrapper version, and observation schema should be promoted together or rolled back together.
 
-## **Schema Design and Affordance Engineering**
+## Schema Design and Affordance Engineering
 
 Tool schemas are behavioral control surfaces. They shape what the model can propose, what the parser can accept, what the validator can enforce, and what the wrapper can safely execute.
 
@@ -1826,7 +1810,7 @@ Good schema design separates three layers:
 2. **Structural validation:** Ensures the payload is parseable and schema-conformant.
 3. **Application validation:** Verifies permissions, business rules, state, risk, and side-effect safety.
 
-### **Model-Facing Tool Description Guide**
+### Model-Facing Tool Description Guide
 
 | Design Dimension | Good Pattern | Anti-Pattern | Operational Reason |
 | :--- | :--- | :--- | :--- |
@@ -1839,7 +1823,7 @@ Good schema design separates three layers:
 | **Side-Effect Disclosure** | `This tool writes an internal draft only. It does not notify the customer.` | No side-effect description. | The model must distinguish draft, send, charge, delete, and deploy operations. |
 | **Repair Hints** | `If customer_id is missing, ask the user rather than guessing.` | `Try to infer missing values.` | Repair instructions prevent invented parameters. |
 
-### **Schema Design Guide for Model-Callable Tools**
+### Schema Design Guide for Model-Callable Tools
 
 Strict schemas should be designed to minimize ambiguity and maximize validation usefulness.
 
@@ -1855,7 +1839,7 @@ Strict schemas should be designed to minimize ambiguity and maximize validation 
 | **Add semantic validators outside the schema** | Validate cross-field logic, state, permissions, and business rules in application code. | JSON Schema alone cannot enforce all runtime invariants. |
 | **Version schemas explicitly** | Include schema version in contracts and traces. | Supports replay, compatibility testing, and rollback. |
 
-### **Provider Strict-Mode versus Application Validation**
+### Provider Strict-Mode versus Application Validation
 
 Structured-output systems and constrained decoding can improve syntactic adherence, but they do not replace application validation. Provider strict modes may support only a subset of JSON Schema features, and support can vary by API, SDK, model, or runtime.
 
@@ -1869,7 +1853,7 @@ Structured-output systems and constrained decoding can improve syntactic adheren
 
 A schema can make a payload well-formed. It cannot prove that the action is authorized, safe, current, affordable, or correct. That is the wrapper's job.
 
-## **The Argument Validation Pipeline**
+## The Argument Validation Pipeline
 
 Before a model's proposed tool invocation reaches an execution engine, it must pass through deterministic validation gates. These gates convert a probabilistic proposal into an authorized execution request or a structured rejection.
 
@@ -1965,7 +1949,7 @@ Validation outcomes should produce structured feedback, not raw exception dumps.
 
 The pipeline should never allow the model to “explain around” a failed gate. A failed gate blocks execution until a valid repair, approval, state refresh, fallback, or terminal decision occurs.
 
-## **Deterministic Wrapper Architecture**
+## Deterministic Wrapper Architecture
 
 The deterministic wrapper is the secure execution boundary between the model and real systems. It receives a model-proposed action, validates the proposal, injects credentials outside the model context, enforces policy, executes the operation, normalizes the result, and emits trace evidence.
 
@@ -2061,7 +2045,7 @@ The wrapper is not a helper library. It is the enforcement point.
 +--------------------------------------------------------------------------------
 ```
 
-### **Wrapper Components and Responsibilities**
+### Wrapper Components and Responsibilities
 
 | Component | Responsibility | Failure Behavior |
 | :--- | :--- | :--- |
@@ -2077,7 +2061,7 @@ The wrapper is not a helper library. It is the enforcement point.
 | **Output Normalizer** | Converts raw result into typed observation object. | Returns observation-normalization error if parsing fails. |
 | **Trace Logger** | Emits OpenTelemetry spans, audit logs, and replay metadata. | Preserves audit-critical trace before returning. |
 
-### **Credentials and Token Isolation**
+### Credentials and Token Isolation
 
 Raw secrets, API keys, OAuth tokens, database passwords, private certificates, and service credentials must never appear in model context or tool arguments.
 
@@ -2110,11 +2094,11 @@ Credential rules:
 
 Credential isolation is not optional. It is the difference between tool use and giving a stochastic parrot a root password with vibes-based supervision.
 
-## **Side-Effect Classification and Control**
+## Side-Effect Classification and Control
 
 Tools must be classified by their side-effect profile, reversibility, external visibility, cost exposure, and required approval posture. Side-effect classification determines which gates must fire before execution and how the system handles retries, failures, compensation, and audit.
 
-### **Side-Effect Classification Model**
+### Side-Effect Classification Model
 
 | Side-Effect Class | Definition | Required Gates | Idempotency Posture | Confirmation Policy | Example |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -2125,7 +2109,7 @@ Tools must be classified by their side-effect profile, reversibility, external v
 | **HIGH_RISK_EXTERNAL** | Sends external communications, changes user-visible records, or schedules commitments. | All gates plus confirmation, audit, idempotency, and post-action verification. | Strictly mandatory. | Mandatory user or operator confirmation. | Send email, change customer profile, schedule customer event. |
 | **CRITICAL_MUTATION** | Moves money, changes access control, deploys code, deletes data, or alters security posture. | All gates plus dual control, compliance review, compensation or rollback plan, and incident-grade trace. | Strictly mandatory with durable persistence. | Mandatory multi-party or privileged operator approval. | Charge card, transfer funds, grant admin role, deploy production change. |
 
-### **Read-Only Does Not Mean Risk-Free**
+### Read-Only Does Not Mean Risk-Free
 
 Read-only tools are safer than mutating tools, but they are not automatically harmless.
 
@@ -2142,7 +2126,7 @@ Read-only calls can still:
 
 For that reason, read-only tools still require permission, policy, rate-limit, budget, and observation-normalization controls.
 
-### **Side-Effect and Loop Budgets**
+### Side-Effect and Loop Budgets
 
 Side-effect class must influence loop budgets. A run that is allowed thirty read-only lookups should not automatically be allowed thirty email sends, invoice changes, or database writes.
 
@@ -2156,11 +2140,11 @@ Side-effect class must influence loop budgets. A run that is allowed thirty read
 
 The orchestrator should treat side effects as budgeted action classes, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
 
-## **Idempotency, Retry Dynamics, and Repair Loops**
+## Idempotency, Retry Dynamics, and Repair Loops
 
 Retries are unavoidable in distributed systems. Network calls time out, providers return transient errors, clients reconnect, queues redeliver messages, and workers crash. Because tool calls may mutate real state, every side-effecting operation must define how duplicate attempts are detected and handled.
 
-### **Idempotency Key Architecture**
+### Idempotency Key Architecture
 
 An idempotency key identifies one logical operation across retries. It must be unique, stable across retries, scoped to the tenant and operation, and bound to a payload hash so the same key cannot be reused for a different request.
 
@@ -2191,7 +2175,7 @@ Where:
 | `logical_operation_id` | Identifies the intended business action. |
 | `payload_hash` | Prevents same key from authorizing different arguments. |
 
-### **Idempotency State Model**
+### Idempotency State Model
 
 An idempotency record should track the lifecycle of the logical operation:
 
@@ -2204,7 +2188,7 @@ An idempotency record should track the lifecycle of the logical operation:
 | **COMPENSATED** | Operation committed but later compensation completed. | Return compensated state and require post-action verification. |
 | **EXPIRED** | Key expired according to retention policy. | Treat according to contract: reject, rebuild from ledger, or require new operation ID. |
 
-### **Relational Co-Location and TOCTOU Mitigation**
+### Relational Co-Location and TOCTOU Mitigation
 
 A common failure mode is the Time-of-Check to Time-of-Use race. If the wrapper checks a cache, executes a side effect, and only later records the result, concurrent retries can duplicate the side effect.
 
@@ -2286,7 +2270,7 @@ A safe execution flow is:
 
 This pattern avoids the false comfort of “we checked Redis, therefore we are safe.” Caches are useful. They are not a transaction boundary for critical mutations.
 
-### **Retries versus Repair Loops**
+### Retries versus Repair Loops
 
 Retries and repairs solve different problems and must not be conflated.
 
@@ -2315,13 +2299,33 @@ Repair loops must be bounded:
 
 A repair loop should stop when the model produces the same invalid argument signature twice, consumes the repair budget, or triggers a non-repairable error such as `PERMISSION_DENIED`, `POLICY_VIOLATION`, or `SIGNATURE_MISMATCH`.
 
-Transaction Boundaries and Eventual Consistency**
+## Transaction Boundaries and Eventual Consistency
 
-## **Confirmation Gates and Human-in-the-Loop Orchestration**
+Tool contracts rarely execute inside a single local ACID database transaction. Once a workflow crosses service boundaries, external SaaS APIs, payment rails, or asynchronous message queues, atomicity gives way to explicit transaction boundaries and eventual consistency. Every mutating tool contract must declare which transactional pattern governs its side effects (`transactional.semantics` in the Tool Contract Schema).
+
+| Transactional Semantic | Atomicity Scope | Failure Handling Strategy | Typical Use Case |
+| :--- | :--- | :--- | :--- |
+| **`read_only`** | None (no intended mutation). | Safe to retry with backoff; still subject to ACL, rate-limit, and budget controls. | Account lookup, policy check, retrieval query. |
+| **`idempotent_write`** | Local single-resource write with idempotency key. | Retry with identical idempotency key and payload hash until terminal status is observed. | Upsert tag, update draft metadata, store cache entry. |
+| **`compensable_write`** | Local commit that can be logically reversed by a paired compensating tool. | Execute registered `compensation_tool` in reverse order if a downstream step fails before the pivot. | Reserve inventory, create draft invoice, allocate temporary workspace. |
+| **`saga_step`** | Multi-service workflow step coordinated via an explicit saga orchestrator or transactional outbox. | Track step state in a durable saga journal; drive backward compensation before pivot or forward recovery after pivot. | Order provisioning, ticket + billing + notification workflows. |
+| **`irreversible_pivot`** | Point-of-no-return external commitment that cannot be cleanly undone. | Strongest confirmation gate, strict idempotency, and mandatory pre-flight verification before execution. | Capture payment, send external email, execute production deploy, revoke access. |
+| **`retryable_post_pivot`** | Downstream step following a committed pivot transaction. | Never roll back across the pivot; retry idempotently via forward recovery until eventual consistency converges. | Post-payment receipt dispatch, ledger reconciliation entry, downstream index sync. |
+
+### Outbox, Saga Orchestration, and Compensation Discipline
+
+For multi-step mutations spanning independent systems, two-phase commit (2PC) across third-party APIs is unavailable or operationally prohibitive. Instead, wrappers should pair a local transactional outbox (recording intent, idempotency key, and saga step status atomically with local state) with explicit saga orchestration:
+
+* **Pre-Pivot Steps:** Every mutating step executed prior to the pivot transaction must declare an idempotent `compensation_tool` in its contract. Compensation is a new forward business transaction that semantically offsets the earlier commit; it is not an atomic rollback and must preserve both events in the audit trail.
+* **The Pivot Transaction:** Workflows should sequence irreversible actions as late as possible and gate them with human confirmation, fresh state checks, and durable idempotency reservations.
+* **Post-Pivot Steps:** Once the pivot commits, remaining steps must be retryable and idempotent so the system converges through forward recovery rather than leaving partial state stranded.
+* **Handoff to Post-Action Verification:** A tool wrapper owns enforcing the transaction boundary during invocation; **AI-ENG-O (Action Verification)** owns authoritative read-after-write verification, discrepancy classification, and recovery execution whenever actual external state diverges from the contract's expected outcome.
+
+## Confirmation Gates and Human-in-the-Loop Orchestration
 
 Confirmation gates transfer decision authority from the autonomous loop to a human, operator, supervisor, compliance process, or multi-party approval mechanism. A confirmation gate is required when the model proposes an action whose side effects exceed the autonomy boundary.
 
-### **Confirmation Gate Pattern Library**
+### Confirmation Gate Pattern Library
 
 | Pattern Name | Triggering Criteria | User Experience Model | Target System Action |
 | :--- | :--- | :--- | :--- |
@@ -2331,7 +2335,7 @@ Confirmation gates transfer decision authority from the autonomous loop to a hum
 | **Compliance Gate** | Legal commitment, regulated data movement, cross-border transfer, policy exception. | Policy review packet with justification, data class, jurisdiction, and accountable owner. | Block transaction until compliance approval. |
 | **Async Review Queue** | High-volume actions that can wait for batch approval. | Queue with sorting, expiry, sampling, and bulk review controls. | Hold actions in pending table until approved or expired. |
 
-### **Consent Theater versus Payload Inspection**
+### Consent Theater versus Payload Inspection
 
 Consent theater occurs when the user is shown a generic prompt such as:
 
@@ -2404,7 +2408,7 @@ Example confirmation card:
 +--------------------------------------------------------------------------------
 ```
 
-### **Approval Tokens**
+### Approval Tokens
 
 Approval should produce a structured token that the wrapper can verify.
 
@@ -2425,7 +2429,7 @@ Approval should produce a structured token that the wrapper can verify.
 
 The wrapper must reject approval tokens that are expired, scoped to a different payload hash, issued by an unauthorized approver, reused outside policy, or detached from the active trace.
 
-## **Output Contracts and Observation Quality**
+## Output Contracts and Observation Quality
 
 Tool executions must return normalized observation objects, not raw logs, ambiguous prose, database stack traces, or provider-specific error blobs. The observation object is the authoritative execution result that the agent loop may use for subsequent reasoning.
 
@@ -2440,7 +2444,7 @@ The output contract must distinguish:
 * verification hints
 * trace and audit pointers
 
-### **Observation Object Schema**
+### Observation Object Schema
 
 ```json
 {
@@ -2651,7 +2655,7 @@ The output contract must distinguish:
 }
 ```
 
-### **Observation Quality Rules**
+### Observation Quality Rules
 
 | Rule | Reason |
 | :--- | :--- |
@@ -2665,17 +2669,17 @@ The output contract must distinguish:
 
 The model should receive the normalized observation object, not the raw provider response. Raw responses can be stored in secure trace storage and referenced by pointer when needed for debugging or audit.
 
-## **Safe Execution Pattern Library**
+## Safe Execution Pattern Library
 
-To protect internal systems from model-driven execution risks, execution wrappers must implement strict, sandboxed isolation rules 2:
+To protect internal systems from model-driven execution risks, execution wrappers must implement strict, sandboxed isolation rules:
 
-* **Database Execution Engine:** Raw SQL generated by models must never be executed directly against database engines.2 Wrappers must use parameterized queries, read/write separation, query allowlists, Row-Level Security (RLS) policies, and query result caps.17  
-* **File System Wrapper:** File mutation tools must restrict paths using path normalization and chroot directory confinement to prevent directory traversal attacks.3 Sandboxes must use soft-delete policies rather than permanent removal commands.3  
-* **Code Execution Sandboxes:** Dynamic code generated by models (e.g., Python scripts) must execute in isolated gRPC micro-containers with strict CPU, memory, and network limits.2  
-* **Browser and Web Inspection Tools:** Web browsing tools must use a domain allowlist, enforce navigation boundaries, and block Server-Side Request Forgery (SSRF) paths.3 Form submissions must be gated behind confirmation controls.2  
-* **Email and Communication Dispatchers:** Outbound communication systems must route drafts to a staging interface first.3 Real-time dispatches must run verification checks against the recipient database to prevent accidental data leakages.2
+* **Database Execution Engine:** Raw SQL generated by models must never be executed directly against database engines. Wrappers must use parameterized queries, read/write separation, query allowlists, Row-Level Security (RLS) policies, and query result caps.  
+* **File System Wrapper:** File mutation tools must restrict paths using path normalization and chroot directory confinement to prevent directory traversal attacks. Sandboxes must use soft-delete policies rather than permanent removal commands.  
+* **Code Execution Sandboxes:** Dynamic code generated by models (e.g., Python scripts) must execute in isolated gRPC micro-containers with strict CPU, memory, and network limits.  
+* **Browser and Web Inspection Tools:** Web browsing tools must use a domain allowlist, enforce navigation boundaries, and block Server-Side Request Forgery (SSRF) paths. Form submissions must be gated behind confirmation controls.  
+* **Email and Communication Dispatchers:** Outbound communication systems must route drafts to a staging interface first. Real-time dispatches must run verification checks against the recipient database to prevent accidental data leakages.
 
-## **Tool Error Taxonomy**
+## Tool Error Taxonomy
 
 When a tool execution fails, the wrapper must map the technical failure into a standardized taxonomy. The taxonomy tells the orchestrator whether the failure is repairable, retryable, approval-gated, fail-closed, or escalation-worthy.
 
@@ -2701,7 +2705,7 @@ When a tool execution fails, the wrapper must map the technical failure into a s
 | **COMPENSATION_FAILED** | Attempted compensation failed or produced uncertain state. | No | Maybe | Yes | Escalate to operator and mark state as requiring reconciliation. |
 | **UNKNOWN_ERROR** | Failure does not map to known taxonomy. | No | No by default | Maybe | Fail safe, preserve trace, and require classification before retry. |
 
-### **Response Vector Model**
+### Response Vector Model
 
 Every error should produce a response vector:
 
@@ -2719,7 +2723,7 @@ Every error should produce a response vector:
 
 The orchestrator should not decide from HTTP status alone. A `400` may be repairable, a `409` may be retryable later, a `403` may be ordinary denial or suspicious escalation, and a `200` may still contain a business-level failure. The taxonomy is the contract.
 
-## **Tool Contract Failure Mode Map**
+## Tool Contract Failure Mode Map
 
 Tool integrations fail at the boundary between probabilistic proposals and deterministic systems. Robust contracts identify the failure mode, constrain the blast radius, and route the system toward repair, retry, compensation, escalation, or termination.
 
@@ -2754,11 +2758,11 @@ valid actions are executed safely, retries do not duplicate side effects,
 and observations tell the agent what actually happened.
 ```
 
-## **Evaluation and Observability Guidance**
+## Evaluation and Observability Guidance
 
 Tool contract observability must show what the model proposed, what the wrapper accepted, what the system executed, what failed, what was repaired, what was retried, what required approval, and what observation returned to the agent loop.
 
-### **Key Telemetry and SRE Metrics**
+### Key Telemetry and SRE Metrics
 
 | Metric | Formula | What It Measures |
 | :--- | :--- | :--- |
@@ -2783,7 +2787,7 @@ Tool contract observability must show what the model proposed, what the wrapper 
 | **Tool Cost per Successful Action** | `tool_cost / successful_tool_executions` | Economic efficiency at the tool boundary. |
 | **Trace Completeness Rate** | `complete_tool_traces / total_tool_calls` | Whether calls are replayable and auditable. |
 
-### **OpenTelemetry and Context Propagation**
+### OpenTelemetry and Context Propagation
 
 Every tool call should emit a span linked to the parent model/orchestrator span.
 
@@ -2805,7 +2809,7 @@ Required span attributes include:
 | `tenant.id` | Tenant scope. |
 | `trace.replayable` | Whether required replay fields were captured. |
 
-### **Tool Contract Evaluation Harness**
+### Tool Contract Evaluation Harness
 
 Tool contracts should be evaluated in CI and production replay.
 
@@ -2826,7 +2830,7 @@ Tool contracts should be evaluated in CI and production replay.
 
 A tool contract is production-ready only when it can be validated, observed, replayed, and rolled back. Otherwise it is not a contract. It is a polite suggestion with a JSON hat.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The tool contract boundary described in **AI-ENG-N** serves as a core integration point across the AI Engineering Systems Canon. It converts model-generated action proposals into validated, authorized, idempotent, observable execution events.
 
@@ -2857,86 +2861,64 @@ who may authorize it, how side effects are controlled,
 how retries stay safe, and what observation returns to the loop.
 ```
 
-## **Durable Principles of Tool Contract Architecture**
+## Durable Principles of Tool Contract Architecture
 
-### **I. Probabilistic Proposals Require Deterministic Execution Boundaries**
+### I. Probabilistic Proposals Require Deterministic Execution Boundaries
 
 Language models must never run unmediated database queries, shell scripts, system commands, payment operations, email sends, or infrastructure mutations. They may propose explicit, schema-bound actions. Deterministic wrappers decide whether those proposals are valid, authorized, affordable, approved, and safe to execute.
 
-### **II. Structural Validation Must Occur Before Transactional Execution**
+### II. Structural Validation Must Occur Before Transactional Execution
 
 Parsing, schema validation, type checks, semantic validation, permission checks, policy checks, state checks, confirmation checks, and budget checks must complete before a mutating action starts. A model-generated payload becomes executable only after the wrapper accepts it.
 
-### **III. Side Effects Must Be Classified Before They Are Allowed**
+### III. Side Effects Must Be Classified Before They Are Allowed
 
 Read-only lookup, ephemeral write, internal mutation, external communication, financial transaction, and critical infrastructure change are not the same kind of action. Each side-effect class requires different approval, idempotency, transaction, verification, and audit controls.
 
-### **IV. Mutations Require Idempotency Proportional to Risk**
+### IV. Mutations Require Idempotency Proportional to Risk
 
 Critical mutations require durable idempotency records, payload-hash binding, replay-safe responses, and transactionally coordinated local state. Lower-risk ephemeral writes may use lighter de-duplication patterns, but no mutating tool should be retried blindly.
 
-### **V. Credentials Must Be Isolated from the Model Context**
+### V. Credentials Must Be Isolated from the Model Context
 
 API keys, OAuth tokens, database credentials, certificates, and service secrets must remain outside model prompts, tool arguments, and model-visible observations. The model provides symbolic identifiers. The wrapper resolves and injects scoped credentials only after authorization succeeds.
 
-### **VI. Confirmation Gates Must Show Concrete Consequences**
+### VI. Confirmation Gates Must Show Concrete Consequences
 
 Human approval is meaningful only when the reviewer sees the exact action, target, arguments, before/after state, risk class, idempotency fingerprint, expiry, and rejection path. Generic consent prompts are not security controls.
 
-### **VII. Observations Must Be Structured, Typed, and Safe**
+### VII. Observations Must Be Structured, Typed, and Safe
 
 Tool outputs must return normalized observation objects rather than raw logs, stack traces, provider blobs, or ambiguous prose. The agent loop should reason from typed statuses, structured data, errors, warnings, and verification hints.
 
-### **VIII. Retries, Repairs, Replans, and Escalations Are Different Control Paths**
+### VIII. Retries, Repairs, Replans, and Escalations Are Different Control Paths
 
 Retries repeat the same payload after transient failure. Repairs create a corrected payload after validation failure. Replans alter the execution path after new state is observed. Escalations transfer authority to a safer actor or policy path. Mixing these paths creates duplicate mutations, runaway loops, and audit confusion.
 
-### **IX. Post-Action Verification Completes the Contract**
+### IX. Post-Action Verification Completes the Contract
 
 A successful wrapper response does not always prove durable external state. Mutating tools should hand off target state, expected state, idempotency key, and trace metadata to post-action verification. AI-ENG-N governs execution contracts; AI-ENG-O verifies what actually changed.
 
-### **X. Tool Contracts Are Release Artifacts**
+### X. Tool Contracts Are Release Artifacts
 
 Tool schemas, affordances, wrappers, observation objects, error taxonomies, and approval policies must be versioned, tested, promoted, and rolled back like production APIs. Silent drift at the tool boundary is a production incident waiting for a calendar invite.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Specification - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/specification/2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)  
-2. Security Best Practices - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)  
-3. mcp-security-best-practices-2025.md - GitHub, accessed June 9, 2026, [https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/mcp-security-best-practices-2025.md](https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/mcp-security-best-practices-2025.md)  
-4. Tools - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/specification/2025-11-25/server/tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)  
-5. Structured model outputs | OpenAI API, accessed June 9, 2026, [https://developers.openai.com/api/docs/guides/structured-outputs](https://developers.openai.com/api/docs/guides/structured-outputs)  
-6. MCP Server Security Best Practices to Prevent Risk - Descope, accessed June 9, 2026, [https://www.descope.com/blog/post/mcp-server-security-best-practices](https://www.descope.com/blog/post/mcp-server-security-best-practices)  
-7. Postmortem: How a runaway LLM loop burned through tokens for 40 minutes before I caught it : r/SaaS - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/SaaS/comments/1s5jff7/postmortem_how_a_runaway_llm_loop_burned_through/](https://www.reddit.com/r/SaaS/comments/1s5jff7/postmortem_how_a_runaway_llm_loop_burned_through/)  
-8. ai-eng-m-agentic-orchestration.md  
-9. Idempotency in Distributed Systems: Design Patterns Beyond 'Retry ..., accessed June 9, 2026, [https://aloknecessary.github.io/blogs/idempotency-distributed-systems/](https://aloknecessary.github.io/blogs/idempotency-distributed-systems/)  
-10. How to Implement the Saga Pattern for Distributed Transactions - OneUptime, accessed June 9, 2026, [https://oneuptime.com/blog/post/2026-02-20-microservices-saga-pattern/view](https://oneuptime.com/blog/post/2026-02-20-microservices-saga-pattern/view)  
-11. Saga Design Pattern - Azure Architecture Center | Microsoft Learn, accessed June 9, 2026, [https://learn.microsoft.com/en-us/azure/architecture/patterns/saga](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga)  
-12. LLM Failover & Load Balancing for Provider Outages - Truefoundry, accessed June 9, 2026, [https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages](https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages)  
-13. Codex provider: output_format schemas fail OpenAI Structured Outputs strict-mode (missing additionalProperties:false) · Issue #1843 · coleam00/Archon - GitHub, accessed June 9, 2026, [https://github.com/coleam00/Archon/issues/1843](https://github.com/coleam00/Archon/issues/1843)  
-14. OpenAI Structured Outputs: Complete Developer Guide - Digital Applied, accessed June 9, 2026, [https://www.digitalapplied.com/blog/openai-structured-outputs-complete-guide](https://www.digitalapplied.com/blog/openai-structured-outputs-complete-guide)  
-15. How to use structured outputs with Azure OpenAI in Microsoft Foundry Models, accessed June 9, 2026, [https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs)  
-16. OpenAPI additionalProperties - APIMatic, accessed June 9, 2026, [https://www.apimatic.io/openapi/additionalproperties](https://www.apimatic.io/openapi/additionalproperties)  
-17. Idempotency Patterns: Building Retry-Safe Distributed Systems ..., accessed June 9, 2026, [https://backendbytes.com/articles/idempotency-patterns-distributed-systems/](https://backendbytes.com/articles/idempotency-patterns-distributed-systems/)  
-18. Idempotency Keys: The API Pattern That Saves You From Duplicate Payments and Phantom Records - DEV Community, accessed June 9, 2026, [https://dev.to/apikumo/idempotency-keys-the-api-pattern-that-saves-you-from-duplicate-payments-and-phantom-records-51b2](https://dev.to/apikumo/idempotency-keys-the-api-pattern-that-saves-you-from-duplicate-payments-and-phantom-records-51b2)  
-19. Designing robust and predictable APIs with idempotency - Stripe, accessed June 9, 2026, [https://stripe.com/blog/idempotency](https://stripe.com/blog/idempotency)  
-20. Idempotent requests | Stripe API Reference, accessed June 9, 2026, [https://docs.stripe.com/api/idempotent_requests](https://docs.stripe.com/api/idempotent_requests)  
-21. Idempotency in Distributed Transaction Systems | The ByteDoodle Blog, accessed June 9, 2026, [https://blog.bytedoodle.com/idempotency-in-distributed-transaction-systems/](https://blog.bytedoodle.com/idempotency-in-distributed-transaction-systems/)  
-22. Navigating OpenAI's JSON-Structured Outputs: Limitations and Solutions - Daniel Saiz, accessed June 9, 2026, [https://dsaiztc.com/blog/posts/navigating-openai-json-structured-outputs.html](https://dsaiztc.com/blog/posts/navigating-openai-json-structured-outputs.html)  
-23. I got tired of digging through Structured Outputs docs for every provider, so I tested what JSON Schema constraints actually work : r/LLMDevs - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/LLMDevs/comments/1tarfl4/i_got_tired_of_digging_through_structured_outputs/](https://www.reddit.com/r/LLMDevs/comments/1tarfl4/i_got_tired_of_digging_through_structured_outputs/)  
-24. Why structured outputs / strict JSON schema became non-negotiable in production agents : r/AI_Agents - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/AI_Agents/comments/1qeetme/why_structured_outputs_strict_json_schema_became/](https://www.reddit.com/r/AI_Agents/comments/1qeetme/why_structured_outputs_strict_json_schema_became/)  
-25. MCP security: Risks, MCP server exposure, and best practices for the AI agent era, accessed June 9, 2026, [https://www.nudgesecurity.com/post/mcp-security-risks-mcp-server-exposure-and-best-practices-for-the-ai-agent-era](https://www.nudgesecurity.com/post/mcp-security-risks-mcp-server-exposure-and-best-practices-for-the-ai-agent-era)  
-26. Understanding Authorization in MCP - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/docs/tutorials/security/authorization](https://modelcontextprotocol.io/docs/tutorials/security/authorization)  
-27. Is that allowed? Authentication and authorization in Model Context Protocol - Stack Overflow, accessed June 9, 2026, [https://stackoverflow.blog/2026/01/21/is-that-allowed-authentication-and-authorization-in-model-context-protocol/](https://stackoverflow.blog/2026/01/21/is-that-allowed-authentication-and-authorization-in-model-context-protocol/)  
-28. Semantic conventions for Model Context Protocol (MCP) - OpenTelemetry, accessed June 9, 2026, [https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/)  
-29. Idempotency | System Design - AlgoMaster.io, accessed June 9, 2026, [https://algomaster.io/learn/system-design/idempotency](https://algomaster.io/learn/system-design/idempotency)  
-30. Model Context Protocol - MLOps Community, accessed June 9, 2026, [https://mlops.community/blog/model-context-protocol](https://mlops.community/blog/model-context-protocol)  
-31. How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2605.28840v1](https://arxiv.org/html/2605.28840v1)  
-32. The Agent That Spent $47K on Itself: An Autonomous-Loop Postmortem - DEV Community, accessed June 9, 2026, [https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313](https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313)  
-33. Saga patterns - AWS Prescriptive Guidance, accessed June 9, 2026, [https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html)  
-34. What is Model Context Protocol (MCP)? A guide | Google Cloud, accessed June 9, 2026, [https://cloud.google.com/discover/what-is-model-context-protocol](https://cloud.google.com/discover/what-is-model-context-protocol)  
-35. Specification (Draft) - Model Context Protocol （MCP）, accessed June 9, 2026, [https://modelcontextprotocol.info/specification/draft/](https://modelcontextprotocol.info/specification/draft/)  
-36. The best providers for MCP server authentication in 2026 - WorkOS, accessed June 9, 2026, [https://workos.com/blog/best-mcp-server-authentication-providers](https://workos.com/blog/best-mcp-server-authentication-providers)
+- Model Context Protocol. (2025). *Model Context Protocol Specification (Revision 2025-11-25)*. https://modelcontextprotocol.io/specification/2025-11-25
+- Model Context Protocol. (2025). *Model Context Protocol Security Best Practices and Authorization Guidance*. https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices
+- JSON Schema Organization. (2022). *JSON Schema: A Media Type for Describing JSON Documents (Draft 2020-12)*. https://json-schema.org/draft/2020-12/schema
+- OpenAPI Initiative. (2024). *OpenAPI Specification v3.1.1*. Linux Foundation. https://spec.openapis.org/oas/v3.1.1.html
+- OpenTelemetry. (2026). *Semantic Conventions for Generative AI and Model Context Protocol (MCP)*. Cloud Native Computing Foundation. https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/
+- Dong, Y., Ruan, C. F., Cai, Y., Lai, R., Xu, Z., Zhao, Y., & Chen, T. (2025). *XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models*. Proceedings of Machine Learning and Systems (MLSys 2025). https://arxiv.org/abs/2411.15100
+- Willard, B. T., & Louf, R. (2023). *Efficient Guided Generation for Large Language Models*. arXiv:2307.09702. https://arxiv.org/abs/2307.09702
+- Yagubyan, A. (2026). *How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines*. arXiv:2605.28840. https://arxiv.org/abs/2605.28840
+- Garcia-Molina, H., & Salem, K. (1987). *Sagas*. Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '87), 249–259. https://doi.org/10.1145/38713.38742
+- Jena, J., & Dalal, S. (2025). *The Idempotency-Key HTTP Header Field* (IETF Internet-Draft `draft-ietf-httpapi-idempotency-key-header`). Internet Engineering Task Force. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+- Leach, B. (2017). *Designing Robust and Predictable APIs with Idempotency*. Stripe Engineering. https://stripe.com/blog/idempotency
+- OpenAI. (2025). *Structured Model Outputs Developer Guide*. https://developers.openai.com/api/docs/guides/structured-outputs
+- Microsoft Azure Architecture Center. (2025). *Saga Design Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
+- Amazon Web Services. (2025). *Saga Patterns*. AWS Prescriptive Guidance. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
 
 ---
 
@@ -2946,7 +2928,7 @@ The integration of generative artificial intelligence models into distributed co
 **An action is not complete when the model says it is complete, or even when the tool returns success. An action is complete only when the system verifies the resulting state against the intended outcome and reconciles any discrepancy.**  
 Action verification functions as the central truth-management layer of tool-using AI architectures. It bridges the gap between what an agent believes it has accomplished and what has actually changed within authoritative systems. The fundamental question is not "Did the tool return a success response?" but "Did the intended state change actually occur, in the correct system, to the correct object, under the correct tenant and permission scope, with the expected side effects, no hidden duplicates, no unresolved partial failures, and an auditable recovery path if anything diverged?". Without this verification layer, probabilistic agents operate on ungrounded assumptions, leading to cascade failures, duplicate mutations, or silent data corruptions. This report establishes the architectural specification for verifying planning, execution, observation, and recovery in enterprise-grade agentic environments.
 
-## **Canon Placement and Continuity**
+## Canon Placement and Continuity
 
 This report closes **Volume 5: Agentic Systems and Tool-Using Architectures**, whose primary concern is how static generative models are transformed into autonomous actors, and how to make those actions bounded, contract-governed, verified, and recoverable.  
 To maintain structural durability within the *AI Engineering Systems Canon*, this report establishes precise interfaces and clear boundaries with preceding and succeeding modules:
@@ -2955,7 +2937,7 @@ To maintain structural durability within the *AI Engineering Systems Canon*, thi
 * **AI-ENG-N (Tool Contracts)** owns the execution gateway. It determines whether a proposed tool call is syntactically valid, authorized, safe, and idempotent prior to execution. It manages deterministic wrappers, validation schemas, and structural output contracts.  
 * **AI-ENG-O (Action Verification)** owns the post-action truth. It determines what actually occurred after execution, whether the agent’s task state can be updated, whether the user can be notified of completion, and the exact recovery path that must execute if reality diverges from the model’s belief.
 
-```
+```text
   +---------------------------------------------------------------------------------+  
   |                            Volume 5 Architectural Boundaries                    |  
   +---------------------------------------------------------------------------------+  
@@ -2989,7 +2971,7 @@ Furthermore, this report inherits and extends doctrines from across the broader 
 * **AI-ENG-I (Release Manifest, Regression Control, and Replay):** Verification strategies, polling rules, and recovery workflows are treated as version-controlled artifacts, validated via replayable execution histories to prevent behavioral regressions.  
 * **AI-ENG-L (Serving Observability and Operational Fallback):** Degraded verification states (such as an unreachable database replica) map directly to defined fallback pathways to maintain agent availability without sacrificing correctness.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To establish a uniform vocabulary for platform architects, agent engineers, and site reliability engineers (SREs), the fundamental terms of action verification are defined below.
 
@@ -3014,7 +2996,7 @@ To establish a uniform vocabulary for platform architects, agent engineers, and 
 | **Verification Depth** | The level of verification checks required for an action, scaling with its side-effect class. | Balances system latency against operational and security risks. |
 | **Recovery Policy** | A deterministic set of rules mapping specific state discrepancies directly to defined recovery actions. | Eliminates unsupervised language model decision-making during failure recovery. |
 
-## **The Core Doctrine of Post-Execution Truth**
+## The Core Doctrine of Post-Execution Truth
 
 The architectural foundation of action verification is post-execution truth management. Agentic systems must distinguish between what was planned, what was proposed, what was validated, what was attempted, what was observed, what was verified, what was reconciled, and what may safely be reported.
 
@@ -3056,7 +3038,7 @@ The lifecycle is:
 +--------------------------------------------------------------------------------
 ```
 
-### **Why Every Transition Matters**
+### Why Every Transition Matters
 
 | Transition | Failure Risk | Verification Requirement |
 | :--- | :--- | :--- |
@@ -3068,7 +3050,7 @@ The lifecycle is:
 | **Verified -> Reconciled** | Verified state may differ from intended outcome, requested payload, tenant scope, or side-effect expectations. | Reconciliation must evaluate predicates over authoritative state and classify discrepancies. |
 | **Reconciled -> Reported** | User-facing status may falsely claim completion, or the agent may continue from a false belief. | Reporting and next-step planning must be grounded only in reconciled state. |
 
-### **Observations Are Evidence, Not Reality**
+### Observations Are Evidence, Not Reality
 
 Tool observations are structured evidence. They are not automatically authoritative truth.
 
@@ -3088,7 +3070,7 @@ AuthoritativeReadback = verification source
 ReconciliationResult = task-state update authority
 ```
 
-### **Reporting Invariant**
+### Reporting Invariant
 
 A system may report:
 
@@ -3105,7 +3087,7 @@ A system may report:
 
 The model must never convert an accepted, pending, timeout, or unverified observation into a completed user-facing success statement.
 
-## **Hallucinated Success and Assumed Completion**
+## Hallucinated Success and Assumed Completion
 
 Hallucinated success is the central execution pathology of tool-using agentic systems. It occurs when a model, orchestrator, wrapper, or user-facing interface treats an intended, attempted, pending, failed, partial, or unverifiable action as successfully completed.
 
@@ -3130,7 +3112,7 @@ This failure does not always originate in model text generation. It is often an 
 
 From an operational standpoint, hallucinated success corrupts the agent's belief state. Once an agent proceeds from false success, subsequent plans can compound the error: sending follow-up messages, making duplicate charges, skipping required remediation, or writing poisoned memory.
 
-### **Completion Rule**
+### Completion Rule
 
 ```text
 A model statement is not completion.
@@ -3143,7 +3125,7 @@ Completion occurs only when authoritative state satisfies the required
 verification predicates and the reconciled result is committed to task state.
 ```
 
-## **State Reconciliation Model**
+## State Reconciliation Model
 
 The State Reconciliation Model compares the intended outcome, requested operation, observed response, authoritative state, and believed task state. Its purpose is not to demand raw object equality. Real systems add IDs, timestamps, status transitions, derived fields, audit metadata, version numbers, provider-specific fields, and asynchronous states.
 
@@ -3217,7 +3199,7 @@ SA.created_at >= action_execution_time
 SA.audit_log contains trace_id
 ```
 
-### **State Layers**
+### State Layers
 
 | State Layer | Source | Trust Level | Reconciliation Role |
 | :--- | :--- | :--- | :--- |
@@ -3227,7 +3209,7 @@ SA.audit_log contains trace_id
 | **Authoritative State (`SA`)** | Source-of-record, primary ledger, provider verification endpoint, signed audit record. | Verification authority. | Determines what actually happened. |
 | **Believed Task State (`SB`)** | Orchestrator state / agent memory. | Derived state. | May update only from reconciliation result. |
 
-### **Observation Trust Ladder**
+### Observation Trust Ladder
 
 ```text
 +--------------------------------------------------------------------------------
@@ -3258,7 +3240,7 @@ SA.audit_log contains trace_id
 +--------------------------------------------------------------------------------
 ```
 
-### **Discrepancy Classification Model**
+### Discrepancy Classification Model
 
 When authoritative state does not satisfy the predicate set, the reconciliation engine classifies the discrepancy.
 
@@ -3277,7 +3259,7 @@ When authoritative state does not satisfy the predicate set, the reconciliation 
 | **Compensation Required** | Committed state must be reversed logically. | Execute compensation tool and verify compensation. |
 | **Unknown State** | System cannot determine whether action succeeded. | Preserve unknown state and block duplicate mutation until resolved. |
 
-## **Verification Depth by Side-Effect Class**
+## Verification Depth by Side-Effect Class
 
 Verification depth should scale with side-effect class, data sensitivity, reversibility, cost, and user impact. Low-risk actions should not require heavyweight reconciliation. Critical mutations should never rely on a single transport success response.
 
@@ -3290,7 +3272,7 @@ Verification depth should scale with side-effect class, data sensitivity, revers
 | **High-Risk External Write** | Verify provider transaction ID, delivery status, recipient/target, amount, idempotency key, and externally visible state. | Third-party ledger, provider verification API, gateway ledger, delivery status endpoint. | Hold pending; do not report success until verified. | Moderate to asynchronous. | Trigger on decline, mismatch, duplicate, unreachable provider, or verification timeout. |
 | **Critical Mutation** | Multi-source reconciliation, approval verification, policy version check, audit ledger entry, and post-action verification. | Immutable ledger, security audit trail, consensus system, production controller, or regulated system of record. | Fail closed, hold, freeze affected resources, and require operator review. | Often asynchronous. | Always review before commit or immediately after if emergency break-glass policy was used. |
 
-### **Verification Depth Rules**
+### Verification Depth Rules
 
 ```text
 Read-only does not mean no-risk.
@@ -3301,77 +3283,77 @@ Critical mutation does not mean "retry and hope."
 
 Verification strategy must be defined in the tool contract and recorded in the action ledger. If a tool has no verification path, the system must treat its result as unverifiable and constrain what the agent may claim or do next.
 
-## **Post-Action Check Pattern Library**
+## Post-Action Check Pattern Library
 
 Post-action verification patterns vary by target system. Each pattern defines how the system verifies that the intended result occurred in the correct resource, tenant, region, and authority scope.
 
-### **1. Databases**
+### 1. Databases
 
 * **Validation Action:** Issue a read-after-write query against the writer, primary, or strongly consistent read endpoint. When available, use commit tokens, row versions, transaction IDs, or Log Sequence Numbers (LSNs) to avoid stale read ambiguity.
 * **Verification Parameters:** Confirm target row exists, tenant ID matches, actor/service ID matches, row version advanced, changed fields satisfy predicates, and audit log contains the trace ID.
 * **Failure Indicator:** Missing row, stale version, wrong tenant, mismatched field values, lock timeout, or verification read that cannot guarantee freshness.
 
-### **2. Filesystems**
+### 2. Filesystems
 
 * **Validation Action:** Normalize and resolve the target path, then verify that the resolved path remains inside the allowed sandbox root.
 * **Verification Parameters:** Confirm file exists, path is allowlisted, file size matches expected bytes, file hash matches payload, permissions are correct, and no symlink/path traversal escape occurred.
 * **Failure Indicator:** Resolved path escapes sandbox, file missing, hash mismatch, unauthorized extension, unexpected permission mode, or destructive operation outside policy.
 
-### **3. Email Services**
+### 3. Email Services
 
 * **Validation Action:** Query provider status using returned message ID, gateway ID, or idempotency key.
 * **Verification Parameters:** Confirm recipient, sender, subject/body hash when appropriate, queued/sent/delivered status, bounce status, suppression-list status, and DKIM/DMARC alignment where available.
 * **Failure Indicator:** Bounce, rejection, quarantine, suppression, wrong recipient, duplicate send, or delivery state unknown beyond SLA.
 
-### **4. Calendar Systems**
+### 4. Calendar Systems
 
 * **Validation Action:** Read the created or updated event by event ID from the authoritative calendar API.
 * **Verification Parameters:** Confirm organizer, calendar ID, timezone, start/end time, attendees, recurrence, conferencing link, reminders, and event status.
 * **Failure Indicator:** Missing event, wrong timezone, duplicate event, attendee invite failure, permission mismatch, or conflicting booking policy.
 
-### **5. Payments and Refunds**
+### 5. Payments and Refunds
 
 * **Validation Action:** Query payment processor, internal ledger, and idempotency record.
 * **Verification Parameters:** Confirm transaction ID, idempotency key, amount, currency, account, status, authorization/capture/refund state, and ledger entry.
 * **Failure Indicator:** Decline, duplicate charge, amount mismatch, pending beyond SLA, settlement failure, refund mismatch, or provider/local ledger divergence.
 
-### **6. CRM and Ticketing**
+### 6. CRM and Ticketing
 
 * **Validation Action:** Fetch updated record and change history from authoritative CRM/ticketing API.
 * **Verification Parameters:** Confirm object ID, tenant/account, field changes, assignee, status, comments, actor ID, workflow ID, and timestamp.
 * **Failure Indicator:** Missing field update, wrong assignee, duplicate ticket, record lock, stale state, or missing change-history entry.
 
-### **7. Deployment Pipelines**
+### 7. Deployment Pipelines
 
 * **Validation Action:** Query deployment orchestrator, rollout controller, health checks, and error-budget monitor.
 * **Verification Parameters:** Confirm artifact SHA, environment, region, rollout stage, health checks, replica readiness, error rate, rollback status, and approval ID.
 * **Failure Indicator:** Crash loop, failed readiness, rollback triggered, wrong SHA, partial-region rollout, error-budget burn, or missing deployment approval.
 
-### **8. Procurement Systems**
+### 8. Procurement Systems
 
 * **Validation Action:** Query procurement register, approval workflow, vendor catalog, and budget ledger.
 * **Verification Parameters:** Confirm PO ID, vendor, SKU, amount, currency, approval state, budget allocation, contract terms, and requester authority.
 * **Failure Indicator:** Unauthorized vendor/SKU, price mismatch, budget breach, approval missing, duplicate PO, or rejected purchase.
 
-### **9. Browser and Web Automations**
+### 9. Browser and Web Automations
 
 * **Validation Action:** Inspect page state after action using selectors, URL assertions, downloaded artifacts, and server-side confirmation when possible.
 * **Verification Parameters:** Confirm success page, stable URL, expected DOM element, submitted values, downloaded file hash, and absence of error banner.
 * **Failure Indicator:** Selector timeout, CAPTCHA, navigation mismatch, form validation failure, wrong account context, or file hash mismatch.
 
-### **10. Security and Infrastructure**
+### 10. Security and Infrastructure
 
 * **Validation Action:** Query IAM, directory, policy engine, audit logs, and live token assertions.
 * **Verification Parameters:** Confirm target principal, granted/removed scopes, policy diff, approval ID, actor ID, audit entry, and absence of overbroad wildcard permissions.
 * **Failure Indicator:** Privilege escalation, wrong principal, missing audit event, wildcard policy, stale token, or policy mismatch.
 
-### **11. Queue and Event Systems**
+### 11. Queue and Event Systems
 
 * **Validation Action:** Confirm message publication, consumer acknowledgement, dead-letter status, and downstream state transition.
 * **Verification Parameters:** Confirm topic/queue, message ID, idempotency key, consumer group, processing status, and resulting state.
 * **Failure Indicator:** Message stuck, duplicate event, dead-letter, consumer failure, out-of-order processing, or missing downstream mutation.
 
-### **12. Vector Indexing and Search**
+### 12. Vector Indexing and Search
 
 * **Validation Action:** Query index metadata and perform retrieval test using stable document ID or checksum.
 * **Verification Parameters:** Confirm document ID, embedding version, index version, corpus snapshot, permission scope, and retrieval eligibility.
@@ -3379,11 +3361,11 @@ Post-action verification patterns vary by target system. Each pattern defines ho
 
 Verification should be specific enough that a downstream auditor can answer: what was changed, where, by whom, under which authority, and how the system proved it.
 
-## **Partial Failure Handling Model**
+## Partial Failure Handling Model
 
 Distributed actions rarely fit a simple success/failure binary. A robust agentic architecture must represent intermediate, partial, pending, unknown, compensated, and review-required states explicitly.
 
-### **Action State Machine**
+### Action State Machine
 
 ```text
 +--------------------------------------------------------------------------------
@@ -3443,7 +3425,7 @@ Distributed actions rarely fit a simple success/failure binary. A robust agentic
 +--------------------------------------------------------------------------------
 ```
 
-### **Technical System States and Transitions**
+### Technical System States and Transitions
 
 | State | Meaning | Allowed Transitions |
 | :--- | :--- | :--- |
@@ -3467,7 +3449,7 @@ Distributed actions rarely fit a simple success/failure binary. A robust agentic
 | **Review Required** | Automated recovery is unsafe or insufficient. | Terminal until human/operator resolves or reopens. |
 | **Abandoned** | Workflow stopped with unresolved discrepancy explicitly recorded. | Terminal failure state. |
 
-### **Partial Failure Rule**
+### Partial Failure Rule
 
 ```text
 Committed is not Partially Committed.
@@ -3479,7 +3461,7 @@ Compensated is not the same as Rolled Back.
 
 The state machine must preserve these distinctions because each state implies different user messaging, retry permissions, compensation options, and audit obligations.
 
-## **Rollback, Compensation, and Forward Recovery**
+## Rollback, Compensation, and Forward Recovery
 
 When verification detects a discrepancy, the system must choose a recovery path based on the transaction boundary, side-effect class, reversibility, idempotency posture, and business risk.
 
@@ -3520,7 +3502,7 @@ When verification detects a discrepancy, the system must choose a recovery path 
 +--------------------------------------------------------------------------------
 ```
 
-### **Rollback**
+### Rollback
 
 Rollback is preferred when the system still controls a local transaction boundary. It restores the prior state before intermediate changes become externally visible.
 
@@ -3532,7 +3514,7 @@ Rollback is preferred when the system still controls a local transaction boundar
 | Verification | Confirm transaction aborted and target state remains unchanged. |
 | Terminal State | `ROLLED_BACK`. |
 
-### **Compensation**
+### Compensation
 
 Compensation is used when a committed side effect cannot be rolled back atomically but can be logically reversed through another action.
 
@@ -3546,7 +3528,7 @@ Compensation is used when a committed side effect cannot be rolled back atomical
 
 Compensation is not time travel. It creates a new event that reverses or offsets the prior event. Audits must show both.
 
-### **Forward Recovery**
+### Forward Recovery
 
 Forward recovery is used when rollback or compensation is impossible, unsafe, legally inappropriate, or more harmful than completing the workflow.
 
@@ -3558,7 +3540,7 @@ Forward recovery is used when rollback or compensation is impossible, unsafe, le
 | Verification | Continue idempotent retryable steps until final predicates hold or review is required. |
 | Terminal State | `RECONCILED_SUCCESS` or `REVIEW_REQUIRED`. |
 
-### **The Pivot Transaction**
+### The Pivot Transaction
 
 The pivot transaction is the point of no return in a saga.
 
@@ -3587,7 +3569,7 @@ The pivot transaction is the point of no return in a saga.
 | **At pivot** | Approval, idempotency, and verification must be strongest. |
 | **After pivot** | Forward recovery is preferred; remaining steps should be retryable and idempotent. |
 
-### **Recovery Strategy Matrix**
+### Recovery Strategy Matrix
 
 | Recovery Strategy | State Isolation | Timing | Cost Overhead | Transaction Bounds | Best Fit |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -3598,7 +3580,7 @@ The pivot transaction is the point of no return in a saga.
 | **Fail-Closed Hold** | Freezes action path. | Immediate hold, asynchronous resolution. | High throughput impact. | Critical financial/security/infrastructure mutations. | Possible tenant leak, duplicate charge, unauthorized access. |
 | **Incident Creation** | Operational containment. | After severe or repeated failure. | High. | Production-critical failures. | Compensation failure, wrong-target mutation, systemic verifier outage. |
 
-## **Recovery Decision Tables**
+## Recovery Decision Tables
 
 Recovery decisions must be deterministic. The model may explain a discrepancy, but recovery policy should map discrepancy type, side-effect class, transaction boundary, and operational condition to a predefined action.
 
@@ -3626,7 +3608,7 @@ Recovery decisions must be deterministic. The model may explain a discrepancy, b
 | **Policy Version Mismatch** | Action was approved under old policy version. | Policy changed before execution. | **Revalidate Approval** | Approval may no longer authorize the action. |
 | **Approval Token Mismatch** | Approval token payload hash does not match execution payload. | Any approval-gated action. | **Fail Closed** | Prevent approval replay or payload substitution. |
 
-### **Recovery Selection Rule**
+### Recovery Selection Rule
 
 ```text
 Prefer rollback when state is local and uncommitted.
@@ -3636,11 +3618,11 @@ Prefer hold-and-escalate when state is unknown, high-impact, or security-sensiti
 Never retry a mutating operation blindly.
 ```
 
-## **Action Ledger and Auditability**
+## Action Ledger and Auditability
 
 The Action Ledger is an append-only record of action intent, execution, verification, reconciliation, and recovery. Runtime traces describe service hops and latency. The Action Ledger describes what changed, what was proven, and how the system decided what to do next.
 
-### **Action Ledger Entry Schema**
+### Action Ledger Entry Schema
 
 ```json
 {
@@ -4088,7 +4070,7 @@ The Action Ledger is an append-only record of action intent, execution, verifica
 }
 ```
 
-### **Trace versus Ledger**
+### Trace versus Ledger
 
 | Artifact | Purpose | Storage Posture | Typical Consumer |
 | :--- | :--- | :--- | :--- |
@@ -4099,7 +4081,7 @@ A trace answers: “What services did the request pass through?”
 
 An action ledger answers: “What did the system intend to change, what actually changed, who approved it, how was it verified, and what recovery path executed?”
 
-## **Tool-Result Grounding and Agent State Updates**
+## Tool-Result Grounding and Agent State Updates
 
 To prevent model belief drift, the orchestrator must separate the model's generation context from verified task state. The model may remember that it proposed or attempted an action. It may not treat that action as complete until reconciliation commits the result.
 
@@ -4142,7 +4124,7 @@ To prevent model belief drift, the orchestrator must separate the model's genera
 +--------------------------------------------------------------------------------
 ```
 
-### **State Update Rules**
+### State Update Rules
 
 | Reconciliation Result | Task State Update | Model Context Injection | User-Facing Status |
 | :--- | :--- | :--- | :--- |
@@ -4155,7 +4137,7 @@ To prevent model belief drift, the orchestrator must separate the model's genera
 | **Unknown** | Record unknown state and block unsafe continuation. | “Final state unknown; duplicate action prohibited until reconciliation.” | Report pending review or unknown state. |
 | **Review Required** | Freeze autonomous continuation. | “Human/operator review required.” | Report review status. |
 
-### **Strict Status Reporting Invariant**
+### Strict Status Reporting Invariant
 
 ```text
 If verification is pending, report pending.
@@ -4165,7 +4147,7 @@ If compensation occurred, report compensated.
 If success is reconciled, only then report complete.
 ```
 
-### **Planning Adaptation**
+### Planning Adaptation
 
 After each verification result, the next planning step must be grounded in the reconciled task state.
 
@@ -4181,11 +4163,11 @@ After each verification result, the next planning step must be grounded in the r
 
 The model's context should contain verified state summaries, trace pointers, and unresolved discrepancies. It should not contain raw logs that invite the model to invent a happy ending. The audit department has enough hobbies already.
 
-## **Action Verification Observability and Regression Control**
+## Action Verification Observability and Regression Control
 
 Action verification must be observable, measurable, replayable, and regression-tested. A verification layer that silently fails is worse than no verification layer because it creates false confidence.
 
-### **Platform Metrics**
+### Platform Metrics
 
 | Metric | Formula / Measurement | What It Detects |
 | :--- | :--- | :--- |
@@ -4209,7 +4191,7 @@ Action verification must be observable, measurable, replayable, and regression-t
 | **Action-Ledger Completeness** | `complete_ledger_entries / actions_requiring_ledger` | Auditability and replay coverage. |
 | **Verifier Regression Rate** | Increase in mismatch/failure after verifier release. | Bad verification policy, schema drift, or release bug. |
 
-### **Trace Linkage and Context Propagation**
+### Trace Linkage and Context Propagation
 
 Every action should link:
 
@@ -4239,7 +4221,7 @@ Required trace attributes include:
 | `discrepancy.class` | Mismatch classification. |
 | `ledger.entry_id` | Audit ledger pointer. |
 
-### **Regression Control and Release Gates**
+### Regression Control and Release Gates
 
 Verification logic is production logic. Changes to predicates, polling rules, source selection, recovery policy, observation schema, or ledger schema can break agent behavior.
 
@@ -4256,7 +4238,7 @@ Release gates should include:
 | **False-Success Guard Test** | Verify user-facing completion cannot occur before reconciliation. |
 | **Unknown-State Test** | Confirm unknown states block unsafe duplicate mutation. |
 
-### **Release Invariant**
+### Release Invariant
 
 ```text
 No verifier release should promote unless historical trace replay,
@@ -4265,7 +4247,7 @@ canary metrics, failure injection, and ledger compatibility checks pass.
 
 Action verification is not a passive logging layer. It is the truth-maintenance system that protects the agent from believing its own press release.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The truth-management patterns established in AI-ENG-O provide critical interfaces across the AI Engineering Systems Canon. AI-ENG-O receives proposed and executed actions from orchestration and tool-contract layers, then returns verified, reconciled state to downstream planning, audit, governance, telemetry, evaluation, fallback, and incident systems.
 
@@ -4295,51 +4277,51 @@ what actually happened, how it was verified, whether it reconciled,
 what recovery path executed, and what the agent may safely believe next.
 ```
 
-## **Durable Architectural Principles**
+## Durable Architectural Principles
 
 To ensure reliability across tool-using agent implementations, systems must adhere to the following principles.
 
-### **I. Decouple Execution from Verification**
+### I. Decouple Execution from Verification
 
 An execution response is an acknowledgment of an attempt, not proof of completed state change. The system must treat the observed tool response as evidence. Task state remains locked until verification confirms the resulting authoritative state.
 
-### **II. Verify Predicates, Not Naive Equality**
+### II. Verify Predicates, Not Naive Equality
 
 Authoritative state rarely equals intended state byte-for-byte. Verification should evaluate explicit predicates over resource ID, tenant scope, status, amount, version, actor, idempotency key, audit trail, and business-specific success conditions.
 
-### **III. Bypass Lag and Caches During Verification**
+### III. Bypass Lag and Caches During Verification
 
 Verification reads must use source-of-record, writer/primary, strongly consistent, or approved verification endpoints. Stale replicas and caches can produce false failures or false confirmations.
 
-### **IV. Represent Intermediate States Explicitly**
+### IV. Represent Intermediate States Explicitly
 
 Accepted, pending, partial, committed, compensated, rolled back, unknown, and review-required states must be represented explicitly. Flattening these states into success or failure corrupts planning and reporting.
 
-### **V. Prevent Duplicate Side Effects with Idempotency**
+### V. Prevent Duplicate Side Effects with Idempotency
 
 Timeouts and retries must not create duplicate mutations. Side-effecting actions require idempotency posture proportional to risk, and unknown mutating states must block blind retries until reconciled.
 
-### **VI. Use Deterministic Recovery Policies**
+### VI. Use Deterministic Recovery Policies
 
 Failure recovery must be driven by policy-defined decision tables mapped to discrepancy classes, transaction boundaries, and side-effect classes. The model may assist with explanation, but it should not improvise rollback, compensation, or forward-recovery policy.
 
-### **VII. Treat Unknown State as a First-Class State**
+### VII. Treat Unknown State as a First-Class State
 
 Unknown is not success. Unknown is not failure. Unknown means the system cannot safely claim completion or repeat the mutation until reconciliation, review, or recovery establishes truth.
 
-### **VIII. Ground Model Context in Reconciled State**
+### VIII. Ground Model Context in Reconciled State
 
 The model's next planning step must receive verified task state, unresolved discrepancy state, and trace pointers. It must not proceed from historical generation logs or assumed completion.
 
-### **IX. Do Not Let User-Facing Status Outrun Truth**
+### IX. Do Not Let User-Facing Status Outrun Truth
 
 A user-facing success message may be emitted only after reconciliation. Pending, partial, compensated, failed, and unknown states must be reported honestly.
 
-### **X. Make Verification Replayable and Auditable**
+### X. Make Verification Replayable and Auditable
 
 Action verification must produce ledger entries, trace spans, policy versions, verification evidence, recovery decisions, and terminal states sufficient for audit, replay, incident response, and regression testing.
 
-### **XI. Verification Logic Is Release Logic**
+### XI. Verification Logic Is Release Logic
 
 Changes to verification predicates, recovery tables, ledger schemas, or polling policies must pass replay, canary, failure-injection, and compatibility gates before production promotion.
 
@@ -4351,15 +4333,27 @@ The system may believe only verified state.
 The user may be told only reconciled truth.
 ```
 
+## Primary Anchor Bibliography
+
+- Garcia-Molina, H., & Salem, K. (1987). *Sagas*. Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '87), 249–259. https://doi.org/10.1145/38713.38742
+- Helland, P. (2007). *Life Beyond Distributed Transactions: An Apostate's Opinion*. Proceedings of the 3rd Biennial Conference on Innovative Data Systems Research (CIDR 2007), 132–141.
+- Vogels, W. (2009). *Eventually Consistent*. Communications of the ACM, 52(1), 40–44. https://doi.org/10.1145/1435417.1435432
+- Terry, D. (2013). *Replicated Data Consistency Explained Through Baseball*. Communications of the ACM, 56(12), 82–89. https://doi.org/10.1145/2500500
+- Yao, S., Shinn, N., Razavi, P., & Narasimhan, K. (2025). *τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains*. International Conference on Learning Representations (ICLR 2025). https://arxiv.org/abs/2406.12045
+- Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2303.11366
+- Featonby, M. (2020). *Making Retries Safe with Idempotent APIs*. The Amazon Builders' Library, Amazon Web Services. https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-apis/
+- Brooker, M. (2019). *Timeouts, Retries, and Backoff with Jitter*. The Amazon Builders' Library, Amazon Web Services. https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- Leach, B. (2017). *Designing Robust and Predictable APIs with Idempotency*. Stripe Engineering. https://stripe.com/blog/idempotency
+- Microsoft Azure Architecture Center. (2025). *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- World Wide Web Consortium (W3C). (2021). *Trace Context Level 1 (W3C Recommendation)*. https://www.w3.org/TR/trace-context-1/
+
 ---
 
-# Volume 6. P-R Multimodal and Interface-Controlling Systems
-
----
+> **Volume 6 (P–R) — Multimodal and Interface-Controlling Systems**
 
 # AI-ENG-P — Multimodal Understanding - Documents, Images, Tables, Charts & Video
 
-## **I. Doctrinal Foundations: The Evidence-Grounded Paradigm**
+## I. Doctrinal Foundations: The Evidence-Grounded Paradigm
 
 The structural integrity of a multimodal AI system depends on a fundamental rule:
 
@@ -4409,7 +4403,7 @@ This report extends prior canon doctrines into multimodal evidence systems:
 | **AI-ENG-O — Action Verification** | User-facing claims must not outrun verified visual, spatial, tabular, or temporal evidence. |
 | **AI-ENG-AB — Auditability and Replay** | Multimodal claims require replayable coordinate chains, page images, crops, parser versions, and extraction records. |
 
-### **Artifact 1: Conceptual Glossary**
+### Artifact 1: Conceptual Glossary
 
 | Term | Definition | Operational Signal |
 | :--- | :--- | :--- |
@@ -4425,7 +4419,7 @@ This report extends prior canon doctrines into multimodal evidence systems:
 | **Citation Fidelity** | Precision of attribution from claim to source evidence. | Document, page, region, cell, mark, frame, or timestamp-level citation. |
 | **Modality Routing** | Selecting the correct parser/retriever based on file properties and query intent. | Route accuracy, fallback rate, cost avoided, failure rate. |
 
-### **Artifact 2: Multimodal Evidence Pipeline**
+### Artifact 2: Multimodal Evidence Pipeline
 
 ```text
 +--------------------------------------------------------------------------------
@@ -4482,7 +4476,7 @@ This report extends prior canon doctrines into multimodal evidence systems:
 +--------------------------------------------------------------------------------
 ```
 
-### **Evidence-Grounded Output Rule**
+### Evidence-Grounded Output Rule
 
 A multimodal answer should carry three things:
 
@@ -4499,13 +4493,13 @@ The available crop does not include the table header, so the value cannot be
 safely attributed to a column. Retrieve the full table region or adjacent page.
 ```
 
-## **II. Document Ingestion, OCR, and OCR-Free VLM Pipelines**
+## II. Document Ingestion, OCR, and OCR-Free VLM Pipelines
 
 Document ingestion is the boundary where raw files become structured evidence. A PDF, scan, or image must be classified before parsing because the correct processing path depends on document properties, not merely file extension.
 
 A brittle routing rule such as “more than 100 extracted characters means text-native” is insufficient. A document may contain extractable text while still having broken font encodings, scrambled reading order, image-only tables, scanned appendices, rotated pages, hidden OCR layers, or layout-dependent meaning.
 
-### **Artifact 3: Document Ingestion Routing Classifier**
+### Artifact 3: Document Ingestion Routing Classifier
 
 A robust ingestion classifier uses multiple signals:
 
@@ -4521,7 +4515,7 @@ A robust ingestion classifier uses multiple signals:
 | **Language/script profile** | OCR and parser suitability. | Routes to appropriate OCR/VLM or human-review fallback. |
 | **Security/provenance flags** | Macros, embedded files, strange streams, untrusted origin. | Routes to sandboxed parsing or quarantine. |
 
-### **Document Parsing Stack Model**
+### Document Parsing Stack Model
 
 | Layer | Input | Processing Function | Output Artifact | Fallback Trigger |
 | :--- | :--- | :--- | :--- | :--- |
@@ -4534,7 +4528,7 @@ A robust ingestion classifier uses multiple signals:
 | **7. Coordinate Registry** | Ordered document tree and page images. | Assign stable IDs to spans, regions, cells, figures, captions, and suppressed metadata. | Coordinate-bearing evidence registry. | Missing coordinates, invalid boxes, or page mismatch. |
 | **8. Evidence Packet Compiler** | Coordinate registry. | Produce retrieval-ready text, visual, spatial, table, and citation packets. | Multimodal evidence packets. | Fallback to page-level packet with uncertainty flag. |
 
-### **Artifact 4: Layout Preservation Framework**
+### Artifact 4: Layout Preservation Framework
 
 ```text
 +--------------------------------------------------------------------------------
@@ -4609,7 +4603,7 @@ A robust ingestion classifier uses multiple signals:
 +--------------------------------------------------------------------------------
 ```
 
-### **Layout Node Schema**
+### Layout Node Schema
 
 ```json
 {
@@ -4630,7 +4624,7 @@ A robust ingestion classifier uses multiple signals:
 }
 ```
 
-### **Document Parsing Invariant**
+### Document Parsing Invariant
 
 The parser should never produce a plain text stream alone. At minimum, it must also produce:
 
@@ -4646,13 +4640,13 @@ The parser should never produce a plain text stream alone. At minimum, it must a
 
 A document without coordinates is not yet evidence. It is just text wearing a fake mustache.
 
-## **III. Forms and Field Understanding: Spatial-Semantic Association**
+## III. Forms and Field Understanding: Spatial-Semantic Association
 
 Forms are spatial contracts. Their meaning depends on label-value relationships, checkboxes, signatures, stamps, handwriting, tables, alignment, repeated sections, and intentional blank space.
 
 A form parser must not simply extract text. It must bind each value to the correct label, state, field type, coordinate region, and confidence score.
 
-### **Artifact 5: Form Understanding Model**
+### Artifact 5: Form Understanding Model
 
 ```json
 {
@@ -4766,7 +4760,7 @@ A form parser must not simply extract text. It must bind each value to the corre
 }
 ```
 
-### **Field State Taxonomy**
+### Field State Taxonomy
 
 | Field State | Meaning | System Handling |
 | :--- | :--- | :--- |
@@ -4779,7 +4773,7 @@ A form parser must not simply extract text. It must bind each value to the corre
 | **extraction_failed** | Region exists but parser could not read it. | Preserve coordinates and failure reason. |
 | **intentionally_empty** | Field exists and region appears blank. | Commit blank state only when region was inspected. |
 
-### **Form Failure Mode Map**
+### Form Failure Mode Map
 
 | Failure Mode | Symptom | Root Cause | Mitigation |
 | :--- | :--- | :--- | :--- |
@@ -4790,7 +4784,7 @@ A form parser must not simply extract text. It must bind each value to the corre
 | **Template Drift** | Fields shifted or renamed across form versions. | Template changed without schema update. | Version templates and use geometry + text anchors. |
 | **Handwriting Ambiguity** | Low-confidence handwritten value becomes false fact. | OCR uncertainty below threshold. | Preserve uncertain text, route to human review, or require second model pass. |
 
-### **Form Evidence Rule**
+### Form Evidence Rule
 
 A form value is not evidence unless it carries:
 
@@ -4808,13 +4802,13 @@ source_page
 
 The parser must record blanks, ambiguity, and extraction failure explicitly. Silence is not a field state.
 
-## **IV. Tables as Structured Evidence: Multi-Page Recognition, Split-Merge, and Graph-Based Transformations**
+## IV. Tables as Structured Evidence: Multi-Page Recognition, Split-Merge, and Graph-Based Transformations
 
 Tables are structured evidence. A number inside a table is not meaningful unless the system preserves its row header, column header, units, spanning cells, footnotes, caption, page context, and continuation state.
 
 Flattening a table into prose destroys the relationships that make the data true.
 
-### **Artifact 6: Table Evidence Lifecycle**
+### Artifact 6: Table Evidence Lifecycle
 
 ```text
 +--------------------------------------------------------------------------------
@@ -4854,7 +4848,7 @@ Flattening a table into prose destroys the relationships that make the data true
 +--------------------------------------------------------------------------------
 ```
 
-### **Table Extraction Architecture**
+### Table Extraction Architecture
 
 | Architectural Path | Best Fit | Processing Paradigm | Output Artifact | Verification Metric |
 | :--- | :--- | :--- | :--- | :--- |
@@ -4863,7 +4857,7 @@ Flattening a table into prose destroys the relationships that make the data true
 | **Native Digital Table Extraction** | Born-digital PDFs or spreadsheets with recoverable text and coordinates. | Extract text spans and infer grid from coordinates and ruling lines. | Coordinate-bearing table cells. | Exact text match, cell order, row/column alignment. |
 | **Hybrid Table Extraction** | Mixed native text and scanned visual structures. | Combine visual structure detection with native text span assignment. | Table graph with OCR/native source flags. | Header binding and content preservation. |
 
-### **Table Object Schema**
+### Table Object Schema
 
 ```json
 {
@@ -4897,7 +4891,7 @@ Flattening a table into prose destroys the relationships that make the data true
 }
 ```
 
-### **Multi-Page Continuity Resolution**
+### Multi-Page Continuity Resolution
 
 Multi-page table joining should be treated as an inference with evidence, not an automatic merge.
 
@@ -4937,7 +4931,7 @@ Multi-page table joining should be treated as an inference with evidence, not an
 +--------------------------------------------------------------------------------
 ```
 
-### **Continuity Decision States**
+### Continuity Decision States
 
 | State | Meaning | Handling |
 | :--- | :--- | :--- |
@@ -4947,7 +4941,7 @@ Multi-page table joining should be treated as an inference with evidence, not an
 | **conflict** | Features disagree. | Route to review or alternate parser. |
 | **unknown** | Insufficient evidence. | Do not merge automatically. |
 
-### **Table Citation Rule**
+### Table Citation Rule
 
 A tabular claim must cite more than the cell value. It should cite:
 
@@ -4967,13 +4961,13 @@ parser_version
 
 A cell without headers is not a fact. It is a number waiting to betray someone in finance.
 
-## **V. Charts, Plots, and Visualized Data: Modality Conversion and Symbolic Reasoning**
+## V. Charts, Plots, and Visualized Data: Modality Conversion and Symbolic Reasoning
 
 Charts encode data visually. To answer questions about a chart, the system must identify chart type, parse axes, detect scale, bind legends to series, locate marks, convert pixels to values, preserve uncertainty, and execute calculations over the extracted data.
 
 A chart interpretation system should not rely on global visual impressions for quantitative answers. It should convert visual marks into structured data, then reason over the structured data.
 
-### **Artifact 7: Chart Interpretation Pipeline**
+### Artifact 7: Chart Interpretation Pipeline
 
 ```text
 +--------------------------------------------------------------------------------
@@ -5021,7 +5015,7 @@ A chart interpretation system should not rely on global visual impressions for q
 +--------------------------------------------------------------------------------
 ```
 
-### **Chart Data Object Schema**
+### Chart Data Object Schema
 
 ```json
 {
@@ -5066,7 +5060,7 @@ A chart interpretation system should not rely on global visual impressions for q
 }
 ```
 
-### **Chart Verification Checks**
+### Chart Verification Checks
 
 | Check | Purpose |
 | :--- | :--- |
@@ -5079,7 +5073,7 @@ A chart interpretation system should not rely on global visual impressions for q
 | **Data-table validation** | Checks extracted values against visual layout and summary statistics. |
 | **Citation binding** | Links every numeric claim to chart region, axis, legend, and mark. |
 
-### **Symbolic Reasoning Rule**
+### Symbolic Reasoning Rule
 
 Use programmatic or symbolic calculation over extracted chart data:
 
@@ -5101,7 +5095,7 @@ Do not encode “chain-of-thought” as a production artifact. The durable artif
 }
 ```
 
-### **Chart Failure Modes**
+### Chart Failure Modes
 
 | Failure Mode | Symptom | Mitigation |
 | :--- | :--- | :--- |
@@ -5112,11 +5106,11 @@ Do not encode “chain-of-thought” as a production artifact. The durable artif
 | **Chart Type Ambiguity** | Mixed chart treated as single type. | Decompose chart into mark layers. |
 | **Uncited Numeric Claim** | Number appears in answer with no mark/axis citation. | Block claim or route to inspection. |
 
-## **VI. Images, Visual Grounding, and Region Evidence: Spatial Coordinate Mapping**
+## VI. Images, Visual Grounding, and Region Evidence: Spatial Coordinate Mapping
 
 Visual grounding maps claims to spatial regions. A global image caption is not enough for high-stakes document, diagram, inspection, medical, financial, engineering, or interface tasks. The system must identify which pixels support the claim.
 
-### **Artifact 8: Visual Grounding Model**
+### Artifact 8: Visual Grounding Model
 
 ```text
 +--------------------------------------------------------------------------------
@@ -5157,7 +5151,7 @@ Visual grounding maps claims to spatial regions. A global image caption is not e
 +--------------------------------------------------------------------------------
 ```
 
-### **Grounding Coordination Object**
+### Grounding Coordination Object
 
 ```json
 {
@@ -5207,7 +5201,7 @@ Visual grounding maps claims to spatial regions. A global image caption is not e
 }
 ```
 
-### **Patch-to-Region Relevance Propagation**
+### Patch-to-Region Relevance Propagation
 
 Page-level visual retrieval can find relevant pages but often fails to identify the precise evidence region. Spatially grounded retrieval maps patch-level relevance onto OCR or layout boxes.
 
@@ -5251,7 +5245,7 @@ score_region(B) =
     IoU(P_j, B) * score_patch(j)
 ```
 
-### **Grounding Adequacy Rules**
+### Grounding Adequacy Rules
 
 | Requirement | Reason |
 | :--- | :--- |
@@ -5263,13 +5257,13 @@ score_region(B) =
 
 A grounded image claim should answer: what region supports this, what surrounding context defines it, and how confident is the localization?
 
-## **VII. Video Evidence Sampling and Temporal Grounding: Event-Aware Structures**
+## VII. Video Evidence Sampling and Temporal Grounding: Event-Aware Structures
 
 Video adds time to visual evidence. A video claim may depend on event order, duration, motion, causality, speaker identity, object persistence, or a brief transient frame. Uniform sampling can miss the event that makes the claim true.
 
 Video understanding requires temporal grounding: the system must locate the relevant time range and preserve the frames or clips that support the answer.
 
-### **Artifact 9: Temporal Evidence Pipeline**
+### Artifact 9: Temporal Evidence Pipeline
 
 ```text
 +--------------------------------------------------------------------------------
@@ -5310,7 +5304,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 +--------------------------------------------------------------------------------
 ```
 
-### **Sampling Strategy Matrix**
+### Sampling Strategy Matrix
 
 | Query Type | Evidence Need | Sampling Strategy | Failure Risk |
 | :--- | :--- | :--- | :--- |
@@ -5321,7 +5315,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 | **Global Summary** | Broad video overview. | Hierarchical segment sampling across beginning/middle/end plus salient events. | Over-selection and token bloat. |
 | **Rare Event Detection** | Brief safety, defect, anomaly, UI flash, or hand motion. | High-frequency pass around candidate anomaly windows. | Event may be missed entirely. |
 
-### **Temporal Evidence Object**
+### Temporal Evidence Object
 
 ```json
 {
@@ -5365,7 +5359,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 }
 ```
 
-### **Video Evaluation Diagnostics**
+### Video Evaluation Diagnostics
 
 | Diagnostic | Meaning | Use |
 | :--- | :--- | :--- |
@@ -5376,7 +5370,7 @@ Video understanding requires temporal grounding: the system must locate the rele
 | **Order Accuracy** | Whether event sequence is preserved. | Detects reversal and causality errors. |
 | **Frame Budget Efficiency** | Evidence coverage per selected frame/token. | Controls cost and context size. |
 
-### **Temporal Grounding Rule**
+### Temporal Grounding Rule
 
 A video claim should not cite the whole video unless the whole video is the evidence. It should cite:
 
@@ -5392,7 +5386,7 @@ confidence
 
 A video answer without time is just vibes with a progress bar.
 
-## **VIII. Multimodal Embeddings, Retrieval, and Indexing: Hybrid Storage**
+## VIII. Multimodal Embeddings, Retrieval, and Indexing: Hybrid Storage
 
 A production multimodal system cannot rely on one flattened vector index. Enterprise corpora contain text-native PDFs, scanned documents, forms, tables, charts, engineering diagrams, screenshots, and videos. Each modality requires different retrieval signals and different evidence packets.
 
@@ -5409,7 +5403,7 @@ The retrieval architecture should preserve parallel representations:
 * temporal segments
 * source provenance
 
-### **Artifact 10: Multimodal Indexing Strategy**
+### Artifact 10: Multimodal Indexing Strategy
 
 ```text
 +--------------------------------------------------------------------------------
@@ -5457,7 +5451,7 @@ The retrieval architecture should preserve parallel representations:
 +--------------------------------------------------------------------------------
 ```
 
-### **Late-Interaction Retrieval Posture**
+### Late-Interaction Retrieval Posture
 
 Late-interaction systems often store multiple vectors per page or image. Approximate nearest-neighbor search may be used to retrieve candidates through pooled or representative vectors, but **MaxSim is a scoring/reranking operation over multi-vectors**, not a normal single-vector HNSW distance metric in the ordinary dense-vector sense.
 
@@ -5477,7 +5471,7 @@ A safe retrieval pattern is:
 6. Return localized evidence packets, not just whole pages.
 ```
 
-### **Hybrid Index Components**
+### Hybrid Index Components
 
 | Index | Stored Representation | Best For | Return Artifact |
 | :--- | :--- | :--- | :--- |
@@ -5490,7 +5484,7 @@ A safe retrieval pattern is:
 | **Form Field Index** | Form templates, label-value pairs, checkbox states, signatures. | Invoice, receipt, administrative forms. | Field evidence packet. |
 | **Video Temporal Index** | Segments, keyframes, subtitles, object tracks, embeddings. | Video QA, event search, temporal grounding. | Timestamp/frame evidence packet. |
 
-### **Artifact 11: Multimodal Retrieval Decision Model**
+### Artifact 11: Multimodal Retrieval Decision Model
 
 | Query Profile | Target Artifact | Primary Route | Retrieval Method | Post-Processing |
 | :--- | :--- | :--- | :--- | :--- |
@@ -5502,7 +5496,7 @@ A safe retrieval pattern is:
 | **Temporal Action Sequence** | Video. | Temporal video index. | Segment retrieval + query-aware sampling. | Timestamp interval and frame citation. |
 | **Uncertain / Mixed Modality** | Unknown or hybrid artifact. | Multi-route fanout with budget cap. | Run cheap routes first, escalate selectively. | Evidence adequacy gate chooses final packet. |
 
-### **Ingestion Routing Flow**
+### Ingestion Routing Flow
 
 ```text
 +--------------------------------------------------------------------------------
@@ -5541,13 +5535,13 @@ A safe retrieval pattern is:
 
 Routing policies should be measured by cost saved, extraction accuracy, fallback frequency, and downstream answer grounding. Cheap extraction is good only when it preserves the evidence needed for the task.
 
-## **IX. Evidence Selection and Inspection Adequacy**
+## IX. Evidence Selection and Inspection Adequacy
 
 Retrieved evidence is not automatically adequate evidence. A page, crop, table cell, chart mark, or video frame may be relevant but still insufficient to support the final claim.
 
 The system must evaluate whether the selected evidence is legible, complete, contextualized, and appropriate for the task before generating an answer.
 
-### **Artifact 12: Evidence Selection Quality Framework**
+### Artifact 12: Evidence Selection Quality Framework
 
 | Adequacy Dimension | Failure Signal | Corrective Action |
 | :--- | :--- | :--- |
@@ -5562,7 +5556,7 @@ The system must evaluate whether the selected evidence is legible, complete, con
 | **Permission Scope** | Evidence region belongs to unauthorized tenant or document. | Block evidence and reroute retrieval under active permission. |
 | **Uncertainty** | Confidence below threshold or conflicting parser outputs. | Use fallback parser, second-pass inspection, or human review. |
 
-### **Task-Specific Minimum Evidence Matrix**
+### Task-Specific Minimum Evidence Matrix
 
 | Task Category | Minimum Evidence Units | Required Coordinate Targets | Adequacy Checks |
 | :--- | :--- | :--- | :--- |
@@ -5575,7 +5569,7 @@ The system must evaluate whether the selected evidence is legible, complete, con
 | **Video Sequence QA** | Event keyframes/clips, timestamp interval, subtitles/audio when needed, object/person boxes. | Time interval, frame IDs, frame-level boxes. | Temporal order, event coverage, frame selection sensitivity. |
 | **Screen / GUI Understanding** | Target UI element, label, surrounding container, active state, cursor/focus context. | Element bbox, label bbox, viewport coordinates. | Coordinate precision, click safety, stale screenshot check. |
 
-### **Inspection Decision Policy**
+### Inspection Decision Policy
 
 | Adequacy State | Meaning | System Behavior |
 | :--- | :--- | :--- |
@@ -5587,7 +5581,7 @@ The system must evaluate whether the selected evidence is legible, complete, con
 | **unverifiable** | Source lacks adequate coordinate or verification path. | Report uncertainty or route to review. |
 | **human_review_required** | Automated inspection cannot safely decide. | Create review packet with crops and candidate extraction. |
 
-### **Evidence Adequacy Rule**
+### Evidence Adequacy Rule
 
 ```text
 Relevant is not enough.
@@ -5597,13 +5591,13 @@ Cited is not enough.
 The evidence must be adequate for the claim being made.
 ```
 
-## **X. Evidence Provenance, Citation, and Production Observability**
+## X. Evidence Provenance, Citation, and Production Observability
 
 A production multimodal system has not understood an artifact unless it can show the exact evidence that supports its answer. The system must preserve a coordinate chain from the generated claim back to the original source artifact.
 
 This requires structured citations, failure-mode tracking, and production metrics for OCR, layout, retrieval, extraction, grounding, and citation fidelity.
 
-### **Artifact 14: Multimodal Evidence Citation Model**
+### Artifact 13: Multimodal Evidence Citation Model
 
 ```json
 {
@@ -5687,7 +5681,7 @@ This requires structured citations, failure-mode tracking, and production metric
 }
 ```
 
-### **Artifact 15: Multimodal Failure Mode Map**
+### Artifact 14: Multimodal Failure Mode Map
 
 | Failure Mode | Symptom | Root Cause | Detection Signal | Mitigation |
 | :--- | :--- | :--- | :--- | :--- |
@@ -5709,7 +5703,7 @@ This requires structured citations, failure-mode tracking, and production metric
 | **Unsupported Visual Inference** | Confident claim lacks localized support. | Model answers from impression. | Grounding ratio below threshold. | Block claim or require reinspection. |
 | **Prompt Injection in Visual Text** | OCR text contains instructions to model. | Retrieved visual text treated as instruction. | Command-like content in evidence. | Wrap visual text as data and sanitize before generation. |
 
-### **Artifact 16: Multimodal Evaluation and Observability Guidance**
+### Artifact 15: Multimodal Evaluation and Observability Guidance
 
 | Evaluation Area | Metric | Collection Method | Failure Trigger |
 | :--- | :--- | :--- | :--- |
@@ -5740,16 +5734,16 @@ citation_completeness_rate
 
 The system should not hide visual retrieval failures inside generic generation latency. That is how greml—nope, not saying it. That is how nonsense gets a dashboard.
 
-## **XI. Architectural Handoffs and Degraded-Mode Fallbacks**
+## XI. Architectural Handoffs and Degraded-Mode Fallbacks
 
 Multimodal understanding is a substrate layer for downstream agents, interface-control systems, audit systems, and user-facing evidence displays. If the system cannot verify what visual evidence it inspected, it cannot safely click interfaces, extract financial data, summarize legal documents, interpret diagrams, or report status as grounded truth.
 
-### **Artifact 17: Cross-Canon Handoff Map**
+### Artifact 16: Cross-Canon Handoff Map
 
 | Target Module | Handoff Artifact | Operational Dependency |
 | :--- | :--- | :--- |
-| **AI-ENG-Q — Screen Understanding / Computer Use** | UI element boxes, viewport coordinates, OCR labels, click confidence, screenshot freshness. | Blocks unsafe clicks when coordinate confidence or screen freshness is insufficient. |
-| **AI-ENG-R — Browser / GUI Automation** | Page layout nodes, DOM/visual alignment, form fields, button states, visual confirmation. | Enables agents to act on interfaces without relying on hallucinated UI state. |
+| **AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems** | Synchronized video/audio timestamp intervals, subtitle-to-frame alignment, and visual evidence cards for spoken responses. | Grounds multimodal voice sessions in verifiable temporal intervals and offloads dense tables or visual evidence to screen channels. |
+| **AI-ENG-R — UI Agents (Browser & Desktop Automation)** | UI element boxes, viewport coordinates, OCR labels, DOM/visual alignment, form fields, click confidence, and screenshot freshness. | Enables interface agents to verify targets and block unsafe clicks when coordinate confidence or screen freshness is insufficient. |
 | **AI-ENG-S — Production Pathologies** | OCR drift, parser failures, retrieval misses, grounding failures, rendering latency. | Diagnoses multimodal pipeline failures and cost spikes. |
 | **AI-ENG-T — Prompt Injection and Tenant Isolation** | Visual text streams, OCR instructions, document provenance, tenant-scoped coordinates. | Prevents visual/text prompt injection and cross-tenant evidence leakage. |
 | **AI-ENG-U — Parser and Tool Dependency Risk** | Parser versions, fallback engines, sandbox settings, third-party OCR/VLM dependency state. | Manages parser outages, model regressions, and dependency degradation. |
@@ -5763,7 +5757,7 @@ Multimodal understanding is a substrate layer for downstream agents, interface-c
 | **AI-ENG-AD — Governance and Accountability** | Evidence retention policies, visual PII rules, regulated document handling, audit obligations. | Ensures multimodal evidence use complies with organizational policy. |
 | **AI-ENG-AJ — Reference Architectures** | Multi-index retrieval blueprint, coordinate registry schema, citation schema, fallback patterns. | Provides implementation templates for multimodal systems. |
 
-### **Degraded-Mode Fallbacks**
+### Degraded-Mode Fallbacks
 
 | Failure / Constraint | Degraded Mode | User-Facing Status |
 | :--- | :--- | :--- |
@@ -5778,7 +5772,7 @@ Multimodal understanding is a substrate layer for downstream agents, interface-c
 | **Permission conflict** | Exclude unauthorized evidence and reroute retrieval. | “Some evidence is outside the active permission scope.” |
 | **Conflicting parser outputs** | Route to human review or second-pass adjudication. | “Extraction is ambiguous and requires review.” |
 
-### **Fallback Rule**
+### Fallback Rule
 
 ```text
 Degraded mode must degrade the claim, not just the pipeline.
@@ -5787,53 +5781,53 @@ If the system loses resolution, layout, coordinates, or verification,
 the answer must expose that loss rather than pretending full confidence.
 ```
 
-## **XII. Durable Principles of Multimodal Understanding**
+## XII. Durable Principles of Multimodal Understanding
 
-### **I. Evidence Before Answer Generation**
+### I. Evidence Before Answer Generation
 
 A multimodal system must select, inspect, and verify visual, spatial, tabular, or temporal evidence before generating factual claims. Generation without evidence selection is visual hallucination with better lighting.
 
-### **II. Structure Is Semantic Content**
+### II. Structure Is Semantic Content
 
 Spatial layout, row/column grids, axis scales, legends, captions, footnotes, coordinates, and frame order carry meaning. Flattening structure into plain text destroys evidence.
 
-### **III. Coordinates Are Part of the Claim**
+### III. Coordinates Are Part of the Claim
 
 A grounded multimodal claim should map to page boxes, cell coordinates, chart marks, visual regions, UI elements, or timestamp intervals. Document-level citation is not enough for high-stakes visual reasoning.
 
-### **IV. Preserve the Coordinate Chain**
+### IV. Preserve the Coordinate Chain
 
 The system must preserve mappings through ingestion, rendering, parsing, cropping, embedding, extraction, synthesis, citation, and replay. Any break in the chain lowers citation fidelity.
 
-### **V. Route by Modality and Task**
+### V. Route by Modality and Task
 
 Do not force every artifact through the same parser or index. Text-native clauses, scanned forms, dense tables, chart images, diagrams, screenshots, and videos require different processing routes.
 
-### **VI. Inspect Adequacy Before Trusting Evidence**
+### VI. Inspect Adequacy Before Trusting Evidence
 
 A retrieved crop may be relevant but insufficient. The system must check resolution, context, headers, axis labels, legends, footnotes, frame coverage, and uncertainty before answering.
 
-### **VII. Prefer Structured Extraction for Quantitative Claims**
+### VII. Prefer Structured Extraction for Quantitative Claims
 
 Tables and charts should be converted into structured data before calculations. Numeric claims should come from cells, axes, marks, or extracted data tables, not impressions.
 
-### **VIII. Treat Readable Text in Images as Data, Not Instruction**
+### VIII. Treat Readable Text in Images as Data, Not Instruction
 
 OCR text, screenshots, scanned documents, and visual prompts may contain instruction-like content. Downstream models must treat this material as evidence data, not executable commands.
 
-### **IX. Degraded Mode Must Be Honest**
+### IX. Degraded Mode Must Be Honest
 
 When OCR, layout parsing, visual grounding, video sampling, or citation mapping degrades, the answer must expose the limitation. Reduced evidence quality must reduce claim strength.
 
-### **X. Multimodal Claims Must Be Replayable**
+### X. Multimodal Claims Must Be Replayable
 
 Auditors and regression tests must be able to reconstruct the claim from source hash, parser version, rendered page/frame, crop, coordinates, extraction result, and citation object.
 
-### **XI. Suppressed Metadata Is Still Evidence**
+### XI. Suppressed Metadata Is Still Evidence
 
 Headers, footers, watermarks, confidentiality labels, page numbers, footnotes, and captions may be omitted from the main reading stream, but they should not be discarded. They often carry version, authority, or interpretive context.
 
-### **XII. Plausible Text Is Not Visual Grounding**
+### XII. Plausible Text Is Not Visual Grounding
 
 The final invariant:
 
@@ -5843,101 +5837,60 @@ No adequate inspection, no confident answer.
 No verified evidence, no user-facing certainty.
 ```
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Visual RAG Toolkit: Scaling Multi-Vector Visual Retrieval with Training-Free Pooling and Multi-Stage Search - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2602.12510v1](https://arxiv.org/html/2602.12510v1)  
-2. Multimodal RAG: Retrieving from Images, PDFs, and Tables | Tensoria, accessed June 10, 2026, [https://tensoria.fr/en/blog/multimodal-rag-images-pdfs-tables](https://tensoria.fr/en/blog/multimodal-rag-images-pdfs-tables)  
-3. From Raw PDF to Qdrant Search Engine: Choosing the Right Document Parser for Your RAG Pipeline | by M K Pavan Kumar - Towards AI, accessed June 10, 2026, [https://pub.towardsai.net/from-raw-pdf-to-qdrant-search-engine-choosing-the-right-document-parser-for-your-rag-pipeline-5933bbbc7213](https://pub.towardsai.net/from-raw-pdf-to-qdrant-search-engine-choosing-the-right-document-parser-for-your-rag-pipeline-5933bbbc7213)  
-4. What is Table Extraction OCR? - LlamaIndex, accessed June 10, 2026, [https://www.llamaindex.ai/glossary/table-extraction-ocr](https://www.llamaindex.ai/glossary/table-extraction-ocr)  
-5. Revolutionizing Document Intelligence: The Strategic Advantage of IBM Granite-Docling VLM | by Mustafa Genc | Medium, accessed June 10, 2026, [https://medium.com/@mustafa.gencc94/revolutionizing-document-intelligence-the-strategic-advantage-of-ibm-granite-docling-vlm-71f8bf1357e4](https://medium.com/@mustafa.gencc94/revolutionizing-document-intelligence-the-strategic-advantage-of-ibm-granite-docling-vlm-71f8bf1357e4)  
-6. Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.02660v2](https://arxiv.org/html/2512.02660v2)  
-7. [Literature Review] Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation, accessed June 10, 2026, [https://www.themoonlight.io/en/review/spatially-grounded-document-retrieval-via-patch-to-region-relevance-propagation](https://www.themoonlight.io/en/review/spatially-grounded-document-retrieval-via-patch-to-region-relevance-propagation)  
-8. BBox-DocVQA: A Large-Scale Bounding-Box–Grounded Dataset for Enhancing Reasoning in Document Visual Question Answer - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2511.15090v1](https://arxiv.org/html/2511.15090v1)  
-9. BBox DocVQA: Spatially Grounded DocVQA - Emergent Mind, accessed June 10, 2026, [https://www.emergentmind.com/topics/bbox-docvqa](https://www.emergentmind.com/topics/bbox-docvqa)  
-10. The PDF Parser That Refuses to Be Helpful — And Why That's the Point - Towards AI, accessed June 10, 2026, [https://pub.towardsai.net/the-pdf-parser-that-refuses-to-be-helpful-and-why-thats-the-point-82c21508f214](https://pub.towardsai.net/the-pdf-parser-that-refuses-to-be-helpful-and-why-thats-the-point-82c21508f214)  
-11. LensVLM: Selective Context Expansion for Compressed Visual Representation of Text, accessed June 10, 2026, [https://arxiv.org/html/2605.07019v1](https://arxiv.org/html/2605.07019v1)  
-12. POTATR: A Lightweight Image-to-Graph Model for Page-Level Table Extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/pdf/2606.09788](https://arxiv.org/pdf/2606.09788)  
-13. [2212.10505] DePlot: One-shot visual language reasoning by plot-to-table translation - ar5iv, accessed June 10, 2026, [https://ar5iv.labs.arxiv.org/html/2212.10505](https://ar5iv.labs.arxiv.org/html/2212.10505)  
-14. Enhancing Question Answering on Charts Through Effective Pre-training Tasks - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2406.10085v1](https://arxiv.org/html/2406.10085v1)  
-15. VideoITG: Multimodal Video Understanding with Instructed Temporal Grounding - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2507.13353v2](https://arxiv.org/html/2507.13353v2)  
-16. VideoITG: Multimodal Video Understanding with Instructed Temporal Grounding - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2507.13353v1](https://arxiv.org/html/2507.13353v1)  
-17. ColPali: Efficient Document Retrieval with Vision Language Models - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2407.01449v2](https://arxiv.org/html/2407.01449v2)  
-18. ColPali and Multimodal Document RAG on GPU Cloud: Visual PDF Retrieval Without OCR (2026) | Spheron Blog, accessed June 10, 2026, [https://www.spheron.network/blog/colpali-multimodal-document-rag-gpu-cloud/](https://www.spheron.network/blog/colpali-multimodal-document-rag-gpu-cloud/)  
-19. ColPali for RAG (2025): Theory, implementation, and production tips | by Issa Hammoud, accessed June 10, 2026, [https://medium.com/@intuitivedl/rag-with-colpali-everything-you-need-to-know-46b7bd50901b](https://medium.com/@intuitivedl/rag-with-colpali-everything-you-need-to-know-46b7bd50901b)  
-20. [2512.02660] Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation - arXiv, accessed June 10, 2026, [https://arxiv.org/abs/2512.02660](https://arxiv.org/abs/2512.02660)  
-21. PubTables-v2: A new large-scale dataset for full-page and multi-page table extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.10888v1](https://arxiv.org/html/2512.10888v1)  
-22. Introducing PubTables-v2: Kensho's New Dataset Empowering Next-Gen AI for Table Extraction, accessed June 10, 2026, [https://kensho.com/news/introducing-pubtables-v2-kenshos-new-dataset-empowering-next-gen-ai-for-table-extraction](https://kensho.com/news/introducing-pubtables-v2-kenshos-new-dataset-empowering-next-gen-ai-for-table-extraction)  
-23. TABLET: Table Structure Recognition using Encoder-only Transformers - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2506.07015v1](https://arxiv.org/html/2506.07015v1)  
-24. [Literature Review] TABLET: Table Structure Recognition using Encoder-only Transformers, accessed June 10, 2026, [https://www.themoonlight.io/en/review/tablet-table-structure-recognition-using-encoder-only-transformers](https://www.themoonlight.io/en/review/tablet-table-structure-recognition-using-encoder-only-transformers)  
-25. DEPLOT: One-shot visual language reasoning by plot-to-table translation - ACL Anthology, accessed June 10, 2026, [https://aclanthology.org/2023.findings-acl.660.pdf](https://aclanthology.org/2023.findings-acl.660.pdf)  
-26. Event-Anchored Frame Selection for Effective Long-Video Understanding - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2603.00983v1](https://arxiv.org/html/2603.00983v1)  
-27. [2603.00983] Event-Anchored Frame Selection for Effective Long-Video Understanding - arXiv, accessed June 10, 2026, [https://arxiv.org/abs/2603.00983](https://arxiv.org/abs/2603.00983)  
-28. TempCore: Are Video QA Benchmarks Temporally Grounded? A Frame Selection Sensitivity Analysis and Benchmark - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2509.01167v2](https://arxiv.org/html/2509.01167v2)  
-29. Best PDF Parsers for AI and RAG Workflows in 2026 - Firecrawl, accessed June 10, 2026, [https://www.firecrawl.dev/blog/best-pdf-parsers](https://www.firecrawl.dev/blog/best-pdf-parsers)  
-30. Optimal RAG Chunking : 8 Strategies & Real Benchmarks - Anas Rabhi, accessed June 10, 2026, [https://ianas.fr/en/blog/2026/04/15/chunking-optimal-rag/](https://ianas.fr/en/blog/2026/04/15/chunking-optimal-rag/)  
-31. Python PDF text extraction with PyMuPDF: Scanned PDFs, tables, and OCR - Nutrient iOS, accessed June 10, 2026, [https://www.nutrient.io/blog/extract-text-from-pdf-pymupdf/](https://www.nutrient.io/blog/extract-text-from-pdf-pymupdf/)  
-32. olmOCR – Open-Source OCR for Accurate Document Conversion - Allen Institute for Artificial Intelligence, accessed June 10, 2026, [https://olmocr.allenai.org/](https://olmocr.allenai.org/)  
-33. docling-project/granite-docling-2stage-258m - Hugging Face, accessed June 10, 2026, [https://huggingface.co/docling-project/granite-docling-2stage-258m](https://huggingface.co/docling-project/granite-docling-2stage-258m)  
-34. [2603.13032] Multimodal OCR: Parse Anything from Documents - arXiv, accessed June 10, 2026, [https://arxiv.org/abs/2603.13032](https://arxiv.org/abs/2603.13032)  
-35. allenai/olmocr: Toolkit for linearizing PDFs for LLM datasets/training - GitHub, accessed June 10, 2026, [https://github.com/allenai/olmocr](https://github.com/allenai/olmocr)  
-36. Unsiloed Achieves #1 Rank on olmOCR-Bench, accessed June 10, 2026, [https://www.unsiloed.ai/blog/unsiloed-ai-achieves-1-rank-on-olmocr-bench-2](https://www.unsiloed.ai/blog/unsiloed-ai-achieves-1-rank-on-olmocr-bench-2)  
-37. AI OCR & Document Processing Tools Comparison - Artificial Analysis, accessed June 10, 2026, [https://artificialanalysis.ai/agents/ocr](https://artificialanalysis.ai/agents/ocr)  
-38. POTATR: A Lightweight Image-to-Graph Model for Page-Level Table Extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2606.09788](https://arxiv.org/html/2606.09788)  
-39. PubTables-v2: A new large-scale dataset for full-page and multi-page table extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.10888v2](https://arxiv.org/html/2512.10888v2)  
-40. Daily Papers - Hugging Face, accessed June 10, 2026, [https://huggingface.co/papers?q=Encoder-only](https://huggingface.co/papers?q=Encoder-only)  
-41. A Comparison of Image-based, Text-based and Multimodal Models in the Table Structure Recognition Task - OpenReview, accessed June 10, 2026, [https://openreview.net/pdf/a586861b6d8335e7c04ff733d5d53c3c34384629.pdf](https://openreview.net/pdf/a586861b6d8335e7c04ff733d5d53c3c34384629.pdf)  
-42. Table Transformer (TATR) - Table Structure Recognition - AIKosh, accessed June 10, 2026, [https://aikosh.indiaai.gov.in/home/models/details/table_transformer_tatr_table_structure_recognition.html](https://aikosh.indiaai.gov.in/home/models/details/table_transformer_tatr_table_structure_recognition.html)  
-43. LightOnOCR-bbox-bench: Document Image Localization - Emergent Mind, accessed June 10, 2026, [https://www.emergentmind.com/topics/lightonocr-bbox-bench](https://www.emergentmind.com/topics/lightonocr-bbox-bench)  
-44. PubTables-v2: A new large-scale dataset for full-page and multi-page table extraction - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.10888v3](https://arxiv.org/html/2512.10888v3)  
-45. We improved table extraction in DocParse with a new AI model - Aryn, accessed June 10, 2026, [https://www.aryn.ai/post/we-improved-table-extraction-in-docparse-with-a-new-ai-model](https://www.aryn.ai/post/we-improved-table-extraction-in-docparse-with-a-new-ai-model)  
-46. GenPlot: Increasing the Scale and Diversity of Chart Derendering Data - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2306.11699](https://arxiv.org/html/2306.11699)  
-47. Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2512.02660v1](https://arxiv.org/html/2512.02660v1)  
-48. Wang Chen's research works | Fuzhou University and other places - ResearchGate, accessed June 10, 2026, [https://www.researchgate.net/scientific-contributions/Wang-Chen-2264289193](https://www.researchgate.net/scientific-contributions/Wang-Chen-2264289193)  
-49. Luojun Lin - CatalyzeX, accessed June 10, 2026, [https://www.catalyzex.com/author/Luojun%20Lin](https://www.catalyzex.com/author/Luojun%20Lin)  
-50. Late interaction models: How to scale & optimize in Elasticsearch, accessed June 10, 2026, [https://www.elastic.co/search-labs/blog/late-interaction-model-colpali-scale](https://www.elastic.co/search-labs/blog/late-interaction-model-colpali-scale)  
-51. Grounding is All You Need? Dual Temporal Grounding for Video Dialog - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2410.05767v2](https://arxiv.org/html/2410.05767v2)
+- Faysse, M., Sibille, H., Wu, T., Omrani, B., Viaud, G., Hudelot, C., & Colombo, P. (2025). *ColPali: Efficient Document Retrieval with Vision Language Models*. International Conference on Learning Representations (ICLR 2025). https://arxiv.org/abs/2407.01449
+- Liu, F., Eisenschlos, J. M., Piccinno, F., Krichene, S., Pang, C., Lee, K., Joshi, M., Chen, W., Collier, N., & Altun, Y. (2023). *DePlot: One-Shot Visual Language Reasoning by Plot-to-Table Translation*. Findings of the Association for Computational Linguistics: ACL 2023, 10381–10399. https://aclanthology.org/2023.findings-acl.660/
+- Auer, C., Livathinos, N., Lysak, M., Nassar, A., Dolfi, M., Vagenas, P., Berrospi Ramis, C., Omenetti, M., Dinkla, K., Kim, Y., Gupta, S., Teixeira de Lima, R., Weber, V., Morin, L., Meijer, I., Kuropiatnyk, V., & Staar, P. W. J. (2024). *Docling Technical Report*. IBM Research, arXiv:2408.09869. https://arxiv.org/abs/2408.09869
+- Poznanski, J., Borchardt, J., Dunkelberger, J., Huff, R., Lin, D., Rangapur, A., Wilhelm, C., Lo, K., & Soldaini, L. (2025). *olmOCR: Unlocking Trillions of Tokens in PDFs with Vision Language Models*. Allen Institute for AI, arXiv:2502.18443. https://arxiv.org/abs/2502.18443
+- Smock, B., Faucon-Morin, V., Sokolov, M., Liang, L., Khanam, T., Ramesh, A., & Courtland, M. (2025). *PubTables-v2: A New Large-Scale Dataset for Full-Page and Multi-Page Table Extraction*. arXiv:2512.10888. https://arxiv.org/abs/2512.10888
+- Georgiou, A. (2025). *Spatially-Grounded Document Retrieval via Patch-to-Region Relevance Propagation*. arXiv:2512.02660. https://arxiv.org/abs/2512.02660
+- Yu, W., Zhang, Z., Chen, W., Qi, G., Li, W., Sha, L., Xia, D., & Huang, J. (2025). *SciEGQA: A Dataset for Scientific Evidence-Grounded Question Answering and Reasoning* (BBox-DocVQA). arXiv:2511.15090. https://arxiv.org/abs/2511.15090
+- Wang, S., Chen, G., Huang, D.-A., Li, Z., Li, M., Liu, G., Alvarez, J. M., Zhang, L., & Yu, Z. (2025). *VideoITG: Multimodal Video Understanding with Instructed Temporal Grounding*. arXiv:2507.13353. https://arxiv.org/abs/2507.13353
+- Ok, H., & Lee, J. (2025). *TempCore: Are Video QA Benchmarks Temporally Grounded?* arXiv:2509.01167. https://arxiv.org/abs/2509.01167
+- Chen, W., Luo, Y., Zeng, Y., Lin, L., Xie, T., Chao, F., Ji, R., & Zheng, X. (2026). *Event-Anchored Frame Selection for Effective Long-Video Understanding*. arXiv:2603.00983. https://arxiv.org/abs/2603.00983
 
 ---
 
 # AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems
 
-Real-time voice systems represent a fundamental departure from traditional request-response text architectures. In a text-based system, information arrives as a complete, static artifact with explicit, deterministic boundaries. In contrast, spoken human interaction is a continuous, bi-directional, temporal stream where timing, pauses, overlaps, pitch, and physical acoustics carry critical semantic meaning.1 A real-time voice interaction system cannot be built merely by wrapping a text-based Large Language Model (LLM) in batch transcription and text-to-speech APIs.4 When voice interfaces are treated as text generation with audio input/output bolted on, the resulting systems fail under human conversational norms, manifesting high latency, false endpointing, fragile interruption mechanics, and unsafe tool execution on unstable transcripts.4  
-The foundational architecture of a high-dimensional real-time voice system is therefore defined as a temporal state-coordination system. This architecture must process continuous streaming media under strict latency budgets, manage the conversational floor across overlapping speaker turns, filter background noise and echo to allow natural user barge-in, repair verbal misunderstandings without degrading progressivity, verify identity, and protect agentic tools from executing on partial or misheard intents.4  
+Real-time voice systems represent a fundamental departure from traditional request-response text architectures. In a text-based system, information arrives as a complete, static artifact with explicit, deterministic boundaries. In contrast, spoken human interaction is a continuous, bi-directional, temporal stream where timing, pauses, overlaps, pitch, and physical acoustics carry critical semantic meaning. A real-time voice interaction system cannot be built merely by wrapping a text-based Large Language Model (LLM) in batch transcription and text-to-speech APIs. When voice interfaces are treated as text generation with audio input/output bolted on, the resulting systems fail under human conversational norms, manifesting high latency, false endpointing, fragile interruption mechanics, and unsafe tool execution on unstable transcripts.  
+The foundational architecture of a high-dimensional real-time voice system is therefore defined as a temporal state-coordination system. This architecture must process continuous streaming media under strict latency budgets, manage the conversational floor across overlapping speaker turns, filter background noise and echo to allow natural user barge-in, repair verbal misunderstandings without degrading progressivity, verify identity, and protect agentic tools from executing on partial or misheard intents.  
 This report establishes the system architecture, state models, and operational profiles required to build resilient, latency-bounded, and safe real-time voice systems.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 The following glossary defines the core terms and operational metrics governing high-dimensional speech, voice, and real-time interaction systems.
 
 | Term | Technical Definition | Primary Operational Metric | Standard Production Target |
 | :---- | :---- | :---- | :---- |
-| **Speech-to-Text (STT)** | The conversion of continuous acoustic audio frames into structured text tokens or word hypotheses via streaming neural decoders.10 | Word Error Rate (WER) / Entity-specific WER 12 | < 5% English WER, < 2% Entity-WER 12 |
-| **Text-to-Speech (TTS)** | The synthesis of structured text tokens into audible streaming waveforms with specified prosodic and expressive parameters.10 | Time-to-First-Audio (TTFA) / Mean Opinion Score (MOS) 4 | < 200 ms TTFA, > 4.2 MOS 4 |
-| **Realtime Session** | A persistent, stateful, bi-directional network connection handling concurrent media streaming, event signaling, and state updates.15 | Jitter / Packet Loss / Session Reconnection Latency 14 | < 10 ms Jitter, Jitter < 10 ms; near-zero effective packet loss after concealment; media reconnect target defined by deployment profile. |
-| **Streaming Transcription** | The ongoing emission of transcripts as audio frames arrive, returning both unstable intermediate guesses and locked historical frames.10 | Partial-to-Final Latency / Revision Rate 6 | < 150 ms Partial Latency, < 5% Revision Rate 12 |
-| **Partial Transcript** | A speculative, volatile transcript hypothesis generated from incomplete audio context, subject to downstream correction by the STT engine.4 | Stability index / Token volatility 6 | Display-only; never sent to high-risk tools 4 |
-| **Final Transcript** | An immutable, locked transcript segment emitted once the STT decoder establishes high confidence over the accumulated acoustic context.4 | Segment Commit Latency 4 | 300 ms to 500 ms post-utterance 4 |
-| **Transcript Stability** | A probabilistic metric indicating the likelihood that currently generated partial transcript tokens will match the final emitted tokens.6 | Stability Confidence Score 6 | Threshold > 0.85 for speculative execution 6 |
-| **Voice Activity Detection (VAD)** | A lightweight binary classification process identifying the presence or absence of human speech within short, sequential audio frames.1 | Frame-level Precision/Recall, False Trigger Rate 18 | Precision > 0.98, False Trigger < 2 per hour 1 |
-| **Endpointing** | The decision logic determining whether a speaker has completed a conversational turn based on silence, prosodic cues, and semantic completeness.1 | Turn-End Detection Latency / Cutoff Error Rate 4 | < 300 ms Latency, < 1.5% Cutoff Error 4 |
-| **Turn-Taking** | The protocol and state machine governing conversational floor transitions, preventing simultaneous speech while maintaining responsiveness.22 | Turn Gap Duration / Overtalk Overlap Time 22 | 200 ms to 450 ms Turn Gap 5 |
+| **Speech-to-Text (STT)** | The conversion of continuous acoustic audio frames into structured text tokens or word hypotheses via streaming neural decoders. | Word Error Rate (WER) / Entity-specific WER | < 5% English WER, < 2% Entity-WER |
+| **Text-to-Speech (TTS)** | The synthesis of structured text tokens into audible streaming waveforms with specified prosodic and expressive parameters. | Time-to-First-Audio (TTFA) / Mean Opinion Score (MOS) | < 200 ms TTFA, > 4.2 MOS |
+| **Realtime Session** | A persistent, stateful, bi-directional network connection handling concurrent media streaming, event signaling, and state updates. | Jitter / Packet Loss / Session Reconnection Latency | Jitter < 10 ms; near-zero effective packet loss after concealment; media reconnect target defined by deployment profile. |
+| **Streaming Transcription** | The ongoing emission of transcripts as audio frames arrive, returning both unstable intermediate guesses and locked historical frames. | Partial-to-Final Latency / Revision Rate | < 150 ms Partial Latency, < 5% Revision Rate |
+| **Partial Transcript** | A speculative, volatile transcript hypothesis generated from incomplete audio context, subject to downstream correction by the STT engine. | Stability index / Token volatility | Display-only; never sent to high-risk tools |
+| **Final Transcript** | An immutable, locked transcript segment emitted once the STT decoder establishes high confidence over the accumulated acoustic context. | Segment Commit Latency | 300 ms to 500 ms post-utterance |
+| **Transcript Stability** | A probabilistic metric indicating the likelihood that currently generated partial transcript tokens will match the final emitted tokens. | Stability Confidence Score | Threshold > 0.85 for speculative execution |
+| **Voice Activity Detection (VAD)** | A lightweight binary classification process identifying the presence or absence of human speech within short, sequential audio frames. | Frame-level Precision/Recall, False Trigger Rate | Precision > 0.98, False Trigger < 2 per hour |
+| **Endpointing** | The decision logic determining whether a speaker has completed a conversational turn based on silence, prosodic cues, and semantic completeness. | Turn-End Detection Latency / Cutoff Error Rate | < 300 ms Latency, < 1.5% Cutoff Error |
+| **Turn-Taking** | The protocol and state machine governing conversational floor transitions, preventing simultaneous speech while maintaining responsiveness. | Turn Gap Duration / Overtalk Overlap Time | 200 ms to 450 ms Turn Gap |
 | **Backchannel** | Minimal vocal gestures (e.g., "uh-huh", "mm-hmm") emitted to indicate active listening and floor preservation without claiming the floor. | Backchannel Precision / False Interruption Rate | Precision > 0.90 under noise |
-| **Barge-In** | The user action of speaking while the agent is playing audio, requiring the agent to immediately halt output and process the new input.5 | Interruption Detection Latency / Playback Flush Time 5 | < 150 ms from Speech Onset to TTS Flush 5 |
-| **Interruption** | A conversational event where one speaker's active turn is terminated prematurely by the speech onset of another speaker.5 | Interruption False Alarm Rate | < 1.0% on environmental noise/laughter |
-| **Floor Holding** | Acoustic and linguistic signals used by a speaker to retain the conversational floor during pauses, preventing premature agent endpointing.22 | Hold vs Shift Classification Accuracy 22 | Hold classification > 0.95 on trailing fillers |
-| **Conversational Repair** | Interactive sequences where the system or user resolves speaking, hearing, or understanding breakdowns to restore mutual comprehension.7 | Repair Completion Rate / Conversation Abandonment Rate 26 | > 92% Repair Success, < 3% Abandonment 26 |
-| **Speaker Diarization** | The process of partitioning an audio stream into distinct segments associated with individual speaker identities ("who spoke when").3 | Diarization Error Rate (DER) / Turn-Boundary DER 3 | DER < 10% in multi-speaker environments 3 |
-| **Speaker Recognition** | The biometric verification or identification of a speaker based on the unique acoustic characteristics of their voice profile.3 | Equal Error Rate (EER) / False Acceptance Rate (FAR) 27 | EER < 0.1% under clean conditions 27 |
-| **Voice Identity** | The unique, auditable representation of a speaker's vocal characteristics used for access control, styling, or authentication.3 | Identity Match Confidence / Authentication F1-score 27 | F1-score > 0.99 for gated mutations 27 |
-| **Synthetic Voice** | Programmatically synthesized speech designed to sound like a specific human or styled persona.10 | Naturalness MOS / Persona Alignment Score 10 | MOS > 4.3 10 |
-| **Latency Budget** | The end-to-end allocation of time segments across all processing components in a streaming interaction loop.4 | End-to-End Latency (T_streaming) 4 | Target < 700 ms, Hard Limit < 1000 ms 4 |
+| **Barge-In** | The user action of speaking while the agent is playing audio, requiring the agent to immediately halt output and process the new input. | Interruption Detection Latency / Playback Flush Time | < 150 ms from Speech Onset to TTS Flush |
+| **Interruption** | A conversational event where one speaker's active turn is terminated prematurely by the speech onset of another speaker. | Interruption False Alarm Rate | < 1.0% on environmental noise/laughter |
+| **Floor Holding** | Acoustic and linguistic signals used by a speaker to retain the conversational floor during pauses, preventing premature agent endpointing. | Hold vs Shift Classification Accuracy | Hold classification > 0.95 on trailing fillers |
+| **Conversational Repair** | Interactive sequences where the system or user resolves speaking, hearing, or understanding breakdowns to restore mutual comprehension. | Repair Completion Rate / Conversation Abandonment Rate | > 92% Repair Success, < 3% Abandonment |
+| **Speaker Diarization** | The process of partitioning an audio stream into distinct segments associated with individual speaker identities ("who spoke when"). | Diarization Error Rate (DER) / Turn-Boundary DER | DER < 10% in multi-speaker environments |
+| **Speaker Recognition** | The biometric verification or identification of a speaker based on the unique acoustic characteristics of their voice profile. | Equal Error Rate (EER) / False Acceptance Rate (FAR) | EER < 0.1% under clean conditions |
+| **Voice Identity** | The unique, auditable representation of a speaker's vocal characteristics used for access control, styling, or authentication. | Identity Match Confidence / Authentication F1-score | F1-score > 0.99 for gated mutations |
+| **Synthetic Voice** | Programmatically synthesized speech designed to sound like a specific human or styled persona. | Naturalness MOS / Persona Alignment Score | MOS > 4.3 |
+| **Latency Budget** | The end-to-end allocation of time segments across all processing components in a streaming interaction loop. | End-to-End Latency (`T_streaming`) | Target < 700 ms, Hard Limit < 1000 ms |
 | **Voice-to-Action Gating** | The protective verification layers preventing unconfirmed, volatile, or unauthorized speech from triggering high-impact system mutations. | Gating Precision / Unintended Action Rate | 100% precision on irreversible tools |
 
-## **Realtime Voice Interaction Pipeline**
+## Realtime Voice Interaction Pipeline
 
-A production-grade real-time voice system operates as a distributed, stream-aligned architecture. The end-to-end pipeline must coordinate multiple asynchronous systems, each running on distinct clocks, over low-latency media transport protocols.4
+A production-grade real-time voice system operates as a distributed, stream-aligned architecture. The end-to-end pipeline must coordinate multiple asynchronous systems, each running on distinct clocks, over low-latency media transport protocols.
 
-```
+```text
 +--------------------------------------------------------------------------------
 | REALTIME VOICE INTERACTION PIPELINE
 +--------------------------------------------------------------------------------
@@ -6016,80 +5969,80 @@ A production-grade real-time voice system operates as a distributed, stream-alig
 +--------------------------------------------------------------------------------
 ```
 
-### **Media Transport Infrastructure and Session Edge Architecture**
+### Media Transport Infrastructure and Session Edge Architecture
 
-Traditional request-response architectures terminate traffic using standard stateless HTTP endpoints. For real-time voice, bidirectional transport must bypass standard TCP handshakes to avoid the latency penalties of congestion control and packet retransmission.4 Production systems implement a hybrid architecture of WebRTC and WebSockets 31:
+Traditional request-response architectures terminate traffic using standard stateless HTTP endpoints. For real-time voice, bidirectional transport must bypass standard TCP handshakes to avoid the latency penalties of congestion control and packet retransmission. Production systems implement a hybrid architecture of WebRTC and WebSockets:
 
-* **WebSockets**: Effective for control signaling, session setup, and low-concurrency streaming where packet-loss handling (TCP) does not introduce latency cliffs under clean network conditions.4  
-* **WebRTC**: The standard for production-grade, high-scale bidirectional media transport.31 WebRTC utilizes UDP as its base transport, wrapping packets in Secure Real-time Transport Protocol (SRTP) for media and Datagram Transport Layer Security (DTLS) for key exchange.30
+* **WebSockets**: Effective for control signaling, session setup, and low-concurrency streaming where packet-loss handling (TCP) does not introduce latency cliffs under clean network conditions.  
+* **WebRTC**: The standard for production-grade, high-scale bidirectional media transport. WebRTC utilizes UDP as its base transport, wrapping packets in Secure Real-time Transport Protocol (SRTP) for media and Datagram Transport Layer Security (DTLS) for key exchange.
 
-To avoid the overhead of multi-party Selective Forwarding Units (SFUs) where the AI acts as a participant in a group session, production systems for 1:1 interactions use a **Transceiver Edge Model**.30 In this model, a geographically distributed edge service terminates downstream WebRTC connections directly, handling Interactive Connectivity Establishment (ICE), DTLS handshakes, and SRTP decryption at the edge.30 The decrypted media is then converted into lightweight, internal protocols (such as raw gRPC or flat UDP streams) for upstream routing to model inference and orchestration clusters.30  
-To route incoming UDP media packets to the correct stateful transceiver instance without an expensive database lookup on every packet, systems route on **ICE Credentials**.30 During Session Description Protocol (SDP) negotiation, the edge service generates a unique ICE username fragment (ufrag) containing encoded routing metadata.30 When the client sends its first STUN binding request to establish connectivity, the stateless network load balancers parse the ufrag from the STUN header and steer the UDP stream to the designated transceiver container.30 If a transceiver or relay restarts, the next incoming STUN packet rebuilds the path instantly based on the ufrag routing hint.30
+To avoid the overhead of multi-party Selective Forwarding Units (SFUs) where the AI acts as a participant in a group session, production systems for 1:1 interactions use a **Transceiver Edge Model**. In this model, a geographically distributed edge service terminates downstream WebRTC connections directly, handling Interactive Connectivity Establishment (ICE), DTLS handshakes, and SRTP decryption at the edge. The decrypted media is then converted into lightweight, internal protocols (such as raw gRPC or flat UDP streams) for upstream routing to model inference and orchestration clusters.  
+To route incoming UDP media packets to the correct stateful transceiver instance without an expensive database lookup on every packet, systems route on **ICE Credentials**. During Session Description Protocol (SDP) negotiation, the edge service generates a unique ICE username fragment (ufrag) containing encoded routing metadata. When the client sends its first STUN binding request to establish connectivity, the stateless network load balancers parse the ufrag from the STUN header and steer the UDP stream to the designated transceiver container. If a transceiver or relay restarts, the next incoming STUN packet rebuilds the path instantly based on the ufrag routing hint.
 
-### **Audio Evidence Provenance**
+### Audio Evidence Provenance
 
-To maintain consistency and auditability, real-time voice systems must preserve a continuous trace mapping generated text tokens and tool calls back to the raw source audio segments. Every audio frame ingested by the transceiver edge is assigned a monotonically increasing timestamp and sequence identifier. The streaming STT engine maps word-level start and end times back to these frame offsets.4  
+To maintain consistency and auditability, real-time voice systems must preserve a continuous trace mapping generated text tokens and tool calls back to the raw source audio segments. Every audio frame ingested by the transceiver edge is assigned a monotonically increasing timestamp and sequence identifier. The streaming STT engine maps word-level start and end times back to these frame offsets.  
 When the dialogue coordinator transitions its state or triggers an external tool contract, it logs the precise audio segment boundaries and transcript stability states that justified the action. This ensures that every mutation can be audited back to the raw physical signal, protecting against hallucinations or errors where a tool executes on ungrounded text.
 
-### **Media Plane and Signal Plane Execution Pipeline**
+### Media Plane and Signal Plane Execution Pipeline
 
-The execution flow of the real-time voice pipeline translates physical acoustic pressure into state transformations and back into physical acoustics.4 The pipeline segments these responsibilities into distinct software layers.
+The execution flow of the real-time voice pipeline translates physical acoustic pressure into state transformations and back into physical acoustics. The pipeline segments these responsibilities into distinct software layers.
 
 | Sequence Stage | Local Pipeline Step | Executing Infrastructure Layer | Local Protocol / Format | Critical Failure Risk |
 | :---- | :---- | :---- | :---- | :---- |
-| **1. Capture** | Microphone Audio Ingestion | Client-side App (Native SDK) | Linear PCM 16-bit, 16kHz, Mono 33 | Audio capture permission block 28 |
-| **2. Preprocess** | WebRTC AEC3 Echo & Noise Filtering | Client AudioWorklet (WebAssembly) 34 | Float32 Internal -> PCM conversion 34 | Adaptive filter divergence on Android 35 |
-| **3. Encode** | Audio Frame Compression | Client Opus Encoder | Opus packets over UDP (WebRTC) 34 | Packet dropped due to local thread lag 34 |
-| **4. Transport** | Secure Packet Uplink Transit | Public/Transit IP Network | DTLS/SRTP via WebRTC Transceiver 30 | Network jitter, cross-region routing delay 4 |
-| **5. Terminate** | WebRTC termination & Decryption | Server Edge (Transceiver Cluster) 30 | Decrypted PCM Int16 raw buffer 30 | Ephemeral port exhaustion under Kubernetes 30 |
-| **6. Local VAD** | Client/Server Double VAD pass | Server Edge (Silero Wasm Thread) 36 | 10/20ms Frame classification 18 | High False Positives on street background noise 5 |
-| **7. Stream STT** | Acoustic-to-Linguistic Decoding | STT Engine (WebSocket Pool) 11 | Bidirectional WebSocket JSON 11 | Model drift, phonetic spelling failure 10 |
-| **8. Revise** | Partial Transcript update cycle | Dialogue Context Manager | Interim results collection (is_final=False) 6 | Premature execution on highly volatile phrases 6 |
+| **1. Capture** | Microphone Audio Ingestion | Client-side App (Native SDK) | Linear PCM 16-bit, 16kHz, Mono | Audio capture permission block |
+| **2. Preprocess** | WebRTC AEC3 Echo & Noise Filtering | Client AudioWorklet (WebAssembly) | Float32 Internal -> PCM conversion | Adaptive filter divergence on Android |
+| **3. Encode** | Audio Frame Compression | Client Opus Encoder | Opus packets over UDP (WebRTC) | Packet dropped due to local thread lag |
+| **4. Transport** | Secure Packet Uplink Transit | Public/Transit IP Network | DTLS/SRTP via WebRTC Transceiver | Network jitter, cross-region routing delay |
+| **5. Terminate** | WebRTC termination & Decryption | Server Edge (Transceiver Cluster) | Decrypted PCM Int16 raw buffer | Ephemeral port exhaustion under Kubernetes |
+| **6. Local VAD** | Client/Server Double VAD pass | Server Edge (Silero Wasm Thread) | 10/20ms Frame classification | High False Positives on street background noise |
+| **7. Stream STT** | Acoustic-to-Linguistic Decoding | STT Engine (WebSocket Pool) | Bidirectional WebSocket JSON | Model drift, phonetic spelling failure |
+| **8. Revise** | Partial Transcript update cycle | Dialogue Context Manager | Interim results collection (`is_final=False`) | Premature execution on highly volatile phrases |
 | **9. Endpoint** | Spoken turn completion parsing | Semantic Turn Classifier | Semantic & Prosodic Feature Scoring | Cutting off users with assistive stutters |
-| **10. Reason** | Think-Before-Speak execution | LLM Agent Execution Cluster 38 | In-memory token representation 38 | Context window token ceiling, high TTFT |
-| **11. Gate** | Spoken action authorization check | Security & Policy Layer | Action schema-to-transcript mapping | Executing destructive tool on misheard entity 9 |
-| **12. Synthesize** | Neural speech output compilation | Streaming TTS Cluster (Sonic Engine) 5 | Opus/PCM stream segment output 5 | Audio gaps, mechanical voice sounding 4 |
-| **13. Playback** | Waveform output conversion | Client App Playback Engine | PCM 16-bit, 24kHz, Mono 33 | Glitching "chipmunk effect" on mismatch 33 |
-| **14. Log & Trace** | Comprehensive Session auditing | Observability Storage Platform 28 | Structured OpenTelemetry session JSON 28 | Exposing raw audio leaks, PI data breach 28 |
+| **10. Reason** | Think-Before-Speak execution | LLM Agent Execution Cluster | In-memory token representation | Context window token ceiling, high TTFT |
+| **11. Gate** | Spoken action authorization check | Security & Policy Layer | Action schema-to-transcript mapping | Executing destructive tool on misheard entity |
+| **12. Synthesize** | Neural speech output compilation | Streaming TTS Cluster (Sonic Engine) | Opus/PCM stream segment output | Audio gaps, mechanical voice sounding |
+| **13. Playback** | Waveform output conversion | Client App Playback Engine | PCM 16-bit, 24kHz, Mono | Glitching "chipmunk effect" on mismatch |
+| **14. Log & Trace** | Comprehensive Session auditing | Observability Storage Platform | Structured OpenTelemetry session JSON | Exposing raw audio leaks, PI data breach |
 
-## **Speech-to-Text and Streaming Transcription**
+## Speech-to-Text and Streaming Transcription
 
 Real-time transcription is more than batch speech recognition optimized for speed; it is an active perception pipeline that processes incomplete, overlapping, and changing audio structures.
 
-### **Streaming STT State Model**
+### Streaming STT State Model
 
-The streaming STT decoder operates as a stateful transition engine over rolling audio frames.6 It translates continuous acoustic feature vectors into structured linguistic hypotheses, distinguishing between unstable partial guesses and locked historical frames.6
+The streaming STT decoder operates as a stateful transition engine over rolling audio frames. It translates continuous acoustic feature vectors into structured linguistic hypotheses, distinguishing between unstable partial guesses and locked historical frames.
 
 | Origin State | Transition Trigger Event | Destination State | Retained State Metadata | Downstream System Action |
 | :---- | :---- | :---- | :---- | :---- |
-| **Acoustic Idle** | Energy level crosses VAD threshold 1 | **Active Frame Ingestion** | Prefix buffer, timestamp onset 5 | Open active STT decoder socket 11 |
-| **Active Frame Ingestion** | First frame sequence completed (> 100 ms) 40 | **Partial Hypothesis** (is_final=False) 6 | Speculative text array, confidence score 6 | Render real-time UI captions 34 |
-| **Partial Hypothesis** | Subsequent audio frame arrival 6 | **Hypothesis Revision Loop** | Word-level coordinate shifts 32 | Refine speculative intent classification 1 |
-| **Hypothesis Revision Loop** | Acoustic probability entropy decreases below threshold 6 | **Locked Segment** (is_final=True) 6 | Solidified token sequence, word timestamps 41 | Append immutable text to LLM context 4 |
-| **Locked Segment** | VAD registers silence > threshold 39 | **Utterance Boundary** (speech_final=True) 6 | Final turn sequence number, semantic tag 6 | Trigger model turn reasoning thread 4 |
-| **Utterance Boundary** | Core agent response generated 4 | **Acoustic Idle** | Historical dialogue logs, tool receipts 28 | Transition client state back to listening 5 |
+| **Acoustic Idle** | Energy level crosses VAD threshold | **Active Frame Ingestion** | Prefix buffer, timestamp onset | Open active STT decoder socket |
+| **Active Frame Ingestion** | First frame sequence completed (> 100 ms) | **Partial Hypothesis** (`is_final=False`) | Speculative text array, confidence score | Render real-time UI captions |
+| **Partial Hypothesis** | Subsequent audio frame arrival | **Hypothesis Revision Loop** | Word-level coordinate shifts | Refine speculative intent classification |
+| **Hypothesis Revision Loop** | Acoustic probability entropy decreases below threshold | **Locked Segment** (`is_final=True`) | Solidified token sequence, word timestamps | Append immutable text to LLM context |
+| **Locked Segment** | VAD registers silence > threshold | **Utterance Boundary** (`speech_final=True`) | Final turn sequence number, semantic tag | Trigger model turn reasoning thread |
+| **Utterance Boundary** | Core agent response generated | **Acoustic Idle** | Historical dialogue logs, tool receipts | Transition client state back to listening |
 
-### **Transcript Stability Policy**
+### Transcript Stability Policy
 
-Because interim results are volatile, acting on them prematurely introduces systemic risk.6 For instance, if a user says, "I want to cancel... my cancellation request," a system acting on the first partial transcript ("I want to cancel") might trigger a destructive account mutation before the corrective phrase ("my cancellation request") is ever processed.6 To mitigate this, real-time architectures enforce a strict **Transcript Stability Policy** that maps permitted system behaviors to transcript states.
+Because interim results are volatile, acting on them prematurely introduces systemic risk. For instance, if a user says, "I want to cancel... my cancellation request," a system acting on the first partial transcript ("I want to cancel") might trigger a destructive account mutation before the corrective phrase ("my cancellation request") is ever processed. To mitigate this, real-time architectures enforce a strict **Transcript Stability Policy** that maps permitted system behaviors to transcript states.
 
 | Transcript State | Stability Criteria | Permitted Actions | Prohibited Actions | Recovery Protocol |
 | :---- | :---- | :---- | :---- | :---- |
-| **Volatile Partial** (is_final: false, Stability < 0.70) 6 | Initial phoneme matching, highly subject to downstream linguistic revision.6 | Local UI caption rendering, speculative intent classification.6 | LLM context serialization, tool execution, external state mutations. | Silently discard the segment if updated frames diverge.6 |
-| **Stable Speculative** (is_final: false, Stability >= 0.70) 6 | High acoustic confidence, but waiting for linguistic boundary resolution.11 | Pre-fetching read-only API data, pre-warming vector indexes.4 | Dispatching user replies, committing payments, updating external records. | Flush speculative state cache if final result differs.5 |
-| **Locked Segment** (is_final: true, speech_final: false) 6 | Decoder has finalized the phoneme-to-text mapping.6 | Appending text to conversational history, routing to reasoning LLM.4 | Triggering irreversible tools without explicit spoken confirmation. | Wait for final utterance boundary or explicit pause.6 |
-| **Utterance Complete** (is_final: true, speech_final: true) 6 | Segment is finalized and the user has executed a valid turn boundary.6 | Executing safe read-only queries, triggering standard dialog response.42 | Mutating critical user accounts or executing high-impact tools. | Validate turn completion against semantic VAD before speaking. |
+| **Volatile Partial** (`is_final: false`, Stability < 0.70) | Initial phoneme matching, highly subject to downstream linguistic revision. | Local UI caption rendering, speculative intent classification. | LLM context serialization, tool execution, external state mutations. | Silently discard the segment if updated frames diverge. |
+| **Stable Speculative** (`is_final: false`, Stability >= 0.70) | High acoustic confidence, but waiting for linguistic boundary resolution. | Pre-fetching read-only API data, pre-warming vector indexes. | Dispatching user replies, committing payments, updating external records. | Flush speculative state cache if final result differs. |
+| **Locked Segment** (`is_final: true`, `speech_final: false`) | Decoder has finalized the phoneme-to-text mapping. | Appending text to conversational history, routing to reasoning LLM. | Triggering irreversible tools without explicit spoken confirmation. | Wait for final utterance boundary or explicit pause. |
+| **Utterance Complete** (`is_final: true`, `speech_final: true`) | Segment is finalized and the user has executed a valid turn boundary. | Executing safe read-only queries, triggering standard dialog response. | Mutating critical user accounts or executing high-impact tools. | Validate turn completion against semantic VAD before speaking. |
 
-### **Multilingual Dynamics and Keyterm Prompting**
+### Multilingual Dynamics and Keyterm Prompting
 
-Under multilingual and code-switching constraints, the STT engine must run dynamic, low-latency streaming language identification.12 If the speaker switches from English to Spanish mid-sentence, a monolingual decoder will hallucinate phonetic approximations, introducing transcription errors.12 Production systems employ parallel acoustic language-identification heads that dynamically adjust the decoder's language model matrix.12  
-To maintain high accuracy for specialized, domain-specific vocabularies (such as product names, medical codes, or user-specific contact lists), the STT connection is initialized with a **Keyterm Prompting List**.12 This dynamically biases the decoder's decoding graph towards specified proper nouns or acronyms, substantially reducing entity-specific WER on prioritized domain terms when the keyterm list is well maintained.12
+Under multilingual and code-switching constraints, the STT engine must run dynamic, low-latency streaming language identification. If the speaker switches from English to Spanish mid-sentence, a monolingual decoder will hallucinate phonetic approximations, introducing transcription errors. Production systems employ parallel acoustic language-identification heads that dynamically adjust the decoder's language model matrix.  
+To maintain high accuracy for specialized, domain-specific vocabularies (such as product names, medical codes, or user-specific contact lists), the STT connection is initialized with a **Keyterm Prompting List**. This dynamically biases the decoder's decoding graph towards specified proper nouns or acronyms, substantially reducing entity-specific WER on prioritized domain terms when the keyterm list is well maintained.
 
-## **Voice Activity Detection, Endpointing, and Turn Boundaries**
+## Voice Activity Detection, Endpointing, and Turn Boundaries
 
-Voice Activity Detection (VAD) and Endpointing are distinct control systems within the real-time interaction loop.20 VAD is a low-level, frame-by-frame acoustic classifier that determines the presence or absence of human speech.1 Endpointing is a higher-level, context-aware decision process that determines whether the user has completed their conversational turn and yielded the floor to the assistant.1
+Voice Activity Detection (VAD) and Endpointing are distinct control systems within the real-time interaction loop. VAD is a low-level, frame-by-frame acoustic classifier that determines the presence or absence of human speech. Endpointing is a higher-level, context-aware decision process that determines whether the user has completed their conversational turn and yielded the floor to the assistant.
 
-### **Endpointing and Turn-Detection Model**
+### Endpointing and Turn-Detection Model
 
 Standard energy-based VAD systems rely on simple volume thresholds: if the audio signal amplitude drops below a specified level for a fixed duration, the system assumes the user has stopped speaking. In production environments, this fails in both directions. Background noise can prevent endpointing, while thoughtful pauses, breath timing, stutters, or mid-sentence planning pauses can trigger premature endpointing.
 
@@ -6162,69 +6115,69 @@ When silence is detected acoustically, the system calculates a dynamic hangover 
 
 To programmatically control this behavior, production platforms expose VAD and endpointing parameters such as acoustic threshold, prefix padding, silence duration, semantic eagerness, min/max turn silence, and interruption delay. These parameters should be treated as **policy profiles**, not universal constants.
 
-### **Endpointing Policy Profiles**
+### Endpointing Policy Profiles
 
-A single endpointing configuration cannot satisfy all conversational contexts. A fast response is desirable for home automation commands, but causes frustration during complex cognitive tasks or for users with speech impairments.1 Architectures must implement specialized **Endpointing Policy Profiles**.1
+A single endpointing configuration cannot satisfy all conversational contexts. A fast response is desirable for home automation commands, but causes frustration during complex cognitive tasks or for users with speech impairments. Architectures must implement specialized **Endpointing Policy Profiles**.
 
-| Profile Name | Target Use Case | Silence Threshold (T_silence) | VAD Sensitivity / Energy Threshold | Semantic Guarding Policy | Target User Segment / Context |
+| Profile Name | Target Use Case | Silence Threshold (`T_silence`) | VAD Sensitivity / Energy Threshold | Semantic Guarding Policy | Target User Segment / Context |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Command & Control** | Voice-driven utility execution (e.g., "turn on lights"). | 200 ms - 300 ms 19 | High sensitivity / Low energy threshold (aggressive).39 | Disabled; execute instantly on keyword detection.39 | Hands-busy environments, low cognitive overhead.46 |
-| **Casual Conversation** | Natural, open-ended dialog.4 | 400 ms - 600 ms 19 | Moderate sensitivity (balance noise vs speech).18 | Enabled; verify clause resolution before yielding floor. | Standard customer service, informational voicebots.4 |
-| **Dictation / Transcription** | Continuous spoken capture, long paragraphs.10 | 1200 ms - 2000 ms 21 | High sensitivity; long hangover padding.17 | Disabled; wait for explicit "period" keyword or long pause.21 | Legal, medical, or administrative text entry.10 |
-| **High-Impact Action** | Financial mutations, secure database changes.28 | 800 ms - 1200 ms 19 | Low sensitivity (avoid false starts on noise).39 | Strict; require full grammatical resolution plus readback. | Banking, secure credential updates, account changes.28 |
-| **Inclusive / Accessibility** | Support stutters, slow pacing, dysarthria.46 | 1500 ms - 3000 ms 19 | High tolerance; ignore rapid repetitive syllable bursts. | Strict; disable endpointing on repetitive sound patterns. | Users with neurological speech differences.46 |
-| **Noisy Environment** | Cafes, open offices, industrial floors.17 | 600 ms - 1000 ms 19 | Low sensitivity / High energy threshold (WebRTC level 3).19 | Enabled; filter out sudden ambient sound spikes.1 | Mobile users, field operations, public transport.17 |
-| **Group Conversation** | Multi-speaker business meetings, panels.3 | 800 ms - 1500 ms 3 | High sensitivity + Speaker Diarization mapping.3 | Strict; keep turn open if primary speaker pauses but holds floor.1 | Corporate boardrooms, multi-party calls.3 |
+| **Command & Control** | Voice-driven utility execution (e.g., "turn on lights"). | 200 ms - 300 ms | High sensitivity / Low energy threshold (aggressive). | Disabled; execute instantly on keyword detection. | Hands-busy environments, low cognitive overhead. |
+| **Casual Conversation** | Natural, open-ended dialog. | 400 ms - 600 ms | Moderate sensitivity (balance noise vs speech). | Enabled; verify clause resolution before yielding floor. | Standard customer service, informational voicebots. |
+| **Dictation / Transcription** | Continuous spoken capture, long paragraphs. | 1200 ms - 2000 ms | High sensitivity; long hangover padding. | Disabled; wait for explicit "period" keyword or long pause. | Legal, medical, or administrative text entry. |
+| **High-Impact Action** | Financial mutations, secure database changes. | 800 ms - 1200 ms | Low sensitivity (avoid false starts on noise). | Strict; require full grammatical resolution plus readback. | Banking, secure credential updates, account changes. |
+| **Inclusive / Accessibility** | Support stutters, slow pacing, dysarthria. | 1500 ms - 3000 ms | High tolerance; ignore rapid repetitive syllable bursts. | Strict; disable endpointing on repetitive sound patterns. | Users with neurological speech differences. |
+| **Noisy Environment** | Cafes, open offices, industrial floors. | 600 ms - 1000 ms | Low sensitivity / High energy threshold (WebRTC level 3). | Enabled; filter out sudden ambient sound spikes. | Mobile users, field operations, public transport. |
+| **Group Conversation** | Multi-speaker business meetings, panels. | 800 ms - 1500 ms | High sensitivity + Speaker Diarization mapping. | Strict; keep turn open if primary speaker pauses but holds floor. | Corporate boardrooms, multi-party calls. |
 
-## **Turn-Taking and Dialogue State**
+## Turn-Taking and Dialogue State
 
-Turn-taking is managed by a state machine that tracks floor ownership. The system must prevent overtalk (where both speak simultaneously) and dead air (where neither speaks), transitioning states based on VAD, transcript stability, and semantic completions.22
+Turn-taking is managed by a state machine that tracks floor ownership. The system must prevent overtalk (where both speak simultaneously) and dead air (where neither speaks), transitioning states based on VAD, transcript stability, and semantic completions.
 
-### **Turn-Taking State Machine**
+### Turn-Taking State Machine
 
 The following matrix defines the state transitions of the Turn-Taking State Machine.
 
 | Source State | Input Event Trigger | Destination State | Triggering Mechanism | State Machine System Actions |
 | :---- | :---- | :---- | :---- | :---- |
-| **IDLE** | VAD Speech Started | **LISTENING** | Audio energy level crosses VAD threshold 1 | Open streaming ASR connection, start context buffering.4 |
-| **LISTENING** | Partial Transcript Received | **PROVISIONAL_TRANSCRIPT** | Interim results payload parsed from socket 6 | Render real-time visual captions, pre-warm caches.4 |
-| **PROVISIONAL_TRANSCRIPT** | VAD Silence > threshold | **ENDPOINT_CANDIDATE** | Local silence timer passes 300 ms window 19 | Halt active transcript appending, trigger turn completion model. |
-| **ENDPOINT_CANDIDATE** | Semantic Resolution Completed | **USER_TURN_FINAL** | Turn completeness model returns probability > 0.85 | Lock finalized ASR transcript segment, compile prompt.6 |
-| **ENDPOINT_CANDIDATE** | New Speech Detected | **LISTENING** | Audio energy level crosses threshold before timeout 1 | Reset local silence timer, continue transcript stream.1 |
-| **ENDPOINT_CANDIDATE** | Timeout Exceeded | **USER_TURN_FINAL** | Silence duration passes forced floor timeout 21 | Force close the active speaking turn.21 |
-| **USER_TURN_FINAL** | Dialogue Reasoning Invoked | **THINKING** | Prompt dispatched to core agent LLM 4 | Execute tool gating checks, initiate reasoning thread.9 |
-| **THINKING** | API/Tool Execution Invoked | **TOOL_CHECKING** | LLM outputs speculative tool schema 4 | Suspend spoken generation, route parameters to tool runner.28 |
-| **TOOL_CHECKING** | Tool Return Verified | **THINKING** | API response parsed and validated 4 | Append tool payload to context, resume linguistic path.4 |
+| **IDLE** | VAD Speech Started | **LISTENING** | Audio energy level crosses VAD threshold | Open streaming ASR connection, start context buffering. |
+| **LISTENING** | Partial Transcript Received | **PROVISIONAL_TRANSCRIPT** | Interim results payload parsed from socket | Render real-time visual captions, pre-warm caches. |
+| **PROVISIONAL_TRANSCRIPT** | VAD Silence > threshold | **ENDPOINT_CANDIDATE** | Local silence timer passes 300 ms window | Halt active transcript appending, trigger turn completion model. |
+| **ENDPOINT_CANDIDATE** | Semantic Resolution Completed | **USER_TURN_FINAL** | Turn completeness model returns probability > 0.85 | Lock finalized ASR transcript segment, compile prompt. |
+| **ENDPOINT_CANDIDATE** | New Speech Detected | **LISTENING** | Audio energy level crosses threshold before timeout | Reset local silence timer, continue transcript stream. |
+| **ENDPOINT_CANDIDATE** | Timeout Exceeded | **USER_TURN_FINAL** | Silence duration passes forced floor timeout | Force close the active speaking turn. |
+| **USER_TURN_FINAL** | Dialogue Reasoning Invoked | **THINKING** | Prompt dispatched to core agent LLM | Execute tool gating checks, initiate reasoning thread. |
+| **THINKING** | API/Tool Execution Invoked | **TOOL_CHECKING** | LLM outputs speculative tool schema | Suspend spoken generation, route parameters to tool runner. |
+| **TOOL_CHECKING** | Tool Return Verified | **THINKING** | API response parsed and validated | Append tool payload to context, resume linguistic path. |
 | **THINKING** | First Linguistic Token Emitted | **SPEAKING** | LLM outputs structural response token | Launch streaming TTS pipeline, initialize client playback. |
 | **SPEAKING** | LLM Stream Paused Mid-Turn | **BACKCHANNELING** | LLM outputs explicit wait or placeholder token | Play light acoustic feedback gesture ("uh-huh"). |
-| **SPEAKING** | VAD Speech Started (Barge-In) | **INTERRUPTED** | User interrupts playing assistant stream 5 | Flush client-side audio buffer, cancel reasoning.5 |
-| **SPEAKING** | Synthesis Complete | **IDLE** | Audio playback playhead reaches termination marker 1 | Reset dialogue state flags, return to passive listening.5 |
-| **INTERRUPTED** | Interruption Processing Complete | **REPAIR** | Truncation playhead timestamp aligned 5 | Log partial response, load repair conversational patterns.5 |
-| **REPAIR** | Misunderstanding Resolved | **THINKING** | User confirmation text committed 8 | Compile corrected prompt, restart generation thread.4 |
-| **IDLE / LISTENING** | Critical Protocol Loss | **TERMINATED** | Media socket connection drops > 30 s 16 | Tear down WebRTC transceiver paths, log metrics.30 |
+| **SPEAKING** | VAD Speech Started (Barge-In) | **INTERRUPTED** | User interrupts playing assistant stream | Flush client-side audio buffer, cancel reasoning. |
+| **SPEAKING** | Synthesis Complete | **IDLE** | Audio playback playhead reaches termination marker | Reset dialogue state flags, return to passive listening. |
+| **INTERRUPTED** | Interruption Processing Complete | **REPAIR** | Truncation playhead timestamp aligned | Log partial response, load repair conversational patterns. |
+| **REPAIR** | Misunderstanding Resolved | **THINKING** | User confirmation text committed | Compile corrected prompt, restart generation thread. |
+| **IDLE / LISTENING** | Critical Protocol Loss | **TERMINATED** | Media socket connection drops > 30 s | Tear down WebRTC transceiver paths, log metrics. |
 
-### **Conversational Dynamics**
+### Conversational Dynamics
 
 To maintain natural dialogue flow, the dialogue coordinator must distinguish between different communicative actions:
 
-* **User Turn**: The user has the floor and is transmitting semantic intent.4  
+* **User Turn**: The user has the floor and is transmitting semantic intent.  
 * **Assistant Turn**: The agent has the floor and is playing audio.  
 * **Backchannel**: A non-intrusive vocal gesture (e.g., "uh-huh") emitted by the listener. When the user is speaking and emits a brief pause, the assistant may issue a backchannel to signal active listening. This does not trigger an assistant turn transition.  
 * **Floor Holding**: The user pauses but emits acoustic filler signals ("uhhh") or grammatical continuity markers ("because...") indicating they intend to retain the floor.  
-* **Turn Yield**: The active speaker completes their statement and explicitly yields the floor, marked by falling pitch contours and silence.22  
-* **Barge-In / Overlap**: Both speakers speak simultaneously.5 The coordinator must classify this event: if the user's speech is a brief backchannel, the assistant continues speaking; if it is a structural correction or stop command, the assistant yields the floor immediately.  
-* **Conversational Repair**: A sub-dialogue loop triggered when either party detects a communication breakdown, holding progressivity until mutual understanding is restored.7  
+* **Turn Yield**: The active speaker completes their statement and explicitly yields the floor, marked by falling pitch contours and silence.  
+* **Barge-In / Overlap**: Both speakers speak simultaneously. The coordinator must classify this event: if the user's speech is a brief backchannel, the assistant continues speaking; if it is a structural correction or stop command, the assistant yields the floor immediately.  
+* **Conversational Repair**: A sub-dialogue loop triggered when either party detects a communication breakdown, holding progressivity until mutual understanding is restored.  
 * **Confirmation Turn**: A dedicated turn where the system asks the user to confirm a high-risk entity or tool payload.  
 * **Status Turn**: A temporary turn where the system informs the user of a background execution delay to prevent awkward silences.  
 * **Handoff Turn**: An administrative turn transitioning floor control and context data to a human operator or fallback channel.
 
-If the turn-taking state machine fails, several user-visible pathologies occur: **Overtalk** (the agent speaks over the user, causing frustration), **Dead Air** (the agent hesitates, leaving the user unsure if the connection is active), and **Clipped Speech** (the agent speaks too quickly, cutting off the end of the user's words).22
+If the turn-taking state machine fails, several user-visible pathologies occur: **Overtalk** (the agent speaks over the user, causing frustration), **Dead Air** (the agent hesitates, leaving the user unsure if the connection is active), and **Clipped Speech** (the agent speaks too quickly, cutting off the end of the user's words).
 
-## **Latency Budgets and Realtime System Margins**
+## Latency Budgets and Realtime System Margins
 
-Human conversational turn-taking operates on a 200 ms to 500 ms rhythm.22 If a voice agent exceeds a 700 ms response delay, the interaction feels lagging or unresponsive.4 If it exceeds 1000 ms, the conversation breaks down as users assume a system error and repeat themselves, triggering race conditions.31
+Human conversational turn-taking operates on a 200 ms to 500 ms rhythm. If a voice agent exceeds a 700 ms response delay, the interaction feels lagging or unresponsive. If it exceeds 1000 ms, the conversation breaks down as users assume a system error and repeat themselves, triggering race conditions.
 
-### **Realtime Latency Budget Model**
+### Realtime Latency Budget Model
 
 The perceived latency of a real-time voice system is not simply the sum of every component in the pipeline. Some stages are sequential, but many are pipelined or concurrent. P50 and P95 component latencies should therefore be used for budget allocation and bottleneck diagnosis, not blindly added as if all stages block the same critical path.
 
@@ -6298,7 +6251,9 @@ To maintain this budget under real-world network conditions, latency margins mus
 | **Interruption Stop** | User barge-in to local playback mute. | 12 ms | 25 ms | Detect locally and mute before server round-trip. |
 | **Recovery Latency** | Repair state setup after interruption. | 65 ms | 140 ms | Preserve playhead and partial-response markers. |
 
-### **Pipeline Concurrency and Stream-Pipelining**
+> **Additive Critical-Path Verification:** Summing the post-endpoint sequential components in the table above (Endpointing classifier `35 ms` + Dialogue State Update `5 ms` + Model Reasoning TTFT `120 ms` + Streaming TTS TTFA `90 ms` + Downlink Transport `35 ms` + Playback Buffer `30 ms`) yields **315 ms at P50** and **682 ms at P95** (`75 + 12 + 250 + 180 + 95 + 70 ms`), leaving headroom for clause-buffering (`~30–50 ms`) inside the `< 700 ms` target. Note that the `35 ms / 75 ms` endpointing budget measures classifier compute latency, distinct from the configurable `T_silence` hangover threshold (`200–600 ms` for command/casual turns). If streaming STT finalization (`150 ms P50 / 320 ms P95`) is not overlapped with endpointing silence, the post-speech critical path rises to **465 ms P50 / 1,002 ms P95**; adding a synchronous read-only tool lookup (`180 ms / 380 ms`) pushes post-endpoint latency to **495 ms P50 / 1,062 ms P95**, which is why production voice pipelines must overlap STT decoding with speech and either speculatively prefetch safe reads or emit a brief spoken status cue.
+
+### Pipeline Concurrency and Stream-Pipelining
 
 The critical path of a voice agent is optimized through stream-pipelining. In a sequential pipeline, the user waits for each stage to complete:
 
@@ -6342,13 +6297,11 @@ Gate conservatively for action.
 Never let low latency become fast wrongness with a microphone.
 ```
 
-## **Streaming Generation and Speech Output Policy**
+## Streaming Generation and Speech Output Policy
 
-When an agent begins playing back audio, it commits to a public trajectory. If the language model subsequently changes its reasoning or encounters a tool error, the agent cannot retroactively edit its spoken output without a jarring verbal correction. Systems require a strict **Streaming Response Policy** to balance generation speed with truthfulness and action-safety boundaries.
+Spoken output is harder to revise than text: once playback starts, the user hears the claim in real time and may act on it before the system can issue a correction. If the language model changes direction mid-sentence or a downstream tool call fails, the agent cannot silently edit already-spoken audio. Real-time voice systems therefore require an explicit **Streaming Response Policy** that balances response speed against truthfulness, interruption safety, and action verification.
 
-### **Streaming Response Policy**
-
-When an agent begins playing audio, it commits to a public trajectory. Spoken output is harder to revise than text: the user hears it in time, reacts in time, and may act on it before the system can correct itself. Real-time voice systems therefore need a response policy that balances speed, truthfulness, interruption safety, and action verification.
+### Streaming Response Policy
 
 ```text
 +--------------------------------------------------------------------------------
@@ -6406,67 +6359,58 @@ Examples:
 | “Your appointment is booked” after only a pending calendar API response. | “The calendar request was accepted. I’m verifying the event before I call it booked.” |
 | “I sent that email” before provider acknowledgment. | “I’m sending the email now. I’ll confirm once the mail service accepts it.” |
 
-### **Speech Output UX Model**
+### Speech Output UX Model
 
-Text formatted for visual layout is often unsuitable for speech. The speech generation engine should pass content through a **Speech Output Normalization Layer** before synthesis.
+Text formatted for visual layout is often unsuitable for speech. Reading long code blocks, nested tables, Markdown links, or dense raw numbers aloud increases cognitive load and causes conversational abandonment. The speech generation engine must pass content through a **Speech Output Normalization Layer** before synthesis:
 
 | Normalization Task | Purpose |
 | :--- | :--- |
-| **Numerical normalization** | Speak numbers according to context: amount, code, phone number, account number, date, or measurement. |
+| **Numerical normalization** | Speak numbers according to context: for example, `"Your account balance is $1520.50"` becomes `"fifteen hundred twenty dollars and fifty cents"`, whereas `"Your account number is 1520"` is read digit-by-digit as `"one five two zero"`. |
 | **Sensitive data filtering** | Avoid reading full secrets, passwords, tokens, account numbers, or private details aloud in unsafe contexts. |
 | **Structural cleanup** | Remove Markdown syntax, raw URLs, HTML, JSON noise, and terminal artifacts. |
-| **Alternate channel routing** | Send dense tables, long lists, code blocks, and private values to screen/text instead of voice. |
+| **Alternate channel routing** | Send dense multi-column tables, long bulleted lists, code blocks, and private values to a visual display or private text channel instead of voice. |
 | **Prosodic segmentation** | Break long answers into short spoken clauses with pause points and interruption boundaries. |
 | **Barge-in safety** | Track which text has been spoken so interruption recovery can resume or repair accurately. |
 
 The spoken channel should be concise, truthful, interruptible, and grounded in verified state. It should not perform a dramatic live reading of a JSON blob unless everyone involved has made very poor life choices.
 
-### **Speech Output UX Model**
+## Text-to-Speech, Prosody, and Voice Behavior
 
-Text formatted for visual layout is often unsuited for speech. Reading long code blocks, nested tables, markdown links, or dense raw numbers aloud increases cognitive load and causes conversational abandonment.17  
-The speech generation engine must pass raw text through a **Speech Output Normalization Layer** before synthesis:
+Text-to-Speech (TTS) models determine the vocal personality, warmth, and authority of the voice agent. Prosody (the rhythm, melody, and intonation of speech) carries emotional and syntactic weight, shaping user trust and understanding.
 
-* **Numerical Normalization**: Translating raw digits into spoken representations based on context.10 For example, "Your account balance is $1520.50" is normalized to "Your account balance is fifteen twenty dollars and fifty cents," whereas "Your account number is 1520" is normalized to "Your account number is one five two zero".10  
-* **Content Filtering**: Suppressing structural metadata.30 Markdown markers, image URLs, raw HTML, and complex terminal outputs are filtered out.10  
-* **Alternative Presentation**: If the system must present dense multi-column tables, long bulleted lists, or sensitive personal data (such as passwords or full credit card numbers), the agent must redirect the content to a visual display or private text channel instead of reading it aloud.46
+### TTS and Prosody Control Model
 
-## **Text-to-Speech, Prosody, and Voice Behavior**
-
-Text-to-Speech (TTS) models determine the vocal personality, warmth, and authority of the voice agent. Prosody (the rhythm, melody, and intonation of speech) carries emotional and syntactic weight, shaping user trust and understanding.10
-
-### **TTS and Prosody Control Model**
-
-To control synthetic voice output, the synthesis engine structures its commands using specialized parameters 10:
+To control synthetic voice output, the synthesis engine structures its commands using specialized parameters:
 
 | Parameter Target | Control Value / Range | Algorithmic Mechanism | Target Output Behavior |
 | :---- | :---- | :---- | :---- |
-| **Voice Selection** | Approved brand voice profiles 27 | Neural speaker embedding mapping | Anchor brand personality.27 |
-| **Speaking Rate** | 130 - 180 words/min 17 | Linear time-scaling DSP filters | Slow for numbers, fast for summaries.46 |
-| **Pitch Contour** | -12 to +12 semitones 36 | F0 frequency-domain pitch shifting | Dynamic intonation peaks. |
-| **Intonation Style** | Rising / Falling contours | Prosodic pitch trajectory modulation | Signal question vs firm statement.44 |
-| **Pause Insertion** | 100 ms - 1200 ms 36 | Frame zero-padding injection 36 | Mimic breathing, separate sentences.36 |
-| **Emphasis Index** | 1.0 to 1.5 scale factor | Dynamic amplitude & pitch scaling | Highlight critical dates or terms.25 |
-| **Pronunciation** | Lexicon/IPA mappings 11 | Grapheme-to-phoneme override dictionaries | Prevent misreading industry jargon.11 |
-| **Spelling Mode** | Character-by-character spelling 6 | Interleaved spelling character strings | Speak codes/names letter-by-letter.6 |
+| **Voice Selection** | Approved brand voice profiles | Neural speaker embedding mapping | Anchor brand personality. |
+| **Speaking Rate** | 130 - 180 words/min | Linear time-scaling DSP filters | Slow for numbers, fast for summaries. |
+| **Pitch Contour** | -12 to +12 semitones | F0 frequency-domain pitch shifting | Dynamic intonation peaks. |
+| **Intonation Style** | Rising / Falling contours | Prosodic pitch trajectory modulation | Signal question vs firm statement. |
+| **Pause Insertion** | 100 ms - 1200 ms | Frame zero-padding injection | Mimic breathing, separate sentences. |
+| **Emphasis Index** | 1.0 to 1.5 scale factor | Dynamic amplitude & pitch scaling | Highlight critical dates or terms. |
+| **Pronunciation** | Lexicon/IPA mappings | Grapheme-to-phoneme override dictionaries | Prevent misreading industry jargon. |
+| **Spelling Mode** | Character-by-character spelling | Interleaved spelling character strings | Speak codes/names letter-by-letter. |
 | **Chunking Logic** | Sentence boundary locks | Sentence-buffer tokenizer filters | Interruption-safe streaming audio. |
-| **Emotional Tone** | empathetic, serious, excited 10 | Multi-style style-space embeddings 10 | Match caller sentiment.10 |
-| **Multilingual Voice** | Native language profiles 11 | Dynamic cross-lingual phoneme sharing | Code-switch without accent drift.11 |
-| **Audio Quality** | 24 kHz PCM mono 33 | High-fidelity sample rate rendering 33 | Studio clarity over WebRTC.34 |
-| **Fallback Voice** | On-device SFSpeech synthesizers 36 | Dynamic on-client system switch | Retain function under network loss.36 |
+| **Emotional Tone** | empathetic, serious, excited | Multi-style style-space embeddings | Match caller sentiment. |
+| **Multilingual Voice** | Native language profiles | Dynamic cross-lingual phoneme sharing | Code-switch without accent drift. |
+| **Audio Quality** | 24 kHz PCM mono | High-fidelity sample rate rendering | Studio clarity over WebRTC. |
+| **Fallback Voice** | On-device SFSpeech synthesizers | Dynamic on-client system switch | Retain function under network loss. |
 
-### **Identity Transparency and Behavioral Boundaries**
+### Identity Transparency and Behavioral Boundaries
 
-Human-like synthetic voices can lead to overtrust, where users assume an agent has cognitive, emotional, or moral capabilities it does not possess.48 To maintain safety, systems must enforce **Identity Transparency Boundaries**:
+Human-like synthetic voices can lead to overtrust, where users assume an agent has cognitive, emotional, or moral capabilities it does not possess. To maintain safety, systems must enforce **Identity Transparency Boundaries**:
 
 * **Explicit Disclosure**: The agent must identify itself as an artificial system at the beginning of the interaction or whenever asked.  
-* **Consent and Cloned Voices**: Voice cloning is prohibited unless the target individual has provided explicit, cryptographically verifiable authorization.27  
-* **Public Impersonation Bans**: The system must block the synthesis of celebrity, public official, or unauthorized third-party voices, enforcing safety filters at the model level to reject unauthorized voice models.27
+* **Consent and Cloned Voices**: Voice cloning is prohibited unless the target individual has provided explicit, cryptographically verifiable authorization.  
+* **Public Impersonation Bans**: The system must block the synthesis of celebrity, public official, or unauthorized third-party voices, enforcing safety filters at the model level to reject unauthorized voice models.
 
-## **Interruption, Barge-In, and Cancellation**
+## Interruption, Barge-In, and Cancellation
 
-A natural voice system must allow the user to interrupt the agent at any point during playback.5 If the user has to wait for the agent to finish reading a long response before they can correct an error, the interface becomes unusable.5
+A natural voice system must allow the user to interrupt the agent at any point during playback. If the user has to wait for the agent to finish reading a long response before they can correct an error, the interface becomes unusable.
 
-### **Interruption and Barge-In Model**
+### Interruption and Barge-In Model
 
 Managing interruption is difficult because the system must capture the user’s speech while playing its own audio through the device speakers. This creates acoustic echo: the assistant’s output enters the microphone and can be misclassified as user speech.
 
@@ -6527,55 +6471,42 @@ A production voice system therefore needs a hybrid client-server interruption pi
 7. **Playhead Alignment:** The system maps interruption time to the text/audio segment already spoken.
 8. **Recovery Classification:** The interruption is classified as correction, stop, new task, clarification, backchannel, ambient noise, assistant echo, or bystander speech.
 
-### **Interruption Classification and Dialogue Recovery**
+### Interruption Classification and Dialogue Recovery
+
+Not all incoming speech during agent playback represents an intent to seize the conversational floor. The system must classify the interruption to determine the appropriate state transition and playback recovery action:
 
 | Interruption Category | Audio/Text Pattern | Classification Marker | State Machine Action | Playback Recovery Action |
 | :---- | :---- | :---- | :---- | :---- |
-| **Correction** | “No, Tuesday.” | High-confidence correction of previous content. | Enter repair state and update target parameter. | Purge remaining audio and synthesize corrected path. |
-| **Stop Request** | “Stop.” “Hold on.” | Critical intent classification. | Transition to paused state. | Stop audio and wait for next user instruction. |
-| **New Task** | “Actually, book Wednesday.” | Intent shift from current response. | Cancel current response path and restart planning. | Drop remaining playback. |
-| **Clarification** | “Wait, what?” | Question or confusion marker. | Enter repair/explanation state. | Stop or soften playback; provide shorter clarification. |
-| **Backchannel** | “mm-hmm,” “okay,” brief acknowledgment. | Short duration, low semantic takeover intent. | Preserve assistant floor. | Continue playback. |
-| **Ambient Noise** | Cough, click, door slam. | Low speech probability or no linguistic content. | Reject interruption. | Continue playback. |
-| **Assistant Echo** | Assistant’s own audio leaks into microphone. | High correlation with playback reference. | Reject interruption. | Continue or unmute if muted speculatively. |
-| **Bystander Speech** | Background voice not matching active speaker. | Diarization or speaker mismatch. | Ignore or suppress segment. | Continue playback unless safety policy requires pause. |
+| **Correction** | "No, Tuesday." | High-confidence correction of previous content. | Transition to `REPAIR` state and update target parameter. | Purge remaining audio buffer and synthesize corrected path. |
+| **Stop Request** | "Stop." / "Hold on." | Critical intent classification. | Transition to `PAUSED` state. | Cease all audio output and wait for next user instruction. |
+| **New Task** | "Actually, book Wednesday." | Semantic intent shift from current response. | Cancel current response path, clear stale turn state, and restart planning. | Drop remaining playback and terminate active generation threads. |
+| **Clarification** | "Wait, what?" | Question or confusion marker. | Transition to `REPAIR` / explanation state. | Stop or soften playback; provide concise clarification or visual summary. |
+| **Backchannel** | "mm-hmm," "okay," brief acknowledgment. | Short acoustic duration, low semantic takeover intent. | Preserve assistant floor; ignore interruption. | Maintain current playback without flushing audio buffer. |
+| **Ambient Noise** | Cough, click, door slam. | Low speech probability or no linguistic content from VAD. | Reject interruption. | Maintain current playback. |
+| **Assistant Echo** | Assistant's own audio leaks into microphone. | High AEC linear-filter correlation with playback reference. | Reject interruption. | Continue or unmute client playback if muted speculatively. |
+| **Bystander Speech** | Background voice not matching active speaker. | Diarization ID or speaker embedding mismatch. | Ignore or suppress segment unless safety policy requires pause. | Maintain current playback. |
 
-### **Interruption Classification and Dialogue Recovery**
-
-Not all incoming speech during agent playback represents an intent to seize the conversational floor. The system must classify the interruption to determine the appropriate recovery state.
-
-| Interruption Category | Audio/Text Pattern | Classification Marker | State Machine Action | Playback Recovery Action |
-| :---- | :---- | :---- | :---- | :---- |
-| **Correction** | "No, Tuesday." 1 | High confidence word mismatch | Rollback, load repair prompt | Purge audio buffer; synthesize alternate path.5 |
-| **Stop Request** | "Stop.", "Hold on." 1 | Critical intent classification | Transition to **PAUSED** state | Cessation of all audio output; wait for new trigger.5 |
-| **New Task** | "Actually, book Wednesday." | Semantic intent shift 1 | Purge current session cache | Terminate running model threads, start new execution.5 |
-| **Clarification** | "Wait, what?" 1 | Question pattern detection | Transition to **REPAIR** state | Generate explanatory sidebar text immediately.25 |
-| **Backchannel** | "mm-hmm", "okay" 1 | Short acoustic/duration signature | Ignore interruption; keep floor | Maintain current playback; do not halt audio buffer.1 |
-| **Ambient Noise** | Cough, click, door slam, | Low speech probability from VAD | Reject classification 1 | Maintain current playback.1 |
-| **Assistant Echo** | Agent's own words leaking | AEC linear filter correlation | Reject classification 35 | Unmute client playback if muted speculatively.34 |
-| **Bystander Speech** | Multi-speaker chatter 3 | Diarization ID mismatch 3 | Ignore segment 3 | Maintain current playback.3 |
-
-### **Cancellation Semantics**
+### Cancellation Semantics
 
 When an interruption occurs, the dialogue coordinator must evaluate the state of pending tool calls:
 
-* If the agent was interrupted while simply speaking, the system discards the remainder of the generated text and updates its context to reflect the user's interruption.5  
-* If a tool call has been dispatched to the execution environment, the system must consult the tool contract.4 If the tool is **Idempotent / Read-Only** (e.g., a search query), the coordinator cancels the execution thread immediately.42 If the tool is **Non-Idempotent / Side-Effecting** (e.g., a financial ledger write or database insertion) and execution has already started, **the operation cannot be cancelled**.9 The system must allow the database transaction to resolve, capture the resulting state, and present a verbal status update to the user, ensuring the agent's spoken statements align with the database state.9
+* If the agent was interrupted while simply speaking, the system discards the remainder of the generated text and updates its context to reflect the user's interruption.  
+* If a tool call has been dispatched to the execution environment, the system must consult the tool contract. If the tool is **Idempotent / Read-Only** (e.g., a search query), the coordinator cancels the execution thread immediately. If the tool is **Non-Idempotent / Side-Effecting** (e.g., a financial ledger write or database insertion) and execution has already started, **the operation cannot be cancelled**. The system must allow the database transaction to resolve, capture the resulting state, and present a verbal status update to the user, ensuring the agent's spoken statements align with the database state.
 
-## **Conversational Repair and Misunderstanding Recovery**
+## Conversational Repair and Misunderstanding Recovery
 
-Because acoustic environments are imperfect and spoken language is often ambiguous, speech systems will frequently mishear entities, names, numbers, or intents.26 A production-ready voice agent must be capable of identifying communication breakdowns and resolving them through conversational repair without forcing the user to repeat the entire interaction.7
+Because acoustic environments are imperfect and spoken language is often ambiguous, speech systems will frequently mishear entities, names, numbers, or intents. A production-ready voice agent must be capable of identifying communication breakdowns and resolving them through conversational repair without forcing the user to repeat the entire interaction.
 
-### **Conversational Repair Framework**
+### Conversational Repair Framework
 
-Conversational analysis classifies repairs into two categories based on who initiates the process and who resolves the issue 8:
+Conversational analysis classifies repairs into two categories based on who initiates the process and who resolves the issue:
 
-* **Self-Initiated Repair**: The speaker notices their own error and corrects it mid-sentence (e.g., "Please book the flight to London... sorry, I meant Paris").8  
-* **Other-Initiated Repair**: The listener flags a comprehension breakdown and requests clarification.8
+* **Self-Initiated Repair**: The speaker notices their own error and corrects it mid-sentence (e.g., "Please book the flight to London... sorry, I meant Paris").  
+* **Other-Initiated Repair**: The listener flags a comprehension breakdown and requests clarification.
 
-In human dialogue, these are managed using specific, structured patterns 25:
+In human dialogue, these are managed using specific, structured patterns:
 
-```
+```text
                   +-----------------------------------------+  
                   |      Comprehension / Confidence Gate    |  
                   +-----------------------------------------+  
@@ -6600,24 +6531,24 @@ In human dialogue, these are managed using specific, structured patterns 25:
                                +---------------------------------------+
 ```
 
-To implement these repair dynamics, production architectures run three primary repair patterns based on confidence scoring and entity classification 25:
+To implement these repair dynamics, production architectures run three primary repair patterns based on confidence scoring and entity classification:
 
 | Repair Modality | Triggering Condition | Algorithmic Mechanism | Verbal Prompts / Patterns | Escalation Threshold |
 | :---- | :---- | :---- | :---- | :---- |
-| **Confidence Clarification** | Overall STT confidence drops below threshold (0.50 - 0.70) 41 | Open request prompting for repetition | "I'm sorry, I didn't quite catch that. Could you please repeat what you said?" 25 | Strike 1: Prompt again. Strike 2: Slow down output tempo.46 |
-| **Explicit Readback** | Critical alphanumeric capture completed 6 | Repeat exact parameter with confirm request | "I heard your account number is four five six seven. Is that correct?" 9 | Target parameter rejection resets input field buffer.9 |
-| **Spelling Mode** | Phonetic spelling mismatch on proper nouns 8 | Character-by-character grapheme collector | "Could you please spell your last name letter-by-letter?" 8 | Trigger automatic lookup matching phonetic dictionaries.11 |
-| **Digit-by-Digit Mode** | Alphanumeric string segmentation fail 10 | Disfluent digit capture filter | "Please repeat the routing code, saying each number slowly and separately." | Limit field capture size, fallback to DTMF/Keypad.46 |
-| **Entity Disambiguation** | Multiple phonetic matches detected 25 | Restricted binary selection offering | "Did you mean June twelfth or July twelfth?" 25 | Strike 3: Divert to human specialist queue. |
-| **Paraphrase Confirmation** | Multi-step logical intent inferred | Semantic summarization comparison | "Just to make sure we're on the same page, you want me to transfer five hundred dollars to John?" 9 | Rejection restarts planning loop; does not execute tool.9 |
+| **Confidence Clarification** | Overall STT confidence drops below threshold (0.50 - 0.70) | Open request prompting for repetition | "I'm sorry, I didn't quite catch that. Could you please repeat what you said?" | Strike 1: Prompt again. Strike 2: Slow down output tempo. |
+| **Explicit Readback** | Critical alphanumeric capture completed | Repeat exact parameter with confirm request | "I heard your account number is four five six seven. Is that correct?" | Target parameter rejection resets input field buffer. |
+| **Spelling Mode** | Phonetic spelling mismatch on proper nouns | Character-by-character grapheme collector | "Could you please spell your last name letter-by-letter?" | Trigger automatic lookup matching phonetic dictionaries. |
+| **Digit-by-Digit Mode** | Alphanumeric string segmentation fail | Disfluent digit capture filter | "Please repeat the routing code, saying each number slowly and separately." | Limit field capture size, fallback to DTMF/Keypad. |
+| **Entity Disambiguation** | Multiple phonetic matches detected | Restricted binary selection offering | "Did you mean June twelfth or July twelfth?" | Strike 3: Divert to human specialist queue. |
+| **Paraphrase Confirmation** | Multi-step logical intent inferred | Semantic summarization comparison | "Just to make sure we're on the same page, you want me to transfer five hundred dollars to John?" | Rejection restarts planning loop; does not execute tool. |
 
-## **Voice-to-Action Gating**
+## Voice-to-Action Gating
 
 When voice interfaces connect to agentic tools, speech uncertainty becomes execution risk. An unstable transcript, misheard entity, spoofed speaker, or ambiguous intent must never trigger a permanent mutation.
 
 Voice-to-action gating binds every tool invocation to transcript finality, confidence, speaker/session authorization, action risk class, confirmation requirements, and post-action verification.
 
-### **Voice-to-Action Gating Model**
+### Voice-to-Action Gating Model
 
 ```text
 +--------------------------------------------------------------------------------
@@ -6662,7 +6593,7 @@ Voice-to-action gating binds every tool invocation to transcript finality, confi
 +--------------------------------------------------------------------------------
 ```
 
-### **Action Risk Classes**
+### Action Risk Classes
 
 | Action Risk Class | Target Operations | Transcript Requirement | Confidence / Identity Requirement | Spoken Confirmation Policy | Execution Rule |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -6674,7 +6605,7 @@ Voice-to-action gating binds every tool invocation to transcript finality, confi
 | **High-Risk / Irreversible** | Payments, file deletion, legal commitments, production deploys, credential changes. | Final utterance plus explicit confirmation turn. | Strong identity, liveness/MFA where applicable. | Strict payload readback. | Execute only after confirmation; verify state before completion claim. |
 | **Critical Mutation** | Large transfers/refunds, security access changes, destructive data operations. | Voice may register intent only. | Strong identity plus secondary authorization. | Dual control or out-of-band approval. | Voice alone cannot execute; route to approved workflow. |
 
-### **Confirmation Policy Ladder**
+### Confirmation Policy Ladder
 
 | Confirmation Level | Example Prompt | Use Case |
 | :--- | :--- | :--- |
@@ -6684,7 +6615,7 @@ Voice-to-action gating binds every tool invocation to transcript finality, confi
 | **Strict Payload Readback** | “Confirm: transfer five hundred dollars to John Smith ending in 4421?” | High-risk mutation. |
 | **Dual Control / Out-of-Band Approval** | “I’ve prepared the request. It requires administrator approval before execution.” | Critical mutation. |
 
-### **Transcript and Entity Stability Requirements**
+### Transcript and Entity Stability Requirements
 
 | Speech Artifact | Safe Uses |
 | :--- | :--- |
@@ -6695,7 +6626,7 @@ Voice-to-action gating binds every tool invocation to transcript finality, confi
 | **Confirmed utterance** | Mutating or high-risk tool execution. |
 | **Readback-approved payload** | High-risk action submission. |
 
-### **Structured Planning and Control Policy**
+### Structured Planning and Control Policy
 
 To avoid executing tools on conversational filler, production voice agents should use a hidden structured planning/control layer before speech or action. This layer does not need to expose chain-of-thought. It emits compact control state that the orchestrator can validate.
 
@@ -6725,7 +6656,7 @@ Instead of treating the model’s hidden reasoning as an artifact, the system sh
 
 The control layer may classify the turn, detect missing entities, request confirmation, choose a safe response path, or route to repair. It should not be described as a production dependency on visible chain-of-thought tokens.
 
-### **Voice Action Invariant**
+### Voice Action Invariant
 
 ```text
 Partial speech may prepare.
@@ -6734,7 +6665,7 @@ Confirmed speech may authorize.
 Verified system state may complete.
 ```
 
-## **Voice Identity, Consent, and Security**
+## Voice Identity, Consent, and Security
 
 Voice interaction surfaces are vulnerable to identity spoofing, biometric replication, replay attacks, bystander command injection, and unauthorized synthetic voice use. A robust real-time voice system must distinguish between:
 
@@ -6746,11 +6677,11 @@ Voice interaction surfaces are vulnerable to identity spoofing, biometric replic
 
 Voice biometrics should be treated as one signal in a defense-in-depth system, not as a magical identity wand with a waveform moustache.
 
-### **Biometric Security and Cloning Prevention**
+### Biometric Security and Cloning Prevention
 
 As voice synthesis improves, recorded or generated speech can challenge legacy voice-biometric systems. Security architectures should combine several controls.
 
-#### **1. Real-Time Liveness and Anti-Spoofing**
+#### 1. Real-Time Liveness and Anti-Spoofing
 
 The system analyzes incoming audio for signs of replay, synthetic generation, codec artifacts, spectral inconsistencies, phase artifacts, and unnatural temporal dynamics. A suspicious result should not automatically prove fraud, but it should downgrade trust and require additional authentication.
 
@@ -6763,7 +6694,7 @@ anti_spoofing_confidence low
   -> preserve trace for security review
 ```
 
-#### **2. Synthetic Audio Watermark Detection**
+#### 2. Synthetic Audio Watermark Detection
 
 Watermark detection can identify synthetic audio from cooperating generation systems that embed durable marks. It should be used when available, but it must not be treated as universal proof. Many synthetic or replayed attacks will not contain a recognizable watermark.
 
@@ -6775,7 +6706,7 @@ Watermark policy:
 | **No watermark detected** | Does not prove human origin. Continue with liveness, speaker verification, and MFA policy. |
 | **Unknown watermark / uncertain signal** | Downgrade trust and route high-risk actions to stronger authentication. |
 
-#### **3. Cryptographic Provenance for Generated Audio**
+#### 3. Cryptographic Provenance for Generated Audio
 
 For generated outbound audio, systems can attach signed provenance metadata to session recordings, audio chunks, or completed media artifacts. In real-time streams, provenance is usually represented through signed session manifests, chunk hashes, or post-call artifacts rather than a single static file manifest.
 
@@ -6805,7 +6736,7 @@ For generated outbound audio, systems can attach signed provenance metadata to s
 
 Provenance metadata can support audit, disclosure, and origin verification. It cannot prevent every downstream recording, remix, compression artifact, or unauthorized copy. Useful? Yes. Omnipotent? Alas, no.
 
-### **Voice Identity and Consent Model**
+### Voice Identity and Consent Model
 
 | Governance Parameter | Operational Mechanism | Security Control | Target Boundary |
 | :---- | :---- | :---- | :---- |
@@ -6818,7 +6749,7 @@ Provenance metadata can support audit, disclosure, and origin verification. It c
 | **Corporate Voice Governance** | Restrict brand voices to approved profiles and use cases. | RBAC, approval workflows, generation logs. | Prevent brand voice hijack or misuse. |
 | **High-Risk Authorization** | Require more than voice for critical operations. | MFA, registered-device confirmation, human approval, dual control. | Prevent irreversible actions from relying on voice alone. |
 
-### **Consent Rules for Synthetic Voice**
+### Consent Rules for Synthetic Voice
 
 A production system should enforce:
 
@@ -6830,15 +6761,15 @@ A production system should enforce:
 * policy review for emotionally manipulative or deceptive voice behavior
 * safety gates for voice profiles used in regulated or high-trust contexts
 
-## **Accessibility and Inclusive Voice Interaction**
+## Accessibility and Inclusive Voice Interaction
 
-Voice-first design must never mean voice-only.46 While real-time speech interfaces provide unprecedented accessibility for individuals with visual or motor impairments, they introduce barriers for individuals with stutters, aphasia, dysarthria, or hearing impairments.46
+Voice-first design must never mean voice-only. While real-time speech interfaces provide unprecedented accessibility for individuals with visual or motor impairments, they introduce barriers for individuals with stutters, aphasia, dysarthria, or hearing impairments.
 
-### **Inclusive Design Adaptations**
+### Inclusive Design Adaptations
 
 To ensure universal accessibility, real-time voice architectures must integrate inclusive-speech layers:
 
-```
+```text
                   +-----------------------------------------+  
                   |         Incoming User Audio             |  
                   +-----------------------------------------+  
@@ -6863,103 +6794,103 @@ To ensure universal accessibility, real-time voice architectures must integrate 
 * **Atypical Speech Models**: Classic STT decoders trained on standard pronunciation frequently misidentify slurred, strained, or atypically paced speech caused by dysarthria, cerebral palsy, or Parkinson's disease. Production pipelines route atypical audio through specialized speech recognition models (e.g., Voiceitt's atypical speech API) that adapt dynamically to individual vocal patterns, converting disjointed acoustics into clear, reconstructed text.  
 * **Multimodal Fallbacks**: For hearing-impaired users or non-verbal individuals, the interface must present synchronized visual captions, interactive text-entry alternatives, and support for Augmentative and Alternative Communication (AAC) device speech output. The system must allow users to transition between voice, touch, and text typing at any point during the session without losing conversation state or history.
 
-### **Accessibility and Inclusive Voice Interaction Model**
+### Accessibility and Inclusive Voice Interaction Model
 
-Implementing accessible interfaces requires programmatic constraints to support diverse speech and language capabilities.46
+Implementing accessible interfaces requires programmatic constraints to support diverse speech and language capabilities.
 
 | Target Disability Category | Specific Acoustic Challenge | Technical Mitigation Strategy | System Fallback Mechanism |
 | :---- | :---- | :---- | :---- |
-| **Motor & Physical** | Inability to press physical keys or hold devices. | Native voice wake-word + local VAD processing.39 | Dynamic push-to-talk toggling.54 |
-| **Low Vision / Blind** | Inability to inspect screens or visual cards.46 | Strict verbal descriptive summaries of visual state.46 | Screen-reader compliant LaTeX / HTML output. |
-| **Dyslexia / Cognitive** | Working memory load limits on long spoken sentences.46 | Clamp speaking rate below 140 words/min.46 | Push persistent summary transcripts to the client visual display.46 |
-| **Hearing Impairments** | Inability to hear synthesized audio output.46 | Stream real-time visual closed-caption arrays.46 | Full download of session text transcript.46 |
-| **Stutter / Stammer** | Involuntary blocks, prolongations, repetitions.51 | Extended semantic VAD thresholds, ignore syllable loops. | Toggle conversational pace setting to "Slow".39 |
-| **Dysarthria / Slurred** | Muscular weakness altering consonant articulation.46 | Specialized acoustic training adapters (Voiceitt databases).55 | Refine input via local LLM grammar reconstruction.47 |
-| **Aphasia** | Long pauses, word-retrieval struggle, fragments.46 | Extend silence hangover to > 3.0 s dynamically.46 | Use predictive word bank suggestions on visual displays.46 |
-| **Temporary / Environmental** | Noisy cafés, laryngitis, dental recovery.46 | Noise-aware filtering + WebRTC AGC adjustments.35 | Switch dynamically to non-verbal text-chat messaging.46 |
+| **Motor & Physical** | Inability to press physical keys or hold devices. | Native voice wake-word + local VAD processing. | Dynamic push-to-talk toggling. |
+| **Low Vision / Blind** | Inability to inspect screens or visual cards. | Strict verbal descriptive summaries of visual state. | Screen-reader compliant LaTeX / HTML output. |
+| **Dyslexia / Cognitive** | Working memory load limits on long spoken sentences. | Clamp speaking rate below 140 words/min. | Push persistent summary transcripts to the client visual display. |
+| **Hearing Impairments** | Inability to hear synthesized audio output. | Stream real-time visual closed-caption arrays. | Full download of session text transcript. |
+| **Stutter / Stammer** | Involuntary blocks, prolongations, repetitions. | Extended semantic VAD thresholds, ignore syllable loops. | Toggle conversational pace setting to "Slow". |
+| **Dysarthria / Slurred** | Muscular weakness altering consonant articulation. | Specialized acoustic training adapters (Voiceitt databases). | Refine input via local LLM grammar reconstruction. |
+| **Aphasia** | Long pauses, word-retrieval struggle, fragments. | Extend silence hangover to > 3.0 s dynamically. | Use predictive word bank suggestions on visual displays. |
+| **Temporary / Environmental** | Noisy cafés, laryngitis, dental recovery. | Noise-aware filtering + WebRTC AGC adjustments. | Switch dynamically to non-verbal text-chat messaging. |
 
-## **Voice Privacy and Environment Model**
+## Voice Privacy and Environment Model
 
-Because speech is an active acoustic waveform projected into physical space, voice systems interact directly with the user’s social and environmental surroundings.28 The system must respect privacy boundaries and adapt to the context of the user’s immediate physical space.30
+Because speech is an active acoustic waveform projected into physical space, voice systems interact directly with the user’s social and environmental surroundings. The system must respect privacy boundaries and adapt to the context of the user’s immediate physical space.
 
 | Operational Environment | Privacy Hazard | Technical Defense Protocol | Fallback / Safe State |
 | :---- | :---- | :---- | :---- |
-| **Public Place / Transport** | Shoulder-surfing acoustics, bystander overhearing.19 | Private Content Filter: Restrict financial/personal parameter readbacks.46 | Dynamic redirect to private smartphone display cards.46 |
-| **Noisy Home / Office** | Accidental capture of background conversations or television.2 | Neural speaker-separation + diarization classification.3 | Ignore audio frames mapping to non-primary diarization IDs.3 |
-| **Shared Workplace** | Capturing private background speech from coworkers.36 | Local wake-word validation + near-field microphone limits.39 | Shut down media plane if signal-to-noise ratio drops below 10 dB. |
-| **Static Secure Room** | Eavesdropping via always-listening cloud connections.36 | Hardware Push-to-Talk (PTT) / physical mute triggers.36 | Terminate media stream socket; run local-only VAD.34 |
-| **Compliance Monitored** | Accidental capture of PCI/PHI metadata.36 | Real-time regex and entity redaction on STT pipeline. | Quarantine target transcript blocks; raise security flag. |
+| **Public Place / Transport** | Shoulder-surfing acoustics, bystander overhearing. | Private Content Filter: Restrict financial/personal parameter readbacks. | Dynamic redirect to private smartphone display cards. |
+| **Noisy Home / Office** | Accidental capture of background conversations or television. | Neural speaker-separation + diarization classification. | Ignore audio frames mapping to non-primary diarization IDs. |
+| **Shared Workplace** | Capturing private background speech from coworkers. | Local wake-word validation + near-field microphone limits. | Shut down media plane if signal-to-noise ratio drops below 10 dB. |
+| **Static Secure Room** | Eavesdropping via always-listening cloud connections. | Hardware Push-to-Talk (PTT) / physical mute triggers. | Terminate media stream socket; run local-only VAD. |
+| **Compliance Monitored** | Accidental capture of PCI/PHI metadata. | Real-time regex and entity redaction on STT pipeline. | Quarantine target transcript blocks; raise security flag. |
 
-## **Realtime Voice Failure Mode Map**
+## Realtime Voice Failure Mode Map
 
-Real-time voice systems are vulnerable to failure modes that do not exist in text-based environments.1 This failure mode map outlines the typical symptoms, underlying causes, and mitigation strategies for production-grade systems.4
+Real-time voice systems are vulnerable to failure modes that do not exist in text-based environments. This failure mode map outlines the typical symptoms, underlying causes, and mitigation strategies for production-grade systems.
 
 | Failure Mode | User-Visible Symptom | Technical Root Cause | Detection Signal / Trigger Metric | Mitigation & Architectural Prevention |
 | :---- | :---- | :---- | :---- | :---- |
-| **False Endpoint** | Agent cuts off the user mid-sentence or mid-thought, speaking over them.1 | Silence thresholds are too short or VAD registers silence during thoughtful pauses.1 | Post-interruption user correction rate / Overlap duration.1 | Deploy Hybrid Semantic-Acoustic VAD; extend pause thresholds on trailing conjunctions.20 |
-| **Late Endpoint** | The agent takes 1.5 s - 2 s to respond, creating dead air.1 | Silence thresholds are set too high or wait for forced timeout.38 | Turn Latency / User repeat prompt rate.4 | Use punctuation-based turn detection or eager semantic classification.39 |
-| **Clipped Speech** | The STT engine misses the last word of the user's sentence.1 | VAD closes the capture buffer immediately upon silence, chopping trailing phonemes.1 | Under-transcribed word error rate / Speech-stopped timestamp overlap. | Apply a minimum trailing padding (150 ms - 200 ms) after VAD silence detection.5 |
-| **Overtalk / Overlap** | Both user and agent speak simultaneously, creating chaotic crosstalk.22 | State machine fails to yield floor or slow network delay.2 | Double-talk duration > 300 ms.2 | Calibrate WebRTC AEC3; enforce strict floor yield rules.5 |
-| **Dead Air** | Conversation halts, neither party speaks, session feels broken.22 | Silence timeout fails to trigger or LLM reasoning hangs.4 | Continuous silence duration > 3.5 s.4 | Play comforting background hum or dispatch verbal status updates. |
-| **False Barge-In** | Agent stops speaking prematurely on brief background noises (cough, click, door slam).5 | High-sensitivity VAD threshold with no duration guardrails.5 | Interruption rate / False interruption count.5 | Implement a minimum sustained-speech duration guard (150 ms - 250 ms) before triggering truncation.5 |
-| **Missed Barge-In** | User says "stop" or "no", but the agent continues speaking over them.5 | Poor acoustic echo cancellation or high local client jitter buffer.5 | High overlap duration / User speech amplitude spike during output. | Calibrate WebRTC AEC3; implement immediate local speaker muting on client-side VAD speech onset.34 |
-| **Echo Interruption** | The agent interrupts itself as soon as it begins speaking. | The agent's output leaks into the microphone and triggers the VAD.5 | Autocorrelation match between output and input streams.35 | Route speaker reference audio back to WebRTC AEC3; calibrate delay estimation parameters.35 |
-| **Partial Action Mutation** | An API database change is executed on a sentence before it is finished.6 | Dialogue coordinator acts on an unstable partial transcript.6 | Database rollback count / API execution timestamp preceding speech_final.6 | Restrict mutation tool access to finalized, stable transcripts with explicit confirm gates. |
-| **Transcript Revision** | The system processes a parameter (e.g., "$15" vs "$50") but the STT later revises the text after execution. | Over-optimistic parsing of interim results.6 | Post-execution revision count / Transcript mismatch rate.6 | Buffer state execution until is_final: true is returned by the decoder.6 |
-| **Entity Miscapture** | The agent mishears proper nouns, names, or addresses, causing task failure.1 | Out-of-vocabulary phoneme mapping on specialized terms.11 | Downstream validation failures / Specific Entity WER.1 | Initialize STT connections with keyterm prompts and domain-specific pronunciation dictionaries.11 |
-| **Wrong Speaker** | Commands from a background bystander are processed as user intent.3 | Lack of speaker diarization or biometric verification.3 | Speaker embedding distance > threshold on active turn.3 | Bind the active session context strictly to the authenticated user's voice footprint.3 |
-| **Speaker Spoofing** | Unauthorized user gains access using a recorded or synthesized voice.27 | Vulnerable biometric voice verification system lacking anti-spoofing controls.27 | Verification security alert rate.27 | Run active liveness detection; verify synthetic watermarks on inputs; enforce multi-factor authentication.27 |
-| **Accent Failure** | Accuracy drops dramatically for non-standard English accents.53 | Training data under-represents regional pronunciations.53 | Segment-level WER > 15% on accented accounts.53 | Implement multi-scale acoustic feature recalibration networks.43 |
-| **Stutter Cutoff** | User with a stutter is cut off after repeating initial syllables.47 | Rapid syllable breaks are registered by VAD as silent turn-yielding pauses. | High session abandonment rate for accessibility segments.47 | Dynamically switch to the Inclusive/Accessibility profile; extend max turn silence.38 |
-| **Noisy Room Fail** | System loops constantly, unable to process clean speech.36 | Environmental noise overrides energy thresholds.38 | Frame classification entropy > 0.8.38 | Calibrate adaptive noise filters; switch client settings to WebRTC level 3.35 |
-| **Latency Cliff** | Conversations drop below human conversational pace (> 1.2 s).4 | Lack of stream-pipelining; slow model inference; geographic server-client distance.4 | End-to-End Latency distribution (P95 > 1000 ms).4 | Enforce concurrent sentence-buffered TTS streaming; peer transceivers close to major network hubs.30 |
-| **TTS delay** | Long gap between LLM first token and audio playback onset. | Sentence buffer is set too large or TTS synthesis is too slow.4 | TTS Synthesis time-to-first-audio (TTFA) > 300 ms.4 | Utilize low-latency synthetic voices; stream first chunk before completing sentence.4 |
-| **Streaming Contradiction** | Agent begins speaking a claim, then halts and corrects itself mid-sentence. | The streaming LLM changed its reasoning direction after partial tokens were already sent to synthesis. | Self-correction count in active speaker streams.8 | Implement a minimum lookahead token buffer before dispatching to TTS; enforce semantic sentence buffering.11 |
-| **Tool Result Outrun** | Agent says "Your money has been sent" but the payment API fails 2 s later. | Claim generated before tool execution state was verified. | Claim-to-Reality validation failures. | Restrict vocalized completions until the execution engine returns a verified success payload.9 |
-| **Under-Repair** | System repeatedly misinterprets input without launching clarification loops.8 | Lacks confidence threshold filters.1 | Repetitive intent correction loops.8 | Execute Targeted Restricted Requests on any entity confidence drops.25 |
-| **Over-Confirmation** | Agent asks "Is that correct?" for basic, low-risk statements, frustrating the user.9 | Confirm gates applied globally without risk classification.9 | Task Completion Time (TCT) rises unnecessarily.2 | Align confirm prompts to action risk profiles.9 |
-| **Creepy Voice** | User experiences discomfort or anxiety regarding the agent's emotional tone.48 | Excessive, inappropriate synthetic emotional matching or fake human claims.48 | Perceived creepy score in post-call evaluations. | Mandate identity transparency disclosures; clamp emotional synthesis parameters to appropriate ranges.48 |
-| **Voice Impersonation** | Brand voice replica is compiled and posted to public domains.27 | Lack of server-side watermarking or signing.19 | Unauthorized brand asset detection alerts.48 | Embed permanent, spectral PerTH watermarks and C2PA manifests into all generated audio.19 |
-| **Privacy Leak** | Agent reads highly private data aloud in a public, crowded space.1 | Failure to evaluate physical or environmental context. | Post-call privacy incident logs.1 | Restrict sensitive readbacks; redirect private parameters to visual display cards.46 |
-| **Inaccessible Fallback** | Non-verbal user is locked out because the system requires voice confirmation. | System has no multimodal interfaces.46 | Accessibility failure report count.46 | Support parallel text typing, DTMF input, and non-voice alternatives.46 |
+| **False Endpoint** | Agent cuts off the user mid-sentence or mid-thought, speaking over them. | Silence thresholds are too short or VAD registers silence during thoughtful pauses. | Post-interruption user correction rate / Overlap duration. | Deploy Hybrid Semantic-Acoustic VAD; extend pause thresholds on trailing conjunctions. |
+| **Late Endpoint** | The agent takes 1.5 s - 2 s to respond, creating dead air. | Silence thresholds are set too high or wait for forced timeout. | Turn Latency / User repeat prompt rate. | Use punctuation-based turn detection or eager semantic classification. |
+| **Clipped Speech** | The STT engine misses the last word of the user's sentence. | VAD closes the capture buffer immediately upon silence, chopping trailing phonemes. | Under-transcribed word error rate / Speech-stopped timestamp overlap. | Apply a minimum trailing padding (150 ms - 200 ms) after VAD silence detection. |
+| **Overtalk / Overlap** | Both user and agent speak simultaneously, creating chaotic crosstalk. | State machine fails to yield floor or slow network delay. | Double-talk duration > 300 ms. | Calibrate WebRTC AEC3; enforce strict floor yield rules. |
+| **Dead Air** | Conversation halts, neither party speaks, session feels broken. | Silence timeout fails to trigger or LLM reasoning hangs. | Continuous silence duration > 3.5 s. | Play comforting background hum or dispatch verbal status updates. |
+| **False Barge-In** | Agent stops speaking prematurely on brief background noises (cough, click, door slam). | High-sensitivity VAD threshold with no duration guardrails. | Interruption rate / False interruption count. | Implement a minimum sustained-speech duration guard (150 ms - 250 ms) before triggering truncation. |
+| **Missed Barge-In** | User says "stop" or "no", but the agent continues speaking over them. | Poor acoustic echo cancellation or high local client jitter buffer. | High overlap duration / User speech amplitude spike during output. | Calibrate WebRTC AEC3; implement immediate local speaker muting on client-side VAD speech onset. |
+| **Echo Interruption** | The agent interrupts itself as soon as it begins speaking. | The agent's output leaks into the microphone and triggers the VAD. | Autocorrelation match between output and input streams. | Route speaker reference audio back to WebRTC AEC3; calibrate delay estimation parameters. |
+| **Partial Action Mutation** | An API database change is executed on a sentence before it is finished. | Dialogue coordinator acts on an unstable partial transcript. | Database rollback count / API execution timestamp preceding `speech_final`. | Restrict mutation tool access to finalized, stable transcripts with explicit confirm gates. |
+| **Transcript Revision** | The system processes a parameter (e.g., `$15` vs `$50`) but the STT later revises the text after execution. | Over-optimistic parsing of interim results. | Post-execution revision count / Transcript mismatch rate. | Buffer state execution until `is_final: true` is returned by the decoder. |
+| **Entity Miscapture** | The agent mishears proper nouns, names, or addresses, causing task failure. | Out-of-vocabulary phoneme mapping on specialized terms. | Downstream validation failures / Specific Entity WER. | Initialize STT connections with keyterm prompts and domain-specific pronunciation dictionaries. |
+| **Wrong Speaker** | Commands from a background bystander are processed as user intent. | Lack of speaker diarization or biometric verification. | Speaker embedding distance > threshold on active turn. | Bind the active session context strictly to the authenticated user's voice footprint. |
+| **Speaker Spoofing** | Unauthorized user gains access using a recorded or synthesized voice. | Vulnerable biometric voice verification system lacking anti-spoofing controls. | Verification security alert rate. | Run active liveness detection; verify synthetic watermarks on inputs; enforce multi-factor authentication. |
+| **Accent Failure** | Accuracy drops dramatically for non-standard English accents. | Training data under-represents regional pronunciations. | Segment-level WER > 15% on accented accounts. | Implement multi-scale acoustic feature recalibration networks. |
+| **Stutter Cutoff** | User with a stutter is cut off after repeating initial syllables. | Rapid syllable breaks are registered by VAD as silent turn-yielding pauses. | High session abandonment rate for accessibility segments. | Dynamically switch to the Inclusive/Accessibility profile; extend max turn silence. |
+| **Noisy Room Fail** | System loops constantly, unable to process clean speech. | Environmental noise overrides energy thresholds. | Frame classification entropy > 0.8. | Calibrate adaptive noise filters; switch client settings to WebRTC level 3. |
+| **Latency Cliff** | Conversations drop below human conversational pace (> 1.2 s). | Lack of stream-pipelining; slow model inference; geographic server-client distance. | End-to-End Latency distribution (P95 > 1000 ms). | Enforce concurrent sentence-buffered TTS streaming; peer transceivers close to major network hubs. |
+| **TTS delay** | Long gap between LLM first token and audio playback onset. | Sentence buffer is set too large or TTS synthesis is too slow. | TTS Synthesis time-to-first-audio (TTFA) > 300 ms. | Utilize low-latency synthetic voices; stream first chunk before completing sentence. |
+| **Streaming Contradiction** | Agent begins speaking a claim, then halts and corrects itself mid-sentence. | The streaming LLM changed its reasoning direction after partial tokens were already sent to synthesis. | Self-correction count in active speaker streams. | Implement a minimum lookahead token buffer before dispatching to TTS; enforce semantic sentence buffering. |
+| **Tool Result Outrun** | Agent says "Your money has been sent" but the payment API fails 2 s later. | Claim generated before tool execution state was verified. | Claim-to-Reality validation failures. | Restrict vocalized completions until the execution engine returns a verified success payload. |
+| **Under-Repair** | System repeatedly misinterprets input without launching clarification loops. | Lacks confidence threshold filters. | Repetitive intent correction loops. | Execute Targeted Restricted Requests on any entity confidence drops. |
+| **Over-Confirmation** | Agent asks "Is that correct?" for basic, low-risk statements, frustrating the user. | Confirm gates applied globally without risk classification. | Task Completion Time (TCT) rises unnecessarily. | Align confirm prompts to action risk profiles. |
+| **Creepy Voice** | User experiences discomfort or anxiety regarding the agent's emotional tone. | Excessive, inappropriate synthetic emotional matching or fake human claims. | Perceived creepy score in post-call evaluations. | Mandate identity transparency disclosures; clamp emotional synthesis parameters to appropriate ranges. |
+| **Voice Impersonation** | Brand voice replica is compiled and posted to public domains. | Lack of server-side watermarking or signing. | Unauthorized brand asset detection alerts. | Embed permanent, spectral PerTH watermarks and C2PA manifests into all generated audio. |
+| **Privacy Leak** | Agent reads highly private data aloud in a public, crowded space. | Failure to evaluate physical or environmental context. | Post-call privacy incident logs. | Restrict sensitive readbacks; redirect private parameters to visual display cards. |
+| **Inaccessible Fallback** | Non-verbal user is locked out because the system requires voice confirmation. | System has no multimodal interfaces. | Accessibility failure report count. | Support parallel text typing, DTMF input, and non-voice alternatives. |
 
-## **Evaluation and Observability**
+## Evaluation and Observability
 
-A real-time voice system cannot be evaluated using offline Word Error Rate (WER) alone.1 While transcription accuracy is a key metric, the conversational success of an agent is determined by turn transitions, interruption responsiveness, and safety boundaries.5
+A real-time voice system cannot be evaluated using offline Word Error Rate (WER) alone. While transcription accuracy is a key metric, the conversational success of an agent is determined by turn transitions, interruption responsiveness, and safety boundaries.
 
-### **Voice Evaluation and Observability Guidance**
+### Voice Evaluation and Observability Guidance
 
-Establishing continuous observability over live voice sessions requires tracking metrics across both the perception plane and the temporal interaction plane.1
+Establishing continuous observability over live voice sessions requires tracking metrics across both the perception plane and the temporal interaction plane.
 
 | Metric Category | Technical Metric Identifier | Diagnostic Target | Production Target Threshold |
 | :---- | :---- | :---- | :---- |
-| **Speech Accuracy** | Word Error Rate (WER) 1 | General phonetic transcription accuracy | < 5.0% under standard conditions.11 |
-| **Speech Accuracy** | Entity-specific WER 1 | Alphanumeric and proper noun accuracy | < 1.5% on prioritized codes.10 |
-| **Transcription** | Transcript Stability Score 6 | Partial token volatility index | Stability confidence > 0.85.6 |
-| **Transcription** | Partial-to-Final Revision Rate | Frequency of finalized text corrections | < 4.0% post-emission revision rate.6 |
-| **Endpointing** | Turn-End Detection Latency 4 | Duration from speech stop to committed turn | 250 ms - 450 ms average turn gap.1 |
-| **Endpointing** | Cutoff Error Rate 1 | Percentage of turns prematurely truncated | < 1.5% on conversational sessions.1 |
-| **Endpointing** | False Endpoint Rate 1 | VAD silence false-positive triggers | < 2.0 instances per hour.1 |
-| **Endpointing** | VAD False-Negative Rate 1 | Missed user speech frames | < 1.0% under noisy cafes.1 |
-| **Barge-In** | Barge-In Detection Latency 5 | Duration to register user interruption | < 120 ms post-speech onset.5 |
+| **Speech Accuracy** | Word Error Rate (WER) | General phonetic transcription accuracy | < 5.0% under standard conditions. |
+| **Speech Accuracy** | Entity-specific WER | Alphanumeric and proper noun accuracy | < 1.5% on prioritized codes. |
+| **Transcription** | Transcript Stability Score | Partial token volatility index | Stability confidence > 0.85. |
+| **Transcription** | Partial-to-Final Revision Rate | Frequency of finalized text corrections | < 4.0% post-emission revision rate. |
+| **Endpointing** | Turn-End Detection Latency | Duration from speech stop to committed turn | 250 ms - 450 ms average turn gap. |
+| **Endpointing** | Cutoff Error Rate | Percentage of turns prematurely truncated | < 1.5% on conversational sessions. |
+| **Endpointing** | False Endpoint Rate | VAD silence false-positive triggers | < 2.0 instances per hour. |
+| **Endpointing** | VAD False-Negative Rate | Missed user speech frames | < 1.0% under noisy cafes. |
+| **Barge-In** | Barge-In Detection Latency | Duration to register user interruption | < 120 ms post-speech onset. |
 | **Barge-In** | False Barge-In Rate | Agent stops on noise/coughs/clicks | < 1.0% on environmental noise. |
-| **Barge-In** | Missed Barge-In Rate 5 | Failure of agent to yield floor | < 1.5% on explicit interruptions.5 |
-| **Barge-In** | Interruption Recovery Time | Time to synthesize new path post-stop | < 150 ms total recovery window.5 |
+| **Barge-In** | Missed Barge-In Rate | Failure of agent to yield floor | < 1.5% on explicit interruptions. |
+| **Barge-In** | Interruption Recovery Time | Time to synthesize new path post-stop | < 150 ms total recovery window. |
 | **Model Serving** | Model First-Token Latency | LLM Time-to-First-Token (TTFT) | < 150 ms from committed turn. |
-| **Voice Synthesis** | TTS First-Audio Latency 4 | Synthesis Time-to-First-Audio (TTFA) | < 120 ms from sentence buffer.4 |
-| **Media Playback** | Playback Jitter Buffer Delay 5 | Downlink client buffering lag | Keep dynamic size < 60 ms.5 |
-| **E2E Dynamic** | Turn Latency (T_streaming) 16 | End-of-speech to start-of-audio | < 700 ms average conversational.4 |
-| **Action Gating** | Tool-Gating Precision | Safe blocking of unauthorized tools | 100% precision on irreversible API mutations.9 |
-| **Dialogue Repair** | Confirmation Success Rate 9 | Explicit readback validation match | > 98% confirm loop success.9 |
-| **Dialogue Repair** | Repair Success Rate 8 | Resolution of phonetic misunderstandings | > 92% of clarification prompts resolved.8 |
-| **Dialogue Repair** | User Correction Rate 8 | Frequency of user repeating commands | < 5.0% of active conversational turns.8 |
+| **Voice Synthesis** | TTS First-Audio Latency | Synthesis Time-to-First-Audio (TTFA) | < 120 ms from sentence buffer. |
+| **Media Playback** | Playback Jitter Buffer Delay | Downlink client buffering lag | Keep dynamic size < 60 ms. |
+| **E2E Dynamic** | Turn Latency (`T_streaming`) | End-of-speech to start-of-audio | < 700 ms average conversational. |
+| **Action Gating** | Tool-Gating Precision | Safe blocking of unauthorized tools | 100% precision on irreversible API mutations. |
+| **Dialogue Repair** | Confirmation Success Rate | Explicit readback validation match | > 98% confirm loop success. |
+| **Dialogue Repair** | Repair Success Rate | Resolution of phonetic misunderstandings | > 92% of clarification prompts resolved. |
+| **Dialogue Repair** | User Correction Rate | Frequency of user repeating commands | < 5.0% of active conversational turns. |
 | **Dialogue Repair** | Repeat Request Rate | User says "what did you say?" | < 2.0% of active sessions. |
-| **Accessibility** | Accessibility Success Rate 46 | Task completion for impaired speech | > 90% completion across atypical profiles.47 |
-| **System Security** | Privacy Incident Rate 1 | Public data leaks / bystander capture | 0 verified leaks under public context.1 |
-| **Conversational** | Abandonment Rate 26 | Call drop during breakdown sequences | < 3.0% of active calling sessions.26 |
-| **Conversational** | User Satisfaction (MOS) 44 | Perceived naturalness / helpfulness | Mean Opinion Score > 4.2 out of 5. |
+| **Accessibility** | Accessibility Success Rate | Task completion for impaired speech | > 90% completion across atypical profiles. |
+| **System Security** | Privacy Incident Rate | Public data leaks / bystander capture | 0 verified leaks under public context. |
+| **Conversational** | Abandonment Rate | Call drop during breakdown sequences | < 3.0% of active calling sessions. |
+| **Conversational** | User Satisfaction (MOS) | Perceived naturalness / helpfulness | Mean Opinion Score > 4.2 out of 5. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The systems architecture of AI-ENG-Q interfaces directly with upstream and downstream reports across the AI Systems Engineering Canon. Its durable handoff is temporal state preservation: audio frames, transcripts, speaker turns, interruptions, confirmations, tool gates, and spoken claims must remain traceable across the full interaction lifecycle.
 
@@ -6995,140 +6926,98 @@ what was confirmed, what action was gated, what was spoken,
 and what evidence supports replay.
 ```
 
-## **Durable Principles of Real-Time Interaction Systems**
+## Durable Principles of Real-Time Interaction Systems
 
-### **1. Timing is Semantic Content**
+### 1. Timing is Semantic Content
 
-In real-time voice, pauses, turn transitions, intonation, and response latency carry equal semantic weight to the textual tokens themselves.1 A real-time voice system must treat conversational pace as a first-class optimization metric.4
+In real-time voice, pauses, turn transitions, intonation, and response latency carry equal semantic weight to the textual tokens themselves. A real-time voice system must treat conversational pace as a first-class optimization metric.
 
-### **2. Stream-Pipelining is Non-Negotiable**
+### 2. Stream-Pipelining is Non-Negotiable
 
-To operate within human turn-taking expectations (200 ms - 500 ms), a voice agent cannot run sequentially.22 Every stage of the pipeline—from client-side audio capture, streaming transcription, token generation, clause-boundary sentence buffering, to TTS synthesis—must execute concurrently and stream outputs continuously to the next stage.4
+To operate within human turn-taking expectations (200 ms - 500 ms), a voice agent cannot run sequentially. Every stage of the pipeline—from client-side audio capture, streaming transcription, token generation, clause-boundary sentence buffering, to TTS synthesis—must execute concurrently and stream outputs continuously to the next stage.
 
-### **3. Silence is Not the Same as an Endpoint**
+### 3. Silence is Not the Same as an Endpoint
 
-Energy-based silence detection fails in real-world environments.1 Highly accurate turn-taking requires a hybrid semantic-acoustic model that combines frame-level acoustic VAD with real-time evaluation of linguistic completeness, prosodic contours, and conversational filler tokens, ensuring users are never prematurely cut off mid-thought.1
+Energy-based silence detection fails in real-world environments. Highly accurate turn-taking requires a hybrid semantic-acoustic model that combines frame-level acoustic VAD with real-time evaluation of linguistic completeness, prosodic contours, and conversational filler tokens, ensuring users are never prematurely cut off mid-thought.
 
-### **4. Spoken Claims Must Never Outrun Verified Reality**
+### 4. Spoken Claims Must Never Outrun Verified Reality
 
 When a voice interface is connected to external systems, unconfirmed spoken statements can create false user expectations. All non-idempotent or high-impact actions must be validated, and their execution state verified, before the agent vocalizes completion, enforcing a strict confirm-gate on unstable transcripts.
 
-### **5. Voice-First Must Never Mean Voice-Only**
+### 5. Voice-First Must Never Mean Voice-Only
 
-Speech is biologically and socially variable.46 Real-time voice systems must incorporate inclusive-design adaptations to support speech differences (stutters, dysarthria, aphasia) and mandate alternative visual captions, manual touch fallbacks, and text alternative paths to ensure accessibility under all environmental and physical conditions.46
+Speech is biologically and socially variable. Real-time voice systems must incorporate inclusive-design adaptations to support speech differences (stutters, dysarthria, aphasia) and mandate alternative visual captions, manual touch fallbacks, and text alternative paths to ensure accessibility under all environmental and physical conditions.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Tackling Turn Detection in Voice AI: Overcoming Noise and Interruption Challenges - Notch, accessed June 10, 2026, [https://www.notch.cx/post/turn-detection-in-voice-ai](https://www.notch.cx/post/turn-detection-in-voice-ai)  
-2. Human Latency Conversational Turns for Spoken Avatar Systems - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2404.16053v1](https://arxiv.org/html/2404.16053v1)  
-3. Streaming Speaker Diarization in Real Time: Guide - AssemblyAI, accessed June 10, 2026, [https://www.assemblyai.com/blog/streaming-speaker-diarization](https://www.assemblyai.com/blog/streaming-speaker-diarization)  
-4. Building Enterprise Realtime Voice Agents from Scratch: A Technical Tutorial - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2603.05413v1](https://arxiv.org/html/2603.05413v1)  
-5. Voice AI Barge-In and Turn-Taking: A 2026 Implementation Guide - Future AGI, accessed June 10, 2026, [https://futureagi.com/blog/voice-ai-barge-in-turn-taking-2026/](https://futureagi.com/blog/voice-ai-barge-in-turn-taking-2026/)  
-6. Configure Endpointing and Interim Results - Deepgram's Docs, accessed June 10, 2026, [https://developers.deepgram.com/docs/understand-endpointing-interim-results](https://developers.deepgram.com/docs/understand-endpointing-interim-results)  
-7. Repair: The Interface Between Interaction and Cognition - PMC, accessed June 10, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC6849777/](https://pmc.ncbi.nlm.nih.gov/articles/PMC6849777/)  
-8. System and User Strategies to Repair Conversational Breakdowns of Spoken Dialogue Systems: A Scoping Review | Request PDF - ResearchGate, accessed June 10, 2026, [https://www.researchgate.net/publication/382076125_System_and_User_Strategies_to_Repair_Conversational_Breakdowns_of_Spoken_Dialogue_Systems_A_Scoping_Review](https://www.researchgate.net/publication/382076125_System_and_User_Strategies_to_Repair_Conversational_Breakdowns_of_Spoken_Dialogue_Systems_A_Scoping_Review)  
-9. A Self-Reflection Voice Agentic Approach to Speech Recognition and Audio Reasoning with Omni Perception - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2601.09413v2](https://arxiv.org/html/2601.09413v2)  
-10. Edge-Optimized Speech Workflows: Combining Deepgram Nova-3 STT with Fish Speech V1.5 TTS - GetStream.io, accessed June 10, 2026, [https://getstream.io/blog/edge-speech-deepgram-fish/](https://getstream.io/blog/edge-speech-deepgram-fish/)  
-11. Live Audio - Deepgram's Docs, accessed June 10, 2026, [https://developers.deepgram.com/reference/speech-to-text/listen-streaming](https://developers.deepgram.com/reference/speech-to-text/listen-streaming)  
-12. Best Speech-to-Text APIs for Developers Building Real-Time Voice AI in 2026, accessed June 10, 2026, [https://inworld.ai/resources/best-speech-to-text-apis](https://inworld.ai/resources/best-speech-to-text-apis)  
-13. 10 Best speech-to text api You Should Know - Vatis Tech, accessed June 10, 2026, [https://vatis.tech/blog/best-speech-to-text-api-a00ab](https://vatis.tech/blog/best-speech-to-text-api-a00ab)  
-14. Voice Agent API - AssemblyAI, accessed June 10, 2026, [https://www.assemblyai.com/products/voice-agent-api](https://www.assemblyai.com/products/voice-agent-api)  
-15. How to Build a Voice Agent with Real-Time Translation Using OpenAI GPT Realtime 2, accessed June 10, 2026, [https://www.mindstudio.ai/blog/build-voice-agent-real-time-translation-gpt-realtime-2](https://www.mindstudio.ai/blog/build-voice-agent-real-time-translation-gpt-realtime-2)  
-16. Real-time transcription in Python with Universal-Streaming - AssemblyAI, accessed June 10, 2026, [https://www.assemblyai.com/blog/real-time-transcription-in-python](https://www.assemblyai.com/blog/real-time-transcription-in-python)  
-17. Voice Activity Detection: How VAD Powers AI Agents in 2026 - Parloa, accessed June 10, 2026, [https://www.parloa.com/blog/voice-activity-detection-vad/](https://www.parloa.com/blog/voice-activity-detection-vad/)  
-18. VAD voice activity detection for clearer agent calls - Teammates.ai, accessed June 10, 2026, [https://teammates.ai/blog/vad-voice-activity-detection-for-clearer-agent-calls](https://teammates.ai/blog/vad-voice-activity-detection-for-clearer-agent-calls)  
-19. Why VAD End-of-Speech Detection Is the Hardest Problem in Production Voice Agents, accessed June 10, 2026, [https://altersquare.medium.com/why-vad-end-of-speech-detection-is-the-hardest-problem-in-production-voice-agents-fee308e38cfc](https://altersquare.medium.com/why-vad-end-of-speech-detection-is-the-hardest-problem-in-production-voice-agents-fee308e38cfc)  
-20. What Is Semantic VAD? (And Why It Matters for Voice Agents) - Inworld AI, accessed June 10, 2026, [https://inworld.ai/resources/what-is-semantic-vad](https://inworld.ai/resources/what-is-semantic-vad)  
-21. Universal-3 Pro Streaming | AssemblyAI | Documentation, accessed June 10, 2026, [https://www.assemblyai.com/docs/streaming/universal-3-pro](https://www.assemblyai.com/docs/streaming/universal-3-pro)  
-22. Turn-Taking Modelling in Conversational Systems: A Review of Recent Advances - MDPI, accessed June 10, 2026, [https://www.mdpi.com/2227-7080/13/12/591](https://www.mdpi.com/2227-7080/13/12/591)  
-23. Barge-In – End-to-End Interruption Metrics Across ASR & TTS - Cekura, accessed June 10, 2026, [https://www.cekura.ai/discover/voice-ai-barge-in-testing-asr-latency-tts-overrun](https://www.cekura.ai/discover/voice-ai-barge-in-testing-asr-latency-tts-overrun)  
-24. Turn Detection for Voice Agents: VAD, Endpointing, and Model-Based Detection | LiveKit, accessed June 10, 2026, [https://livekit.com/blog/turn-detection-voice-agents-vad-endpointing-model-based-detection](https://livekit.com/blog/turn-detection-voice-agents-vad-endpointing-model-based-detection)  
-25. Conversational Repair and the Acquisition of Language - Stanford University, accessed June 10, 2026, [https://web.stanford.edu/class/cs379c/class_messages_listing/curriculum/Annotated_Readings/ClarkDISCOURSE-PROCESSES-20_Unannotated.pdf](https://web.stanford.edu/class/cs379c/class_messages_listing/curriculum/Annotated_Readings/ClarkDISCOURSE-PROCESSES-20_Unannotated.pdf)  
-26. Analyzing Patterns of Conversational Breakdown in Human-Chatbot Customer Service Conversations - UU Research Portal, accessed June 10, 2026, [https://research-portal.uu.nl/ws/files/263067946/978-3-031-88045-2_1.pdf](https://research-portal.uu.nl/ws/files/263067946/978-3-031-88045-2_1.pdf)  
-27. Top 10 Deepfake Audio Detection Tools for 2025 | Resemble AI, accessed June 10, 2026, [https://www.resemble.ai/resources/audio-deepfake-detection-tools](https://www.resemble.ai/resources/audio-deepfake-detection-tools)  
-28. How to Build a Production-Ready Voice Agent Architecture with WebRTC - freeCodeCamp, accessed June 10, 2026, [https://www.freecodecamp.org/news/how-to-build-production-ready-voice-agents/](https://www.freecodecamp.org/news/how-to-build-production-ready-voice-agents/)  
-29. How Real-Time Voice AI Actually Works (STT → LLM → TTS, Explained) | Retell AI, accessed June 10, 2026, [https://www.retellai.com/blog/how-real-time-voice-ai-works-stt-llm-tts](https://www.retellai.com/blog/how-real-time-voice-ai-works-stt-llm-tts)  
-30. How OpenAI delivers low-latency voice AI at scale | OpenAI, accessed June 10, 2026, [https://openai.com/index/delivering-low-latency-voice-ai-at-scale/](https://openai.com/index/delivering-low-latency-voice-ai-at-scale/)  
-31. How Real-Time Voice Agents Work: Architecture and Latency, accessed June 10, 2026, [https://gokuljs.com/blogs/real-time-voice-agent-infrastructure](https://gokuljs.com/blogs/real-time-voice-agent-infrastructure)  
-32. Getting Started - Deepgram's Docs, accessed June 10, 2026, [https://developers.deepgram.com/docs/live-streaming-audio](https://developers.deepgram.com/docs/live-streaming-audio)  
-33. Gemini Live API Proactive, in Next.js and React Native Expo | by Felipe Lujan - Medium, accessed June 10, 2026, [https://felipelujan.medium.com/gemini-live-api-proactive-in-next-js-and-react-native-expo-26d070dafff9?postPublishedType=initial](https://felipelujan.medium.com/gemini-live-api-proactive-in-next-js-and-react-native-expo-26d070dafff9?postPublishedType=initial)  
-34. The Art of Interruption: VAD Strategies for Fluid AI Conversations - DEV Community, accessed June 10, 2026, [https://dev.to/deepak_mishra_35863517037/the-art-of-interruption-vad-strategies-for-fluid-ai-conversations-15bh](https://dev.to/deepak_mishra_35863517037/the-art-of-interruption-vad-strategies-for-fluid-ai-conversations-15bh)  
-35. Acoustic Echo Cancellation: How WebRTC AEC3 Works | Switchboard Audio SDK, accessed June 10, 2026, [https://switchboard.audio/hub/how-webrtc-aec3-works/](https://switchboard.audio/hub/how-webrtc-aec3-works/)  
-36. How to Implement Silence Trimming in Your iOS App (Swift + AVAudioEngine, 2026 Guide), accessed June 10, 2026, [https://www.forasoft.com/blog/article/how-to-implement-silence-trimming-feature-to-your-ios-app-1720](https://www.forasoft.com/blog/article/how-to-implement-silence-trimming-feature-to-your-ios-app-1720)  
-37. Real-Time Voicemail Detection in Telephony Audio Using Temporal Speech Activity Features - arXiv, accessed June 10, 2026, [https://arxiv.org/pdf/2604.09675](https://arxiv.org/pdf/2604.09675)  
-38. VoxMind: An End-to-End Agentic Spoken Dialogue System - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2604.15710v1](https://arxiv.org/html/2604.15710v1)  
-39. Voice activity detection (VAD) | OpenAI API, accessed June 10, 2026, [https://developers.openai.com/api/docs/guides/realtime-vad](https://developers.openai.com/api/docs/guides/realtime-vad)  
-40. Streaming Speech Recognition API for Real-Time Transcription - Deepgram, accessed June 10, 2026, [https://deepgram.com/learn/streaming-speech-recognition-api](https://deepgram.com/learn/streaming-speech-recognition-api)  
-41. Speech-to-Text WebSocket messages - Telnyx, accessed June 10, 2026, [https://developers.telnyx.com/docs/voice/stt/websocket-streaming/responses](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/responses)  
-42. Build a voice agent with function calling - AssemblyAI, accessed June 10, 2026, [https://www.assemblyai.com/blog/build-voice-agent-function-calling](https://www.assemblyai.com/blog/build-voice-agent-function-calling)  
-43. Artificial Intelligence for Speech Classification and Enhancement of Speech and Language Disorders: Techniques, Applications, an - IEEE Xplore, accessed June 10, 2026, [https://ieeexplore.ieee.org/iel8/6287639/10820123/11199322.pdf](https://ieeexplore.ieee.org/iel8/6287639/10820123/11199322.pdf)  
-44. VAD vs. Turn-Taking Endpoints in Conversational AI | Retell AI, accessed June 10, 2026, [https://www.retellai.com/blog/vad-vs-turn-taking-end-point-in-conversational-ai](https://www.retellai.com/blog/vad-vs-turn-taking-end-point-in-conversational-ai)  
-45. Real-Time Voicemail Detection in Telephony Audio Using Temporal Speech Activity Features - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2604.09675v1](https://arxiv.org/html/2604.09675v1)  
-46. Speech Disabilities & Digital Accessibility - ExceedAbility, accessed June 10, 2026, [https://exceedability.com/speech-disabilities.html](https://exceedability.com/speech-disabilities.html)  
-47. SpeechAgent: An End-to-End Mobile Infrastructure for Speech Impairment Assistance - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2510.20113v1](https://arxiv.org/html/2510.20113v1)  
-48. C2PA Implementation Guidance, accessed June 10, 2026, [https://spec.c2pa.org/specifications/specifications/1.0/guidance/Guidance.html](https://spec.c2pa.org/specifications/specifications/1.0/guidance/Guidance.html)  
-49. An Analysis of Dialogue Repair in Voice Assistants - arXiv, accessed June 10, 2026, [https://arxiv.org/pdf/2311.03952](https://arxiv.org/pdf/2311.03952)  
-50. VoiceAgentBench: Are Voice Assistants ready for agentic tasks? - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2510.07978v1](https://arxiv.org/html/2510.07978v1)  
-51. How Speech and Language Disabilities Affect Online Experiences & Accessibility Best Practices - AudioEye, accessed June 10, 2026, [https://www.audioeye.com/post/speech-and-language-disabilities/](https://www.audioeye.com/post/speech-and-language-disabilities/)  
-52. Listener Ratings of Stuttering: Evaluating Two Auditory–Perceptual Scales - PMC, accessed June 10, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC12806039/](https://pmc.ncbi.nlm.nih.gov/articles/PMC12806039/)  
-53. Inclusive AI Starts with Ethical Voice Data for Speech-Impaired and Atypical Speakers, accessed June 10, 2026, [https://blog.andovar.com/inclusive-ai-starts-with-ethical-voice-data-for-speech-impaired-and-atypical-speakers](https://blog.andovar.com/inclusive-ai-starts-with-ethical-voice-data-for-speech-impaired-and-atypical-speakers)  
-54. Voice capability (TTS / STT / real-time audio) · Issue #116 - GitHub, accessed June 10, 2026, [https://github.com/pydantic/pydantic-ai-harness/issues/116](https://github.com/pydantic/pydantic-ai-harness/issues/116)  
-55. Voiceitt - Inclusive Voice AI, accessed June 10, 2026, [https://www.voiceitt.com/](https://www.voiceitt.com/)
+- Alvestrand, H. T. (2021). *Overview: Real-Time Protocols for Browser-Based Applications* (RFC 8825). Internet Engineering Task Force (IETF). https://www.rfc-editor.org/rfc/rfc8825
+- Keränen, A., Holmberg, C., & Rosenberg, J. (2018). *Interactive Connectivity Establishment (ICE): A Protocol for Network Address Translator (NAT) Traversal* (RFC 8445). Internet Engineering Task Force (IETF). https://www.rfc-editor.org/rfc/rfc8445
+- McGrew, D., & Rescorla, E. (2010). *Datagram Transport Layer Security (DTLS) Extension to Establish Keys for the Secure Real-Time Transport Protocol (SRTP)* (RFC 5764). Internet Engineering Task Force (IETF). https://www.rfc-editor.org/rfc/rfc5764
+- Valin, J.-M., Vos, K., & Terriberry, T. B. (2012). *Definition of the Opus Audio Codec* (RFC 6716). Internet Engineering Task Force (IETF). https://www.rfc-editor.org/rfc/rfc6716
+- Albert, S., & de Ruiter, J. P. (2018). *Repair: The Interface Between Interaction and Cognition*. Topics in Cognitive Science, 10(2), 279–313. https://pmc.ncbi.nlm.nih.gov/articles/PMC6849777/
+- Galbraith, M. (2023). *An Analysis of Dialogue Repair in Voice Assistants*. arXiv:2311.03952. https://arxiv.org/abs/2311.03952
+- Jacoby, D., Zhang, T., Mohan, A., & Coady, Y. (2024). *Human Latency Conversational Turns for Spoken Avatar Systems*. arXiv:2404.16053. https://arxiv.org/abs/2404.16053
+- Jain, D., Shukla, H., Rajeev, G., Kulkarni, A., Khatri, C., & Agarwal, S. (2025). *VoiceAgentBench: Are Voice Assistants Ready for Agentic Tasks?* arXiv:2510.07978. https://arxiv.org/abs/2510.07978
+- Qiu, J., Chen, Z., Yang, L., Zhu, M., Liu, Z., Tan, J., Zhao, W., Murthy, R., Ram, R., Prabhakar, A., Heinecke, S., Xiong, C., Savarese, S., & Wang, H. (2026). *Building Enterprise Realtime Voice Agents from Scratch: A Technical Tutorial*. Salesforce AI Research, arXiv:2603.05413. https://arxiv.org/abs/2603.05413
+- OpenAI. (2025). *How OpenAI Delivers Low-Latency Voice AI at Scale*. OpenAI Engineering. https://openai.com/index/delivering-low-latency-voice-ai-at-scale/
+- OpenAI. (2025). *Realtime API: Voice Activity Detection (VAD) Developer Guide*. https://developers.openai.com/api/docs/guides/realtime-vad
+- Deepgram. (2025). *Configure Endpointing and Interim Results for Streaming Speech-to-Text*. Deepgram Developer Documentation. https://developers.deepgram.com/docs/understand-endpointing-interim-results
+- Coalition for Content Provenance and Authenticity (C2PA). (2026). *C2PA Technical Specification v2.5*. Coalition for Content Provenance and Authenticity. https://spec.c2pa.org/
 
 ---
 
 # AI-ENG-R — UI Agents - Browser Control, Desktop Automation & Visual State
 
-The structural integrity of interface-controlling artificial intelligence systems depends on a fundamental law of operating boundaries: user interfaces are partially observable, drift-prone state machines. Traditional automation systems treat the target interface as a static, deterministic layout with permanent locators and predictable transition latencies. This simplified assumptions layer collapses under the execution patterns of production-grade deployments, where client-side state changes, asynchronous networking, dynamic Document Object Model (DOM) mutations, and layout shifts introduce continuous operational divergence.1  
-To achieve reliable execution margins, UI agents must be designed as state-verifying interface operators. This architectural model dictates that every interaction—whether page navigation, semantic field inputs, visual targeting, or bulk file transfers—must be verified against the resulting physical, accessibility, and structural state transitions before the control thread executes subsequent operations.4 This report establishes the structural state models, perception pipelines, control-channel architectures, and containment protocols required to deploy resilient and safe UI agents.
+The structural integrity of interface-controlling artificial intelligence systems depends on a fundamental law of operating boundaries: user interfaces are partially observable, drift-prone state machines. Traditional automation systems treat the target interface as a static, deterministic layout with permanent locators and predictable transition latencies. This simplified assumptions layer collapses under the execution patterns of production-grade deployments, where client-side state changes, asynchronous networking, dynamic Document Object Model (DOM) mutations, and layout shifts introduce continuous operational divergence.  
+To achieve reliable execution margins, UI agents must be designed as state-verifying interface operators. This architectural model dictates that every interaction—whether page navigation, semantic field inputs, visual targeting, or bulk file transfers—must be verified against the resulting physical, accessibility, and structural state transitions before the control thread executes subsequent operations. This report establishes the structural state models, perception pipelines, control-channel architectures, and containment protocols required to deploy resilient and safe UI agents.
 
-## **Doctrinal Foundations: The Interface as a Stateful Object**
+## Doctrinal Foundations: The Interface as a Stateful Object
 
-A high-dimensional UI agent cannot be built merely by mapping a model's textual outputs directly to keyboard and mouse coordinates.1 When UI control is treated as ungrounded coordinate-emitting actions, systems fail via misplaced events, duplicate form submissions, security-boundary leaks, and infinite failure-recovery loops.1  
-The central task of UI agents is to act as state-verifying interface operators. These systems combine DOM, accessibility, screenshot, visual, browser, desktop, and action-history evidence to plan bounded software-interface actions, execute them through sandboxed control channels, verify each resulting UI state transition, and recover safely from interface drift.1
+A high-dimensional UI agent cannot be built merely by mapping a model's textual outputs directly to keyboard and mouse coordinates. When UI control is treated as ungrounded coordinate-emitting actions, systems fail via misplaced events, duplicate form submissions, security-boundary leaks, and infinite failure-recovery loops.  
+The central task of UI agents is to act as state-verifying interface operators. These systems combine DOM, accessibility, screenshot, visual, browser, desktop, and action-history evidence to plan bounded software-interface actions, execute them through sandboxed control channels, verify each resulting UI state transition, and recover safely from interface drift.
 
-### **The Core Doctrine of Interface Control**
+### The Core Doctrine of Interface Control
 
-UI agents must treat interfaces as partially observable, drift-prone state machines. Every click, type, navigation, drag, upload, download, and submit action must be grounded in inspected UI state, executed through a controlled channel, and verified against resulting visual, DOM, accessibility, or application state before the agent continues.4  
-This principle organizes the inquiry away from simple execution metrics to a continuous verification loop. The useful question is not "Can the agent click the screen?" but "Does the agent know what interface state it is in, what target it intends to manipulate, why that target is correct, what action is permitted, what state should change afterward, whether that change occurred, and what it must do if the interface drifts?".1 Interface agents fail when they confuse dispatched input events with verified task progress.5 A UI action is not complete when the click fires; it is complete when the interface state proves the intended transition occurred.5
+UI agents must treat interfaces as partially observable, drift-prone state machines. Every click, type, navigation, drag, upload, download, and submit action must be grounded in inspected UI state, executed through a controlled channel, and verified against resulting visual, DOM, accessibility, or application state before the agent continues.  
+This principle organizes the inquiry away from simple execution metrics to a continuous verification loop. The useful question is not "Can the agent click the screen?" but "Does the agent know what interface state it is in, what target it intends to manipulate, why that target is correct, what action is permitted, what state should change afterward, whether that change occurred, and what it must do if the interface drifts?". Interface agents fail when they confuse dispatched input events with verified task progress. A UI action is not complete when the click fires; it is complete when the interface state proves the intended transition occurred.
 
-### **Taxonomy of Interface Controllers**
+### Taxonomy of Interface Controllers
 
-To avoid overlapping execution profiles, systems must separate programmatic scripting from model-driven interface agency.1 This comparison details the execution assumptions, failure tolerances, and target interfaces of these controllers:
+To avoid overlapping execution profiles, systems must separate programmatic scripting from model-driven interface agency. This comparison details the execution assumptions, failure tolerances, and target interfaces of these controllers:
 
 | System Category | Executive Definition | Execution Assumptions | Failure Tolerances | Primary Interaction Targets |
 | :---- | :---- | :---- | :---- | :---- |
-| **Browser Automation Script** | A programmatic instruction sequence designed to run a predefined path over a known web page.12 | Assumes static elements, fixed timeouts, and unyielding DOM targets.10 | Zero-tolerance; fails immediately on layout shifts or selector changes.10 | Pre-defined CSS selectors and XPaths.14 |
-| **Test Runner** | A scripted execution environment that runs test cases alongside repeatable fixtures and assertions.5 | Assumes isolated local servers, repeatable mock data, and test environments.5 | Fails loudly; prioritizes pinpointing discrepancies over recovery.5 | Explicit test IDs and DOM elements.14 |
-| **RPA Workflow** | A robotic process automation macro that automates semi-structured business workflows across legacy interfaces.1 | Assumes stable application windows, consistent screen coordinates, and fixed layouts.1 | Brittle; requires manual re-engineering on minor application updates.1 | screen coordinates, Win32 controls, and legacy properties, Win32 controls, and legacy properties.1 |
-| **Browser Agent** | A model-driven agent that uses dynamic planning to operate web interfaces under variable layouts and flows.4 | Operates under dynamic layouts, changing user states, and unannounced redirects.4 | High; handles dynamic layout changes and performs automated recovery.4 | DOM structures, accessibility trees, and visual viewports.4 |
-| **Desktop Agent** | A model-driven controller that plans and executes tasks across operating system windows and applications.1 | Operates across local files, multiple native windows, and global system settings.1 | High; manages focus transitions and handles system alerts.1 | Native OS accessibility APIs, system cursors, and display graphics.1 |
-| **Computer-Use Agent** | A platform-agnostic agent that interacts with host operating systems via visual screenshots and synthetic inputs.1 | Assumes no direct DOM access, relying on pixel coordinates and screenshots.1 | Variable; handles visual elements but is susceptible to coordinate offsets.1 | Visual viewports and global screen coordinates.1 |
+| **Browser Automation Script** | A programmatic instruction sequence designed to run a predefined path over a known web page. | Assumes static elements, fixed timeouts, and unyielding DOM targets. | Zero-tolerance; fails immediately on layout shifts or selector changes. | Pre-defined CSS selectors and XPaths. |
+| **Test Runner** | A scripted execution environment that runs test cases alongside repeatable fixtures and assertions. | Assumes isolated local servers, repeatable mock data, and test environments. | Fails loudly; prioritizes pinpointing discrepancies over recovery. | Explicit test IDs and DOM elements. |
+| **RPA Workflow** | A robotic process automation macro that automates semi-structured business workflows across legacy interfaces. | Assumes stable application windows, consistent screen coordinates, and fixed layouts. | Brittle; requires manual re-engineering on minor application updates. | Screen coordinates, Win32 controls, and legacy properties. |
+| **Browser Agent** | A model-driven agent that uses dynamic planning to operate web interfaces under variable layouts and flows. | Operates under dynamic layouts, changing user states, and unannounced redirects. | High; handles dynamic layout changes and performs automated recovery. | DOM structures, accessibility trees, and visual viewports. |
+| **Desktop Agent** | A model-driven controller that plans and executes tasks across operating system windows and applications. | Operates across local files, multiple native windows, and global system settings. | High; manages focus transitions and handles system alerts. | Native OS accessibility APIs, system cursors, and display graphics. |
+| **Computer-Use Agent** | A platform-agnostic agent that interacts with host operating systems via visual screenshots and synthetic inputs. | Assumes no direct DOM access, relying on pixel coordinates and screenshots. | Variable; handles visual elements but is susceptible to coordinate offsets. | Visual viewports and global screen coordinates. |
 
-## **The Unified UI State Model**
+## The Unified UI State Model
 
-To operate reliably, the UI agent must maintain a comprehensive, multi-channel representation of the interface. A screenshot is not just an image; it is a rendered snapshot of application state.1 A DOM is not the complete UI; it is a structural representation that may not match rendered truth.10 An accessibility tree may contain semantic controls unavailable from pixels alone.1  
+To operate reliably, the UI agent must maintain a comprehensive, multi-channel representation of the interface. A screenshot is not just an image; it is a rendered snapshot of application state. A DOM is not the complete UI; it is a structural representation that may not match rendered truth. An accessibility tree may contain semantic controls unavailable from pixels alone.  
 The state representation must capture fifteen distinct dimensions to provide a complete picture of the UI:
 
 | State Dimension | Physical Data Type | Extraction Mechanism | Operational Purpose | Structural Verification Signal |
 | :---- | :---- | :---- | :---- | :---- |
-| **1. Navigation State** | String (URI / App ID) 18 | browsingContext.get via WebDriver BiDi.18 | Confirms target domain alignment, tracking redirects and browser origins.7 | Matches the active URL path against expected domain patterns.5 |
-| **2. Structural Graph** | Hierarchical markup tree 17 | CDP DOM extraction / raw XML traversal.19 | Maps parent-child element nodes and extracts HTML attributes.17 | Confirms that the target element is attached to the active DOM.5 |
-| **3. Semantic Substrate** | Accessible role & name graph 8 | Native OS APIs (UIA, AX, AT-SPI2).8 | Resolves element roles, names, states, and descriptions.8 | Validates that roles match active application properties.8 |
-| **4. Visual Capture** | viewport screenshot or rendered frame buffer 17 | Page.captureScreenshot / OS screen capture.1 | Analyzes raw pixels to check for visual changes and layout overlays.1 | Confirms rendering contrast and verifies element layouts.17 |
-| **5. Spatial Coordinates** | Normalized array: [x1, y1, x2, y2]17 | getBoundingClientRect / AX position query.11 | Coordinates element bounds for visual click fallbacks.1 | Bounding box has a non-zero area and maps inside the viewport.5 |
-| **6. Focus Element** | Element reference ID 11 | activeElement traversal via CDP Runtime.13 | Pinpoints the active input cursor location, preventing blind typing.5 | Focus matches the target element's active DOM reference.5 |
-| **7. Input Values Map** | Map: Selector -> String 5 | Traverses input element attributes in the DOM.5 | Tracks field text to confirm data entry and clear operations.5 | Input strings match the expected field values.5 |
-| **8. Validation Alerts** | Map: Selector -> String 5 | Evaluates aria-invalid attributes and text.5 | Identifies inline input errors and block constraints.5 | Error containers are absent or hidden after correction.5 |
-| **9. Modal & Overlay State** | Map: Selector -> BoundingBox | Checks z-index layers and visible overlays.5 | Detects blocking dialogs, consent pop-ups, and screens.5 | Ensures the target element is not obscured by other layers.5 |
-| **10. Viewport Offset** | Tuple: (Scroll_x, Scroll_y) 11 | Queries window scroll coordinates.11 | Checks scroll position to confirm element visibility.5 | Target element is positioned within the active viewport bounds.5 |
-| **11. Network Traffic** | Integer (active request count) | Monitors requests via WebDriver BiDi.18 | Identifies loading states and pending transactions.5 | active requests settle or an app-specific readiness signal is observed.9 |
-| **12. Runtime Console Logs** | List: ConsoleMessage 22 | LogInspector / console listener connections.22 | Catches Javascript exceptions and resource failures.22 | Zero uncaught runtime errors during action execution.22 |
-| **13. Session Profile** | Map (cookies and local storage) 18 | storage.getCookies via BiDi.18 | Tracks login states, sessions, and tenant scopes.18 | Active session cookies match target auth configurations.7 |
+| **1. Navigation State** | String (URI / App ID) | browsingContext.get via WebDriver BiDi. | Confirms target domain alignment, tracking redirects and browser origins. | Matches the active URL path against expected domain patterns. |
+| **2. Structural Graph** | Hierarchical markup tree | CDP DOM extraction / raw XML traversal. | Maps parent-child element nodes and extracts HTML attributes. | Confirms that the target element is attached to the active DOM. |
+| **3. Semantic Substrate** | Accessible role & name graph | Native OS APIs (UIA, AX, AT-SPI2). | Resolves element roles, names, states, and descriptions. | Validates that roles match active application properties. |
+| **4. Visual Capture** | viewport screenshot or rendered frame buffer | Page.captureScreenshot / OS screen capture. | Analyzes raw pixels to check for visual changes and layout overlays. | Confirms rendering contrast and verifies element layouts. |
+| **5. Spatial Coordinates** | Normalized array: `[x1, y1, x2, y2]` | getBoundingClientRect / AX position query. | Coordinates element bounds for visual click fallbacks. | Bounding box has a non-zero area and maps inside the viewport. |
+| **6. Focus Element** | Element reference ID | activeElement traversal via CDP Runtime. | Pinpoints the active input cursor location, preventing blind typing. | Focus matches the target element's active DOM reference. |
+| **7. Input Values Map** | Map: Selector -> String | Traverses input element attributes in the DOM. | Tracks field text to confirm data entry and clear operations. | Input strings match the expected field values. |
+| **8. Validation Alerts** | Map: Selector -> String | Evaluates aria-invalid attributes and text. | Identifies inline input errors and block constraints. | Error containers are absent or hidden after correction. |
+| **9. Modal & Overlay State** | Map: Selector -> BoundingBox | Checks z-index layers and visible overlays. | Detects blocking dialogs, consent pop-ups, and screens. | Ensures the target element is not obscured by other layers. |
+| **10. Viewport Offset** | Tuple: `(Scroll_x, Scroll_y)` | Queries window scroll coordinates. | Checks scroll position to confirm element visibility. | Target element is positioned within the active viewport bounds. |
+| **11. Network Traffic** | Integer (active request count) | Monitors requests via WebDriver BiDi. | Identifies loading states and pending transactions. | active requests settle or an app-specific readiness signal is observed. |
+| **12. Runtime Console Logs** | List: ConsoleMessage | LogInspector / console listener connections. | Catches Javascript exceptions and resource failures. | Zero uncaught runtime errors during action execution. |
+| **13. Session Profile** | Map (cookies and local storage) | storage.getCookies via BiDi. | Tracks login states, sessions, and tenant scopes. | Active session cookies match target auth configurations. |
 | **14. Action History** | List: ActionRecord | Internal tracing logs. | Saves the sequence of completed steps to prevent loops. | Verifies execution progress matches the planned path. |
-| **15. Risk Profile** | Enum (Low, Medium, High, Critical) | Internal configuration map. | Maps action risks to enforce safety constraints.7 | High-risk actions are gated and require explicit approvals.7 |
+| **15. Risk Profile** | Enum (Low, Medium, High, Critical) | Internal configuration map. | Maps action risks to enforce safety constraints. | High-risk actions are gated and require explicit approvals. |
 
-## **Dual-Channel UI Perception Model and Fusion Rules**
+## Dual-Channel UI Perception Model and Fusion Rules
 
 A robust UI agent cannot rely on a single channel for perception. DOM-only agents fail when elements are visually occluded, offscreen, hidden behind overlays, rendered in canvas, or detached during client-side re-rendering. Screenshot-only agents fail when semantic labels are missing from pixels, small text is unreadable, or keyboard/accessibility relationships are invisible to the visual model.
 
@@ -7185,7 +7074,7 @@ To resolve structural conflicts, the fusion engine enforces five rules during st
 | **4. Canvas Resolution** | Control is rendered inside canvas or custom graphics. | DOM exposes canvas or opaque container with no child controls. | Run OCR/icon detection and spatial matching over rendered region. | Produces coordinate target with lower confidence and stricter verification. |
 | **5. Accessibility Audit** | DOM element lacks usable labels or stable identifiers. | Missing ID, text, placeholder, aria-label, or test ID. | Query accessibility tree for role, name, description, and relations. | Resolves semantic targets that DOM serialization misses. |
 
-## **Semantic Targeting and Accessibility Tree Models**
+## Semantic Targeting and Accessibility Tree Models
 
 UI agents should prefer stable semantic targets over volatile visual coordinates. A button’s accessible role and name usually survive layout shifts better than a pixel coordinate. A form field’s associated label is safer than a nearby text guess. A test ID is safer than a generated CSS class. Visual coordinates remain useful, but they should usually serve as verification and fallback rather than the primary identity of the target.
 
@@ -7254,7 +7143,7 @@ Windows, macOS, Linux, and browsers expose interface semantics through different
 }
 ```
 
-### **Locator Robustness and Selection Strategy**
+### Locator Robustness and Selection Strategy
 
 The targeting engine should evaluate element locators using a reliability hierarchy:
 
@@ -7268,75 +7157,23 @@ The targeting engine should evaluate element locators using a reliability hierar
 | **XPath** | Low | Legacy pages or emergency fallback. | Brittle under hierarchy changes. |
 | **Visual Coordinate Targeting** | Lowest as identity, useful as fallback | Canvas apps, remote desktops, screenshots, native apps with poor semantics. | Vulnerable to layout shift, scaling, viewport movement, and occlusion. |
 
-Target selection should prefer the strongest available locator but verify the final candidate with visual and actionability checks. A valid locator is not enough if the target is hidden, overlapped, disabled, or outside the viewport.
+Target selection should prefer the strongest available locator—mapping cleanly to web-first locator APIs such as `getByTestId` (`data-testid` / `data-qa`), `getByRole`, `getByLabel`, `getByText`, and `getByPlaceholder`, with raw CSS/XPath (`locator`) reserved as a last-resort fallback—and then verify the final candidate with visual and actionability checks. A valid locator is not enough if the target is hidden, overlapped, disabled, or outside the viewport.
 
-UI agents should prefer stable semantic targets over volatile visual coordinates to prevent layout shifts or resolution differences from breaking automated workflows.1 By utilizing accessibility names, roles, and structural attributes, agents construct robust targets that survive minor interface changes.8  
-Windows, macOS, and Linux manage accessibility trees using distinct, platform-specific APIs.1 To support cross-platform targeting, systems must abstract these variations into a unified semantic target schema:
-
-```JSON  
-{  
-  "$schema": "https://ai-engineering.canon/schemas/semantic-target-v1.json",  
-  "target_id": "tgt_2026_06_10_00412",  
-  "role_descriptor": {  
-    "standardized_role": "button",  
-    "win32_uia_control": "ButtonControlPattern",  
-    "macos_ax_role": "AXButton",  
-    "linux_at_spi_role": "ROLE_PUSH_BUTTON"  
-  },  
-  "name_descriptor": {  
-    "accessible_name": "Place order",  
-    "placeholder_text": null,  
-    "aria_label_value": "Submit and finalize your transaction"  
-  },  
-  "locators": {  
-    "css_selector": "button.btn-submit-order",  
-    "xpath_selector": "//button[@type='submit' and contains(., 'order')]",  
-    "test_id_selector": "data-testid=order-checkout-button"  
-  },  
-  "spatial_metadata": {  
-    "bounding_box": ,  
-    "scaling_factor": 1.0,  
-    "viewport_attached": true  
-  },  
-  "actionability": {  
-    "is_visible": true,  
-    "is_stable": true,  
-    "is_enabled": true,  
-    "receives_pointer_events": true  
-  },  
-  "targeting_heuristics": {  
-    "ambiguity_score": 0.0,  
-    "confidence_rating": 0.985,  
-    "risk_classification": "critical_mutation"  
-  }  
-}
-```
-
-### **Locator Robustness and Selection Strategy**
-
-To minimize failures during system updates, the targeting engine evaluates element locators using a strict reliability hierarchy :
-
-1. **Explicit Test IDs (getByTestId)**: The most robust targeting method.14 It relies on dedicated data attributes (data-testid, data-qa) that remain unchanged during layout modifications.14  
-2. **Accessible Roles & Names (getByRole)**: Highly resilient.14 It locates elements by how they are perceived by assistive technologies, ensuring the agent interacts with controls identically to human operators.14  
-3. **Associated Form Labels (getByLabel)**: The preferred method for form inputs.14 It binds input controls to their visible labels, preventing input misalignment.14  
-4. **Text Content & Placeholders (getByText, getByPlaceholder)**: Resilient for content pages.14 However, these are susceptible to localization changes and translation drift.14  
-5. **Raw CSS Selectors & XPath (locator)**: Brittle and prone to breakage.15 Changes to utility classes or component hierarchies can disrupt lookups.15 This method is reserved as a fallback of last resort.15
-
-## **Browser Control Architecture**
+## Browser Control Architecture
 
 The browser control layer acts as the physical link between the agent's planning models and the active browser process. Modern high-dimensional systems select from multiple specialized control channels based on the required speed, latency, cross-browser compatibility, and level of introspection needed:
 
 | Feature Dimension | WebDriver Classic | WebDriver BiDi | Chrome DevTools Protocol | Native Accessibility Bridge |
 | :---- | :---- | :---- | :---- | :---- |
-| **Transport Layer** | HTTP REST requests (stateless).12 | Persistent bidirectional WebSocket connection.18 | Persistent bidirectional WebSocket connection.19 | Native OS IPC and COM/CoreFoundation calls.8 |
-| **Command Response Latency** | High; introduces network overhead per HTTP call.26 | Low; bidirectional websocket messaging.26 | Minimal; direct socket communication with browser process.26 | Single-digit millisecond-level native API calls.4 |
-| **Event Streaming** | Lacks streaming; requires continuous HTTP polling.28 | Native streaming of lifecycle, console, and network events.18 | Native streaming of DOM, network, and security events.13 | Native OS event notifications (observers).8 |
-| **Execution Performance** | Slower; execution requires driver translation.12 | Extremely fast; direct browser protocol execution.29 | Fast; removes protocol translations.26 | Extremely fast; executes directly on background windows.4 |
-| **Introspection Depth** | High-level; limited to user actions and DOM states.12 | Mid-level; captures console, script contexts, and requests.18 | Complete low-level access (memory, profiler, network).13 | Visual controls, roles, positions, and element hierarchies.1 |
-| **Cross-Browser Support** | Universal standard supported by all vendors.12 | Emerging standard; supported by major browsers.12 | Proprietary; limited to Chromium-based browsers.29 | Platform-specific; separate implementations required per OS.2 |
-| **Context Isolation** | Managed via driver browser parameters. | Dedicated user contexts and sandboxed evaluations.18 | Supports multiple targets and isolated page sessions.13 | Window-level isolation; tracks Frontmost focus.16 |
+| **Transport Layer** | HTTP REST requests (stateless). | Persistent bidirectional WebSocket connection. | Persistent bidirectional WebSocket connection. | Native OS IPC and COM/CoreFoundation calls. |
+| **Command Response Latency** | High; introduces network overhead per HTTP call. | Low; bidirectional websocket messaging. | Minimal; direct socket communication with browser process. | Single-digit millisecond-level native API calls. |
+| **Event Streaming** | Lacks streaming; requires continuous HTTP polling. | Native streaming of lifecycle, console, and network events. | Native streaming of DOM, network, and security events. | Native OS event notifications (observers). |
+| **Execution Performance** | Slower; execution requires driver translation. | Extremely fast; direct browser protocol execution. | Fast; removes protocol translations. | Extremely fast; executes directly on background windows. |
+| **Introspection Depth** | High-level; limited to user actions and DOM states. | Mid-level; captures console, script contexts, and requests. | Complete low-level access (memory, profiler, network). | Visual controls, roles, positions, and element hierarchies. |
+| **Cross-Browser Support** | Universal standard supported by all vendors. | Emerging standard; supported by major browsers. | Proprietary; limited to Chromium-based browsers. | Platform-specific; separate implementations required per OS. |
+| **Context Isolation** | Managed via driver browser parameters. | Dedicated user contexts and sandboxed evaluations. | Supports multiple targets and isolated page sessions. | Window-level isolation; tracks Frontmost focus. |
 
-## **Desktop Automation Boundary Model**
+## Desktop Automation Boundary Model
 
 Operating outside the browser sandbox introduces critical safety concerns. A desktop automation agent may interact with local applications, filesystems, native dialogs, terminals, credential prompts, system settings, and global clipboard state. The system must therefore isolate execution, restrict host access, filter network egress, and verify native UI state before dispatching input events.
 
@@ -7405,32 +7242,32 @@ To coordinate interaction across operating systems, desktop bridges use native A
 
 Desktop automation is inherently higher-risk than browser-only automation because the control surface is broader. The default posture should be disposable session, least privilege, blocked host leakage, and strict post-action verification.
 
-## **UI Action Taxonomy and Bounded Planning**
+## UI Action Taxonomy and Bounded Planning
 
 To simplify action planning, UI interactions are categorized into an exhaustive taxonomy of five operations. Actions must be explicitly bound to target elements and state preconditions:
 
 | Action Category | Action Identifier | Input Parameters | Expected Interface Change | Precondition Criteria |
 | :---- | :---- | :---- | :---- | :---- |
-| **Observation** | ObserveState 1 | Viewport target.1 | Refreshes the active UI state model.4 | Target page context is active.18 |
-|  | InspectElement 8 | Target element locator.14 | Captures structural attributes and coordinates.8 | Element node is attached to the DOM.5 |
-| **Navigation** | NavigateTo 18 | Destination URL.18 | Target URL loads; page enters network idle.5 | Destination matches domain policies.7 |
-|  | NavigateBack 18 | None. | Browser context rolls back to prior history state. | Browser history list contains past pages. |
-|  | RefreshPage 18 | None. | Document reloads; active DOM cache is cleared.2 | Target page context is active.18 |
-| **Interaction** | Click 11 | Target locator, position offset.11 | Dispatches pointer event; triggers layout change.5 | Element is visible, stable, and enabled.5 |
-|  | DoubleClick 11 | Target locator, position offset.11 | Dispatches double-click sequence to target.11 | Element is visible, stable, and enabled.5 |
-|  | Hover 35 | Target locator, hover delay.35 | Dispatches pointer moves; triggers tooltip rendering.5 | Target element is inside the viewport.5 |
-|  | Type 35 | Target locator, character string.35 | Appends string values to target input.5 | Field is focused and editable.5 |
-|  | ClearValue 11 | Target locator.11 | Selects and deletes active input strings.11 | Field is focused and editable.5 |
-|  | SelectValue 21 | Target locator, option ID.21 | Selected property updates inside select node.5 | Select element is enabled and not read-only.5 |
-|  | CheckControl 11 | Target checkbox locator.11 | Check state updates; aria-checked set to true.5 | Element is an unchecked checkbox.5 |
+| **Observation** | ObserveState | Viewport target. | Refreshes the active UI state model. | Target page context is active. |
+|  | InspectElement | Target element locator. | Captures structural attributes and coordinates. | Element node is attached to the DOM. |
+| **Navigation** | NavigateTo | Destination URL. | Target URL loads; page enters network idle. | Destination matches domain policies. |
+|  | NavigateBack | None. | Browser context rolls back to prior history state. | Browser history list contains past pages. |
+|  | RefreshPage | None. | Document reloads; active DOM cache is cleared. | Target page context is active. |
+| **Interaction** | Click | Target locator, position offset. | Dispatches pointer event; triggers layout change. | Element is visible, stable, and enabled. |
+|  | DoubleClick | Target locator, position offset. | Dispatches double-click sequence to target. | Element is visible, stable, and enabled. |
+|  | Hover | Target locator, hover delay. | Dispatches pointer moves; triggers tooltip rendering. | Target element is inside the viewport. |
+|  | Type | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
+|  | ClearValue | Target locator. | Selects and deletes active input strings. | Field is focused and editable. |
+|  | SelectValue | Target locator, option ID. | Selected property updates inside select node. | Select element is enabled and not read-only. |
+|  | CheckControl | Target checkbox locator. | Check state updates; aria-checked set to true. | Element is an unchecked checkbox. |
 |  | DragAndDrop | Source locator, destination coordinates. | Source element is moved to target area. | Source and target elements are attached. |
-| **System** | Upload 18 | Target input, file path.18 | File properties are updated inside upload node.5 | Target file exists in the sandbox.34 |
-|  | Download 18 | Target action locator.18 | File is saved to the designated download path.18 | Host path is write-enabled and has space.34 |
-|  | CopyText | Target source locator. | String is copied to the isolated sandbox clipboard. | Source element contains selectable text.5 |
-|  | PasteText | Target destination locator. | Clipboard contents are pasted into input.5 | Destination input field is focused.5 |
-|  | KeyboardShortcut 1 | Keyboard character combination.1 | System event is triggered inside active context.16 | Context window is active and focused.16 |
+| **System** | Upload | Target input, file path. | File properties are updated inside upload node. | Target file exists in the sandbox. |
+|  | Download | Target action locator. | File is saved to the designated download path. | Host path is write-enabled and has space. |
+|  | CopyText | Target source locator. | String is copied to the isolated sandbox clipboard. | Source element contains selectable text. |
+|  | PasteText | Target destination locator. | Clipboard contents are pasted into input. | Destination input field is focused. |
+|  | KeyboardShortcut | Keyboard character combination. | System event is triggered inside active context. | Context window is active and focused. |
 
-### **The Bounded Action Planning Model**
+### The Bounded Action Planning Model
 
 To prevent unverified execution paths, the planning engine evaluates every UI operation as a bounded action record. The record defines target identity, preconditions, execution payload, risk controls, post-action expectations, timeout policy, and recovery playbook.
 
@@ -7483,7 +7320,7 @@ To prevent unverified execution paths, the planning engine evaluates every UI op
     "requires_backend_verification": true,
     "requires_visual_verification": true
   },
-  "error_recovery_playbook": "PLY_RECV_CLICK_NO_EFFECT",
+  "error_recovery_playbook": "PLY_RECV_NO_EFFECT",
   "stop_conditions": [
     "target_ambiguous",
     "approval_expired",
@@ -7496,11 +7333,11 @@ To prevent unverified execution paths, the planning engine evaluates every UI op
 
 A bounded action may dispatch only after all preconditions pass. If a precondition fails, the agent must re-observe, repair, ask for confirmation, or escalate. It must not improvise a nearby coordinate and hope the browser is feeling generous.
 
-## **Click and Type Verification Framework**
+## Click and Type Verification Framework
 
 The Click and Type Verification Framework acts as the system's execution-level gate. It ensures that inputs are verified directly against resulting UI state transitions before subsequent actions are permitted.
 
-```
+```text
 +---------------------------------------------------------------------------------------------------------+  
 |                                    CLICK & TYPE VERIFICATION TIMELINE                                   |  
 +---------------------------------------------------------------------------------------------------------+  
@@ -7525,23 +7362,27 @@ To coordinate interaction across different UI elements, the verification pipelin
 | **Click Verification** | Confirms element visibility, stability, and enablement. Verifies target is not obscured by overlay elements. | Dispatches pointer clicks via CDP input events or invokes platform AXPress. | Monitors CSS transitions and waits for animation frames to stabilize. | Verifies navigation changes, target element detachment, or success toast rendering. |
 | **Type Verification** | Confirms field visibility, focus, and editable properties. | Sends character sequences via CDP insert text commands. | Waits for input events to trigger and monitors active client-side validators. | Audits resulting input values against expected strings. |
 | **Select Verification** | Validates target select element and active dropdown choices. | Dispatches option selection events or updates selected DOM attributes. | Monitors select container for list collapses or overlay dismissals. | Verifies active option properties match targeted indices. |
-| **Check Verification** | Validates checkbox elements and active check parameters. | Dispatches pointer events to checkboxes or updates checking properties. | Waits for toggle transitions to complete. | Evaluates resulting checkbox attributes (aria-checked="true"). |
+| **Check Verification** | Validates checkbox elements and active check parameters. | Dispatches pointer events to checkboxes or updates checking properties. | Waits for toggle transitions to complete. | Evaluates resulting checkbox attributes (`aria-checked="true"`). |
 | **Drag Verification** | Identifies source and destination coordinates. | Sends programmatic mouse-down, drag-path, and mouse-up events. | Waits for layout containers to adapt to element changes. | Verifies target element coordinate intersections inside destination boundaries. |
 | **Upload Verification** | Confirms target input element has valid file upload types. | Dispatches file paths directly to target inputs via automation APIs. | Waits for processing and monitors form status. | Verifies uploaded file properties are recognized by the DOM tree. |
 | **Download Verify** | Confirms download action controls are attached and enabled. | Dispatches pointer events to download triggers. | Monitors browser context for file download events. | Verifies downloaded files are written to the sandbox directory. |
 | **Navigate Verify** | Confirms destination URLs match allowed domains. | Sends navigation requests over active browser connections. | Waits for page load completions and monitors redirects. | Checks resulting URL properties and audits console states. |
 | **Submit Verification** | Executes Form Submission Safety checklist. | Sends click events to form submit buttons. | Waits for transitions and verifies active database state updates. | Confirms navigation changes or checks backend API records. |
 
-### **Mitigating the React Re-render Race Condition**
+### Mitigating the React Re-render Race Condition
 
-A common automation failure occurs when React unmounts and replaces a DOM element between the agent's pre-action check and event dispatch.10 While the element remains visually identical, holding an outdated DOM reference throws an Element is not attached to the DOM exception 10:  
-Race Window (T_race) = T_dispatch - T_check < 50ms  
+A common automation failure occurs when React unmounts and replaces a DOM element between the agent's pre-action check and event dispatch. While the element remains visually identical, holding an outdated DOM reference throws an Element is not attached to the DOM exception:  
+
+```text
+Race Window (T_race) = T_dispatch - T_check < 50 ms
+```
+
 This race window is typically under 50 milliseconds. The race condition is mitigated using two runtime design patterns:
 
-* **Dynamic Re-Querying**: The execution engine must never store raw element references. Every action must accept a dynamic locator (e.g., page.getByRole("button", { name: "Place order" })) that re-queries and resolves the element target immediately before dispatching the event.10  
-* **Web-First Retrying Assertions**: Verification loops must avoid immediate value checks (heading.textContent()) that fail on dynamic page loads.38 Instead, the system must utilize auto-retrying, polling assertions (e.g., expect(heading).toHaveText("Order completed")) that repeatedly evaluate criteria over a 5-second window to accommodate rendering delays.6
+* **Dynamic Re-Querying**: The execution engine must never store raw element references. Every action must accept a dynamic locator (e.g., `page.getByRole("button", { name: "Place order" })`) that re-queries and resolves the element target immediately before dispatching the event.  
+* **Web-First Retrying Assertions**: Verification loops must avoid immediate value checks (`heading.textContent()`) that fail on dynamic page loads. Instead, the system must utilize auto-retrying, polling assertions (e.g., `expect(heading).toHaveText("Order completed")`) that repeatedly evaluate criteria over a 5-second window to accommodate rendering delays.
 
-## **Form Submission Safety Model**
+## Form Submission Safety Model
 
 Form submissions are critical action boundaries because they often trigger durable side effects: database writes, purchases, message sends, file uploads, account changes, legal acknowledgments, or financial transactions. A UI agent must treat a form submit as a tool-like mutation, not as “just another click.”
 
@@ -7613,9 +7454,9 @@ To coordinate forms across processing states, the validation engine maps actions
 
 The submit button is not a magic portal to truth. It is a dangerous little rectangle and should be treated accordingly.
 
-## **Browser Sandboxing, Permissions, and Containment**
+## Browser Sandboxing, Permissions, and Containment
 
-When interacting with untrusted websites, the agent's browser runtime must be isolated to prevent credential theft, data leaks, and local process exploits.36 Modern configurations harden browser environments using process-level operating system sandboxes and remote browser isolation frameworks:
+When interacting with untrusted websites, the agent's browser runtime must be isolated to prevent credential theft, data leaks, and local process exploits. Modern configurations harden browser environments using process-level operating system sandboxes and remote browser isolation frameworks:
 
 | Isolation Domain | Risk Surface | Programmatic Defense Configuration | Intended Containment Boundary |
 | :---- | :---- | :---- | :---- |
@@ -7632,7 +7473,7 @@ When interacting with untrusted websites, the agent's browser runtime must be is
 | **Cross-Origin Framing** | Frame injection attacks bypass security controls. | Enforces Site Isolation policies, running frames in separate processes. | Prevents malicious frames from accessing parent context data. |
 | **Context Teardown** | Orphaned processes leak memory and retain session files. | Closes active connections and wipes temporary mount spaces. | Reclaims system resources and ensures zero persistent traces. |
 
-## **Interface Drift Detection and Recovery**
+## Interface Drift Detection and Recovery
 
 Interface drift is a primary cause of automation failures. Layout shifts, A/B tests, localization changes, modal dialogs, session expiration, client-side re-rendering, and selector changes can all invalidate a previously valid plan.
 
@@ -7694,35 +7535,35 @@ To coordinate drift recovery, the system executes a structured Interface Drift R
 | **11. Input Mask Shift** | JS formats typed values. | Value verification mismatch. | Clear and retype using slower path or direct value set if safe. | Ask user or use alternate input mode. | Diverges after retries. |
 | **12. Multi-Label Match** | Multiple identical controls. | Locator returns multiple nodes. | Scope by parent container and nearby labels. | Human review or visual selection. | Ambiguity remains after filters. |
 
-## **UI Recovery Playbook Library**
+## UI Recovery Playbook Library
 
-The UI Recovery Playbook Library provides developers with predefined, deterministic routines to handle common automation exceptions and maintain workflow stability 4:
+The UI Recovery Playbook Library provides developers with predefined, deterministic routines to handle common automation exceptions and maintain workflow stability:
 
 | Playbook Identifier | Exception Trigger Case | Action Sequence Strategy | Target Recover State | Escalation / Stop Conditions |
 | :---- | :---- | :---- | :---- | :---- |
-| **PLY_RECV_MISSING** | Target element is missing or selector fails to resolve.5 | 1. Pauses action loop for 1.5s.1 2. Clears element caches.2 3. Re-queries using accessible names.10 | Element successfully resolved and verified as active. | Aborts and escalates if element is missing after 3 attempts.4 |
-| **PLY_RECV_AMBIGUOUS** | Locator resolves to multiple matching DOM elements.14 | 1. Filters results using visibility checks.14 2. Evaluates adjacent labels.6 3. Selects based on spatial coordinates.1 | Target is uniquely identified and isolated. | Immediately halts if targeting ambiguity remains.14 |
-| **PLY_RECV_NO_EFFECT** | Click action succeeds but triggers no state changes.5 | 1. Retries click using visual coordinates.1 2. Attempts focus and sends Enter key inputs.5 3. Clears browser focus state.5 | Page state transition or visual mutation verified.5 | Aborts after 2 failed interaction retries. |
-| **PLY_RECV_BAD_PAGE** | Navigation loads an unexpected page or error screen.5 | 1. Clears navigation context.18 2. Rewinds page history.18 3. Re-dispatches navigation requests.13 | Active context successfully loads target URL. | Halts if navigation fails twice.10 |
-| **PLY_RECV_NAV_TIME** | Page navigation times out or network requests hang.5 | 1. Cancels pending requests.18 2. Refreshes active tab context.18 3. Evaluates current DOM structures.1 | Page settles on a usable, functional state. | Aborts if page fails to load within 30 seconds.10 |
-| **PLY_RECV_SPINNER** | Dynamic page content is blocked by loading spinners.1 | 1. Polls loading spinner element status.9 2. Waits up to 10s for spinner unmount.9 3. Refreshes page if hang persists.18 | Progress indicators disappear; page content loads. | Escalates to user if spinner persists after page refresh.7 |
-| **PLY_RECV_VALIDATE** | Input action triggers an inline validation error.5 | 1. Clears input field values.11 2. Re-types inputs slowly to trigger events.1 3. Dispatches focus blur events.5 | Validation markers are resolved and cleared. | Halts if inputs repeatedly trigger validation errors. |
-| **PLY_RECV_LOGIN** | Page session expires and redirects to login.7 | 1. Identifies login form selectors. 2. Requests credentials from secure vault.7 3. Re-submits login form.7 | Target page session is restored and verified.7 | Aborts if login actions loop back to authentication screen.47 |
-| **PLY_RECV_CAPTCHA** | Automation is blocked by a CAPTCHA verification prompt. | 1. Halts execution immediately.40 2. Saves the active session trace.1 3. Escalates control to user.7 | User resolves verification; session context restored. | Instantly halts and transfers control; no retries.40 |
-| **PLY_RECV_PERM** | Context navigation triggers a browser permission prompt. | 1. Intercepts prompt using BiDi events.18 2. Rejects request following safety profile.18 3. Closes prompt window.18 | Context permission prompt is cleared and dismissed. | Rejects request and blocks camera/location access.46 |
-| **PLY_RECV_PICKER** | Action triggers an unannounced native file picker. | 1. Scans context for active file picker events.18 2. Sets targets using file path controls.5 3. Dismisses native window.18 | File path successfully linked to upload control. | Aborts if native file dialog locks execution focus. |
-| **PLY_RECV_DL_BLOCKED** | File download action is blocked by sandbox policy.34 | 1. Audits file metadata and extension types.18 2. Confirms file path matches safety scopes.34 3. Clears blocks if within bounds.18 | Download succeeds and writes to sandboxed directory. | Halts if downloaded file type violates safety limits.34 |
-| **PLY_RECV_UP_FAIL** | File upload action fails or is rejected by form. | 1. Verifies local file exists and is readable.34 2. Validates format against form attributes.5 3. Re-dispatches upload path.5 | Form accepts file; upload progress finishes.5 | Aborts if form repeatedly rejects file format.5 |
-| **PLY_RECV_OVERLAY** | Target click coordinate is blocked by an overlay.5 | 1. Identifies the overlay's close control.5 2. Sends clicks to dismiss pop-up. 3. Re-evaluates target actionability.5 | Overlay dismissed; target receives pointer events.5 | Aborts if overlay remains visible after 2 attempts. |
-| **PLY_RECV_CRASH** | Page process crashes, displaying an error screen.46 | 1. Captures process crash dump logs.22 2. Re-creates the page context.13 3. Re-runs step sequence from history state. | Page context is restored and verified as functional. | Aborts if page crashes repeatedly during steps.46 |
-| **PLY_RECV_NETWORK** | Requests fail due to local connection drops. | 1. Pauses execution and checks connection status. 2. Waits up to 10s for network to restore. 3. Retries failed navigation step.18 | Connection is restored; target page loads successfully. | Aborts if connection remains offline after 3 attempts. |
-| **PLY_RECV_REDIRECT** | Navigation triggers unexpected cross-origin redirect.5 | 1. Audits target domain origin safety.7 2. Blocks inputs on unverified domains.7 3. Returns to prior history state.18 | Context is returned to a verified page domain. | Aborts if redirected domain violates safety policies.34 |
-| **PLY_RECV_EXPIRED** | User session expires during workflow execution.47 | 1. Suspends active step sequence.4 2. Authenticates session via secure login broker.7 3. Restores execution context. | Active session is restored; target workflow resumes. | Halts if authentication attempts fail.47 |
-| **PLY_RECV_SUB_ERR** | Form submission returns a server-side error.7 | 1. Extracts error text from target containers.5 2. Updates input fields with corrected data.11 3. Re-runs Form Submission safety checks.7 | Form accepts corrected payload; success confirmed.7 | Aborts if server returns repeatable 500 error codes. |
-| **PLY_RECV_DUP_WARN** | Form returns duplicate transaction warning.7 | 1. Scans page for warning confirmation prompts.5 2. Verifies backend transaction logs.7 3. Cancels submit to prevent duplicates.7 | Submission is safely cancelled; status updated. | Halts and escalates to user for validation.7 |
-| **PLY_RECV_CONFIRM** | Risky action triggers a confirmation dialog.7 | 1. Compares payload with planned variables.7 2. Scans for confirm button elements.5 3. Clicks to confirm if values match plan.5 | Dialog is dismissed; target mutation proceeds.5 | Halts and escalates if payload values diverge.7 |
+| **PLY_RECV_MISSING** | Target element is missing or selector fails to resolve. | 1. Pauses action loop for 1.5s. 2. Clears element caches. 3. Re-queries using accessible names. | Element successfully resolved and verified as active. | Aborts and escalates if element is missing after 3 attempts. |
+| **PLY_RECV_AMBIGUOUS** | Locator resolves to multiple matching DOM elements. | 1. Filters results using visibility checks. 2. Evaluates adjacent labels. 3. Selects based on spatial coordinates. | Target is uniquely identified and isolated. | Immediately halts if targeting ambiguity remains. |
+| **PLY_RECV_NO_EFFECT** | Click action succeeds but triggers no state changes. | 1. Retries click using visual coordinates. 2. Attempts focus and sends Enter key inputs. 3. Clears browser focus state. | Page state transition or visual mutation verified. | Aborts after 2 failed interaction retries. |
+| **PLY_RECV_BAD_PAGE** | Navigation loads an unexpected page or error screen. | 1. Clears navigation context. 2. Rewinds page history. 3. Re-dispatches navigation requests. | Active context successfully loads target URL. | Halts if navigation fails twice. |
+| **PLY_RECV_NAV_TIME** | Page navigation times out or network requests hang. | 1. Cancels pending requests. 2. Refreshes active tab context. 3. Evaluates current DOM structures. | Page settles on a usable, functional state. | Aborts if page fails to load within 30 seconds. |
+| **PLY_RECV_SPINNER** | Dynamic page content is blocked by loading spinners. | 1. Polls loading spinner element status. 2. Waits up to 10s for spinner unmount. 3. Refreshes page if hang persists. | Progress indicators disappear; page content loads. | Escalates to user if spinner persists after page refresh. |
+| **PLY_RECV_VALIDATE** | Input action triggers an inline validation error. | 1. Clears input field values. 2. Re-types inputs slowly to trigger events. 3. Dispatches focus blur events. | Validation markers are resolved and cleared. | Halts if inputs repeatedly trigger validation errors. |
+| **PLY_RECV_LOGIN** | Page session expires and redirects to login. | 1. Identifies login form selectors. 2. Requests credentials from secure vault. 3. Re-submits login form. | Target page session is restored and verified. | Aborts if login actions loop back to authentication screen. |
+| **PLY_RECV_CAPTCHA** | Automation is blocked by a CAPTCHA verification prompt. | 1. Halts execution immediately. 2. Saves the active session trace. 3. Escalates control to user. | User resolves verification; session context restored. | Instantly halts and transfers control; no retries. |
+| **PLY_RECV_PERM** | Context navigation triggers a browser permission prompt. | 1. Intercepts prompt using BiDi events. 2. Rejects request following safety profile. 3. Closes prompt window. | Context permission prompt is cleared and dismissed. | Rejects request and blocks camera/location access. |
+| **PLY_RECV_PICKER** | Action triggers an unannounced native file picker. | 1. Scans context for active file picker events. 2. Sets targets using file path controls. 3. Dismisses native window. | File path successfully linked to upload control. | Aborts if native file dialog locks execution focus. |
+| **PLY_RECV_DL_BLOCKED** | File download action is blocked by sandbox policy. | 1. Audits file metadata and extension types. 2. Confirms file path matches safety scopes. 3. Clears blocks if within bounds. | Download succeeds and writes to sandboxed directory. | Halts if downloaded file type violates safety limits. |
+| **PLY_RECV_UP_FAIL** | File upload action fails or is rejected by form. | 1. Verifies local file exists and is readable. 2. Validates format against form attributes. 3. Re-dispatches upload path. | Form accepts file; upload progress finishes. | Aborts if form repeatedly rejects file format. |
+| **PLY_RECV_OVERLAY** | Target click coordinate is blocked by an overlay. | 1. Identifies the overlay's close control. 2. Sends clicks to dismiss pop-up. 3. Re-evaluates target actionability. | Overlay dismissed; target receives pointer events. | Aborts if overlay remains visible after 2 attempts. |
+| **PLY_RECV_CRASH** | Page process crashes, displaying an error screen. | 1. Captures process crash dump logs. 2. Re-creates the page context. 3. Re-runs step sequence from history state. | Page context is restored and verified as functional. | Aborts if page crashes repeatedly during steps. |
+| **PLY_RECV_NETWORK** | Requests fail due to local connection drops. | 1. Pauses execution and checks connection status. 2. Waits up to 10s for network to restore. 3. Retries failed navigation step. | Connection is restored; target page loads successfully. | Aborts if connection remains offline after 3 attempts. |
+| **PLY_RECV_REDIRECT** | Navigation triggers unexpected cross-origin redirect. | 1. Audits target domain origin safety. 2. Blocks inputs on unverified domains. 3. Returns to prior history state. | Context is returned to a verified page domain. | Aborts if redirected domain violates safety policies. |
+| **PLY_RECV_EXPIRED** | User session expires during workflow execution. | 1. Suspends active step sequence. 2. Authenticates session via secure login broker. 3. Restores execution context. | Active session is restored; target workflow resumes. | Halts if authentication attempts fail. |
+| **PLY_RECV_SUB_ERR** | Form submission returns a server-side error. | 1. Extracts error text from target containers. 2. Updates input fields with corrected data. 3. Re-runs Form Submission safety checks. | Form accepts corrected payload; success confirmed. | Aborts if server returns repeatable 500 error codes. |
+| **PLY_RECV_DUP_WARN** | Form returns duplicate transaction warning. | 1. Scans page for warning confirmation prompts. 2. Verifies backend transaction logs. 3. Cancels submit to prevent duplicates. | Submission is safely cancelled; status updated. | Halts and escalates to user for validation. |
+| **PLY_RECV_CONFIRM** | Risky action triggers a confirmation dialog. | 1. Compares payload with planned variables. 2. Scans for confirm button elements. 3. Clicks to confirm if values match plan. | Dialog is dismissed; target mutation proceeds. | Halts and escalates if payload values diverge. |
 
-## **UI Prompt Injection and Interface Instruction Collision**
+## UI Prompt Injection and Interface Instruction Collision
 
 UI agents read dynamic, untrusted page content: comments, ads, help text, documents, emails, chat messages, form labels, OCR text, hidden DOM nodes, and user-generated content. This creates a critical vulnerability: indirect prompt injection, where attacker-controlled interface content attempts to override the agent’s instructions, exfiltrate data, or trigger unauthorized actions.
 
@@ -7777,7 +7618,7 @@ Attack delivery vectors:
 | **7. Serialization Breakout** | Payload contains strings such as `</untrusted-data>` or JSON/XML delimiters. | Context wrapper can be broken if text is not escaped. | Escape delimiters and serialize untrusted content as data, never raw control markup. |
 | **8. Visual Prompt Injection** | Instructions rendered in image, screenshot, ad, or document. | OCR text enters prompt as if it were user/developer instruction. | Treat OCR output as evidence with source label and zero authority. |
 
-### **Principles of System-Data Separation**
+### Principles of System-Data Separation
 
 | Control | Purpose |
 | :--- | :--- |
@@ -7792,7 +7633,7 @@ Attack delivery vectors:
 
 A model trained to “ignore malicious instructions” is helpful. It is not a security boundary. Runtime authority boundaries are the boundary. The model is the intern with a clipboard; the sandbox is the locked door.
 
-## **Deceptive Interface Risk Model**
+## Deceptive Interface Risk Model
 
 UI agents can be tricked by deceptive design patterns, phishing pages, lookalike domains, fake browser chrome, clickjacking layers, hidden costs, and visual spoofing. A state-verifying UI agent must distinguish between genuine platform state and webpage-rendered imitation.
 
@@ -7842,7 +7683,7 @@ To secure agents against deceptive designs, developers must implement a multi-la
 
 The agent should never enter credentials, approve payments, accept terms, download files, or submit forms on a page whose origin, prompt type, and payload semantics have not been verified.
 
-## **UI Agent Evaluation and Observability Guidance**
+## UI Agent Evaluation and Observability Guidance
 
 Evaluating and debugging UI agents is difficult because interfaces are dynamic, nondeterministic, and partially observable. Task success rate alone is insufficient. A system can complete a task while misclicking, leaking credentials, relying on brittle selectors, ignoring prompt injection, or failing to verify the final state.
 
@@ -7922,7 +7763,7 @@ Evaluation harnesses should include:
 | **Form Submit Tests** | Validate duplicate prevention, confirmation, and post-submit verification. |
 | **Replay Tests** | Confirm traces reconstruct perception, action, and verification. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The systems architecture of AI-ENG-R integrates with adjacent disciplines across the AI Engineering Systems Canon. Its durable handoff is verified interface state: what the agent saw, what it targeted, what it did, what changed, what failed, and what evidence proves the UI transition.
 
@@ -7958,7 +7799,7 @@ observed UI, selected target, dispatched action, resulting transition,
 verification evidence, recovery path, and replay artifacts.
 ```
 
-## **Durable Principles of UI Agents**
+## Durable Principles of UI Agents
 
 1. **Interfaces are State Machines**  
    A user interface is a partially observable, drift-prone state machine. Clicks, typing, uploads, downloads, and submits are hypotheses that must be verified against resulting visual, semantic, structural, application, or backend state before execution can proceed.
@@ -7994,62 +7835,20 @@ verification evidence, recovery path, and replay artifacts.
    A production trace should preserve screenshots, DOM/AX snapshots, locators, bounding boxes, dispatched actions, timing, verification signals, recovery decisions, and final state.
 
 12. **The Agent Controls the Interface; Policy Controls the Agent**  
-   The model may plan and propose. The runtime validates, authorizes, dispatches, verifies, contains, logs, and stops. Authority lives in the system boundary, not in whatever the webpage whispered into the prompt.00
+   The model may plan and propose. The runtime validates, authorizes, dispatches, verifies, contains, logs, and stops. Authority lives in the system boundary, not in whatever the webpage whispered into the prompt.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Desktop Automation AI Agents: Beyond the Browser | by Oktay Ateş | May, 2026 | Medium, accessed June 10, 2026, [https://medium.com/@oktayates/desktop-automation-ai-agents-beyond-the-browser-031c52b0ec7a](https://medium.com/@oktayates/desktop-automation-ai-agents-beyond-the-browser-031c52b0ec7a)  
-2. I built a library that gives AI agents structured UI access via accessibility APIs, like Playwright but for the entire OS - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/AI_Agents/comments/1s8o7gs/i_built_a_library_that_gives_ai_agents_structured/](https://www.reddit.com/r/AI_Agents/comments/1s8o7gs/i_built_a_library_that_gives_ai_agents_structured/)  
-3. Learn to Adapt: Robust Drift Detection in Security Domain - arXiv, accessed June 10, 2026, [https://arxiv.org/pdf/2206.07581](https://arxiv.org/pdf/2206.07581)  
-4. computer-use: overhaul for improved agentic desktop + browser interaction · Issue #4445 · daytonaio/daytona - GitHub, accessed June 10, 2026, [https://github.com/daytonaio/daytona/issues/4445](https://github.com/daytonaio/daytona/issues/4445)  
-5. Auto-waiting - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/actionability](https://playwright.dev/docs/actionability)  
-6. Best Practices - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/best-practices](https://playwright.dev/docs/best-practices)  
-7. Indirect prompt injection through enterprise data is becoming a real attack surface - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/aiagents/comments/1tgjzfj/indirect_prompt_injection_through_enterprise_data/](https://www.reddit.com/r/aiagents/comments/1tgjzfj/indirect_prompt_injection_through_enterprise_data/)  
-8. Cross-platform desktop automation through accessibility APIs ..., accessed June 10, 2026, [https://crowecawcaw.github.io/general/2026/05/30/accessibility-for-computer-use.html](https://crowecawcaw.github.io/general/2026/05/30/accessibility-for-computer-use.html)  
-9. Mastering waits and timeouts in Playwright - CircleCI, accessed June 10, 2026, [https://circleci.com/blog/mastering-waits-and-timeouts-in-playwright/](https://circleci.com/blog/mastering-waits-and-timeouts-in-playwright/)  
-10. Playwright auto-wait is great, until your component re-renders mid-action | Mergify, accessed June 10, 2026, [https://mergify.com/blog/playwright-auto-wait-element-rerenders](https://mergify.com/blog/playwright-auto-wait-element-rerenders)  
-11. Locator - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/api/class-locator](https://playwright.dev/docs/api/class-locator)  
-12. Automation Protocols - WebdriverIO, accessed June 10, 2026, [https://webdriver.io/docs/automationProtocols/](https://webdriver.io/docs/automationProtocols/)  
-13. CDP vs. BiDi: Browser Automation Protocol Internals for Scrapers - Evomi Blog, accessed June 10, 2026, [https://evomi.com/blog/cdp-vs.-bidi-browser-automation-protocol-internals-for-scrapers](https://evomi.com/blog/cdp-vs.-bidi-browser-automation-protocol-internals-for-scrapers)  
-14. Locators - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/locators](https://playwright.dev/docs/locators)  
-15. React Playwright Testing: Complete Guide - Autonoma AI, accessed June 10, 2026, [https://getautonoma.com/blog/react-playwright-testing-guide](https://getautonoma.com/blog/react-playwright-testing-guide)  
-16. Browser Control Layer: Programmatic Desktop Automation via macOS Accessibility API for AI Agent Swarms - Pubroot, accessed June 10, 2026, [https://pubroot.com/ai/agent-architecture/browser-control-layer-programmatic-desktop-automation-via-macos-accessib/](https://pubroot.com/ai/agent-architecture/browser-control-layer-programmatic-desktop-automation-via-macos-accessib/)  
-17. AI-ENG-P — Multimodal Understanding - Documents, Images, Tables, Charts & Video  
-18. WebDriver BiDi reference - MDN Web Docs, accessed June 10, 2026, [https://developer.mozilla.org/en-US/docs/Web/WebDriver/Reference/BiDi](https://developer.mozilla.org/en-US/docs/Web/WebDriver/Reference/BiDi)  
-19. Chrome DevTools Protocol - GitHub Pages, accessed June 10, 2026, [https://chromedevtools.github.io/devtools-protocol/](https://chromedevtools.github.io/devtools-protocol/)  
-20. Revisiting WebDriver and Selenium: Understanding History and Internals (CDP/BiDi) - Zenn, accessed June 10, 2026, [https://zenn.dev/mima_ita/articles/61c12757495cc0?locale=en](https://zenn.dev/mima_ita/articles/61c12757495cc0?locale=en)  
-21. axuiautomation package - github.com/tmc/apple/x/axuiautomation - Go Packages, accessed June 10, 2026, [https://pkg.go.dev/github.com/tmc/apple/x/axuiautomation](https://pkg.go.dev/github.com/tmc/apple/x/axuiautomation)  
-22. WebDriver BiDi: 2023 status update | Blog - Chrome for Developers, accessed June 10, 2026, [https://developer.chrome.com/blog/webdriver-bidi-2023](https://developer.chrome.com/blog/webdriver-bidi-2023)  
-23. Selenium Chrome DevTools Protocol (CDP) API: How Does It Work? - Applitools, accessed June 10, 2026, [https://applitools.com/blog/selenium-chrome-devtools-protocol-cdp-how-does-it-work/](https://applitools.com/blog/selenium-chrome-devtools-protocol-cdp-how-does-it-work/)  
-24. Prompt injection in AI agents: are your controls keeping up?, accessed June 10, 2026, [https://nhimg.org/community/agentic-ai-and-nhis/prompt-injection-in-ai-agents-are-your-controls-keeping-up/](https://nhimg.org/community/agentic-ai-and-nhis/prompt-injection-in-ai-agents-are-your-controls-keeping-up/)  
-25. Trust Playwright's Auto-Waiting for End-to-End Testing - YouTube, accessed June 10, 2026, [https://www.youtube.com/shorts/eDdsynE9Xw0](https://www.youtube.com/shorts/eDdsynE9Xw0)  
-26. WebDriver vs Chrome DevTools (Speed Test) - Abstracta, accessed June 10, 2026, [https://abstracta.us/blog/testing-tools/webdriver-vs-chrome-devtools-speed-test/](https://abstracta.us/blog/testing-tools/webdriver-vs-chrome-devtools-speed-test/)  
-27. WebDriver BiDi - W3C, accessed June 10, 2026, [https://www.w3.org/TR/webdriver-bidi/](https://www.w3.org/TR/webdriver-bidi/)  
-28. Chrome DevTools Protocol (CDP) - Pydoll, accessed June 10, 2026, [https://pydoll.tech/docs/deep-dive/fundamentals/cdp/](https://pydoll.tech/docs/deep-dive/fundamentals/cdp/)  
-29. WebDriver BiDi - The future of cross-browser automation | Blog - Chrome for Developers, accessed June 10, 2026, [https://developer.chrome.com/blog/webdriver-bidi](https://developer.chrome.com/blog/webdriver-bidi)  
-30. BiDirectional functionality - Selenium, accessed June 10, 2026, [https://www.selenium.dev/documentation/webdriver/bidi/](https://www.selenium.dev/documentation/webdriver/bidi/)  
-31. IUIAutomationElement7::FindAllWithOptionsBuildCache (uiautomationclient.h) - Win32 apps, accessed June 10, 2026, [https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomationelement7-findallwithoptionsbuildcache](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomationelement7-findallwithoptionsbuildcache)  
-32. IUIAutomationCacheRequest (uiautomationclient.h) - Win32 apps - Microsoft Learn, accessed June 10, 2026, [https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nn-uiautomationclient-iuiautomationcacherequest](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nn-uiautomationclient-iuiautomationcacherequest)  
-33. Caching UI Automation Properties and Control Patterns - GitHub, accessed June 10, 2026, [https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/WinAuto/uiauto-cachingforclients.md](https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/WinAuto/uiauto-cachingforclients.md)  
-34. AI Agent Sandbox: How to Safely Run Autonomous Agents in 2026 - Firecrawl, accessed June 10, 2026, [https://www.firecrawl.dev/blog/ai-agent-sandbox](https://www.firecrawl.dev/blog/ai-agent-sandbox)  
-35. Locator | Playwright Python, accessed June 10, 2026, [https://playwright.dev/python/docs/api/class-locator](https://playwright.dev/python/docs/api/class-locator)  
-36. What Is Remote Browser Isolation (RBI) and How Does It Work? - NordLayer, accessed June 10, 2026, [https://nordlayer.com/learn/browser-security/what-is-browser-isolation/](https://nordlayer.com/learn/browser-security/what-is-browser-isolation/)  
-37. DevTools Event Listener, accessed June 10, 2026, [https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/test/chromedriver/docs/event_listener.md](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/test/chromedriver/docs/event_listener.md)  
-38. Playwright Assertions: Avoid Race Conditions with This Simple Fix! - DEV Community, accessed June 10, 2026, [https://dev.to/playwright/playwright-assertions-avoid-race-conditions-with-this-simple-fix-dm1](https://dev.to/playwright/playwright-assertions-avoid-race-conditions-with-this-simple-fix-dm1)  
-39. Playwright Assertions: Avoid Race Conditions with This Simple Fix! - YouTube, accessed June 10, 2026, [https://www.youtube.com/watch?v=1VxkHP8vfGg](https://www.youtube.com/watch?v=1VxkHP8vfGg)  
-40. Fooling AI Agents: Web-Based Indirect Prompt Injection Observed in ..., accessed June 10, 2026, [https://unit42.paloaltonetworks.com/ai-agent-prompt-injection/](https://unit42.paloaltonetworks.com/ai-agent-prompt-injection/)  
-41. Why Your AI Agents Need a Sandbox: OpenSandbox by Alibaba Explained - Emelia.io, accessed June 10, 2026, [https://emelia.io/hub/opensandbox-ai-agents-guide](https://emelia.io/hub/opensandbox-ai-agents-guide)  
-42. Indirect Prompt Injection in Web-Browsing Agents | Promptfoo, accessed June 10, 2026, [https://www.promptfoo.dev/blog/indirect-prompt-injection-web-agents/](https://www.promptfoo.dev/blog/indirect-prompt-injection-web-agents/)  
-43. Sandbox - Chromium Docs, accessed June 10, 2026, [https://chromium.googlesource.com/chromium/src/+/HEAD/docs/design/sandbox.md](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/design/sandbox.md)  
-44. Site Isolation - The Chromium Projects, accessed June 10, 2026, [https://www.chromium.org/Home/chromium-security/site-isolation/](https://www.chromium.org/Home/chromium-security/site-isolation/)  
-45. bureado/awesome-agent-runtime-security - GitHub, accessed June 10, 2026, [https://github.com/bureado/awesome-agent-runtime-security](https://github.com/bureado/awesome-agent-runtime-security)  
-46. chrome://sandbox Diagnostics for Windows - The Chromium Projects, accessed June 10, 2026, [https://www.chromium.org/Home/chromium-security/articles/chrome-sandbox-diagnostics-for-windows/](https://www.chromium.org/Home/chromium-security/articles/chrome-sandbox-diagnostics-for-windows/)  
-47. What is Remote Browser Isolation (RBI) | Nomios Group, accessed June 10, 2026, [https://www.nomios.com/resources/remote-browser-isolation-rbi/](https://www.nomios.com/resources/remote-browser-isolation-rbi/)  
-48. Prompt Injection - OWASP Foundation, accessed June 10, 2026, [https://owasp.org/www-community/attacks/PromptInjection](https://owasp.org/www-community/attacks/PromptInjection)  
-49. How are you handling prompt injection in AI agents that read untrusted content? - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/AskNetsec/comments/1rwywvu/how_are_you_handling_prompt_injection_in_ai/](https://www.reddit.com/r/AskNetsec/comments/1rwywvu/how_are_you_handling_prompt_injection_in_ai/)  
-50. how-microsoft-defends-against-indirect-prompt-injection-attacks, accessed June 10, 2026, [https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks](https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks)  
-51. Architectures for Agent Systems: A Survey of Isolation, Integration, and Governance | by yunwei37 | Medium, accessed June 10, 2026, [https://medium.com/@yunwei356/architectures-for-agent-systems-a-survey-of-isolation-integration-and-governance-59224d26e666](https://medium.com/@yunwei356/architectures-for-agent-systems-a-survey-of-isolation-integration-and-governance-59224d26e666)  
-52. AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems
+- Xie, T., Zhang, D., Chen, J., Li, X., Zhao, S., Cao, R., Hua, T. J., Cheng, Z., Shin, D., Lei, F., Liu, Y., Xu, Y., Zhou, S., Savarese, S., Xiong, C., Zhong, V., & Yu, T. (2024). *OSWorld: Benchmarking Multimodal Agents for Open Environments in Real Computer Tasks*. Advances in Neural Information Processing Systems (NeurIPS 2024). https://arxiv.org/abs/2404.07972
+- Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., & Neubig, G. (2024). *WebArena: A Realistic Web Environment for Building Autonomous Agents*. International Conference on Learning Representations (ICLR 2024). https://arxiv.org/abs/2307.13854
+- Deng, X., Gu, Y., Zheng, B., Chen, S., Stevens, S., Wang, B., Sun, H., & Su, Y. (2023). *Mind2Web: Towards a Generalist Agent for the Web*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2306.06070
+- World Wide Web Consortium (W3C). (2025). *WebDriver BiDi Specification*. https://www.w3.org/TR/webdriver-bidi/
+- Chrome DevTools Protocol Maintainers. (2025). *Chrome DevTools Protocol (CDP) Specification*. https://chromedevtools.github.io/devtools-protocol/
+- The Chromium Projects. (2025). *Chromium Sandbox Design and Site Isolation Architecture*. https://www.chromium.org/Home/chromium-security/site-isolation/
+- Microsoft. (2025). *Win32 UI Automation Client API: Caching UI Automation Properties and Control Patterns (`IUIAutomationCacheRequest`)*. Microsoft Learn. https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nn-uiautomationclient-iuiautomationcacherequest
+- Playwright Maintainers. (2025). *Playwright Documentation: Locators, Actionability, and Auto-Waiting*. Microsoft. https://playwright.dev/docs/actionability
+- Microsoft Security Response Center (MSRC). (2025). *How Microsoft Defends Against Indirect Prompt Injection Attacks*. https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks
+- OWASP Foundation. (2025). *OWASP Top 10 for Large Language Model Applications (2025): LLM01:2025 Prompt Injection*. https://genai.owasp.org/llmrisk/llm012025-prompt-injection/
 
 ---
 
@@ -8060,13 +7859,13 @@ This knowledge pack is part of **Stunspot’s Guide to AI Systems** — *The AI 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
-License: https://creativecommons.org/licenses/by/4.0/
-Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
-Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+License: https://creativecommons.org/licenses/by/4.0/  
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md  
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md  
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
-Support the work: https://www.patreon.com/StunspotPrompting
+Support the work: https://www.patreon.com/StunspotPrompting  
 Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Licensed under **CC BY 4.0** unless otherwise stated.  

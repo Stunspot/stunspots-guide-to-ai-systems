@@ -1,55 +1,55 @@
 # AI-ENG-R — UI Agents - Browser Control, Desktop Automation & Visual State
 
-The structural integrity of interface-controlling artificial intelligence systems depends on a fundamental law of operating boundaries: user interfaces are partially observable, drift-prone state machines. Traditional automation systems treat the target interface as a static, deterministic layout with permanent locators and predictable transition latencies. This simplified assumptions layer collapses under the execution patterns of production-grade deployments, where client-side state changes, asynchronous networking, dynamic Document Object Model (DOM) mutations, and layout shifts introduce continuous operational divergence.1  
-To achieve reliable execution margins, UI agents must be designed as state-verifying interface operators. This architectural model dictates that every interaction—whether page navigation, semantic field inputs, visual targeting, or bulk file transfers—must be verified against the resulting physical, accessibility, and structural state transitions before the control thread executes subsequent operations.4 This report establishes the structural state models, perception pipelines, control-channel architectures, and containment protocols required to deploy resilient and safe UI agents.
+The structural integrity of interface-controlling artificial intelligence systems depends on a fundamental law of operating boundaries: user interfaces are partially observable, drift-prone state machines. Traditional automation systems treat the target interface as a static, deterministic layout with permanent locators and predictable transition latencies. This simplified assumptions layer collapses under the execution patterns of production-grade deployments, where client-side state changes, asynchronous networking, dynamic Document Object Model (DOM) mutations, and layout shifts introduce continuous operational divergence.  
+To achieve reliable execution margins, UI agents must be designed as state-verifying interface operators. This architectural model dictates that every interaction—whether page navigation, semantic field inputs, visual targeting, or bulk file transfers—must be verified against the resulting physical, accessibility, and structural state transitions before the control thread executes subsequent operations. This report establishes the structural state models, perception pipelines, control-channel architectures, and containment protocols required to deploy resilient and safe UI agents.
 
-## **Doctrinal Foundations: The Interface as a Stateful Object**
+## Doctrinal Foundations: The Interface as a Stateful Object
 
-A high-dimensional UI agent cannot be built merely by mapping a model's textual outputs directly to keyboard and mouse coordinates.1 When UI control is treated as ungrounded coordinate-emitting actions, systems fail via misplaced events, duplicate form submissions, security-boundary leaks, and infinite failure-recovery loops.1  
-The central task of UI agents is to act as state-verifying interface operators. These systems combine DOM, accessibility, screenshot, visual, browser, desktop, and action-history evidence to plan bounded software-interface actions, execute them through sandboxed control channels, verify each resulting UI state transition, and recover safely from interface drift.1
+A high-dimensional UI agent cannot be built merely by mapping a model's textual outputs directly to keyboard and mouse coordinates. When UI control is treated as ungrounded coordinate-emitting actions, systems fail via misplaced events, duplicate form submissions, security-boundary leaks, and infinite failure-recovery loops.  
+The central task of UI agents is to act as state-verifying interface operators. These systems combine DOM, accessibility, screenshot, visual, browser, desktop, and action-history evidence to plan bounded software-interface actions, execute them through sandboxed control channels, verify each resulting UI state transition, and recover safely from interface drift.
 
-### **The Core Doctrine of Interface Control**
+### The Core Doctrine of Interface Control
 
-UI agents must treat interfaces as partially observable, drift-prone state machines. Every click, type, navigation, drag, upload, download, and submit action must be grounded in inspected UI state, executed through a controlled channel, and verified against resulting visual, DOM, accessibility, or application state before the agent continues.4  
-This principle organizes the inquiry away from simple execution metrics to a continuous verification loop. The useful question is not "Can the agent click the screen?" but "Does the agent know what interface state it is in, what target it intends to manipulate, why that target is correct, what action is permitted, what state should change afterward, whether that change occurred, and what it must do if the interface drifts?".1 Interface agents fail when they confuse dispatched input events with verified task progress.5 A UI action is not complete when the click fires; it is complete when the interface state proves the intended transition occurred.5
+UI agents must treat interfaces as partially observable, drift-prone state machines. Every click, type, navigation, drag, upload, download, and submit action must be grounded in inspected UI state, executed through a controlled channel, and verified against resulting visual, DOM, accessibility, or application state before the agent continues.  
+This principle organizes the inquiry away from simple execution metrics to a continuous verification loop. The useful question is not "Can the agent click the screen?" but "Does the agent know what interface state it is in, what target it intends to manipulate, why that target is correct, what action is permitted, what state should change afterward, whether that change occurred, and what it must do if the interface drifts?". Interface agents fail when they confuse dispatched input events with verified task progress. A UI action is not complete when the click fires; it is complete when the interface state proves the intended transition occurred.
 
-### **Taxonomy of Interface Controllers**
+### Taxonomy of Interface Controllers
 
-To avoid overlapping execution profiles, systems must separate programmatic scripting from model-driven interface agency.1 This comparison details the execution assumptions, failure tolerances, and target interfaces of these controllers:
+To avoid overlapping execution profiles, systems must separate programmatic scripting from model-driven interface agency. This comparison details the execution assumptions, failure tolerances, and target interfaces of these controllers:
 
 | System Category | Executive Definition | Execution Assumptions | Failure Tolerances | Primary Interaction Targets |
 | :---- | :---- | :---- | :---- | :---- |
-| **Browser Automation Script** | A programmatic instruction sequence designed to run a predefined path over a known web page.12 | Assumes static elements, fixed timeouts, and unyielding DOM targets.10 | Zero-tolerance; fails immediately on layout shifts or selector changes.10 | Pre-defined CSS selectors and XPaths.14 |
-| **Test Runner** | A scripted execution environment that runs test cases alongside repeatable fixtures and assertions.5 | Assumes isolated local servers, repeatable mock data, and test environments.5 | Fails loudly; prioritizes pinpointing discrepancies over recovery.5 | Explicit test IDs and DOM elements.14 |
-| **RPA Workflow** | A robotic process automation macro that automates semi-structured business workflows across legacy interfaces.1 | Assumes stable application windows, consistent screen coordinates, and fixed layouts.1 | Brittle; requires manual re-engineering on minor application updates.1 | screen coordinates, Win32 controls, and legacy properties, Win32 controls, and legacy properties.1 |
-| **Browser Agent** | A model-driven agent that uses dynamic planning to operate web interfaces under variable layouts and flows.4 | Operates under dynamic layouts, changing user states, and unannounced redirects.4 | High; handles dynamic layout changes and performs automated recovery.4 | DOM structures, accessibility trees, and visual viewports.4 |
-| **Desktop Agent** | A model-driven controller that plans and executes tasks across operating system windows and applications.1 | Operates across local files, multiple native windows, and global system settings.1 | High; manages focus transitions and handles system alerts.1 | Native OS accessibility APIs, system cursors, and display graphics.1 |
-| **Computer-Use Agent** | A platform-agnostic agent that interacts with host operating systems via visual screenshots and synthetic inputs.1 | Assumes no direct DOM access, relying on pixel coordinates and screenshots.1 | Variable; handles visual elements but is susceptible to coordinate offsets.1 | Visual viewports and global screen coordinates.1 |
+| **Browser Automation Script** | A programmatic instruction sequence designed to run a predefined path over a known web page. | Assumes static elements, fixed timeouts, and unyielding DOM targets. | Zero-tolerance; fails immediately on layout shifts or selector changes. | Pre-defined CSS selectors and XPaths. |
+| **Test Runner** | A scripted execution environment that runs test cases alongside repeatable fixtures and assertions. | Assumes isolated local servers, repeatable mock data, and test environments. | Fails loudly; prioritizes pinpointing discrepancies over recovery. | Explicit test IDs and DOM elements. |
+| **RPA Workflow** | A robotic process automation macro that automates semi-structured business workflows across legacy interfaces. | Assumes stable application windows, consistent screen coordinates, and fixed layouts. | Brittle; requires manual re-engineering on minor application updates. | Screen coordinates, Win32 controls, and legacy properties. |
+| **Browser Agent** | A model-driven agent that uses dynamic planning to operate web interfaces under variable layouts and flows. | Operates under dynamic layouts, changing user states, and unannounced redirects. | High; handles dynamic layout changes and performs automated recovery. | DOM structures, accessibility trees, and visual viewports. |
+| **Desktop Agent** | A model-driven controller that plans and executes tasks across operating system windows and applications. | Operates across local files, multiple native windows, and global system settings. | High; manages focus transitions and handles system alerts. | Native OS accessibility APIs, system cursors, and display graphics. |
+| **Computer-Use Agent** | A platform-agnostic agent that interacts with host operating systems via visual screenshots and synthetic inputs. | Assumes no direct DOM access, relying on pixel coordinates and screenshots. | Variable; handles visual elements but is susceptible to coordinate offsets. | Visual viewports and global screen coordinates. |
 
-## **The Unified UI State Model**
+## The Unified UI State Model
 
-To operate reliably, the UI agent must maintain a comprehensive, multi-channel representation of the interface. A screenshot is not just an image; it is a rendered snapshot of application state.1 A DOM is not the complete UI; it is a structural representation that may not match rendered truth.10 An accessibility tree may contain semantic controls unavailable from pixels alone.1  
+To operate reliably, the UI agent must maintain a comprehensive, multi-channel representation of the interface. A screenshot is not just an image; it is a rendered snapshot of application state. A DOM is not the complete UI; it is a structural representation that may not match rendered truth. An accessibility tree may contain semantic controls unavailable from pixels alone.  
 The state representation must capture fifteen distinct dimensions to provide a complete picture of the UI:
 
 | State Dimension | Physical Data Type | Extraction Mechanism | Operational Purpose | Structural Verification Signal |
 | :---- | :---- | :---- | :---- | :---- |
-| **1. Navigation State** | String (URI / App ID) 18 | browsingContext.get via WebDriver BiDi.18 | Confirms target domain alignment, tracking redirects and browser origins.7 | Matches the active URL path against expected domain patterns.5 |
-| **2. Structural Graph** | Hierarchical markup tree 17 | CDP DOM extraction / raw XML traversal.19 | Maps parent-child element nodes and extracts HTML attributes.17 | Confirms that the target element is attached to the active DOM.5 |
-| **3. Semantic Substrate** | Accessible role & name graph 8 | Native OS APIs (UIA, AX, AT-SPI2).8 | Resolves element roles, names, states, and descriptions.8 | Validates that roles match active application properties.8 |
-| **4. Visual Capture** | viewport screenshot or rendered frame buffer 17 | Page.captureScreenshot / OS screen capture.1 | Analyzes raw pixels to check for visual changes and layout overlays.1 | Confirms rendering contrast and verifies element layouts.17 |
-| **5. Spatial Coordinates** | Normalized array: [x1, y1, x2, y2]17 | getBoundingClientRect / AX position query.11 | Coordinates element bounds for visual click fallbacks.1 | Bounding box has a non-zero area and maps inside the viewport.5 |
-| **6. Focus Element** | Element reference ID 11 | activeElement traversal via CDP Runtime.13 | Pinpoints the active input cursor location, preventing blind typing.5 | Focus matches the target element's active DOM reference.5 |
-| **7. Input Values Map** | Map: Selector -> String 5 | Traverses input element attributes in the DOM.5 | Tracks field text to confirm data entry and clear operations.5 | Input strings match the expected field values.5 |
-| **8. Validation Alerts** | Map: Selector -> String 5 | Evaluates aria-invalid attributes and text.5 | Identifies inline input errors and block constraints.5 | Error containers are absent or hidden after correction.5 |
-| **9. Modal & Overlay State** | Map: Selector -> BoundingBox | Checks z-index layers and visible overlays.5 | Detects blocking dialogs, consent pop-ups, and screens.5 | Ensures the target element is not obscured by other layers.5 |
-| **10. Viewport Offset** | Tuple: (Scroll_x, Scroll_y) 11 | Queries window scroll coordinates.11 | Checks scroll position to confirm element visibility.5 | Target element is positioned within the active viewport bounds.5 |
-| **11. Network Traffic** | Integer (active request count) | Monitors requests via WebDriver BiDi.18 | Identifies loading states and pending transactions.5 | active requests settle or an app-specific readiness signal is observed.9 |
-| **12. Runtime Console Logs** | List: ConsoleMessage 22 | LogInspector / console listener connections.22 | Catches Javascript exceptions and resource failures.22 | Zero uncaught runtime errors during action execution.22 |
-| **13. Session Profile** | Map (cookies and local storage) 18 | storage.getCookies via BiDi.18 | Tracks login states, sessions, and tenant scopes.18 | Active session cookies match target auth configurations.7 |
+| **1. Navigation State** | String (URI / App ID) | browsingContext.get via WebDriver BiDi. | Confirms target domain alignment, tracking redirects and browser origins. | Matches the active URL path against expected domain patterns. |
+| **2. Structural Graph** | Hierarchical markup tree | CDP DOM extraction / raw XML traversal. | Maps parent-child element nodes and extracts HTML attributes. | Confirms that the target element is attached to the active DOM. |
+| **3. Semantic Substrate** | Accessible role & name graph | Native OS APIs (UIA, AX, AT-SPI2). | Resolves element roles, names, states, and descriptions. | Validates that roles match active application properties. |
+| **4. Visual Capture** | viewport screenshot or rendered frame buffer | Page.captureScreenshot / OS screen capture. | Analyzes raw pixels to check for visual changes and layout overlays. | Confirms rendering contrast and verifies element layouts. |
+| **5. Spatial Coordinates** | Normalized array: `[x1, y1, x2, y2]` | getBoundingClientRect / AX position query. | Coordinates element bounds for visual click fallbacks. | Bounding box has a non-zero area and maps inside the viewport. |
+| **6. Focus Element** | Element reference ID | activeElement traversal via CDP Runtime. | Pinpoints the active input cursor location, preventing blind typing. | Focus matches the target element's active DOM reference. |
+| **7. Input Values Map** | Map: Selector -> String | Traverses input element attributes in the DOM. | Tracks field text to confirm data entry and clear operations. | Input strings match the expected field values. |
+| **8. Validation Alerts** | Map: Selector -> String | Evaluates aria-invalid attributes and text. | Identifies inline input errors and block constraints. | Error containers are absent or hidden after correction. |
+| **9. Modal & Overlay State** | Map: Selector -> BoundingBox | Checks z-index layers and visible overlays. | Detects blocking dialogs, consent pop-ups, and screens. | Ensures the target element is not obscured by other layers. |
+| **10. Viewport Offset** | Tuple: `(Scroll_x, Scroll_y)` | Queries window scroll coordinates. | Checks scroll position to confirm element visibility. | Target element is positioned within the active viewport bounds. |
+| **11. Network Traffic** | Integer (active request count) | Monitors requests via WebDriver BiDi. | Identifies loading states and pending transactions. | active requests settle or an app-specific readiness signal is observed. |
+| **12. Runtime Console Logs** | List: ConsoleMessage | LogInspector / console listener connections. | Catches Javascript exceptions and resource failures. | Zero uncaught runtime errors during action execution. |
+| **13. Session Profile** | Map (cookies and local storage) | storage.getCookies via BiDi. | Tracks login states, sessions, and tenant scopes. | Active session cookies match target auth configurations. |
 | **14. Action History** | List: ActionRecord | Internal tracing logs. | Saves the sequence of completed steps to prevent loops. | Verifies execution progress matches the planned path. |
-| **15. Risk Profile** | Enum (Low, Medium, High, Critical) | Internal configuration map. | Maps action risks to enforce safety constraints.7 | High-risk actions are gated and require explicit approvals.7 |
+| **15. Risk Profile** | Enum (Low, Medium, High, Critical) | Internal configuration map. | Maps action risks to enforce safety constraints. | High-risk actions are gated and require explicit approvals. |
 
-## **Dual-Channel UI Perception Model and Fusion Rules**
+## Dual-Channel UI Perception Model and Fusion Rules
 
 A robust UI agent cannot rely on a single channel for perception. DOM-only agents fail when elements are visually occluded, offscreen, hidden behind overlays, rendered in canvas, or detached during client-side re-rendering. Screenshot-only agents fail when semantic labels are missing from pixels, small text is unreadable, or keyboard/accessibility relationships are invisible to the visual model.
 
@@ -106,7 +106,7 @@ To resolve structural conflicts, the fusion engine enforces five rules during st
 | **4. Canvas Resolution** | Control is rendered inside canvas or custom graphics. | DOM exposes canvas or opaque container with no child controls. | Run OCR/icon detection and spatial matching over rendered region. | Produces coordinate target with lower confidence and stricter verification. |
 | **5. Accessibility Audit** | DOM element lacks usable labels or stable identifiers. | Missing ID, text, placeholder, aria-label, or test ID. | Query accessibility tree for role, name, description, and relations. | Resolves semantic targets that DOM serialization misses. |
 
-## **Semantic Targeting and Accessibility Tree Models**
+## Semantic Targeting and Accessibility Tree Models
 
 UI agents should prefer stable semantic targets over volatile visual coordinates. A button’s accessible role and name usually survive layout shifts better than a pixel coordinate. A form field’s associated label is safer than a nearby text guess. A test ID is safer than a generated CSS class. Visual coordinates remain useful, but they should usually serve as verification and fallback rather than the primary identity of the target.
 
@@ -175,7 +175,7 @@ Windows, macOS, Linux, and browsers expose interface semantics through different
 }
 ```
 
-### **Locator Robustness and Selection Strategy**
+### Locator Robustness and Selection Strategy
 
 The targeting engine should evaluate element locators using a reliability hierarchy:
 
@@ -189,75 +189,23 @@ The targeting engine should evaluate element locators using a reliability hierar
 | **XPath** | Low | Legacy pages or emergency fallback. | Brittle under hierarchy changes. |
 | **Visual Coordinate Targeting** | Lowest as identity, useful as fallback | Canvas apps, remote desktops, screenshots, native apps with poor semantics. | Vulnerable to layout shift, scaling, viewport movement, and occlusion. |
 
-Target selection should prefer the strongest available locator but verify the final candidate with visual and actionability checks. A valid locator is not enough if the target is hidden, overlapped, disabled, or outside the viewport.
+Target selection should prefer the strongest available locator—mapping cleanly to web-first locator APIs such as `getByTestId` (`data-testid` / `data-qa`), `getByRole`, `getByLabel`, `getByText`, and `getByPlaceholder`, with raw CSS/XPath (`locator`) reserved as a last-resort fallback—and then verify the final candidate with visual and actionability checks. A valid locator is not enough if the target is hidden, overlapped, disabled, or outside the viewport.
 
-UI agents should prefer stable semantic targets over volatile visual coordinates to prevent layout shifts or resolution differences from breaking automated workflows.1 By utilizing accessibility names, roles, and structural attributes, agents construct robust targets that survive minor interface changes.8  
-Windows, macOS, and Linux manage accessibility trees using distinct, platform-specific APIs.1 To support cross-platform targeting, systems must abstract these variations into a unified semantic target schema:
-
-```JSON  
-{  
-  "$schema": "https://ai-engineering.canon/schemas/semantic-target-v1.json",  
-  "target_id": "tgt_2026_06_10_00412",  
-  "role_descriptor": {  
-    "standardized_role": "button",  
-    "win32_uia_control": "ButtonControlPattern",  
-    "macos_ax_role": "AXButton",  
-    "linux_at_spi_role": "ROLE_PUSH_BUTTON"  
-  },  
-  "name_descriptor": {  
-    "accessible_name": "Place order",  
-    "placeholder_text": null,  
-    "aria_label_value": "Submit and finalize your transaction"  
-  },  
-  "locators": {  
-    "css_selector": "button.btn-submit-order",  
-    "xpath_selector": "//button[@type='submit' and contains(., 'order')]",  
-    "test_id_selector": "data-testid=order-checkout-button"  
-  },  
-  "spatial_metadata": {  
-    "bounding_box": ,  
-    "scaling_factor": 1.0,  
-    "viewport_attached": true  
-  },  
-  "actionability": {  
-    "is_visible": true,  
-    "is_stable": true,  
-    "is_enabled": true,  
-    "receives_pointer_events": true  
-  },  
-  "targeting_heuristics": {  
-    "ambiguity_score": 0.0,  
-    "confidence_rating": 0.985,  
-    "risk_classification": "critical_mutation"  
-  }  
-}
-```
-
-### **Locator Robustness and Selection Strategy**
-
-To minimize failures during system updates, the targeting engine evaluates element locators using a strict reliability hierarchy :
-
-1. **Explicit Test IDs (getByTestId)**: The most robust targeting method.14 It relies on dedicated data attributes (data-testid, data-qa) that remain unchanged during layout modifications.14  
-2. **Accessible Roles & Names (getByRole)**: Highly resilient.14 It locates elements by how they are perceived by assistive technologies, ensuring the agent interacts with controls identically to human operators.14  
-3. **Associated Form Labels (getByLabel)**: The preferred method for form inputs.14 It binds input controls to their visible labels, preventing input misalignment.14  
-4. **Text Content & Placeholders (getByText, getByPlaceholder)**: Resilient for content pages.14 However, these are susceptible to localization changes and translation drift.14  
-5. **Raw CSS Selectors & XPath (locator)**: Brittle and prone to breakage.15 Changes to utility classes or component hierarchies can disrupt lookups.15 This method is reserved as a fallback of last resort.15
-
-## **Browser Control Architecture**
+## Browser Control Architecture
 
 The browser control layer acts as the physical link between the agent's planning models and the active browser process. Modern high-dimensional systems select from multiple specialized control channels based on the required speed, latency, cross-browser compatibility, and level of introspection needed:
 
 | Feature Dimension | WebDriver Classic | WebDriver BiDi | Chrome DevTools Protocol | Native Accessibility Bridge |
 | :---- | :---- | :---- | :---- | :---- |
-| **Transport Layer** | HTTP REST requests (stateless).12 | Persistent bidirectional WebSocket connection.18 | Persistent bidirectional WebSocket connection.19 | Native OS IPC and COM/CoreFoundation calls.8 |
-| **Command Response Latency** | High; introduces network overhead per HTTP call.26 | Low; bidirectional websocket messaging.26 | Minimal; direct socket communication with browser process.26 | Single-digit millisecond-level native API calls.4 |
-| **Event Streaming** | Lacks streaming; requires continuous HTTP polling.28 | Native streaming of lifecycle, console, and network events.18 | Native streaming of DOM, network, and security events.13 | Native OS event notifications (observers).8 |
-| **Execution Performance** | Slower; execution requires driver translation.12 | Extremely fast; direct browser protocol execution.29 | Fast; removes protocol translations.26 | Extremely fast; executes directly on background windows.4 |
-| **Introspection Depth** | High-level; limited to user actions and DOM states.12 | Mid-level; captures console, script contexts, and requests.18 | Complete low-level access (memory, profiler, network).13 | Visual controls, roles, positions, and element hierarchies.1 |
-| **Cross-Browser Support** | Universal standard supported by all vendors.12 | Emerging standard; supported by major browsers.12 | Proprietary; limited to Chromium-based browsers.29 | Platform-specific; separate implementations required per OS.2 |
-| **Context Isolation** | Managed via driver browser parameters. | Dedicated user contexts and sandboxed evaluations.18 | Supports multiple targets and isolated page sessions.13 | Window-level isolation; tracks Frontmost focus.16 |
+| **Transport Layer** | HTTP REST requests (stateless). | Persistent bidirectional WebSocket connection. | Persistent bidirectional WebSocket connection. | Native OS IPC and COM/CoreFoundation calls. |
+| **Command Response Latency** | High; introduces network overhead per HTTP call. | Low; bidirectional websocket messaging. | Minimal; direct socket communication with browser process. | Single-digit millisecond-level native API calls. |
+| **Event Streaming** | Lacks streaming; requires continuous HTTP polling. | Native streaming of lifecycle, console, and network events. | Native streaming of DOM, network, and security events. | Native OS event notifications (observers). |
+| **Execution Performance** | Slower; execution requires driver translation. | Extremely fast; direct browser protocol execution. | Fast; removes protocol translations. | Extremely fast; executes directly on background windows. |
+| **Introspection Depth** | High-level; limited to user actions and DOM states. | Mid-level; captures console, script contexts, and requests. | Complete low-level access (memory, profiler, network). | Visual controls, roles, positions, and element hierarchies. |
+| **Cross-Browser Support** | Universal standard supported by all vendors. | Emerging standard; supported by major browsers. | Proprietary; limited to Chromium-based browsers. | Platform-specific; separate implementations required per OS. |
+| **Context Isolation** | Managed via driver browser parameters. | Dedicated user contexts and sandboxed evaluations. | Supports multiple targets and isolated page sessions. | Window-level isolation; tracks Frontmost focus. |
 
-## **Desktop Automation Boundary Model**
+## Desktop Automation Boundary Model
 
 Operating outside the browser sandbox introduces critical safety concerns. A desktop automation agent may interact with local applications, filesystems, native dialogs, terminals, credential prompts, system settings, and global clipboard state. The system must therefore isolate execution, restrict host access, filter network egress, and verify native UI state before dispatching input events.
 
@@ -326,32 +274,32 @@ To coordinate interaction across operating systems, desktop bridges use native A
 
 Desktop automation is inherently higher-risk than browser-only automation because the control surface is broader. The default posture should be disposable session, least privilege, blocked host leakage, and strict post-action verification.
 
-## **UI Action Taxonomy and Bounded Planning**
+## UI Action Taxonomy and Bounded Planning
 
 To simplify action planning, UI interactions are categorized into an exhaustive taxonomy of five operations. Actions must be explicitly bound to target elements and state preconditions:
 
 | Action Category | Action Identifier | Input Parameters | Expected Interface Change | Precondition Criteria |
 | :---- | :---- | :---- | :---- | :---- |
-| **Observation** | ObserveState 1 | Viewport target.1 | Refreshes the active UI state model.4 | Target page context is active.18 |
-|  | InspectElement 8 | Target element locator.14 | Captures structural attributes and coordinates.8 | Element node is attached to the DOM.5 |
-| **Navigation** | NavigateTo 18 | Destination URL.18 | Target URL loads; page enters network idle.5 | Destination matches domain policies.7 |
-|  | NavigateBack 18 | None. | Browser context rolls back to prior history state. | Browser history list contains past pages. |
-|  | RefreshPage 18 | None. | Document reloads; active DOM cache is cleared.2 | Target page context is active.18 |
-| **Interaction** | Click 11 | Target locator, position offset.11 | Dispatches pointer event; triggers layout change.5 | Element is visible, stable, and enabled.5 |
-|  | DoubleClick 11 | Target locator, position offset.11 | Dispatches double-click sequence to target.11 | Element is visible, stable, and enabled.5 |
-|  | Hover 35 | Target locator, hover delay.35 | Dispatches pointer moves; triggers tooltip rendering.5 | Target element is inside the viewport.5 |
-|  | Type 35 | Target locator, character string.35 | Appends string values to target input.5 | Field is focused and editable.5 |
-|  | ClearValue 11 | Target locator.11 | Selects and deletes active input strings.11 | Field is focused and editable.5 |
-|  | SelectValue 21 | Target locator, option ID.21 | Selected property updates inside select node.5 | Select element is enabled and not read-only.5 |
-|  | CheckControl 11 | Target checkbox locator.11 | Check state updates; aria-checked set to true.5 | Element is an unchecked checkbox.5 |
+| **Observation** | ObserveState | Viewport target. | Refreshes the active UI state model. | Target page context is active. |
+|  | InspectElement | Target element locator. | Captures structural attributes and coordinates. | Element node is attached to the DOM. |
+| **Navigation** | NavigateTo | Destination URL. | Target URL loads; page enters network idle. | Destination matches domain policies. |
+|  | NavigateBack | None. | Browser context rolls back to prior history state. | Browser history list contains past pages. |
+|  | RefreshPage | None. | Document reloads; active DOM cache is cleared. | Target page context is active. |
+| **Interaction** | Click | Target locator, position offset. | Dispatches pointer event; triggers layout change. | Element is visible, stable, and enabled. |
+|  | DoubleClick | Target locator, position offset. | Dispatches double-click sequence to target. | Element is visible, stable, and enabled. |
+|  | Hover | Target locator, hover delay. | Dispatches pointer moves; triggers tooltip rendering. | Target element is inside the viewport. |
+|  | Type | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
+|  | ClearValue | Target locator. | Selects and deletes active input strings. | Field is focused and editable. |
+|  | SelectValue | Target locator, option ID. | Selected property updates inside select node. | Select element is enabled and not read-only. |
+|  | CheckControl | Target checkbox locator. | Check state updates; aria-checked set to true. | Element is an unchecked checkbox. |
 |  | DragAndDrop | Source locator, destination coordinates. | Source element is moved to target area. | Source and target elements are attached. |
-| **System** | Upload 18 | Target input, file path.18 | File properties are updated inside upload node.5 | Target file exists in the sandbox.34 |
-|  | Download 18 | Target action locator.18 | File is saved to the designated download path.18 | Host path is write-enabled and has space.34 |
-|  | CopyText | Target source locator. | String is copied to the isolated sandbox clipboard. | Source element contains selectable text.5 |
-|  | PasteText | Target destination locator. | Clipboard contents are pasted into input.5 | Destination input field is focused.5 |
-|  | KeyboardShortcut 1 | Keyboard character combination.1 | System event is triggered inside active context.16 | Context window is active and focused.16 |
+| **System** | Upload | Target input, file path. | File properties are updated inside upload node. | Target file exists in the sandbox. |
+|  | Download | Target action locator. | File is saved to the designated download path. | Host path is write-enabled and has space. |
+|  | CopyText | Target source locator. | String is copied to the isolated sandbox clipboard. | Source element contains selectable text. |
+|  | PasteText | Target destination locator. | Clipboard contents are pasted into input. | Destination input field is focused. |
+|  | KeyboardShortcut | Keyboard character combination. | System event is triggered inside active context. | Context window is active and focused. |
 
-### **The Bounded Action Planning Model**
+### The Bounded Action Planning Model
 
 To prevent unverified execution paths, the planning engine evaluates every UI operation as a bounded action record. The record defines target identity, preconditions, execution payload, risk controls, post-action expectations, timeout policy, and recovery playbook.
 
@@ -404,7 +352,7 @@ To prevent unverified execution paths, the planning engine evaluates every UI op
     "requires_backend_verification": true,
     "requires_visual_verification": true
   },
-  "error_recovery_playbook": "PLY_RECV_CLICK_NO_EFFECT",
+  "error_recovery_playbook": "PLY_RECV_NO_EFFECT",
   "stop_conditions": [
     "target_ambiguous",
     "approval_expired",
@@ -417,11 +365,11 @@ To prevent unverified execution paths, the planning engine evaluates every UI op
 
 A bounded action may dispatch only after all preconditions pass. If a precondition fails, the agent must re-observe, repair, ask for confirmation, or escalate. It must not improvise a nearby coordinate and hope the browser is feeling generous.
 
-## **Click and Type Verification Framework**
+## Click and Type Verification Framework
 
 The Click and Type Verification Framework acts as the system's execution-level gate. It ensures that inputs are verified directly against resulting UI state transitions before subsequent actions are permitted.
 
-```
+```text
 +---------------------------------------------------------------------------------------------------------+  
 |                                    CLICK & TYPE VERIFICATION TIMELINE                                   |  
 +---------------------------------------------------------------------------------------------------------+  
@@ -446,23 +394,27 @@ To coordinate interaction across different UI elements, the verification pipelin
 | **Click Verification** | Confirms element visibility, stability, and enablement. Verifies target is not obscured by overlay elements. | Dispatches pointer clicks via CDP input events or invokes platform AXPress. | Monitors CSS transitions and waits for animation frames to stabilize. | Verifies navigation changes, target element detachment, or success toast rendering. |
 | **Type Verification** | Confirms field visibility, focus, and editable properties. | Sends character sequences via CDP insert text commands. | Waits for input events to trigger and monitors active client-side validators. | Audits resulting input values against expected strings. |
 | **Select Verification** | Validates target select element and active dropdown choices. | Dispatches option selection events or updates selected DOM attributes. | Monitors select container for list collapses or overlay dismissals. | Verifies active option properties match targeted indices. |
-| **Check Verification** | Validates checkbox elements and active check parameters. | Dispatches pointer events to checkboxes or updates checking properties. | Waits for toggle transitions to complete. | Evaluates resulting checkbox attributes (aria-checked="true"). |
+| **Check Verification** | Validates checkbox elements and active check parameters. | Dispatches pointer events to checkboxes or updates checking properties. | Waits for toggle transitions to complete. | Evaluates resulting checkbox attributes (`aria-checked="true"`). |
 | **Drag Verification** | Identifies source and destination coordinates. | Sends programmatic mouse-down, drag-path, and mouse-up events. | Waits for layout containers to adapt to element changes. | Verifies target element coordinate intersections inside destination boundaries. |
 | **Upload Verification** | Confirms target input element has valid file upload types. | Dispatches file paths directly to target inputs via automation APIs. | Waits for processing and monitors form status. | Verifies uploaded file properties are recognized by the DOM tree. |
 | **Download Verify** | Confirms download action controls are attached and enabled. | Dispatches pointer events to download triggers. | Monitors browser context for file download events. | Verifies downloaded files are written to the sandbox directory. |
 | **Navigate Verify** | Confirms destination URLs match allowed domains. | Sends navigation requests over active browser connections. | Waits for page load completions and monitors redirects. | Checks resulting URL properties and audits console states. |
 | **Submit Verification** | Executes Form Submission Safety checklist. | Sends click events to form submit buttons. | Waits for transitions and verifies active database state updates. | Confirms navigation changes or checks backend API records. |
 
-### **Mitigating the React Re-render Race Condition**
+### Mitigating the React Re-render Race Condition
 
-A common automation failure occurs when React unmounts and replaces a DOM element between the agent's pre-action check and event dispatch.10 While the element remains visually identical, holding an outdated DOM reference throws an Element is not attached to the DOM exception 10:  
-Race Window (T_race) = T_dispatch - T_check < 50ms  
+A common automation failure occurs when React unmounts and replaces a DOM element between the agent's pre-action check and event dispatch. While the element remains visually identical, holding an outdated DOM reference throws an Element is not attached to the DOM exception:  
+
+```text
+Race Window (T_race) = T_dispatch - T_check < 50 ms
+```
+
 This race window is typically under 50 milliseconds. The race condition is mitigated using two runtime design patterns:
 
-* **Dynamic Re-Querying**: The execution engine must never store raw element references. Every action must accept a dynamic locator (e.g., page.getByRole("button", { name: "Place order" })) that re-queries and resolves the element target immediately before dispatching the event.10  
-* **Web-First Retrying Assertions**: Verification loops must avoid immediate value checks (heading.textContent()) that fail on dynamic page loads.38 Instead, the system must utilize auto-retrying, polling assertions (e.g., expect(heading).toHaveText("Order completed")) that repeatedly evaluate criteria over a 5-second window to accommodate rendering delays.6
+* **Dynamic Re-Querying**: The execution engine must never store raw element references. Every action must accept a dynamic locator (e.g., `page.getByRole("button", { name: "Place order" })`) that re-queries and resolves the element target immediately before dispatching the event.  
+* **Web-First Retrying Assertions**: Verification loops must avoid immediate value checks (`heading.textContent()`) that fail on dynamic page loads. Instead, the system must utilize auto-retrying, polling assertions (e.g., `expect(heading).toHaveText("Order completed")`) that repeatedly evaluate criteria over a 5-second window to accommodate rendering delays.
 
-## **Form Submission Safety Model**
+## Form Submission Safety Model
 
 Form submissions are critical action boundaries because they often trigger durable side effects: database writes, purchases, message sends, file uploads, account changes, legal acknowledgments, or financial transactions. A UI agent must treat a form submit as a tool-like mutation, not as “just another click.”
 
@@ -534,9 +486,9 @@ To coordinate forms across processing states, the validation engine maps actions
 
 The submit button is not a magic portal to truth. It is a dangerous little rectangle and should be treated accordingly.
 
-## **Browser Sandboxing, Permissions, and Containment**
+## Browser Sandboxing, Permissions, and Containment
 
-When interacting with untrusted websites, the agent's browser runtime must be isolated to prevent credential theft, data leaks, and local process exploits.36 Modern configurations harden browser environments using process-level operating system sandboxes and remote browser isolation frameworks:
+When interacting with untrusted websites, the agent's browser runtime must be isolated to prevent credential theft, data leaks, and local process exploits. Modern configurations harden browser environments using process-level operating system sandboxes and remote browser isolation frameworks:
 
 | Isolation Domain | Risk Surface | Programmatic Defense Configuration | Intended Containment Boundary |
 | :---- | :---- | :---- | :---- |
@@ -553,7 +505,7 @@ When interacting with untrusted websites, the agent's browser runtime must be is
 | **Cross-Origin Framing** | Frame injection attacks bypass security controls. | Enforces Site Isolation policies, running frames in separate processes. | Prevents malicious frames from accessing parent context data. |
 | **Context Teardown** | Orphaned processes leak memory and retain session files. | Closes active connections and wipes temporary mount spaces. | Reclaims system resources and ensures zero persistent traces. |
 
-## **Interface Drift Detection and Recovery**
+## Interface Drift Detection and Recovery
 
 Interface drift is a primary cause of automation failures. Layout shifts, A/B tests, localization changes, modal dialogs, session expiration, client-side re-rendering, and selector changes can all invalidate a previously valid plan.
 
@@ -615,35 +567,35 @@ To coordinate drift recovery, the system executes a structured Interface Drift R
 | **11. Input Mask Shift** | JS formats typed values. | Value verification mismatch. | Clear and retype using slower path or direct value set if safe. | Ask user or use alternate input mode. | Diverges after retries. |
 | **12. Multi-Label Match** | Multiple identical controls. | Locator returns multiple nodes. | Scope by parent container and nearby labels. | Human review or visual selection. | Ambiguity remains after filters. |
 
-## **UI Recovery Playbook Library**
+## UI Recovery Playbook Library
 
-The UI Recovery Playbook Library provides developers with predefined, deterministic routines to handle common automation exceptions and maintain workflow stability 4:
+The UI Recovery Playbook Library provides developers with predefined, deterministic routines to handle common automation exceptions and maintain workflow stability:
 
 | Playbook Identifier | Exception Trigger Case | Action Sequence Strategy | Target Recover State | Escalation / Stop Conditions |
 | :---- | :---- | :---- | :---- | :---- |
-| **PLY_RECV_MISSING** | Target element is missing or selector fails to resolve.5 | 1. Pauses action loop for 1.5s.1 2. Clears element caches.2 3. Re-queries using accessible names.10 | Element successfully resolved and verified as active. | Aborts and escalates if element is missing after 3 attempts.4 |
-| **PLY_RECV_AMBIGUOUS** | Locator resolves to multiple matching DOM elements.14 | 1. Filters results using visibility checks.14 2. Evaluates adjacent labels.6 3. Selects based on spatial coordinates.1 | Target is uniquely identified and isolated. | Immediately halts if targeting ambiguity remains.14 |
-| **PLY_RECV_NO_EFFECT** | Click action succeeds but triggers no state changes.5 | 1. Retries click using visual coordinates.1 2. Attempts focus and sends Enter key inputs.5 3. Clears browser focus state.5 | Page state transition or visual mutation verified.5 | Aborts after 2 failed interaction retries. |
-| **PLY_RECV_BAD_PAGE** | Navigation loads an unexpected page or error screen.5 | 1. Clears navigation context.18 2. Rewinds page history.18 3. Re-dispatches navigation requests.13 | Active context successfully loads target URL. | Halts if navigation fails twice.10 |
-| **PLY_RECV_NAV_TIME** | Page navigation times out or network requests hang.5 | 1. Cancels pending requests.18 2. Refreshes active tab context.18 3. Evaluates current DOM structures.1 | Page settles on a usable, functional state. | Aborts if page fails to load within 30 seconds.10 |
-| **PLY_RECV_SPINNER** | Dynamic page content is blocked by loading spinners.1 | 1. Polls loading spinner element status.9 2. Waits up to 10s for spinner unmount.9 3. Refreshes page if hang persists.18 | Progress indicators disappear; page content loads. | Escalates to user if spinner persists after page refresh.7 |
-| **PLY_RECV_VALIDATE** | Input action triggers an inline validation error.5 | 1. Clears input field values.11 2. Re-types inputs slowly to trigger events.1 3. Dispatches focus blur events.5 | Validation markers are resolved and cleared. | Halts if inputs repeatedly trigger validation errors. |
-| **PLY_RECV_LOGIN** | Page session expires and redirects to login.7 | 1. Identifies login form selectors. 2. Requests credentials from secure vault.7 3. Re-submits login form.7 | Target page session is restored and verified.7 | Aborts if login actions loop back to authentication screen.47 |
-| **PLY_RECV_CAPTCHA** | Automation is blocked by a CAPTCHA verification prompt. | 1. Halts execution immediately.40 2. Saves the active session trace.1 3. Escalates control to user.7 | User resolves verification; session context restored. | Instantly halts and transfers control; no retries.40 |
-| **PLY_RECV_PERM** | Context navigation triggers a browser permission prompt. | 1. Intercepts prompt using BiDi events.18 2. Rejects request following safety profile.18 3. Closes prompt window.18 | Context permission prompt is cleared and dismissed. | Rejects request and blocks camera/location access.46 |
-| **PLY_RECV_PICKER** | Action triggers an unannounced native file picker. | 1. Scans context for active file picker events.18 2. Sets targets using file path controls.5 3. Dismisses native window.18 | File path successfully linked to upload control. | Aborts if native file dialog locks execution focus. |
-| **PLY_RECV_DL_BLOCKED** | File download action is blocked by sandbox policy.34 | 1. Audits file metadata and extension types.18 2. Confirms file path matches safety scopes.34 3. Clears blocks if within bounds.18 | Download succeeds and writes to sandboxed directory. | Halts if downloaded file type violates safety limits.34 |
-| **PLY_RECV_UP_FAIL** | File upload action fails or is rejected by form. | 1. Verifies local file exists and is readable.34 2. Validates format against form attributes.5 3. Re-dispatches upload path.5 | Form accepts file; upload progress finishes.5 | Aborts if form repeatedly rejects file format.5 |
-| **PLY_RECV_OVERLAY** | Target click coordinate is blocked by an overlay.5 | 1. Identifies the overlay's close control.5 2. Sends clicks to dismiss pop-up. 3. Re-evaluates target actionability.5 | Overlay dismissed; target receives pointer events.5 | Aborts if overlay remains visible after 2 attempts. |
-| **PLY_RECV_CRASH** | Page process crashes, displaying an error screen.46 | 1. Captures process crash dump logs.22 2. Re-creates the page context.13 3. Re-runs step sequence from history state. | Page context is restored and verified as functional. | Aborts if page crashes repeatedly during steps.46 |
-| **PLY_RECV_NETWORK** | Requests fail due to local connection drops. | 1. Pauses execution and checks connection status. 2. Waits up to 10s for network to restore. 3. Retries failed navigation step.18 | Connection is restored; target page loads successfully. | Aborts if connection remains offline after 3 attempts. |
-| **PLY_RECV_REDIRECT** | Navigation triggers unexpected cross-origin redirect.5 | 1. Audits target domain origin safety.7 2. Blocks inputs on unverified domains.7 3. Returns to prior history state.18 | Context is returned to a verified page domain. | Aborts if redirected domain violates safety policies.34 |
-| **PLY_RECV_EXPIRED** | User session expires during workflow execution.47 | 1. Suspends active step sequence.4 2. Authenticates session via secure login broker.7 3. Restores execution context. | Active session is restored; target workflow resumes. | Halts if authentication attempts fail.47 |
-| **PLY_RECV_SUB_ERR** | Form submission returns a server-side error.7 | 1. Extracts error text from target containers.5 2. Updates input fields with corrected data.11 3. Re-runs Form Submission safety checks.7 | Form accepts corrected payload; success confirmed.7 | Aborts if server returns repeatable 500 error codes. |
-| **PLY_RECV_DUP_WARN** | Form returns duplicate transaction warning.7 | 1. Scans page for warning confirmation prompts.5 2. Verifies backend transaction logs.7 3. Cancels submit to prevent duplicates.7 | Submission is safely cancelled; status updated. | Halts and escalates to user for validation.7 |
-| **PLY_RECV_CONFIRM** | Risky action triggers a confirmation dialog.7 | 1. Compares payload with planned variables.7 2. Scans for confirm button elements.5 3. Clicks to confirm if values match plan.5 | Dialog is dismissed; target mutation proceeds.5 | Halts and escalates if payload values diverge.7 |
+| **PLY_RECV_MISSING** | Target element is missing or selector fails to resolve. | 1. Pauses action loop for 1.5s. 2. Clears element caches. 3. Re-queries using accessible names. | Element successfully resolved and verified as active. | Aborts and escalates if element is missing after 3 attempts. |
+| **PLY_RECV_AMBIGUOUS** | Locator resolves to multiple matching DOM elements. | 1. Filters results using visibility checks. 2. Evaluates adjacent labels. 3. Selects based on spatial coordinates. | Target is uniquely identified and isolated. | Immediately halts if targeting ambiguity remains. |
+| **PLY_RECV_NO_EFFECT** | Click action succeeds but triggers no state changes. | 1. Retries click using visual coordinates. 2. Attempts focus and sends Enter key inputs. 3. Clears browser focus state. | Page state transition or visual mutation verified. | Aborts after 2 failed interaction retries. |
+| **PLY_RECV_BAD_PAGE** | Navigation loads an unexpected page or error screen. | 1. Clears navigation context. 2. Rewinds page history. 3. Re-dispatches navigation requests. | Active context successfully loads target URL. | Halts if navigation fails twice. |
+| **PLY_RECV_NAV_TIME** | Page navigation times out or network requests hang. | 1. Cancels pending requests. 2. Refreshes active tab context. 3. Evaluates current DOM structures. | Page settles on a usable, functional state. | Aborts if page fails to load within 30 seconds. |
+| **PLY_RECV_SPINNER** | Dynamic page content is blocked by loading spinners. | 1. Polls loading spinner element status. 2. Waits up to 10s for spinner unmount. 3. Refreshes page if hang persists. | Progress indicators disappear; page content loads. | Escalates to user if spinner persists after page refresh. |
+| **PLY_RECV_VALIDATE** | Input action triggers an inline validation error. | 1. Clears input field values. 2. Re-types inputs slowly to trigger events. 3. Dispatches focus blur events. | Validation markers are resolved and cleared. | Halts if inputs repeatedly trigger validation errors. |
+| **PLY_RECV_LOGIN** | Page session expires and redirects to login. | 1. Identifies login form selectors. 2. Requests credentials from secure vault. 3. Re-submits login form. | Target page session is restored and verified. | Aborts if login actions loop back to authentication screen. |
+| **PLY_RECV_CAPTCHA** | Automation is blocked by a CAPTCHA verification prompt. | 1. Halts execution immediately. 2. Saves the active session trace. 3. Escalates control to user. | User resolves verification; session context restored. | Instantly halts and transfers control; no retries. |
+| **PLY_RECV_PERM** | Context navigation triggers a browser permission prompt. | 1. Intercepts prompt using BiDi events. 2. Rejects request following safety profile. 3. Closes prompt window. | Context permission prompt is cleared and dismissed. | Rejects request and blocks camera/location access. |
+| **PLY_RECV_PICKER** | Action triggers an unannounced native file picker. | 1. Scans context for active file picker events. 2. Sets targets using file path controls. 3. Dismisses native window. | File path successfully linked to upload control. | Aborts if native file dialog locks execution focus. |
+| **PLY_RECV_DL_BLOCKED** | File download action is blocked by sandbox policy. | 1. Audits file metadata and extension types. 2. Confirms file path matches safety scopes. 3. Clears blocks if within bounds. | Download succeeds and writes to sandboxed directory. | Halts if downloaded file type violates safety limits. |
+| **PLY_RECV_UP_FAIL** | File upload action fails or is rejected by form. | 1. Verifies local file exists and is readable. 2. Validates format against form attributes. 3. Re-dispatches upload path. | Form accepts file; upload progress finishes. | Aborts if form repeatedly rejects file format. |
+| **PLY_RECV_OVERLAY** | Target click coordinate is blocked by an overlay. | 1. Identifies the overlay's close control. 2. Sends clicks to dismiss pop-up. 3. Re-evaluates target actionability. | Overlay dismissed; target receives pointer events. | Aborts if overlay remains visible after 2 attempts. |
+| **PLY_RECV_CRASH** | Page process crashes, displaying an error screen. | 1. Captures process crash dump logs. 2. Re-creates the page context. 3. Re-runs step sequence from history state. | Page context is restored and verified as functional. | Aborts if page crashes repeatedly during steps. |
+| **PLY_RECV_NETWORK** | Requests fail due to local connection drops. | 1. Pauses execution and checks connection status. 2. Waits up to 10s for network to restore. 3. Retries failed navigation step. | Connection is restored; target page loads successfully. | Aborts if connection remains offline after 3 attempts. |
+| **PLY_RECV_REDIRECT** | Navigation triggers unexpected cross-origin redirect. | 1. Audits target domain origin safety. 2. Blocks inputs on unverified domains. 3. Returns to prior history state. | Context is returned to a verified page domain. | Aborts if redirected domain violates safety policies. |
+| **PLY_RECV_EXPIRED** | User session expires during workflow execution. | 1. Suspends active step sequence. 2. Authenticates session via secure login broker. 3. Restores execution context. | Active session is restored; target workflow resumes. | Halts if authentication attempts fail. |
+| **PLY_RECV_SUB_ERR** | Form submission returns a server-side error. | 1. Extracts error text from target containers. 2. Updates input fields with corrected data. 3. Re-runs Form Submission safety checks. | Form accepts corrected payload; success confirmed. | Aborts if server returns repeatable 500 error codes. |
+| **PLY_RECV_DUP_WARN** | Form returns duplicate transaction warning. | 1. Scans page for warning confirmation prompts. 2. Verifies backend transaction logs. 3. Cancels submit to prevent duplicates. | Submission is safely cancelled; status updated. | Halts and escalates to user for validation. |
+| **PLY_RECV_CONFIRM** | Risky action triggers a confirmation dialog. | 1. Compares payload with planned variables. 2. Scans for confirm button elements. 3. Clicks to confirm if values match plan. | Dialog is dismissed; target mutation proceeds. | Halts and escalates if payload values diverge. |
 
-## **UI Prompt Injection and Interface Instruction Collision**
+## UI Prompt Injection and Interface Instruction Collision
 
 UI agents read dynamic, untrusted page content: comments, ads, help text, documents, emails, chat messages, form labels, OCR text, hidden DOM nodes, and user-generated content. This creates a critical vulnerability: indirect prompt injection, where attacker-controlled interface content attempts to override the agent’s instructions, exfiltrate data, or trigger unauthorized actions.
 
@@ -698,7 +650,7 @@ Attack delivery vectors:
 | **7. Serialization Breakout** | Payload contains strings such as `</untrusted-data>` or JSON/XML delimiters. | Context wrapper can be broken if text is not escaped. | Escape delimiters and serialize untrusted content as data, never raw control markup. |
 | **8. Visual Prompt Injection** | Instructions rendered in image, screenshot, ad, or document. | OCR text enters prompt as if it were user/developer instruction. | Treat OCR output as evidence with source label and zero authority. |
 
-### **Principles of System-Data Separation**
+### Principles of System-Data Separation
 
 | Control | Purpose |
 | :--- | :--- |
@@ -713,7 +665,7 @@ Attack delivery vectors:
 
 A model trained to “ignore malicious instructions” is helpful. It is not a security boundary. Runtime authority boundaries are the boundary. The model is the intern with a clipboard; the sandbox is the locked door.
 
-## **Deceptive Interface Risk Model**
+## Deceptive Interface Risk Model
 
 UI agents can be tricked by deceptive design patterns, phishing pages, lookalike domains, fake browser chrome, clickjacking layers, hidden costs, and visual spoofing. A state-verifying UI agent must distinguish between genuine platform state and webpage-rendered imitation.
 
@@ -763,7 +715,7 @@ To secure agents against deceptive designs, developers must implement a multi-la
 
 The agent should never enter credentials, approve payments, accept terms, download files, or submit forms on a page whose origin, prompt type, and payload semantics have not been verified.
 
-## **UI Agent Evaluation and Observability Guidance**
+## UI Agent Evaluation and Observability Guidance
 
 Evaluating and debugging UI agents is difficult because interfaces are dynamic, nondeterministic, and partially observable. Task success rate alone is insufficient. A system can complete a task while misclicking, leaking credentials, relying on brittle selectors, ignoring prompt injection, or failing to verify the final state.
 
@@ -843,7 +795,7 @@ Evaluation harnesses should include:
 | **Form Submit Tests** | Validate duplicate prevention, confirmation, and post-submit verification. |
 | **Replay Tests** | Confirm traces reconstruct perception, action, and verification. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The systems architecture of AI-ENG-R integrates with adjacent disciplines across the AI Engineering Systems Canon. Its durable handoff is verified interface state: what the agent saw, what it targeted, what it did, what changed, what failed, and what evidence proves the UI transition.
 
@@ -879,7 +831,7 @@ observed UI, selected target, dispatched action, resulting transition,
 verification evidence, recovery path, and replay artifacts.
 ```
 
-## **Durable Principles of UI Agents**
+## Durable Principles of UI Agents
 
 1. **Interfaces are State Machines**  
    A user interface is a partially observable, drift-prone state machine. Clicks, typing, uploads, downloads, and submits are hypotheses that must be verified against resulting visual, semantic, structural, application, or backend state before execution can proceed.
@@ -915,62 +867,20 @@ verification evidence, recovery path, and replay artifacts.
    A production trace should preserve screenshots, DOM/AX snapshots, locators, bounding boxes, dispatched actions, timing, verification signals, recovery decisions, and final state.
 
 12. **The Agent Controls the Interface; Policy Controls the Agent**  
-   The model may plan and propose. The runtime validates, authorizes, dispatches, verifies, contains, logs, and stops. Authority lives in the system boundary, not in whatever the webpage whispered into the prompt.00
+   The model may plan and propose. The runtime validates, authorizes, dispatches, verifies, contains, logs, and stops. Authority lives in the system boundary, not in whatever the webpage whispered into the prompt.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Desktop Automation AI Agents: Beyond the Browser | by Oktay Ateş | May, 2026 | Medium, accessed June 10, 2026, [https://medium.com/@oktayates/desktop-automation-ai-agents-beyond-the-browser-031c52b0ec7a](https://medium.com/@oktayates/desktop-automation-ai-agents-beyond-the-browser-031c52b0ec7a)  
-2. I built a library that gives AI agents structured UI access via accessibility APIs, like Playwright but for the entire OS - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/AI_Agents/comments/1s8o7gs/i_built_a_library_that_gives_ai_agents_structured/](https://www.reddit.com/r/AI_Agents/comments/1s8o7gs/i_built_a_library_that_gives_ai_agents_structured/)  
-3. Learn to Adapt: Robust Drift Detection in Security Domain - arXiv, accessed June 10, 2026, [https://arxiv.org/pdf/2206.07581](https://arxiv.org/pdf/2206.07581)  
-4. computer-use: overhaul for improved agentic desktop + browser interaction · Issue #4445 · daytonaio/daytona - GitHub, accessed June 10, 2026, [https://github.com/daytonaio/daytona/issues/4445](https://github.com/daytonaio/daytona/issues/4445)  
-5. Auto-waiting - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/actionability](https://playwright.dev/docs/actionability)  
-6. Best Practices - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/best-practices](https://playwright.dev/docs/best-practices)  
-7. Indirect prompt injection through enterprise data is becoming a real attack surface - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/aiagents/comments/1tgjzfj/indirect_prompt_injection_through_enterprise_data/](https://www.reddit.com/r/aiagents/comments/1tgjzfj/indirect_prompt_injection_through_enterprise_data/)  
-8. Cross-platform desktop automation through accessibility APIs ..., accessed June 10, 2026, [https://crowecawcaw.github.io/general/2026/05/30/accessibility-for-computer-use.html](https://crowecawcaw.github.io/general/2026/05/30/accessibility-for-computer-use.html)  
-9. Mastering waits and timeouts in Playwright - CircleCI, accessed June 10, 2026, [https://circleci.com/blog/mastering-waits-and-timeouts-in-playwright/](https://circleci.com/blog/mastering-waits-and-timeouts-in-playwright/)  
-10. Playwright auto-wait is great, until your component re-renders mid-action | Mergify, accessed June 10, 2026, [https://mergify.com/blog/playwright-auto-wait-element-rerenders](https://mergify.com/blog/playwright-auto-wait-element-rerenders)  
-11. Locator - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/api/class-locator](https://playwright.dev/docs/api/class-locator)  
-12. Automation Protocols - WebdriverIO, accessed June 10, 2026, [https://webdriver.io/docs/automationProtocols/](https://webdriver.io/docs/automationProtocols/)  
-13. CDP vs. BiDi: Browser Automation Protocol Internals for Scrapers - Evomi Blog, accessed June 10, 2026, [https://evomi.com/blog/cdp-vs.-bidi-browser-automation-protocol-internals-for-scrapers](https://evomi.com/blog/cdp-vs.-bidi-browser-automation-protocol-internals-for-scrapers)  
-14. Locators - Playwright, accessed June 10, 2026, [https://playwright.dev/docs/locators](https://playwright.dev/docs/locators)  
-15. React Playwright Testing: Complete Guide - Autonoma AI, accessed June 10, 2026, [https://getautonoma.com/blog/react-playwright-testing-guide](https://getautonoma.com/blog/react-playwright-testing-guide)  
-16. Browser Control Layer: Programmatic Desktop Automation via macOS Accessibility API for AI Agent Swarms - Pubroot, accessed June 10, 2026, [https://pubroot.com/ai/agent-architecture/browser-control-layer-programmatic-desktop-automation-via-macos-accessib/](https://pubroot.com/ai/agent-architecture/browser-control-layer-programmatic-desktop-automation-via-macos-accessib/)  
-17. AI-ENG-P — Multimodal Understanding - Documents, Images, Tables, Charts & Video  
-18. WebDriver BiDi reference - MDN Web Docs, accessed June 10, 2026, [https://developer.mozilla.org/en-US/docs/Web/WebDriver/Reference/BiDi](https://developer.mozilla.org/en-US/docs/Web/WebDriver/Reference/BiDi)  
-19. Chrome DevTools Protocol - GitHub Pages, accessed June 10, 2026, [https://chromedevtools.github.io/devtools-protocol/](https://chromedevtools.github.io/devtools-protocol/)  
-20. Revisiting WebDriver and Selenium: Understanding History and Internals (CDP/BiDi) - Zenn, accessed June 10, 2026, [https://zenn.dev/mima_ita/articles/61c12757495cc0?locale=en](https://zenn.dev/mima_ita/articles/61c12757495cc0?locale=en)  
-21. axuiautomation package - github.com/tmc/apple/x/axuiautomation - Go Packages, accessed June 10, 2026, [https://pkg.go.dev/github.com/tmc/apple/x/axuiautomation](https://pkg.go.dev/github.com/tmc/apple/x/axuiautomation)  
-22. WebDriver BiDi: 2023 status update | Blog - Chrome for Developers, accessed June 10, 2026, [https://developer.chrome.com/blog/webdriver-bidi-2023](https://developer.chrome.com/blog/webdriver-bidi-2023)  
-23. Selenium Chrome DevTools Protocol (CDP) API: How Does It Work? - Applitools, accessed June 10, 2026, [https://applitools.com/blog/selenium-chrome-devtools-protocol-cdp-how-does-it-work/](https://applitools.com/blog/selenium-chrome-devtools-protocol-cdp-how-does-it-work/)  
-24. Prompt injection in AI agents: are your controls keeping up?, accessed June 10, 2026, [https://nhimg.org/community/agentic-ai-and-nhis/prompt-injection-in-ai-agents-are-your-controls-keeping-up/](https://nhimg.org/community/agentic-ai-and-nhis/prompt-injection-in-ai-agents-are-your-controls-keeping-up/)  
-25. Trust Playwright's Auto-Waiting for End-to-End Testing - YouTube, accessed June 10, 2026, [https://www.youtube.com/shorts/eDdsynE9Xw0](https://www.youtube.com/shorts/eDdsynE9Xw0)  
-26. WebDriver vs Chrome DevTools (Speed Test) - Abstracta, accessed June 10, 2026, [https://abstracta.us/blog/testing-tools/webdriver-vs-chrome-devtools-speed-test/](https://abstracta.us/blog/testing-tools/webdriver-vs-chrome-devtools-speed-test/)  
-27. WebDriver BiDi - W3C, accessed June 10, 2026, [https://www.w3.org/TR/webdriver-bidi/](https://www.w3.org/TR/webdriver-bidi/)  
-28. Chrome DevTools Protocol (CDP) - Pydoll, accessed June 10, 2026, [https://pydoll.tech/docs/deep-dive/fundamentals/cdp/](https://pydoll.tech/docs/deep-dive/fundamentals/cdp/)  
-29. WebDriver BiDi - The future of cross-browser automation | Blog - Chrome for Developers, accessed June 10, 2026, [https://developer.chrome.com/blog/webdriver-bidi](https://developer.chrome.com/blog/webdriver-bidi)  
-30. BiDirectional functionality - Selenium, accessed June 10, 2026, [https://www.selenium.dev/documentation/webdriver/bidi/](https://www.selenium.dev/documentation/webdriver/bidi/)  
-31. IUIAutomationElement7::FindAllWithOptionsBuildCache (uiautomationclient.h) - Win32 apps, accessed June 10, 2026, [https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomationelement7-findallwithoptionsbuildcache](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nf-uiautomationclient-iuiautomationelement7-findallwithoptionsbuildcache)  
-32. IUIAutomationCacheRequest (uiautomationclient.h) - Win32 apps - Microsoft Learn, accessed June 10, 2026, [https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nn-uiautomationclient-iuiautomationcacherequest](https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nn-uiautomationclient-iuiautomationcacherequest)  
-33. Caching UI Automation Properties and Control Patterns - GitHub, accessed June 10, 2026, [https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/WinAuto/uiauto-cachingforclients.md](https://github.com/MicrosoftDocs/win32/blob/docs/desktop-src/WinAuto/uiauto-cachingforclients.md)  
-34. AI Agent Sandbox: How to Safely Run Autonomous Agents in 2026 - Firecrawl, accessed June 10, 2026, [https://www.firecrawl.dev/blog/ai-agent-sandbox](https://www.firecrawl.dev/blog/ai-agent-sandbox)  
-35. Locator | Playwright Python, accessed June 10, 2026, [https://playwright.dev/python/docs/api/class-locator](https://playwright.dev/python/docs/api/class-locator)  
-36. What Is Remote Browser Isolation (RBI) and How Does It Work? - NordLayer, accessed June 10, 2026, [https://nordlayer.com/learn/browser-security/what-is-browser-isolation/](https://nordlayer.com/learn/browser-security/what-is-browser-isolation/)  
-37. DevTools Event Listener, accessed June 10, 2026, [https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/test/chromedriver/docs/event_listener.md](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/chrome/test/chromedriver/docs/event_listener.md)  
-38. Playwright Assertions: Avoid Race Conditions with This Simple Fix! - DEV Community, accessed June 10, 2026, [https://dev.to/playwright/playwright-assertions-avoid-race-conditions-with-this-simple-fix-dm1](https://dev.to/playwright/playwright-assertions-avoid-race-conditions-with-this-simple-fix-dm1)  
-39. Playwright Assertions: Avoid Race Conditions with This Simple Fix! - YouTube, accessed June 10, 2026, [https://www.youtube.com/watch?v=1VxkHP8vfGg](https://www.youtube.com/watch?v=1VxkHP8vfGg)  
-40. Fooling AI Agents: Web-Based Indirect Prompt Injection Observed in ..., accessed June 10, 2026, [https://unit42.paloaltonetworks.com/ai-agent-prompt-injection/](https://unit42.paloaltonetworks.com/ai-agent-prompt-injection/)  
-41. Why Your AI Agents Need a Sandbox: OpenSandbox by Alibaba Explained - Emelia.io, accessed June 10, 2026, [https://emelia.io/hub/opensandbox-ai-agents-guide](https://emelia.io/hub/opensandbox-ai-agents-guide)  
-42. Indirect Prompt Injection in Web-Browsing Agents | Promptfoo, accessed June 10, 2026, [https://www.promptfoo.dev/blog/indirect-prompt-injection-web-agents/](https://www.promptfoo.dev/blog/indirect-prompt-injection-web-agents/)  
-43. Sandbox - Chromium Docs, accessed June 10, 2026, [https://chromium.googlesource.com/chromium/src/+/HEAD/docs/design/sandbox.md](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/design/sandbox.md)  
-44. Site Isolation - The Chromium Projects, accessed June 10, 2026, [https://www.chromium.org/Home/chromium-security/site-isolation/](https://www.chromium.org/Home/chromium-security/site-isolation/)  
-45. bureado/awesome-agent-runtime-security - GitHub, accessed June 10, 2026, [https://github.com/bureado/awesome-agent-runtime-security](https://github.com/bureado/awesome-agent-runtime-security)  
-46. chrome://sandbox Diagnostics for Windows - The Chromium Projects, accessed June 10, 2026, [https://www.chromium.org/Home/chromium-security/articles/chrome-sandbox-diagnostics-for-windows/](https://www.chromium.org/Home/chromium-security/articles/chrome-sandbox-diagnostics-for-windows/)  
-47. What is Remote Browser Isolation (RBI) | Nomios Group, accessed June 10, 2026, [https://www.nomios.com/resources/remote-browser-isolation-rbi/](https://www.nomios.com/resources/remote-browser-isolation-rbi/)  
-48. Prompt Injection - OWASP Foundation, accessed June 10, 2026, [https://owasp.org/www-community/attacks/PromptInjection](https://owasp.org/www-community/attacks/PromptInjection)  
-49. How are you handling prompt injection in AI agents that read untrusted content? - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/AskNetsec/comments/1rwywvu/how_are_you_handling_prompt_injection_in_ai/](https://www.reddit.com/r/AskNetsec/comments/1rwywvu/how_are_you_handling_prompt_injection_in_ai/)  
-50. how-microsoft-defends-against-indirect-prompt-injection-attacks, accessed June 10, 2026, [https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks](https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks)  
-51. Architectures for Agent Systems: A Survey of Isolation, Integration, and Governance | by yunwei37 | Medium, accessed June 10, 2026, [https://medium.com/@yunwei356/architectures-for-agent-systems-a-survey-of-isolation-integration-and-governance-59224d26e666](https://medium.com/@yunwei356/architectures-for-agent-systems-a-survey-of-isolation-integration-and-governance-59224d26e666)  
-52. AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems
+- Xie, T., Zhang, D., Chen, J., Li, X., Zhao, S., Cao, R., Hua, T. J., Cheng, Z., Shin, D., Lei, F., Liu, Y., Xu, Y., Zhou, S., Savarese, S., Xiong, C., Zhong, V., & Yu, T. (2024). *OSWorld: Benchmarking Multimodal Agents for Open Environments in Real Computer Tasks*. Advances in Neural Information Processing Systems (NeurIPS 2024). https://arxiv.org/abs/2404.07972
+- Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., & Neubig, G. (2024). *WebArena: A Realistic Web Environment for Building Autonomous Agents*. International Conference on Learning Representations (ICLR 2024). https://arxiv.org/abs/2307.13854
+- Deng, X., Gu, Y., Zheng, B., Chen, S., Stevens, S., Wang, B., Sun, H., & Su, Y. (2023). *Mind2Web: Towards a Generalist Agent for the Web*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2306.06070
+- World Wide Web Consortium (W3C). (2025). *WebDriver BiDi Specification*. https://www.w3.org/TR/webdriver-bidi/
+- Chrome DevTools Protocol Maintainers. (2025). *Chrome DevTools Protocol (CDP) Specification*. https://chromedevtools.github.io/devtools-protocol/
+- The Chromium Projects. (2025). *Chromium Sandbox Design and Site Isolation Architecture*. https://www.chromium.org/Home/chromium-security/site-isolation/
+- Microsoft. (2025). *Win32 UI Automation Client API: Caching UI Automation Properties and Control Patterns (`IUIAutomationCacheRequest`)*. Microsoft Learn. https://learn.microsoft.com/en-us/windows/win32/api/uiautomationclient/nn-uiautomationclient-iuiautomationcacherequest
+- Playwright Maintainers. (2025). *Playwright Documentation: Locators, Actionability, and Auto-Waiting*. Microsoft. https://playwright.dev/docs/actionability
+- Microsoft Security Response Center (MSRC). (2025). *How Microsoft Defends Against Indirect Prompt Injection Attacks*. https://www.microsoft.com/en-us/msrc/blog/2025/07/how-microsoft-defends-against-indirect-prompt-injection-attacks
+- OWASP Foundation. (2025). *OWASP Top 10 for Large Language Model Applications (2025): LLM01:2025 Prompt Injection*. https://genai.owasp.org/llmrisk/llm012025-prompt-injection/
 
 ---
 
