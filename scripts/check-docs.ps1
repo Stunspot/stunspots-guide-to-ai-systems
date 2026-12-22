@@ -326,7 +326,12 @@ try {
         foreach ($match in $jsonMatches) {
             $jsonBlockCount++
             try {
-                $null = $match.Groups[1].Value | ConvertFrom-Json -Depth 100
+                if ($PSVersionTable.PSVersion.Major -ge 6) {
+                    $null = $match.Groups[1].Value | ConvertFrom-Json -Depth 100
+                }
+                else {
+                    $null = $match.Groups[1].Value | ConvertFrom-Json
+                }
             }
             catch {
                 Add-Failure "$path has invalid fenced JSON: $($_.Exception.Message)"

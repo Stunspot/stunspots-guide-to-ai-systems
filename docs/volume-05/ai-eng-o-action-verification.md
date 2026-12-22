@@ -4,7 +4,7 @@ The integration of generative artificial intelligence models into distributed co
 **An action is not complete when the model says it is complete, or even when the tool returns success. An action is complete only when the system verifies the resulting state against the intended outcome and reconciles any discrepancy.**  
 Action verification functions as the central truth-management layer of tool-using AI architectures. It bridges the gap between what an agent believes it has accomplished and what has actually changed within authoritative systems. The fundamental question is not "Did the tool return a success response?" but "Did the intended state change actually occur, in the correct system, to the correct object, under the correct tenant and permission scope, with the expected side effects, no hidden duplicates, no unresolved partial failures, and an auditable recovery path if anything diverged?". Without this verification layer, probabilistic agents operate on ungrounded assumptions, leading to cascade failures, duplicate mutations, or silent data corruptions. This report establishes the architectural specification for verifying planning, execution, observation, and recovery in enterprise-grade agentic environments.
 
-## **Canon Placement and Continuity**
+## Canon Placement and Continuity
 
 This report closes **Volume 5: Agentic Systems and Tool-Using Architectures**, whose primary concern is how static generative models are transformed into autonomous actors, and how to make those actions bounded, contract-governed, verified, and recoverable.  
 To maintain structural durability within the *AI Engineering Systems Canon*, this report establishes precise interfaces and clear boundaries with preceding and succeeding modules:
@@ -13,7 +13,7 @@ To maintain structural durability within the *AI Engineering Systems Canon*, thi
 * **AI-ENG-N (Tool Contracts)** owns the execution gateway. It determines whether a proposed tool call is syntactically valid, authorized, safe, and idempotent prior to execution. It manages deterministic wrappers, validation schemas, and structural output contracts.  
 * **AI-ENG-O (Action Verification)** owns the post-action truth. It determines what actually occurred after execution, whether the agent’s task state can be updated, whether the user can be notified of completion, and the exact recovery path that must execute if reality diverges from the model’s belief.
 
-```
+```text
   +---------------------------------------------------------------------------------+  
   |                            Volume 5 Architectural Boundaries                    |  
   +---------------------------------------------------------------------------------+  
@@ -47,7 +47,7 @@ Furthermore, this report inherits and extends doctrines from across the broader 
 * **AI-ENG-I (Release Manifest, Regression Control, and Replay):** Verification strategies, polling rules, and recovery workflows are treated as version-controlled artifacts, validated via replayable execution histories to prevent behavioral regressions.  
 * **AI-ENG-L (Serving Observability and Operational Fallback):** Degraded verification states (such as an unreachable database replica) map directly to defined fallback pathways to maintain agent availability without sacrificing correctness.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To establish a uniform vocabulary for platform architects, agent engineers, and site reliability engineers (SREs), the fundamental terms of action verification are defined below.
 
@@ -72,7 +72,7 @@ To establish a uniform vocabulary for platform architects, agent engineers, and 
 | **Verification Depth** | The level of verification checks required for an action, scaling with its side-effect class. | Balances system latency against operational and security risks. |
 | **Recovery Policy** | A deterministic set of rules mapping specific state discrepancies directly to defined recovery actions. | Eliminates unsupervised language model decision-making during failure recovery. |
 
-## **The Core Doctrine of Post-Execution Truth**
+## The Core Doctrine of Post-Execution Truth
 
 The architectural foundation of action verification is post-execution truth management. Agentic systems must distinguish between what was planned, what was proposed, what was validated, what was attempted, what was observed, what was verified, what was reconciled, and what may safely be reported.
 
@@ -114,7 +114,7 @@ The lifecycle is:
 +--------------------------------------------------------------------------------
 ```
 
-### **Why Every Transition Matters**
+### Why Every Transition Matters
 
 | Transition | Failure Risk | Verification Requirement |
 | :--- | :--- | :--- |
@@ -126,7 +126,7 @@ The lifecycle is:
 | **Verified -> Reconciled** | Verified state may differ from intended outcome, requested payload, tenant scope, or side-effect expectations. | Reconciliation must evaluate predicates over authoritative state and classify discrepancies. |
 | **Reconciled -> Reported** | User-facing status may falsely claim completion, or the agent may continue from a false belief. | Reporting and next-step planning must be grounded only in reconciled state. |
 
-### **Observations Are Evidence, Not Reality**
+### Observations Are Evidence, Not Reality
 
 Tool observations are structured evidence. They are not automatically authoritative truth.
 
@@ -146,7 +146,7 @@ AuthoritativeReadback = verification source
 ReconciliationResult = task-state update authority
 ```
 
-### **Reporting Invariant**
+### Reporting Invariant
 
 A system may report:
 
@@ -163,7 +163,7 @@ A system may report:
 
 The model must never convert an accepted, pending, timeout, or unverified observation into a completed user-facing success statement.
 
-## **Hallucinated Success and Assumed Completion**
+## Hallucinated Success and Assumed Completion
 
 Hallucinated success is the central execution pathology of tool-using agentic systems. It occurs when a model, orchestrator, wrapper, or user-facing interface treats an intended, attempted, pending, failed, partial, or unverifiable action as successfully completed.
 
@@ -188,7 +188,7 @@ This failure does not always originate in model text generation. It is often an 
 
 From an operational standpoint, hallucinated success corrupts the agent's belief state. Once an agent proceeds from false success, subsequent plans can compound the error: sending follow-up messages, making duplicate charges, skipping required remediation, or writing poisoned memory.
 
-### **Completion Rule**
+### Completion Rule
 
 ```text
 A model statement is not completion.
@@ -201,7 +201,7 @@ Completion occurs only when authoritative state satisfies the required
 verification predicates and the reconciled result is committed to task state.
 ```
 
-## **State Reconciliation Model**
+## State Reconciliation Model
 
 The State Reconciliation Model compares the intended outcome, requested operation, observed response, authoritative state, and believed task state. Its purpose is not to demand raw object equality. Real systems add IDs, timestamps, status transitions, derived fields, audit metadata, version numbers, provider-specific fields, and asynchronous states.
 
@@ -275,7 +275,7 @@ SA.created_at >= action_execution_time
 SA.audit_log contains trace_id
 ```
 
-### **State Layers**
+### State Layers
 
 | State Layer | Source | Trust Level | Reconciliation Role |
 | :--- | :--- | :--- | :--- |
@@ -285,7 +285,7 @@ SA.audit_log contains trace_id
 | **Authoritative State (`SA`)** | Source-of-record, primary ledger, provider verification endpoint, signed audit record. | Verification authority. | Determines what actually happened. |
 | **Believed Task State (`SB`)** | Orchestrator state / agent memory. | Derived state. | May update only from reconciliation result. |
 
-### **Observation Trust Ladder**
+### Observation Trust Ladder
 
 ```text
 +--------------------------------------------------------------------------------
@@ -316,7 +316,7 @@ SA.audit_log contains trace_id
 +--------------------------------------------------------------------------------
 ```
 
-### **Discrepancy Classification Model**
+### Discrepancy Classification Model
 
 When authoritative state does not satisfy the predicate set, the reconciliation engine classifies the discrepancy.
 
@@ -335,7 +335,7 @@ When authoritative state does not satisfy the predicate set, the reconciliation 
 | **Compensation Required** | Committed state must be reversed logically. | Execute compensation tool and verify compensation. |
 | **Unknown State** | System cannot determine whether action succeeded. | Preserve unknown state and block duplicate mutation until resolved. |
 
-## **Verification Depth by Side-Effect Class**
+## Verification Depth by Side-Effect Class
 
 Verification depth should scale with side-effect class, data sensitivity, reversibility, cost, and user impact. Low-risk actions should not require heavyweight reconciliation. Critical mutations should never rely on a single transport success response.
 
@@ -348,7 +348,7 @@ Verification depth should scale with side-effect class, data sensitivity, revers
 | **High-Risk External Write** | Verify provider transaction ID, delivery status, recipient/target, amount, idempotency key, and externally visible state. | Third-party ledger, provider verification API, gateway ledger, delivery status endpoint. | Hold pending; do not report success until verified. | Moderate to asynchronous. | Trigger on decline, mismatch, duplicate, unreachable provider, or verification timeout. |
 | **Critical Mutation** | Multi-source reconciliation, approval verification, policy version check, audit ledger entry, and post-action verification. | Immutable ledger, security audit trail, consensus system, production controller, or regulated system of record. | Fail closed, hold, freeze affected resources, and require operator review. | Often asynchronous. | Always review before commit or immediately after if emergency break-glass policy was used. |
 
-### **Verification Depth Rules**
+### Verification Depth Rules
 
 ```text
 Read-only does not mean no-risk.
@@ -359,77 +359,77 @@ Critical mutation does not mean "retry and hope."
 
 Verification strategy must be defined in the tool contract and recorded in the action ledger. If a tool has no verification path, the system must treat its result as unverifiable and constrain what the agent may claim or do next.
 
-## **Post-Action Check Pattern Library**
+## Post-Action Check Pattern Library
 
 Post-action verification patterns vary by target system. Each pattern defines how the system verifies that the intended result occurred in the correct resource, tenant, region, and authority scope.
 
-### **1. Databases**
+### 1. Databases
 
 * **Validation Action:** Issue a read-after-write query against the writer, primary, or strongly consistent read endpoint. When available, use commit tokens, row versions, transaction IDs, or Log Sequence Numbers (LSNs) to avoid stale read ambiguity.
 * **Verification Parameters:** Confirm target row exists, tenant ID matches, actor/service ID matches, row version advanced, changed fields satisfy predicates, and audit log contains the trace ID.
 * **Failure Indicator:** Missing row, stale version, wrong tenant, mismatched field values, lock timeout, or verification read that cannot guarantee freshness.
 
-### **2. Filesystems**
+### 2. Filesystems
 
 * **Validation Action:** Normalize and resolve the target path, then verify that the resolved path remains inside the allowed sandbox root.
 * **Verification Parameters:** Confirm file exists, path is allowlisted, file size matches expected bytes, file hash matches payload, permissions are correct, and no symlink/path traversal escape occurred.
 * **Failure Indicator:** Resolved path escapes sandbox, file missing, hash mismatch, unauthorized extension, unexpected permission mode, or destructive operation outside policy.
 
-### **3. Email Services**
+### 3. Email Services
 
 * **Validation Action:** Query provider status using returned message ID, gateway ID, or idempotency key.
 * **Verification Parameters:** Confirm recipient, sender, subject/body hash when appropriate, queued/sent/delivered status, bounce status, suppression-list status, and DKIM/DMARC alignment where available.
 * **Failure Indicator:** Bounce, rejection, quarantine, suppression, wrong recipient, duplicate send, or delivery state unknown beyond SLA.
 
-### **4. Calendar Systems**
+### 4. Calendar Systems
 
 * **Validation Action:** Read the created or updated event by event ID from the authoritative calendar API.
 * **Verification Parameters:** Confirm organizer, calendar ID, timezone, start/end time, attendees, recurrence, conferencing link, reminders, and event status.
 * **Failure Indicator:** Missing event, wrong timezone, duplicate event, attendee invite failure, permission mismatch, or conflicting booking policy.
 
-### **5. Payments and Refunds**
+### 5. Payments and Refunds
 
 * **Validation Action:** Query payment processor, internal ledger, and idempotency record.
 * **Verification Parameters:** Confirm transaction ID, idempotency key, amount, currency, account, status, authorization/capture/refund state, and ledger entry.
 * **Failure Indicator:** Decline, duplicate charge, amount mismatch, pending beyond SLA, settlement failure, refund mismatch, or provider/local ledger divergence.
 
-### **6. CRM and Ticketing**
+### 6. CRM and Ticketing
 
 * **Validation Action:** Fetch updated record and change history from authoritative CRM/ticketing API.
 * **Verification Parameters:** Confirm object ID, tenant/account, field changes, assignee, status, comments, actor ID, workflow ID, and timestamp.
 * **Failure Indicator:** Missing field update, wrong assignee, duplicate ticket, record lock, stale state, or missing change-history entry.
 
-### **7. Deployment Pipelines**
+### 7. Deployment Pipelines
 
 * **Validation Action:** Query deployment orchestrator, rollout controller, health checks, and error-budget monitor.
 * **Verification Parameters:** Confirm artifact SHA, environment, region, rollout stage, health checks, replica readiness, error rate, rollback status, and approval ID.
 * **Failure Indicator:** Crash loop, failed readiness, rollback triggered, wrong SHA, partial-region rollout, error-budget burn, or missing deployment approval.
 
-### **8. Procurement Systems**
+### 8. Procurement Systems
 
 * **Validation Action:** Query procurement register, approval workflow, vendor catalog, and budget ledger.
 * **Verification Parameters:** Confirm PO ID, vendor, SKU, amount, currency, approval state, budget allocation, contract terms, and requester authority.
 * **Failure Indicator:** Unauthorized vendor/SKU, price mismatch, budget breach, approval missing, duplicate PO, or rejected purchase.
 
-### **9. Browser and Web Automations**
+### 9. Browser and Web Automations
 
 * **Validation Action:** Inspect page state after action using selectors, URL assertions, downloaded artifacts, and server-side confirmation when possible.
 * **Verification Parameters:** Confirm success page, stable URL, expected DOM element, submitted values, downloaded file hash, and absence of error banner.
 * **Failure Indicator:** Selector timeout, CAPTCHA, navigation mismatch, form validation failure, wrong account context, or file hash mismatch.
 
-### **10. Security and Infrastructure**
+### 10. Security and Infrastructure
 
 * **Validation Action:** Query IAM, directory, policy engine, audit logs, and live token assertions.
 * **Verification Parameters:** Confirm target principal, granted/removed scopes, policy diff, approval ID, actor ID, audit entry, and absence of overbroad wildcard permissions.
 * **Failure Indicator:** Privilege escalation, wrong principal, missing audit event, wildcard policy, stale token, or policy mismatch.
 
-### **11. Queue and Event Systems**
+### 11. Queue and Event Systems
 
 * **Validation Action:** Confirm message publication, consumer acknowledgement, dead-letter status, and downstream state transition.
 * **Verification Parameters:** Confirm topic/queue, message ID, idempotency key, consumer group, processing status, and resulting state.
 * **Failure Indicator:** Message stuck, duplicate event, dead-letter, consumer failure, out-of-order processing, or missing downstream mutation.
 
-### **12. Vector Indexing and Search**
+### 12. Vector Indexing and Search
 
 * **Validation Action:** Query index metadata and perform retrieval test using stable document ID or checksum.
 * **Verification Parameters:** Confirm document ID, embedding version, index version, corpus snapshot, permission scope, and retrieval eligibility.
@@ -437,11 +437,11 @@ Post-action verification patterns vary by target system. Each pattern defines ho
 
 Verification should be specific enough that a downstream auditor can answer: what was changed, where, by whom, under which authority, and how the system proved it.
 
-## **Partial Failure Handling Model**
+## Partial Failure Handling Model
 
 Distributed actions rarely fit a simple success/failure binary. A robust agentic architecture must represent intermediate, partial, pending, unknown, compensated, and review-required states explicitly.
 
-### **Action State Machine**
+### Action State Machine
 
 ```text
 +--------------------------------------------------------------------------------
@@ -501,7 +501,7 @@ Distributed actions rarely fit a simple success/failure binary. A robust agentic
 +--------------------------------------------------------------------------------
 ```
 
-### **Technical System States and Transitions**
+### Technical System States and Transitions
 
 | State | Meaning | Allowed Transitions |
 | :--- | :--- | :--- |
@@ -525,7 +525,7 @@ Distributed actions rarely fit a simple success/failure binary. A robust agentic
 | **Review Required** | Automated recovery is unsafe or insufficient. | Terminal until human/operator resolves or reopens. |
 | **Abandoned** | Workflow stopped with unresolved discrepancy explicitly recorded. | Terminal failure state. |
 
-### **Partial Failure Rule**
+### Partial Failure Rule
 
 ```text
 Committed is not Partially Committed.
@@ -537,7 +537,7 @@ Compensated is not the same as Rolled Back.
 
 The state machine must preserve these distinctions because each state implies different user messaging, retry permissions, compensation options, and audit obligations.
 
-## **Rollback, Compensation, and Forward Recovery**
+## Rollback, Compensation, and Forward Recovery
 
 When verification detects a discrepancy, the system must choose a recovery path based on the transaction boundary, side-effect class, reversibility, idempotency posture, and business risk.
 
@@ -578,7 +578,7 @@ When verification detects a discrepancy, the system must choose a recovery path 
 +--------------------------------------------------------------------------------
 ```
 
-### **Rollback**
+### Rollback
 
 Rollback is preferred when the system still controls a local transaction boundary. It restores the prior state before intermediate changes become externally visible.
 
@@ -590,7 +590,7 @@ Rollback is preferred when the system still controls a local transaction boundar
 | Verification | Confirm transaction aborted and target state remains unchanged. |
 | Terminal State | `ROLLED_BACK`. |
 
-### **Compensation**
+### Compensation
 
 Compensation is used when a committed side effect cannot be rolled back atomically but can be logically reversed through another action.
 
@@ -604,7 +604,7 @@ Compensation is used when a committed side effect cannot be rolled back atomical
 
 Compensation is not time travel. It creates a new event that reverses or offsets the prior event. Audits must show both.
 
-### **Forward Recovery**
+### Forward Recovery
 
 Forward recovery is used when rollback or compensation is impossible, unsafe, legally inappropriate, or more harmful than completing the workflow.
 
@@ -616,7 +616,7 @@ Forward recovery is used when rollback or compensation is impossible, unsafe, le
 | Verification | Continue idempotent retryable steps until final predicates hold or review is required. |
 | Terminal State | `RECONCILED_SUCCESS` or `REVIEW_REQUIRED`. |
 
-### **The Pivot Transaction**
+### The Pivot Transaction
 
 The pivot transaction is the point of no return in a saga.
 
@@ -645,7 +645,7 @@ The pivot transaction is the point of no return in a saga.
 | **At pivot** | Approval, idempotency, and verification must be strongest. |
 | **After pivot** | Forward recovery is preferred; remaining steps should be retryable and idempotent. |
 
-### **Recovery Strategy Matrix**
+### Recovery Strategy Matrix
 
 | Recovery Strategy | State Isolation | Timing | Cost Overhead | Transaction Bounds | Best Fit |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -656,7 +656,7 @@ The pivot transaction is the point of no return in a saga.
 | **Fail-Closed Hold** | Freezes action path. | Immediate hold, asynchronous resolution. | High throughput impact. | Critical financial/security/infrastructure mutations. | Possible tenant leak, duplicate charge, unauthorized access. |
 | **Incident Creation** | Operational containment. | After severe or repeated failure. | High. | Production-critical failures. | Compensation failure, wrong-target mutation, systemic verifier outage. |
 
-## **Recovery Decision Tables**
+## Recovery Decision Tables
 
 Recovery decisions must be deterministic. The model may explain a discrepancy, but recovery policy should map discrepancy type, side-effect class, transaction boundary, and operational condition to a predefined action.
 
@@ -684,7 +684,7 @@ Recovery decisions must be deterministic. The model may explain a discrepancy, b
 | **Policy Version Mismatch** | Action was approved under old policy version. | Policy changed before execution. | **Revalidate Approval** | Approval may no longer authorize the action. |
 | **Approval Token Mismatch** | Approval token payload hash does not match execution payload. | Any approval-gated action. | **Fail Closed** | Prevent approval replay or payload substitution. |
 
-### **Recovery Selection Rule**
+### Recovery Selection Rule
 
 ```text
 Prefer rollback when state is local and uncommitted.
@@ -694,11 +694,11 @@ Prefer hold-and-escalate when state is unknown, high-impact, or security-sensiti
 Never retry a mutating operation blindly.
 ```
 
-## **Action Ledger and Auditability**
+## Action Ledger and Auditability
 
 The Action Ledger is an append-only record of action intent, execution, verification, reconciliation, and recovery. Runtime traces describe service hops and latency. The Action Ledger describes what changed, what was proven, and how the system decided what to do next.
 
-### **Action Ledger Entry Schema**
+### Action Ledger Entry Schema
 
 ```json
 {
@@ -1146,7 +1146,7 @@ The Action Ledger is an append-only record of action intent, execution, verifica
 }
 ```
 
-### **Trace versus Ledger**
+### Trace versus Ledger
 
 | Artifact | Purpose | Storage Posture | Typical Consumer |
 | :--- | :--- | :--- | :--- |
@@ -1157,7 +1157,7 @@ A trace answers: “What services did the request pass through?”
 
 An action ledger answers: “What did the system intend to change, what actually changed, who approved it, how was it verified, and what recovery path executed?”
 
-## **Tool-Result Grounding and Agent State Updates**
+## Tool-Result Grounding and Agent State Updates
 
 To prevent model belief drift, the orchestrator must separate the model's generation context from verified task state. The model may remember that it proposed or attempted an action. It may not treat that action as complete until reconciliation commits the result.
 
@@ -1200,7 +1200,7 @@ To prevent model belief drift, the orchestrator must separate the model's genera
 +--------------------------------------------------------------------------------
 ```
 
-### **State Update Rules**
+### State Update Rules
 
 | Reconciliation Result | Task State Update | Model Context Injection | User-Facing Status |
 | :--- | :--- | :--- | :--- |
@@ -1213,7 +1213,7 @@ To prevent model belief drift, the orchestrator must separate the model's genera
 | **Unknown** | Record unknown state and block unsafe continuation. | “Final state unknown; duplicate action prohibited until reconciliation.” | Report pending review or unknown state. |
 | **Review Required** | Freeze autonomous continuation. | “Human/operator review required.” | Report review status. |
 
-### **Strict Status Reporting Invariant**
+### Strict Status Reporting Invariant
 
 ```text
 If verification is pending, report pending.
@@ -1223,7 +1223,7 @@ If compensation occurred, report compensated.
 If success is reconciled, only then report complete.
 ```
 
-### **Planning Adaptation**
+### Planning Adaptation
 
 After each verification result, the next planning step must be grounded in the reconciled task state.
 
@@ -1239,11 +1239,11 @@ After each verification result, the next planning step must be grounded in the r
 
 The model's context should contain verified state summaries, trace pointers, and unresolved discrepancies. It should not contain raw logs that invite the model to invent a happy ending. The audit department has enough hobbies already.
 
-## **Action Verification Observability and Regression Control**
+## Action Verification Observability and Regression Control
 
 Action verification must be observable, measurable, replayable, and regression-tested. A verification layer that silently fails is worse than no verification layer because it creates false confidence.
 
-### **Platform Metrics**
+### Platform Metrics
 
 | Metric | Formula / Measurement | What It Detects |
 | :--- | :--- | :--- |
@@ -1267,7 +1267,7 @@ Action verification must be observable, measurable, replayable, and regression-t
 | **Action-Ledger Completeness** | `complete_ledger_entries / actions_requiring_ledger` | Auditability and replay coverage. |
 | **Verifier Regression Rate** | Increase in mismatch/failure after verifier release. | Bad verification policy, schema drift, or release bug. |
 
-### **Trace Linkage and Context Propagation**
+### Trace Linkage and Context Propagation
 
 Every action should link:
 
@@ -1297,7 +1297,7 @@ Required trace attributes include:
 | `discrepancy.class` | Mismatch classification. |
 | `ledger.entry_id` | Audit ledger pointer. |
 
-### **Regression Control and Release Gates**
+### Regression Control and Release Gates
 
 Verification logic is production logic. Changes to predicates, polling rules, source selection, recovery policy, observation schema, or ledger schema can break agent behavior.
 
@@ -1314,7 +1314,7 @@ Release gates should include:
 | **False-Success Guard Test** | Verify user-facing completion cannot occur before reconciliation. |
 | **Unknown-State Test** | Confirm unknown states block unsafe duplicate mutation. |
 
-### **Release Invariant**
+### Release Invariant
 
 ```text
 No verifier release should promote unless historical trace replay,
@@ -1323,7 +1323,7 @@ canary metrics, failure injection, and ledger compatibility checks pass.
 
 Action verification is not a passive logging layer. It is the truth-maintenance system that protects the agent from believing its own press release.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The truth-management patterns established in AI-ENG-O provide critical interfaces across the AI Engineering Systems Canon. AI-ENG-O receives proposed and executed actions from orchestration and tool-contract layers, then returns verified, reconciled state to downstream planning, audit, governance, telemetry, evaluation, fallback, and incident systems.
 
@@ -1353,51 +1353,51 @@ what actually happened, how it was verified, whether it reconciled,
 what recovery path executed, and what the agent may safely believe next.
 ```
 
-## **Durable Architectural Principles**
+## Durable Architectural Principles
 
 To ensure reliability across tool-using agent implementations, systems must adhere to the following principles.
 
-### **I. Decouple Execution from Verification**
+### I. Decouple Execution from Verification
 
 An execution response is an acknowledgment of an attempt, not proof of completed state change. The system must treat the observed tool response as evidence. Task state remains locked until verification confirms the resulting authoritative state.
 
-### **II. Verify Predicates, Not Naive Equality**
+### II. Verify Predicates, Not Naive Equality
 
 Authoritative state rarely equals intended state byte-for-byte. Verification should evaluate explicit predicates over resource ID, tenant scope, status, amount, version, actor, idempotency key, audit trail, and business-specific success conditions.
 
-### **III. Bypass Lag and Caches During Verification**
+### III. Bypass Lag and Caches During Verification
 
 Verification reads must use source-of-record, writer/primary, strongly consistent, or approved verification endpoints. Stale replicas and caches can produce false failures or false confirmations.
 
-### **IV. Represent Intermediate States Explicitly**
+### IV. Represent Intermediate States Explicitly
 
 Accepted, pending, partial, committed, compensated, rolled back, unknown, and review-required states must be represented explicitly. Flattening these states into success or failure corrupts planning and reporting.
 
-### **V. Prevent Duplicate Side Effects with Idempotency**
+### V. Prevent Duplicate Side Effects with Idempotency
 
 Timeouts and retries must not create duplicate mutations. Side-effecting actions require idempotency posture proportional to risk, and unknown mutating states must block blind retries until reconciled.
 
-### **VI. Use Deterministic Recovery Policies**
+### VI. Use Deterministic Recovery Policies
 
 Failure recovery must be driven by policy-defined decision tables mapped to discrepancy classes, transaction boundaries, and side-effect classes. The model may assist with explanation, but it should not improvise rollback, compensation, or forward-recovery policy.
 
-### **VII. Treat Unknown State as a First-Class State**
+### VII. Treat Unknown State as a First-Class State
 
 Unknown is not success. Unknown is not failure. Unknown means the system cannot safely claim completion or repeat the mutation until reconciliation, review, or recovery establishes truth.
 
-### **VIII. Ground Model Context in Reconciled State**
+### VIII. Ground Model Context in Reconciled State
 
 The model's next planning step must receive verified task state, unresolved discrepancy state, and trace pointers. It must not proceed from historical generation logs or assumed completion.
 
-### **IX. Do Not Let User-Facing Status Outrun Truth**
+### IX. Do Not Let User-Facing Status Outrun Truth
 
 A user-facing success message may be emitted only after reconciliation. Pending, partial, compensated, failed, and unknown states must be reported honestly.
 
-### **X. Make Verification Replayable and Auditable**
+### X. Make Verification Replayable and Auditable
 
 Action verification must produce ledger entries, trace spans, policy versions, verification evidence, recovery decisions, and terminal states sufficient for audit, replay, incident response, and regression testing.
 
-### **XI. Verification Logic Is Release Logic**
+### XI. Verification Logic Is Release Logic
 
 Changes to verification predicates, recovery tables, ledger schemas, or polling policies must pass replay, canary, failure-injection, and compatibility gates before production promotion.
 
@@ -1408,6 +1408,20 @@ The agent may act only through contracts.
 The system may believe only verified state.
 The user may be told only reconciled truth.
 ```
+
+## Primary Anchor Bibliography
+
+- Garcia-Molina, H., & Salem, K. (1987). *Sagas*. Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '87), 249–259. https://doi.org/10.1145/38713.38742
+- Helland, P. (2007). *Life Beyond Distributed Transactions: An Apostate's Opinion*. Proceedings of the 3rd Biennial Conference on Innovative Data Systems Research (CIDR 2007), 132–141.
+- Vogels, W. (2009). *Eventually Consistent*. Communications of the ACM, 52(1), 40–44. https://doi.org/10.1145/1435417.1435432
+- Terry, D. (2013). *Replicated Data Consistency Explained Through Baseball*. Communications of the ACM, 56(12), 82–89. https://doi.org/10.1145/2500500
+- Yao, S., Shinn, N., Razavi, P., & Narasimhan, K. (2025). *τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains*. International Conference on Learning Representations (ICLR 2025). https://arxiv.org/abs/2406.12045
+- Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2303.11366
+- Featonby, M. (2020). *Making Retries Safe with Idempotent APIs*. The Amazon Builders' Library, Amazon Web Services. https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-apis/
+- Brooker, M. (2019). *Timeouts, Retries, and Backoff with Jitter*. The Amazon Builders' Library, Amazon Web Services. https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- Leach, B. (2017). *Designing Robust and Predictable APIs with Idempotency*. Stripe Engineering. https://stripe.com/blog/idempotency
+- Microsoft Azure Architecture Center. (2025). *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- World Wide Web Consortium (W3C). (2021). *Trace Context Level 1 (W3C Recommendation)*. https://www.w3.org/TR/trace-context-1/
 
 ---
 

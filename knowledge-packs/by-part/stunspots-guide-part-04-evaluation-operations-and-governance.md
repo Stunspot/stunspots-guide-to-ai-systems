@@ -1,34 +1,34 @@
-# [KNOWLEDGE] - AI Engineering - Part IV - Vol. 9-10 - Z-AE - Evaluation, Operations, and Governance
+# Stunspot’s Guide to AI Systems — Part IV: Evaluation, Operations, and Governance (Volumes 9–10 (Z–AE))
 
-[Volume 9. Z-AB Observability, Evaluation, and Verification](#volume-9-z-ab-observability-evaluation-and-verification)
-  - [AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift](#ai-eng-z--strategic-telemetry---traces-tokens-latency--semantic-drift)
-  - [AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests](#ai-eng-aa--evals-architecture-ground-truth-golden-sets--regression-tests)
-  - [AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails](#ai-eng-ab--verification-artifacts---auditability-reproducibility--evidence-trails)
+**Contents — Part IV: Evaluation, Operations, and Governance**
 
-[Volume 10. AC-AE Operations, Governance, and Lifecycle Management](#volume-10-ac-ae-operations-governance-and-lifecycle-management)
-  - [AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design](#ai-eng-ac--ai-operations---incident-response-rollback--runbook-design)
-  - [AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability](#ai-eng-ad--governance-architecture---policy-audit-compliance--accountability)
-  - [AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact](#ai-eng-ae--sustainable-ai---energy-infrastructure-efficiency--lifecycle-impact)
+**Volume 9 (Z–AB) — Observability, Evaluation, and Verification**
+- [AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift](#ai-eng-z--strategic-telemetry---traces-tokens-latency--semantic-drift)
+- [AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests](#ai-eng-aa--evals-architecture-ground-truth-golden-sets--regression-tests)
+- [AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails](#ai-eng-ab--verification-artifacts---auditability-reproducibility--evidence-trails)
 
----
-
-# Volume 9. Z-AB Observability, Evaluation, and Verification
+**Volume 10 (AC–AE) — Operations, Governance, and Lifecycle Management**
+- [AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design](#ai-eng-ac--ai-operations---incident-response-rollback--runbook-design)
+- [AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability](#ai-eng-ad--governance-architecture---policy-audit-compliance--accountability)
+- [AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact](#ai-eng-ae--sustainable-ai---energy-infrastructure-efficiency--lifecycle-impact)
 
 ---
+
+> **Volume 9 (Z–AB) — Observability, Evaluation, and Verification**
 
 # AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift
 
-## **Doctrinal Foundations and the Green Dashboard Fallacy**
+## Doctrinal Foundations and the Green Dashboard Fallacy
 
-In high-dimensional artificial intelligence systems, production reliability cannot be measured by traditional application performance monitoring (APM) paradigms.1 In legacy web architectures, system health is treated as a binary or scalar state defined by infrastructure metrics: a service is considered healthy when APIs return successful status codes, server workloads are balanced, database connections are active, and latency remains within acceptable thresholds.2 However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent loops, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.1
+In high-dimensional artificial intelligence systems, production reliability cannot be measured by traditional application performance monitoring (APM) paradigms. In legacy web architectures, system health is treated as a binary or scalar state defined by infrastructure metrics: a service is considered healthy when APIs return successful status codes, server workloads are balanced, database connections are active, and latency remains within acceptable thresholds. However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent loops, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.
 
-An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions.1
+An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions.
 
-This mismatch establishes the **Green Dashboard Fallacy**: the erroneous belief that an AI system is healthy because conventional infrastructure metrics are green.1 In production AI engineering, a green infrastructure dashboard can coexist with a red behavioral and meaning-level system.1
+This mismatch establishes the **Green Dashboard Fallacy**: the erroneous belief that an AI system is healthy because conventional infrastructure metrics are green. In production AI engineering, a green infrastructure dashboard can coexist with a red behavioral and meaning-level system.
 
-Strategic telemetry is the first-class observability discipline designed to resolve this fallacy.1 It is defined as the systematic capture, correlation, protection, and interpretation of traces, spans, tokens, latency, errors, retries, retrieval events, tool calls, routing decisions, cost attribution, user trust signals, governance events, and semantic drift.1 It treats telemetry not merely as infrastructure logs, but as the primary evidence substrate required for evaluation, replay, debugging, forensic investigation, and behavioral governance.1
+Strategic telemetry is the first-class observability discipline designed to resolve this fallacy. It is defined as the systematic capture, correlation, protection, and interpretation of traces, spans, tokens, latency, errors, retries, retrieval events, tool calls, routing decisions, cost attribution, user trust signals, governance events, and semantic drift. It treats telemetry not merely as infrastructure logs, but as the primary evidence substrate required for evaluation, replay, debugging, forensic investigation, and behavioral governance.
 
-### **Artifact 1: Conceptual Glossary**
+### Artifact: Conceptual Glossary
 
 | Term | Technical Definition | Primary Operational Metric | Standard Production Target |
 | :---- | :---- | :---- | :---- |
@@ -48,11 +48,13 @@ Strategic telemetry is the first-class observability discipline designed to reso
 | **Behavioral Health** | State where outputs, citations, actions, costs, safety checks, retries, routing, and user-visible behavior remain within expected envelopes. | Behavioral Incident Rate | High-impact behavioral failures trigger containment, review, or release gates. |
 | **Green Dashboard Fallacy** | The diagnostic error of treating infrastructure health as sufficient evidence of AI-system health. | Hidden Failure Detection Rate | Behavioral and semantic checks supplement infrastructure metrics. |
 | **Trace Redaction** | Removal, masking, hashing, or reference-only storage of sensitive payloads before telemetry reaches general observability systems. | Sensitive Payload Exposure Rate | Sensitive data exposure is blocked, minimized, or isolated through controlled references. |
-| **Observability SLO** | A service objective defined over behavioral, semantic, economic, or governance metrics. | SLO Compliance by Risk Class | SLOs are calibrated per workload, risk tier, and operational route. |## **The High-Dimensional AI Trace Model**
+| **Observability SLO** | A service objective defined over behavioral, semantic, economic, or governance metrics. | SLO Compliance by Risk Class | SLOs are calibrated per workload, risk tier, and operational route. |
 
-An AI interaction must not be represented as a single, flat request-response event. It functions as an asymmetrical, stateful, multi-agent execution graph where a single user prompt can trigger parallel retrieval queries, recursive formatting repairs, multi-step tool executions, and progressive model fallbacks.1 The system must trace the entire journey as a tree of nested spans connected by parent-child relationships, preserving execution state and variables across the entire lifecycle.4
+## The High-Dimensional AI Trace Model
 
-### **Artifact 2: AI Trace Model**
+An AI interaction must not be represented as a single, flat request-response event. It functions as an asymmetrical, stateful, multi-agent execution graph where a single user prompt can trigger parallel retrieval queries, recursive formatting repairs, multi-step tool executions, and progressive model fallbacks. The system must trace the entire journey as a tree of nested spans connected by parent-child relationships, preserving execution state and variables across the entire lifecycle.
+
+### Artifact: AI Trace Model
 
 ```text
 AI TRACE MODEL
@@ -149,13 +151,13 @@ Root Span
 
 Trace examples should use opaque or hashed identifiers for tenants, users, sessions, prompts, payloads, and idempotency keys. Raw user IDs, tenant names, prompt text, credentials, and tool payloads should not be propagated as general-purpose telemetry attributes.
 
-### **Context Propagation across Distributed Transport Channels**
+### Context Propagation across Distributed Transport Channels
 
-To maintain trace continuity across model providers, tool servers, database runtimes, and client applications, the system must enforce strict context propagation standards.1 AI transactions are transport-independent, frequently traversing HTTP REST, WebSockets, stdio subprocess pipes (for local tool integrations), and message queues within a single transaction.3
+To maintain trace continuity across model providers, tool servers, database runtimes, and client applications, the system must enforce strict context propagation standards. AI transactions are transport-independent, frequently traversing HTTP REST, WebSockets, stdio subprocess pipes (for local tool integrations), and message queues within a single transaction.
 
-The system utilizes the W3C Trace Context specification as its baseline.3 The traceparent and tracestate parameters must be injected into all outgoing execution payloads.3 In environments where standard HTTP headers are unavailable—such as Model Context Protocol (MCP) servers operating over JSON-RPC stdio pipes—instrumentations must propagate context inside the JSON-RPC request parameters using the params._meta property bag.3
+The system utilizes the W3C Trace Context specification as its baseline. The `traceparent` and `tracestate` parameters must be injected into all outgoing execution payloads. In environments where standard HTTP headers are unavailable—such as Model Context Protocol (MCP) servers operating over JSON-RPC stdio pipes—instrumentations must propagate context inside the JSON-RPC request parameters using the `params._meta` property bag.
 
-For example, a compliant JSON-RPC payload propagating a W3C Trace Context and associated baggage is structured as follows 3:
+For example, a compliant JSON-RPC payload propagating a W3C Trace Context and associated baggage is structured as follows:
 
 ```json
 {
@@ -179,15 +181,15 @@ For example, a compliant JSON-RPC payload propagating a W3C Trace Context and as
 
 Baggage should be treated as a propagation surface, not a private vault with a lanyard. Do not place raw user IDs, raw tenant IDs, credentials, policy details, or sensitive authorization state in baggage. Use opaque correlation IDs or hashes, and keep high-sensitivity authorization context inside the trusted gateway or policy engine.
 
-The receiving server extracts the traceparent from the _meta block to establish parent-child relationships, ensuring that local tool execution spans are bound to the parent trace initiated by the client orchestrator.3
+The receiving server extracts the `traceparent` from the `_meta` block to establish parent-child relationships, ensuring that local tool execution spans are bound to the parent trace initiated by the client orchestrator.
 
-## **GenAI Span Taxonomy and Semantic Conventions**
+## GenAI Span Taxonomy and Semantic Conventions
 
-To decouple instrumentation from specific platforms, the platform must standardize its telemetry around the OpenTelemetry GenAI Semantic Conventions (v1.41) 3 and the OpenInference tracing specification.5
+To decouple instrumentation from specific platforms, the platform must standardize its telemetry around the OpenTelemetry GenAI Semantic Conventions (`gen_ai.*`, Development stability) and the OpenInference tracing specification.
 
-The OpenTelemetry conventions are currently in *Development* status.3 To manage transitions and protect against breaking changes in production environments, instrumentations must use the environment variable OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental.3 This configuration forces the runtime to emit the latest experimental conventions while maintaining compatibility profiles on downstream collectors.3
+The OpenTelemetry conventions are currently in *Development* status. To manage transitions and protect against breaking changes in production environments, instrumentations must use the environment variable `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`. This configuration forces the runtime to emit the latest experimental conventions while maintaining compatibility profiles on downstream collectors.
 
-### **Artifact 3: GenAI Span Taxonomy**
+### Artifact: GenAI Span Taxonomy
 
 OpenTelemetry GenAI semantic conventions and OpenInference conventions evolve. Production systems should pin a configured convention version, translate provider-specific fields at the collector/gateway layer, and preserve compatibility mappings during upgrades.
 
@@ -203,23 +205,25 @@ OpenTelemetry GenAI semantic conventions and OpenInference conventions evolve. P
 | `guardrail {policy.name}` | INTERNAL | policy id, policy version, decision, risk class | redaction count, refusal reason class, detector score | Do not log raw violating text unless policy allows secure evidence capture. |
 | `human_review {queue.name}` | INTERNAL | review request id, risk tier, status, reviewer role class | review duration, outcome, override reason class | Redact reviewer/user identity or store under audit controls. |
 
-### **Model Context Protocol Tracing Integration**
+### Model Context Protocol Tracing Integration
 
-The Model Context Protocol (MCP) represents a critical integration surface for agentic tooling.1 Introduced in OTel v1.39, the MCP semantic conventions dictate that instead of generating duplicate, overlapping spans, the MCP middleware must enrich the existing execute_tool span with protocol-specific metadata.3  
-When an agent invokes a tool through an MCP server, the instrumentation layer appends the following attributes to the active execute_tool span 3:
+The Model Context Protocol (MCP) represents a critical integration surface for agentic tooling. Introduced in OTel v1.39, the MCP semantic conventions dictate that instead of generating duplicate, overlapping spans, the MCP middleware must enrich the existing `execute_tool` span with protocol-specific metadata.  
+When an agent invokes a tool through an MCP server, the instrumentation layer appends the following attributes to the active `execute_tool` span:
 
-* mcp.method.name: The JSON-RPC method, e.g., tools/call.3  
-* mcp.session.id: The unique cryptographic session identifier.3  
-* mcp.protocol.version: The active protocol version string, e.g., 2025-06-18.3  
-* rpc.response.status_code: The JSON-RPC error code, e.g., -32602 (invalid params).3  
-* jsonrpc.request.id: The string representation of the request ID.3  
-* network.transport: Set to pipe for STDIO-based local servers, or tcp for HTTP/SSE remote servers.3
+* `mcp.method.name`: The JSON-RPC method, e.g., `tools/call`.  
+* `mcp.session.id`: The unique cryptographic session identifier.  
+* `mcp.protocol.version`: The active protocol version string, e.g., `2025-06-18`.  
+* `rpc.response.status_code`: The JSON-RPC error code, e.g., `-32602` (invalid params).  
+* `jsonrpc.request.id`: The string representation of the request ID.  
+* `network.transport`: Set to `pipe` for STDIO-based local servers, or `tcp` for HTTP/SSE remote servers.
 
-If a tool call returns with isError: true inside the CallToolResult object, the instrumentation must set the span's error.type attribute to tool_error and update the overall span status to Error.3
+If a tool call returns with `isError: true` inside the `CallToolResult` object, the instrumentation must set the span's `error.type` attribute to `tool_error` and update the overall span status to `Error`.
 
-## **The Multi-Plane Telemetry Map**
+## The Multi-Plane Telemetry Map
 
-To construct a comprehensive representation of an AI application's behavior, telemetry must be gathered across multiple, distinct planes. These planes are not isolated; they represent correlated dimensions of a single computational system. For example, a latency spike observed on the Infrastructure Plane is diagnostic only when correlated with a route change on the Inference Plane or a cache miss on the Retrieval Plane.1
+### Artifact: Multi-Plane Telemetry Map
+
+To construct a comprehensive representation of an AI application's behavior, telemetry must be gathered across multiple, distinct planes. These planes are not isolated; they represent correlated dimensions of a single computational system. For example, a latency spike observed on the Infrastructure Plane is diagnostic only when correlated with a route change on the Inference Plane or a cache miss on the Retrieval Plane.
 
 ```text
 TELEMETRY PLANES MAP
@@ -267,21 +271,21 @@ The table below outlines the specific attributes, metrics, and correlation keys 
 
 | Telemetry Plane | Core Attributes | Primary Metrics | Correlation Key |
 | :---- | :---- | :---- | :---- |
-| **Infrastructure** | container.id, gpu.device.id, process.pid 18 | gpu_cache_usage_perc, num_requests_waiting 19 | trace_id (W3C standard) |
-| **Inference** | gen_ai.request.model, gen_ai.provider.name 6 | gen_ai.client.token.usage, time_to_first_token 3 | span_id (Model-call level) |
-| **Retrieval** | gen_ai.data_source.id, document.id 13 | document.score, retrieval.latency 16 | document.id |
-| **Tool** | gen_ai.tool.name, mcp.session.id 3 | tool.execution_time, tool.error_rate | idempotency_key |
-| **Agent** | gen_ai.agent.id, workflow.run_id 13 | agent.run_duration, repair_loop_count | workflow.run_id |
-| **UX & Trust** | session.id, user.id 20 | citation_click_rate, user_correction_count | session.id |
-| **Governance** | maker_id, checker_id, risk_tier 2 | review_duration_seconds, override_rate | approval_requests.id 2 |
-| **Cost** | usage.cost.total, tenant_id 20 | cost_velocity_usd, unattributed_cost_ratio | tenant_id |
-| **Semantic** | embedding.model_name 16 | semantic_distance, entailment_drift_score | embedding.model_name |
+| **Infrastructure** | `container.id`, `gpu.device.id`, `process.pid` | `gpu_cache_usage_perc`, `num_requests_waiting` | `trace_id` (W3C standard) |
+| **Inference** | `gen_ai.request.model`, `gen_ai.provider.name` | `gen_ai.client.token.usage`, `time_to_first_token` | `span_id` (Model-call level) |
+| **Retrieval** | `gen_ai.data_source.id`, `document.id` | `document.score`, `retrieval.latency` | `document.id` |
+| **Tool** | `gen_ai.tool.name`, `mcp.session.id` | `tool.execution_time`, `tool.error_rate` | `idempotency_key` |
+| **Agent** | `gen_ai.agent.id`, `workflow.run_id` | `agent.run_duration`, `repair_loop_count` | `workflow.run_id` |
+| **UX & Trust** | `session.hash`, `subject.hash` | `citation_click_rate`, `user_correction_count` | `session.hash` |
+| **Governance** | `maker_hash`, `checker_hash`, `risk_tier` | `review_duration_seconds`, `override_rate` | `approval_requests.id` |
+| **Cost** | `usage.cost.total`, `tenant.hash` | `cost_velocity_usd`, `unattributed_cost_ratio` | `tenant.hash` |
+| **Semantic** | `embedding.model_name` | `semantic_distance`, `entailment_drift_score` | `embedding.model_name` |
 
-## **Token Telemetry and Inference Economics**
+## Token Telemetry and Inference Economics
 
-Tokens represent the fundamental currency and state footprint of Generative AI workloads.1 Tracking token metrics is crucial not only for financial auditing, but also for identifying systemic failure modes and performance regressions in production architectures.1
+Tokens represent the fundamental currency and state footprint of Generative AI workloads. Tracking token metrics is crucial not only for financial auditing, but also for identifying systemic failure modes and performance regressions in production architectures.
 
-### **Artifact 5: Token Telemetry Model**
+### Artifact: Token Telemetry Model
 
 The Token Telemetry Model decomposes token usage into granular components to isolate the economic characteristics of every step:
 
@@ -317,28 +321,32 @@ The table below maps specific token metrics to their operational diagnostic valu
 | `repair_loop_tokens` | Orchestrator metric | **Format Repair Loop** | Repeated schema repair consumes increasing token budget. |
 | `retry_tokens` | Gateway retry ledger | **Retry Storm** | Repeated attempts inflate spend and latency after transient errors. |
 
-### **Mathematical Modeling of Loop Token Accumulation**
+### Mathematical Modeling of Loop Token Accumulation
 
-In recursive agentic loops (such as ReAct or planning patterns), context size grows quadratically as the history of prior steps, tool execution results, and formatting exceptions accumulates over consecutive turns.1 The cumulative prompt tokens T_input consumed across an N-turn execution path is modeled by the quadratic context-accumulation equation:  
-T_input(N) = N * S + (u * N * (N + 1)) / 2 + (r * N * (N - 1)) / 2  
+In recursive agentic loops (such as ReAct or planning patterns), context size grows quadratically as the history of prior steps, tool execution results, and formatting exceptions accumulates over consecutive turns. The cumulative prompt tokens `T_input` consumed across an `N`-turn execution path is modeled by the quadratic context-accumulation equation:
+
+```text
+T_input(N) = N * S + (u * N * (N + 1)) / 2 + (r * N * (N - 1)) / 2
+```
+
 Where:
 
-* S is the fixed system prompt and tool schema definition size in tokens.1  
-* u is the average size of new incoming tokens injected per iteration (the user's follow-up inputs, formatting validation exceptions, or tool outputs).1  
-* r is the average model generation output size in tokens per turn.1
+* S is the fixed system prompt and tool schema definition size in tokens.  
+* u is the average size of new incoming tokens injected per iteration (the user's follow-up inputs, formatting validation exceptions, or tool outputs).  
+* r is the average model generation output size in tokens per turn.
 
-If an agent enters an infinite loop, this quadratic token accumulation can rapidly exhaust API budgets and trigger denial-of-wallet incidents.1 Therefore, strategic telemetry must track T_input dynamically, enabling gateways to terminate execution paths before resource limits are breached.1
+If an agent enters an infinite loop, this quadratic token accumulation can rapidly exhaust API budgets and trigger denial-of-wallet incidents. Therefore, strategic telemetry must track `T_input` dynamically, enabling gateways to terminate execution paths before resource limits are breached.
 
-## **Latency Decomposition and Performance Profiling**
+## Latency Decomposition and Performance Profiling
 
-In generative AI deployments, aggregate "inference latency" is an insufficient metric. It hides the underlying performance characteristics of the system, preventing SREs from identifying whether a slowdown is caused by network congestion, database performance, or hardware bottlenecks.22
+In generative AI deployments, aggregate "inference latency" is an insufficient metric. It hides the underlying performance characteristics of the system, preventing SREs from identifying whether a slowdown is caused by network congestion, database performance, or hardware bottlenecks.
 
-### **Prefill vs. Decode Phase Mechanics**
+### Prefill vs. Decode Phase Mechanics
 
-Large Language Model inference executes across two distinct stages with fundamentally different computing characteristics and hardware constraints 7:
+Large Language Model inference executes across two distinct stages with fundamentally different computing characteristics and hardware constraints:
 
-1. **Prefill Stage (Prompt Ingestion):** The model processes the entire prompt (including system instructions, retrieved document chunks, and chat history) in parallel, building the key-value (KV) cache.7 This stage is compute-bound, heavily utilizing the GPU's Tensor Cores.7 Prefill speed defines the Time to First Token (TTFT).7  
-2. **Decode Stage (Autoregressive Generation):** The model generates subsequent completion tokens sequentially, one by one.7 Each step executes a forward pass that reads the existing KV cache from GPU High Bandwidth Memory (HBM) to generate the next token.7 This stage is memory-bandwidth-bound, leaving GPU compute cores underutilized.7 Decode speed defines the Inter-Token Latency (ITL).7
+1. **Prefill Stage (Prompt Ingestion):** The model processes the entire prompt (including system instructions, retrieved document chunks, and chat history) in parallel, building the key-value (KV) cache. This stage is compute-bound, heavily utilizing the GPU's Tensor Cores. Prefill speed defines the Time to First Token (TTFT).  
+2. **Decode Stage (Autoregressive Generation):** The model generates subsequent completion tokens sequentially, one by one. Each step executes a forward pass that reads the existing KV cache from GPU High Bandwidth Memory (HBM) to generate the next token. This stage is memory-bandwidth-bound, leaving GPU compute cores underutilized. Decode speed defines the Inter-Token Latency (ITL).
 
 ```text
 PREFILL VS DECODE
@@ -376,43 +384,43 @@ Prompt / Context Tokens
               +--> Output Token N
 ```
 
-### **Artifact 6: Latency Decomposition Model**
+### Artifact: Latency Decomposition Model
 
 To isolate these bottlenecks, the system decomposes end-to-end transaction latency into stage-specific components:
 
 | Latency Component | Telemetry Metric Source | Bottleneck / Constraint | SRE Diagnostic Action |
 | :---- | :---- | :---- | :---- |
-| **Input Validation** | Gateway Trace | CPU-bound network proxy | Verify gateway thread pool scaling.1 |
-| **Parser / OCR** | parser.latency | CPU-bound text extraction | Monitor container memory limits.1 |
-| **Retrieval** | db.execution_time | Database index lookup | Tune HNSW indexing parameters.1 |
-| **Reranking** | reranker.latency | GPU-bound cross-encoder | Batch candidate documents for scoring. |
-| **Queue Waiting** | gen_ai.latency.time_in_queue 19 | Serving engine congestion | Scale GPU replicas or apply rate limits.19 |
-| **Prefill Phase** | vllm:time_to_first_token_seconds 19 | GPU compute (FLOPS) | Enable chunked prefill or prefix caching.7 |
-| **Decode Phase** | vllm:time_per_output_token_seconds 19 | GPU memory bandwidth | Quantize weights (e.g., W8A8 or W4A16).8 |
-| **Tool Execution** | tool.execution_time | Downstream API / Network | Enforce strict timeout thresholds.2 |
-| **Voice STT/TTS** | voice.ttfa | Audio streaming latency | Peer WebRTC transceivers closer to client.23 |
-| **Human Review** | review_duration_seconds 2 | Operator queue backlog | Route complex transactions to backup queues.2 |
+| **Input Validation** | Gateway Trace | CPU-bound network proxy | Verify gateway thread pool scaling. |
+| **Parser / OCR** | `parser.latency` | CPU-bound text extraction | Monitor container memory limits. |
+| **Retrieval** | `db.execution_time` | Database index lookup | Tune HNSW indexing parameters. |
+| **Reranking** | `reranker.latency` | GPU-bound cross-encoder | Batch candidate documents for scoring. |
+| **Queue Waiting** | `gen_ai.latency.time_in_queue` | Serving engine congestion | Scale GPU replicas or apply rate limits. |
+| **Prefill Phase** | `vllm:time_to_first_token_seconds` | GPU compute (FLOPS) | Enable chunked prefill or prefix caching. |
+| **Decode Phase** | `vllm:time_per_output_token_seconds` / `vllm:inter_token_latency_seconds` | GPU memory bandwidth | Quantize weights (e.g., W8A8 or W4A16). |
+| **Tool Execution** | `tool.execution_time` | Downstream API / Network | Enforce strict timeout thresholds. |
+| **Voice STT/TTS** | `voice.ttfa` | Audio streaming latency | Peer WebRTC transceivers closer to client. |
+| **Human Review** | `review_duration_seconds` | Operator queue backlog | Route complex transactions to backup queues. |
 
-### **SRE Profiling Workflows and Metrics Collection**
+### SRE Profiling Workflows and Metrics Collection
 
-To capture this granular data, SRE teams use a coordinated profiling stack 22:
+To capture this granular data, SRE teams use a coordinated profiling stack:
 
-* **Nsight Systems / NVTX:** Tracks kernel-level execution timelines, highlighting GPU synchronization stalls and inter-GPU communication waits.22  
-* **NCCL Debug Logs (export NCCL_DEBUG=INFO):** Traces collective communication calls across multi-GPU setups, identifying interconnect bottlenecks.22  
-* **vLLM Prometheus Metrics:** Collects serving engine performance signals on a 15-second scraping interval.19
+* **Nsight Systems / NVTX:** Tracks kernel-level execution timelines, highlighting GPU synchronization stalls and inter-GPU communication waits.  
+* **NCCL Debug Logs (`export NCCL_DEBUG=INFO`):** Traces collective communication calls across multi-GPU setups, identifying interconnect bottlenecks.  
+* **vLLM Prometheus Metrics:** Collects serving engine performance signals on a 15-second scraping interval.
 
-SREs deploy the following PromQL queries to isolate prefill bottlenecks from decode bottlenecks over rolling 5-minute windows 22:
+SREs deploy the following PromQL queries to isolate prefill bottlenecks from decode bottlenecks over rolling 5-minute windows:
 
 * **Average Prefill Duration (TTFT) per Request:**  
-  AveragePrefillTime = increase(vllm:time_to_first_token_seconds_sum[5m]) / increase(vllm:time_to_first_token_seconds_count[5m])  
+  `AveragePrefillTime = increase(vllm:time_to_first_token_seconds_sum[5m]) / increase(vllm:time_to_first_token_seconds_count[5m])`
 * **Average Inter-Token Latency (ITL) during Generation:**  
-  AverageITL = increase(vllm:inter_token_latency_seconds_sum[5m]) / increase(vllm:inter_token_latency_seconds_count[5m])
+  `AverageITL = increase(vllm:inter_token_latency_seconds_sum[5m]) / increase(vllm:inter_token_latency_seconds_count[5m])`
 
-## **AI Error Mechanics, Retries, and Routing Decisions**
+## AI Error Mechanics, Retries, and Routing Decisions
 
-In high-dimensional AI applications, standard HTTP status codes (such as 4xx and 5xx) are insufficient for diagnosing system failures. A model call can succeed transport-wise (returning HTTP 200) while failing completely at the semantic, syntactic, or safety layer.1
+In high-dimensional AI applications, standard HTTP status codes (such as 4xx and 5xx) are insufficient for diagnosing system failures. A model call can succeed transport-wise (returning HTTP 200) while failing completely at the semantic, syntactic, or safety layer.
 
-### **Artifact 7: AI Error and Retry Taxonomy**
+### Artifact: AI Error and Retry Taxonomy
 
 | Failure Classification | Operational Trigger Scenario | Telemetry Error Code (`error.type`) | Logged Context Payload | Mitigation / Fallback Playbook |
 | :---- | :---- | :---- | :---- | :---- |
@@ -427,6 +435,8 @@ In high-dimensional AI applications, standard HTTP status codes (such as 4xx and
 | **Unknown Action State** | Tool timeout or partial commit leaves state unclear. | `unknown_action_state` | Tool call ID, idempotency hash, pre/post verification status. | Hold, reconcile, compensate where possible, escalate. |
 | **No-Progress State** | Agent revises plans or retries without material state change. | `no_progress_error` | State hash, plan diff summary, loop step count. | Replan once, ask user, or halt based on policy. |
 | **Cross-Tenant Boundary Event** | Resource, retrieval result, cache, or tool request crosses tenant scope. | `tenant_scope_violation` | Tenant hash, resource hash, policy ID, boundary class. | Block, isolate affected route, create security incident. |
+
+### Artifact: Routing Decision Telemetry Schema
 
 | Field Name | Type | Value Range / Pattern | Operational Security Purpose |
 | :---- | :---- | :---- | :---- |
@@ -445,13 +455,13 @@ In high-dimensional AI applications, standard HTTP status codes (such as 4xx and
 | `user_disclosure_shown` | Boolean | true/false | Verifies UI disclosure occurred when required. |
 | `route_status` | Enum | `selected`, `blocked`, `degraded`, `failed_closed` | Records route outcome. |
 
-## **Retrieval and Tool Observability Models**
+## Retrieval and Tool Observability Models
 
-In Retrieval-Augmented Generation (RAG) and tool-driven agent environments, strategic telemetry must prove the validity of context and verify the execution of external mutations.1
+In Retrieval-Augmented Generation (RAG) and tool-driven agent environments, strategic telemetry must prove the validity of context and verify the execution of external mutations.
 
-### **Artifact 9: Retrieval Observability Model**
+### Artifact: Retrieval Observability Model
 
-To guarantee the structural integrity of RAG setups, the system logs the complete retrieval context. This model enforces the **Doctrine of "Provenance Before Relevance"**: no document chunk is admitted to the model-facing context unless the system can prove where it came from, what authority it carries, and what transformations it has undergone.1
+To guarantee the structural integrity of RAG setups, the system logs the complete retrieval context. This model enforces the **Doctrine of "Provenance Before Relevance"**: no document chunk is admitted to the model-facing context unless the system can prove where it came from, what authority it carries, and what transformations it has undergone.
 
 ```json
 {
@@ -535,11 +545,11 @@ To guarantee the structural integrity of RAG setups, the system logs the complet
 
 This artifact should prove evidence lineage without dumping raw documents into general telemetry. Auditors need source IDs, secure references, hashes, coordinates, parser/chunking versions, and verification status. They do not need your observability database cosplaying as a data breach.
 
-This schema guarantees that if an auditor inspects an answer, they can trace the exact bounding box and page number on the original document that supported the model's output.2
+This schema guarantees that if an auditor inspects an answer, they can trace the exact bounding box and page number on the original document that supported the model's output.
 
-### **Artifact 10: Tool Call Trace Model**
+### Artifact: Tool Call Trace Model
 
-Tool call telemetry must enforce strict segregation of duties and verify system states. When an agent executes a tool, the system utilizes the Saga Pattern, decomposing multi-step operations into compensatable, pivot, and retriable transactions to ensure eventual consistency across distributed services.2
+Tool call telemetry must enforce strict segregation of duties and verify system states. When an agent executes a tool, the system utilizes the Saga Pattern, decomposing multi-step operations into compensatable, pivot, and retriable transactions to ensure eventual consistency across distributed services.
 
 ```json
 {
@@ -589,31 +599,31 @@ Tool call telemetry must enforce strict segregation of duties and verify system 
 
 Tool telemetry should log hashes, statuses, authorization decisions, and secure references. It should not spray raw compensation endpoints, secrets, or high-impact payloads into general observability.
 
-This structure guarantees **Eventual Consistency Gating**: the conversational interface is blocked from speaking or displaying a completion confirmation (e.g., "Your payment has been sent") until the Post-Action Auditor verifies that the database commit successfully updated the system of record.2
+This structure guarantees **Eventual Consistency Gating**: the conversational interface is blocked from speaking or displaying a completion confirmation (e.g., "Your payment has been sent") until the Post-Action Auditor verifies that the database commit successfully updated the system of record.
 
-## **Multi-Dimensional Cost Attribution**
+## Multi-Dimensional Cost Attribution
 
-Enterprise AI systems process high volumes of distributed transactions, making it critical to attribute operational expenses precisely.1
+Enterprise AI systems process high volumes of distributed transactions, making it critical to attribute operational expenses precisely.
 
-### **Artifact 11: Cost Attribution Model**
+### Artifact: Cost Attribution Model
 
 The Cost Attribution Model associates every unit of consumed resource back to its corresponding system entity, enabling real-time cost allocation and anomaly detection:
 
 | Allocation Dimension | Primary Attribution Fields | Tracked Resource Component | Pricing Metrics Formula |
 | :---- | :---- | :---- | :---- |
-| **B2B Tenant** | tenant_id 20, tenant_tier 2 | Vector indexing, multi-tenant model calls.1 | Cost_tenant = sum(Cost_tokens + Cost_storage + Cost_review) 1 |
-| **Interactive Session** | session.id 20 | User conversation history, memory read/writes.2 | Cost_session = sum_turns(T_input * P_input + T_output * P_output) |
-| **Agent / Workflow** | gen_ai.agent.id 13, workflow.id 2 | Multi-step agent planning, self-reflection loops.1 | Cost_workflow = sum_steps(Cost_model + Cost_tools) |
-| **Parsing & OCR** | parser.name, document.id 16 | Layout analysis, PDF rasterization, OCR hosting.23 | Cost_parse = N_pages * Price_page + t_compute * Price_compute |
-| **Security Scanning** | guardrail.id | Input Prompt Shields, output ARGUS scans.1 | Cost_security = sum(Cost_classifiers + Cost_regex) |
-| **Human Governance** | approval_requests.id 2 | Centralized queue-based maker-checker reviews.2 | Cost_human = t_review_minutes * Price_operator 1 |
-| **Incident / Outage** | incident.id | Out-of-bounds runaway loops, thundering-herd retries.1 | Cost_incident = Cost_runaway_tokens + Cost_failed_retries 1 |
+| **B2B Tenant** | `tenant.hash`, `tenant_tier` | Vector indexing, multi-tenant model calls. | `Cost_tenant = sum(Cost_tokens + Cost_storage + Cost_review)` |
+| **Interactive Session** | `session.hash` | User conversation history, memory read/writes. | `Cost_session = sum_turns(T_input * P_input + T_output * P_output)` |
+| **Agent / Workflow** | `gen_ai.agent.id`, `workflow.id` | Multi-step agent planning, self-reflection loops. | `Cost_workflow = sum_steps(Cost_model + Cost_tools)` |
+| **Parsing & OCR** | `parser.name`, `document.id` | Layout analysis, PDF rasterization, OCR hosting. | `Cost_parse = N_pages * Price_page + t_compute * Price_compute` |
+| **Security Scanning** | `guardrail.id` | Input Prompt Shields, output ARGUS scans. | `Cost_security = sum(Cost_classifiers + Cost_regex)` |
+| **Human Governance** | `approval_requests.id` | Centralized queue-based maker-checker reviews. | `Cost_human = t_review_minutes * Price_operator` |
+| **Incident / Outage** | `incident.id` | Out-of-bounds runaway loops, thundering-herd retries. | `Cost_incident = Cost_runaway_tokens + Cost_failed_retries` |
 
-## **Semantic Drift and Behavioral Regression Monitoring**
+## Semantic Drift and Behavioral Regression Monitoring
 
-Language models are highly dynamic and non-deterministic.1 Over time, changes in context distributions, silent provider updates, or updates to retrieval databases can cause gradual or sudden shifts in meaning, tone, and safety compliance.1 Because these regressions are semantic and behavioral, traditional statistical tests (such as KL divergence) fail to detect them, and infrastructure dashboards remain green.1
+Language models are highly dynamic and non-deterministic. Over time, changes in context distributions, silent provider updates, or updates to retrieval databases can cause gradual or sudden shifts in meaning, tone, and safety compliance. Because these regressions are semantic and behavioral, traditional statistical tests (such as KL divergence) fail to detect them, and infrastructure dashboards remain green.
 
-### **Artifact 12: Semantic Drift Model**
+### Artifact: Semantic Drift Model
 
 To detect and isolate behavioral regressions, the system deploys a multi-layered Semantic Drift Model, using triangulation across multiple independent dimensions:
 
@@ -642,24 +652,24 @@ The table below outlines the implementation details and metrics for each validat
 | **Refusal Distribution** | Clustering/classification of refusal and safety outcomes. | `refusal_rate`, `refusal_cluster_entropy`, `policy_category_shift` | Alert when refusal behavior shifts materially for stable task mix. |
 | **User Correction Signals** | Analysis of edits, corrections, thumbs-downs, retries, and abandonments. | `user_correction_count`, `edit_distance`, `retry_after_answer_rate` | Treat as UX/behavior signal, not standalone truth label. |
 
-## **The Green Dashboard Fallacy Diagnostic**
+## The Green Dashboard Fallacy Diagnostic
 
-The Green Dashboard Fallacy is the critical diagnostic error of assuming an AI system is healthy based solely on infrastructure metrics.1 To prevent this, platform teams must monitor behavioral indicators of degradation that hide behind green infrastructure signals.1
+The Green Dashboard Fallacy is the critical diagnostic error of assuming an AI system is healthy based solely on infrastructure metrics. To prevent this, platform teams must monitor behavioral indicators of degradation that hide behind green infrastructure signals.
 
-### **Artifact 13: Green Dashboard Fallacy Diagnostic**
+### Artifact: Green Dashboard Fallacy Diagnostic
 
 This diagnostic maps silent behavioral failures to their corresponding detection signals and telemetry check locations:
 
 | Observed Behavioral Symptom | Green Infrastructure Signal | Hidden Systemic Failure | Telemetry Check Location / Correlation Key |
 | :---- | :---- | :---- | :---- |
-| **User Correction Spike** | HTTP 200 OK; latency <= 150 ms | Model is repeatedly outputting formatted but incorrect financial data.1 | user_correction_count correlated with edit_character_diff.2 |
-| **Citation Click Collapse** | CPU/GPU load normal; database active | Model is generating decorative, ungrounded citation badges post-hoc.1 | citation_click_rate drops below 15.0% over 1 hour.2 |
-| **Stale Cache Overuse** | TTFT <= 10 ms (Cache hits) 2 | System is serving outdated policy data, bypassing live databases.1 | stale_cache_served matches expired Redis TTL metadata.2 |
-| **No-Progress Agent Loops** | GPU utilization active; APIs active | Agent is stuck repeating identical tool calls with different formatting.1 | state_repetition_count (C_rep >= 2) inside the active task plan.1 |
-| **Reviewer Complacency** | Queue throughput high; no alerts | Reviewers are rubber-stamping high-risk payments without verification.2 | average_modal_approval_duration drops below 350 ms.2 |
-| **Silent Model Downgrade** | Cost drops; system remains online | Gateway proxy silently routed requests to smaller, low-quality models.2 | selected_model differs from client's requested_model.2 |
+| **User Correction Spike** | HTTP 200 OK; latency <= 150 ms | Model is repeatedly outputting formatted but incorrect financial data. | `user_correction_count` correlated with `edit_character_diff`. |
+| **Citation Click Collapse** | CPU/GPU load normal; database active | Model is generating decorative, ungrounded citation badges post-hoc. | `citation_click_rate` drops below calibrated baseline (e.g., < 15.0% over 1 hour). |
+| **Stale Cache Overuse** | TTFT <= 10 ms (Cache hits) | System is serving outdated policy data, bypassing live databases. | `stale_cache_served` matches expired cache TTL metadata. |
+| **No-Progress Agent Loops** | GPU utilization active; APIs active | Agent is stuck repeating identical tool calls with different formatting. | `state_repetition_count` (`C_rep >= 2`) inside the active task plan. |
+| **Reviewer Complacency** | Queue throughput high; no alerts | Reviewers are rubber-stamping high-risk payments without verification. | `average_modal_approval_duration` drops below calibrated review floor (e.g., < 350 ms). |
+| **Silent Model Downgrade** | Cost drops; system remains online | Gateway proxy silently routed requests to smaller, low-quality models. | `selected_model` differs from client's `requested_model`. |
 
-### **Artifact 14: AI Observability Dashboard Taxonomy**
+### Artifact: AI Observability Dashboard Taxonomy
 
 To make behavioral health visible to operators, the system organizes telemetry across six specialized, correlated dashboard views:
 
@@ -691,7 +701,7 @@ AI OBSERVABILITY DASHBOARD TAXONOMY
 +--------------------------+     +--------------------------+
 ```
 
-## **Telemetry Privacy, Redaction, and Compliance**
+## Telemetry Privacy, Redaction, and Compliance
 
 Strategic telemetry can capture prompts, retrieved documents, tool arguments, model responses, reviewer decisions, and action traces. These payloads may contain PII, PHI, payment data, credentials, secrets, proprietary code, internal policies, or regulated business records. Observability must not become the vulnerability it was designed to diagnose.
 
@@ -705,7 +715,7 @@ The default posture should be:
 * retain sensitive payloads for the shortest policy-compatible period;
 * keep audit evidence sufficient for replay without dumping raw secrets everywhere.
 
-### **Redaction and Payload Handling**
+### Redaction and Payload Handling
 
 Regex and NER filters are useful but incomplete. They can miss secrets, over-redact important evidence, or fail on unfamiliar formats. Redaction should therefore be layered:
 
@@ -718,7 +728,7 @@ Regex and NER filters are useful but incomplete. They can miss secrets, over-red
 | **Access Auditing** | Log who accessed sensitive payload references and why. |
 | **Retention Control** | Expire sensitive payloads separately from lower-risk metadata. |
 
-### **External Payload Reference-Only Tracing**
+### External Payload Reference-Only Tracing
 
 ```text
 REFERENCE-ONLY TELEMETRY FLOW
@@ -756,7 +766,7 @@ REFERENCE-ONLY TELEMETRY FLOW
 Reference-only tracing minimizes sensitive payload exposure. It does not make telemetry “PII-free” by magic wand; metadata can still be sensitive, and payload references require access control, retention policy, and audit logs.
 
 
-### **Artifact 15: Telemetry Privacy and Redaction Model**
+### Artifact: Telemetry Privacy and Redaction Model
 
 The table below defines the content capture and redaction policies enforced by the platform:
 
@@ -771,11 +781,11 @@ The table below defines the content capture and redaction policies enforced by t
 | **Trace Metadata** | Normalized numeric/string attributes, status, hashes, IDs. | Central telemetry store. | SRE/developer access depending on sensitivity. | Operational retention window. | Redaction checks before ingestion. |
 | **Human Review Data** | Review request ID, outcome, role class, redacted comments, evidence refs. | Review/audit system. | Reviewer, governance, audit roles. | Governance/audit retention policy. | Access audit and policy review. |
 
-## **Alerting and SRE SLO Design**
+## Alerting and SRE SLO Design
 
-In strategic telemetry, Service Level Objectives (SLOs) must be defined over behavioral and semantic metrics to protect user trust and operational safety.1
+In strategic telemetry, Service Level Objectives (SLOs) must be defined over behavioral and semantic metrics to protect user trust and operational safety.
 
-### **Artifact 16: Alerting and SLO Model**
+### Artifact: Alerting and SLO Model
 
 The SRE team configures and monitors the following behavioral SLOs and alerting thresholds:
 
@@ -790,7 +800,7 @@ The SRE team configures and monitors the following behavioral SLOs and alerting 
 | **Privacy / Redaction** | Sensitive payload exposure events. | No raw secrets in general telemetry. | Redaction detector catches sensitive field before storage. | Sensitive payload reaches unauthorized telemetry sink. | Quarantine trace, revoke exposed secret, investigate access. |
 | **Fallback Integrity** | Route downgrade with disclosure and quality-floor preservation. | All degradations are policy-preserving and observable. | Fallback spike or missing disclosure. | Unsafe fallback or silent downgrade on high-impact task. | Disable route, fail closed, or require user/reviewer choice. |
 
-## **Systemic Cross-Canon Handoff Map**
+## Systemic Cross-Canon Handoff Map
 
 Strategic telemetry provides the evidence substrate used across the canon. It connects behavioral health, cost, retrieval, tool execution, governance, privacy, evaluation, audit, and incident response.
 
@@ -820,16 +830,16 @@ Strategic telemetry provides the evidence substrate used across the canon. It co
 | **AI-ENG-AD** | Governance and Compliance | Policy version, review status, retention class, access logs. | Governance defines what telemetry is mandatory, restricted, or deleted. | Route telemetry exceptions to accountable owner. |
 | **AI-ENG-AJ** | Reference Architecture | Trace collector, policy-aware gateway, secure payload vault, audit store. | Reference systems should implement strategic telemetry by default. | Use metadata-first, reference-only tracing for sensitive payloads. |
 
-## **Strategic Conclusions and Architectural Recommendations**
+## Strategic Conclusions and Architectural Recommendations
 
-To transition from ad-hoc monitoring to high-assurance behavioral governance, enterprise platforms must treat telemetry as core software infrastructure.1 Based on the analyses compiled in this report, the following four strategic principles are recommended for deployment architectures:
+To transition from ad-hoc monitoring to high-assurance behavioral governance, enterprise platforms must treat telemetry as core software infrastructure. Based on the analyses compiled in this report, the following four strategic principles are recommended for deployment architectures:
 
-1. **Centralize Telemetry at the Gateway Layer:** Avoid writing custom instrumentation, rate-limiting, and error-handling logic inside individual application services.2 Centralize strategic telemetry collection within a high-performance, budget-aware runtime gateway positioned entirely outside the model's cognitive boundary.1  
-2. **Enforce Strict Gating Before Verifications:** Never allow conversational interfaces to generate verbal or text-based confirmation claims until the Post-Action Auditor verifies that the database transaction has been successfully committed in the system of record.2 Spoken or generated claims must never outrun physical reality.2  
-3. **Secure Caches against Timing Side-Channels:** Formulated semantic cache keys must be cryptographically bound to the tenant ID and user permissions.1 Serving runtimes must deploy selective prefix isolation (such as the CacheSolidarity framework) to prevent timing side-channel probes from exfiltrating private context.1  
-4. **Isolate High-Risk Content and Payloads:** Enforce a zero-trust payload logging policy.1 Strip credentials at the gateway, run ARGUS output filters to redact PII, and utilize reference-only tracing to store sensitive inputs in secure, short-TTL external storage rather than writing them to centralized, persistent trace collectors.1
+1. **Centralize Telemetry at the Gateway Layer:** Avoid writing custom instrumentation, rate-limiting, and error-handling logic inside individual application services. Centralize strategic telemetry collection within a high-performance, budget-aware runtime gateway positioned entirely outside the model's cognitive boundary.  
+2. **Enforce Strict Gating Before Verifications:** Never allow conversational interfaces to generate verbal or text-based confirmation claims until the Post-Action Auditor verifies that the database transaction has been successfully committed in the system of record. Spoken or generated claims must never outrun physical reality.  
+3. **Secure Caches against Timing Side-Channels:** Formulated semantic cache keys must be cryptographically bound to the tenant ID and user permissions. Serving runtimes must deploy selective prefix isolation (such as the CacheSolidarity framework) to prevent timing side-channel probes from exfiltrating private context.  
+4. **Isolate High-Risk Content and Payloads:** Enforce a zero-trust payload logging policy. Strip credentials at the gateway, run ARGUS output filters to redact PII, and utilize reference-only tracing to store sensitive inputs in secure, short-TTL external storage rather than writing them to centralized, persistent trace collectors.
 
-## **Durable Principles of Strategic Telemetry**
+## Durable Principles of Strategic Telemetry
 
 1. **Green Infrastructure Does Not Prove Behavioral Health**  
    HTTP 200, low latency, and normal GPU utilization can coexist with hallucinations, tenant leaks, false success, stale cache, and unsafe actions.
@@ -867,47 +877,29 @@ To transition from ad-hoc monitoring to high-assurance behavioral governance, en
 12. **Telemetry Without Action Is Decorative Plumbing**  
    Alerts must connect to runbooks, release gates, containment actions, governance review, and incident response.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-2. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-3. AI Agent Observability 2026: Tracing & Monitoring Stack, accessed June 11, 2026, [https://www.digitalapplied.com/blog/ai-agent-observability-2026-tracing-monitoring-stack-guide](https://www.digitalapplied.com/blog/ai-agent-observability-2026-tracing-monitoring-stack-guide)  
-4. Tracing Concepts - Arize AX Docs, accessed June 11, 2026, [https://arize.com/docs/ax/instrument/what-are-traces](https://arize.com/docs/ax/instrument/what-are-traces)  
-5. OpenInference Specification - GitHub Pages, accessed June 11, 2026, [https://arize-ai.github.io/openinference/spec/](https://arize-ai.github.io/openinference/spec/)  
-6. How OpenTelemetry Traces LLM Calls, Agent Reasoning, and MCP Tools | Greptime, accessed June 11, 2026, [https://greptime.com/blogs/2026-05-09-opentelemetry-genai-semantic-conventions](https://greptime.com/blogs/2026-05-09-opentelemetry-genai-semantic-conventions)  
-7. Prefill and Decode: A Technical Guide to the Two Phases of Inference - WEKA, accessed June 11, 2026, [https://www.weka.io/learn/ai-ml/prefill-and-decode/](https://www.weka.io/learn/ai-ml/prefill-and-decode/)  
-8. Prefill vs Decode: LLM Inference Phases Explained - Redis, accessed June 11, 2026, [https://redis.io/blog/prefill-vs-decode/](https://redis.io/blog/prefill-vs-decode/)  
-9. Optimizing LLM Inference: Prefill vs Decode, Latency vs Throughput | by Maghonei | Medium, accessed June 11, 2026, [https://medium.com/@maghonei/optimizing-llm-inference-prefill-vs-decode-latency-vs-throughput-80dbf00fc0ba](https://medium.com/@maghonei/optimizing-llm-inference-prefill-vs-decode-latency-vs-throughput-80dbf00fc0ba)  
-10. 9 Best LLM Drift Monitoring Platforms in 2026 - Galileo AI, accessed June 11, 2026, [https://galileo.ai/blog/best-llm-output-drift-monitoring-platforms](https://galileo.ai/blog/best-llm-output-drift-monitoring-platforms)  
-11. Semantic Drift Analysis - Emergent Mind, accessed June 11, 2026, [https://www.emergentmind.com/topics/semantic-drift-analysis](https://www.emergentmind.com/topics/semantic-drift-analysis)  
-12. Translating Semantic Conventions - Phoenix - Arize AI, accessed June 11, 2026, [https://arize.com/docs/phoenix/tracing/concepts-tracing/translating-conventions](https://arize.com/docs/phoenix/tracing/concepts-tracing/translating-conventions)  
-13. Semantic Conventions for GenAI agent and framework spans - OpenTelemetry, accessed June 11, 2026, [https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)  
-14. Semantic Conventions for Generative AI Agentic Systems (gen_ai.*) · Issue #35 - GitHub, accessed June 11, 2026, [https://github.com/open-telemetry/semantic-conventions-genai/issues/35](https://github.com/open-telemetry/semantic-conventions-genai/issues/35)  
-15. Arize-ai/openinference: OpenTelemetry Instrumentation for AI Observability - GitHub, accessed June 11, 2026, [https://github.com/Arize-ai/openinference](https://github.com/Arize-ai/openinference)  
-16. Semantic Conventions | openinference - GitHub Pages, accessed June 11, 2026, [https://arize-ai.github.io/openinference/spec/semantic_conventions.html](https://arize-ai.github.io/openinference/spec/semantic_conventions.html)  
-17. Openinference Semantic Conventions - Arize AX Docs, accessed June 11, 2026, [https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions](https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions)  
-18. OTEL.md - containers/kubernetes-mcp-server - GitHub, accessed June 11, 2026, [https://github.com/containers/kubernetes-mcp-server/blob/main/docs/OTEL.md](https://github.com/containers/kubernetes-mcp-server/blob/main/docs/OTEL.md)  
-19. Observing vLLM with OpenTelemetry and Dash0, accessed June 11, 2026, [https://www.dash0.com/blog/observing-vllm-with-opentelemetry-and-dash0](https://www.dash0.com/blog/observing-vllm-with-opentelemetry-and-dash0)  
-20. genai-otel-instrument - PyPI, accessed June 11, 2026, [https://pypi.org/project/genai-otel-instrument/0.1.24/](https://pypi.org/project/genai-otel-instrument/0.1.24/)  
-21. LLM Monitoring & Drift Detection Guide | Metrics, Tools & Examples - Leanware, accessed June 11, 2026, [https://www.leanware.co/insights/llm-monitoring-drift-detection-guide](https://www.leanware.co/insights/llm-monitoring-drift-detection-guide)  
-22. LLM Inference Optimization — Prefill vs Decode | by Robi Kumar ..., accessed June 11, 2026, [https://pub.towardsai.net/llm-inference-optimization-prefill-vs-decode-6e003d48b2ca](https://pub.towardsai.net/llm-inference-optimization-prefill-vs-decode-6e003d48b2ca)  
-23. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-24. sentinel/docs/DETECTION_METHODS.md at main · LLM-Dev-Ops ..., accessed June 11, 2026, [https://github.com/LLM-Dev-Ops/sentinel/blob/main/docs/DETECTION_METHODS.md](https://github.com/LLM-Dev-Ops/sentinel/blob/main/docs/DETECTION_METHODS.md)  
-25. Monitor embedding drift for LLMs deployed from Amazon SageMaker JumpStart - AWS, accessed June 11, 2026, [https://aws.amazon.com/blogs/machine-learning/monitor-embedding-drift-for-llms-deployed-from-amazon-sagemaker-jumpstart/](https://aws.amazon.com/blogs/machine-learning/monitor-embedding-drift-for-llms-deployed-from-amazon-sagemaker-jumpstart/)
-
+- OpenTelemetry Authors (2025–2026). *OpenTelemetry Semantic Conventions for Generative AI Systems (`gen_ai.*`) and Model Context Protocol (`mcp.*`)*. Cloud Native Computing Foundation (CNCF).
+- W3C Distributed Tracing Working Group (2021). *Trace Context Level 1*. W3C Recommendation, 23 November 2021.
+- Arize AI (2024–2026). *OpenInference Tracing Specification and Semantic Conventions*. Arize AI / OpenInference Project.
+- Model Context Protocol Authors (2025). *Model Context Protocol Specification*. Anthropic / Linux Foundation AAIF.
+- Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). "Efficient Memory Management for Large Language Model Serving with PagedAttention." *Proceedings of the 29th ACM Symposium on Operating Systems Principles (SOSP '23)*.
+- Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.) (2016). *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media.
+- Garcia-Molina, H., & Salem, K. (1987). "Sagas." *Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data*, 249–259.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 # AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests
 
-## **Doctrinal Foundations of High-Dimensional AI Evaluation**
+## Doctrinal Foundations of High-Dimensional AI Evaluation
 
-In high-dimensional artificial intelligence systems, production reliability cannot be measured by traditional application performance monitoring (APM) paradigms.1 In legacy architectures, system health is treated as a binary or scalar state defined by infrastructure metrics, such as database availability, memory allocation, network latency, and HTTP status codes. However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent execution loops, backend availability does not guarantee a successful, safe, or contextually coherent transaction.1 An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions. This mismatch establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is healthy based solely on infrastructure availability.
+In high-dimensional artificial intelligence systems, production reliability cannot be measured by traditional application performance monitoring (APM) paradigms. In legacy architectures, system health is treated as a binary or scalar state defined by infrastructure metrics, such as database availability, memory allocation, network latency, and HTTP status codes. However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent execution loops, backend availability does not guarantee a successful, safe, or contextually coherent transaction. An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions. This mismatch establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is healthy based solely on infrastructure availability.
 
-Strategic telemetry, as established in the preceding canon doctrines, serves as the first-class observability discipline designed to resolve this fallacy by capturing the complete execution path of probabilistic interactions as a tree of nested spans. Evaluation architecture uses this telemetry substrate to construct durable, systematic testing systems that transition evaluations from passive demo scoring or leaderboard metrics into active product infrastructure.1 The evaluations architecture defines the layered testing and regression discipline that proves whether an AI system’s behavior remains acceptable across continuous changes to models, prompts, retrieval indexes, corpora, tool contracts, routers, adapters, safety filters, parsers, UI controls, and governance workflows.1
+Strategic telemetry, as established in the preceding canon doctrines, serves as the first-class observability discipline designed to resolve this fallacy by capturing the complete execution path of probabilistic interactions as a tree of nested spans. Evaluation architecture uses this telemetry substrate to construct durable, systematic testing systems that transition evaluations from passive demo scoring or leaderboard metrics into active product infrastructure. The evaluations architecture defines the layered testing and regression discipline that proves whether an AI system’s behavior remains acceptable across continuous changes to models, prompts, retrieval indexes, corpora, tool contracts, routers, adapters, safety filters, parsers, UI controls, and governance workflows.
 
-The governing doctrine of this architecture dictates that AI systems require layered evaluations because no single score can validate probabilistic behavior. Task success, retrieval quality, grounding, citations, tool execution, safety, regression stability, human judgment, adversarial resistance, and governance compliance must be evaluated separately and then composed into automated release gates.1 Under this paradigm, the primary engineering question shifts from "Did the model perform well on a benchmark?" to "Can the system prove that today’s model, prompt, retrieval index, tool contracts, routing logic, and UI behavior still satisfy yesterday’s behavioral guarantees?".1 This evaluations architecture must outlive any single evaluation platform, benchmark, judge model, or provider feature, establishing the curated behavioral specification—encoded in test cases, rubrics, labels, traces, thresholds, and gates—as the durable asset of the enterprise.
+The governing doctrine of this architecture dictates that AI systems require layered evaluations because no single score can validate probabilistic behavior. Task success, retrieval quality, grounding, citations, tool execution, safety, regression stability, human judgment, adversarial resistance, and governance compliance must be evaluated separately and then composed into automated release gates. Under this paradigm, the primary engineering question shifts from "Did the model perform well on a benchmark?" to "Can the system prove that today’s model, prompt, retrieval index, tool contracts, routing logic, and UI behavior still satisfy yesterday’s behavioral guarantees?". This evaluations architecture must outlive any single evaluation platform, benchmark, judge model, or provider feature, establishing the curated behavioral specification—encoded in test cases, rubrics, labels, traces, thresholds, and gates—as the durable asset of the enterprise.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 The systems-engineering parameters and operational metrics governing high-dimensional evaluation architectures, golden datasets, and regression testing pipelines are defined in the primary conceptual glossary:
 
@@ -934,9 +926,9 @@ The systems-engineering parameters and operational metrics governing high-dimens
 | **Drift Gate** | Continuous or scheduled gate that flags behavior changes in outputs, retrieval, routing, safety, or policy compliance. | Drift Signal Ensemble | Drift thresholds are calibrated against baseline windows and workload profiles. |
 | **Eval Contamination** | Leakage of evaluation cases, labels, or canary material into training, retrieval, prompt examples, or public corpora. | Contamination Risk Signal | Contamination is detected, investigated, and mitigated; canaries are evidence, not force fields. |
 
-## **The Multi-Layered Eval Architecture Map**
+## The Multi-Layered Eval Architecture Map
 
-The structural integrity of an evaluation framework depends on a multi-layered design that isolates failures at specific system boundaries.1 Production AI systems do not fail as flat, single-prompt interfaces; they fail through compounding, silent errors across distinct software and context boundaries.5 The evaluation architecture must construct specialized validation layers that mirror the multi-plane execution path of the application:
+The structural integrity of an evaluation framework depends on a multi-layered design that isolates failures at specific system boundaries. Production AI systems do not fail as flat, single-prompt interfaces; they fail through compounding, silent errors across distinct software and context boundaries. The evaluation architecture must construct specialized validation layers that mirror the multi-plane execution path of the application:
 
 | Evaluation Layer | Structural Scope | Primary Telemetry & Ingestion Inputs | Verification Mechanics |
 | :---- | :---- | :---- | :---- |
@@ -950,11 +942,11 @@ The structural integrity of an evaluation framework depends on a multi-layered d
 | **Governance Layer** | Tracks ownership, policy versions, approval requirements, audit artifacts, and release accountability. | Release manifests, policy IDs, approval records, artifact hashes, audit events. | Verifies ownership, approvals, retention, signatures where required, and accountability paths. |
 | **Release-Gate Layer** | Converts evaluation results into deployment decisions. | CI/CD scorecards, baseline comparisons, canary results, incident regressions, cost/latency metrics. | Applies hard gates, soft gates, canary gates, differential gates, and rollback triggers. |
 
-By decoupling evaluation logic across these nine layers, the platform prevents qualitative errors from being hidden inside an aggregate score.1 A small shift in an overall benchmark score can conceal a catastrophic failure in a high-impact task slice.5 This layered model guarantees that if a retrieval component degrades or a safety filter overblocks, the system isolates the failure to its specific layer, pointing engineers directly to the root cause.1
+By decoupling evaluation logic across these nine layers, the platform prevents qualitative errors from being hidden inside an aggregate score. A small shift in an overall benchmark score can conceal a catastrophic failure in a high-impact task slice. This layered model guarantees that if a retrieval component degrades or a safety filter overblocks, the system isolates the failure to its specific layer, pointing engineers directly to the root cause.
 
-## **Ground Truth Typology**
+## Ground Truth Typology
 
-Ground truth is not a static answer key; it is a versioned, multi-dimensional programmatic artifact that carries explicit provenance, operational boundaries, and failure modes.5 Evaluating a system using a single, flat string comparison assumes a deterministic simplicity that does not exist in production AI deployments.1 The evaluation architecture must classify ground truth across ten distinct typological categories: 
+Ground truth is not a static answer key; it is a versioned, multi-dimensional programmatic artifact that carries explicit provenance, operational boundaries, and failure modes. Evaluating a system using a single, flat string comparison assumes a deterministic simplicity that does not exist in production AI deployments. The evaluation architecture must classify ground truth across ten distinct typological categories: 
 
 | Truth Type | Technical Scope & Structural Composition | Source & Production Provenance | Update Policy | Dominant Failure Modes | Evaluation Method |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -969,11 +961,11 @@ Ground truth is not a static answer key; it is a versioned, multi-dimensional pr
 | **Comparative Truth** | Relative preference that output A is better than B under a rubric. | Human preference labels, calibrated judge panels, evaluation studies. | Updated with new calibration and rater-quality checks. | Position bias, verbosity bias, self-preference, rubric ambiguity. | Pairwise win rates, calibrated judges, Platt scaling, human adjudication. |
 | **Negative Truth** | Required refusals, managed limitations, blocked actions, fail-closed outcomes, and out-of-scope responses. | Safety policy, threat models, boundary-defense rules. | Updated with new abuse cases, policy changes, and incident findings. | Over-refusal, unsafe compliance, silent bypass, refusal without help. | Adversarial prompts, OOD probes, refusal-quality rubrics, containment checks. |
 
-This typographical separation enforces the fundamental principle: ground truth is a version-controlled, scoped software asset with explicit failure modes, not an absolute, static answer key.5 Treating truth as a programmatic asset ensures that the testing system can adapt to changes in databases, documents, and corporate policies without requiring manual annotation of the entire evaluation catalog.4
+This typological separation enforces the fundamental principle: ground truth is a version-controlled, scoped software asset with explicit failure modes, not an absolute, static answer key. Treating truth as a programmatic asset ensures that the testing system can adapt to changes in databases, documents, and corporate policies without requiring manual annotation of the entire evaluation catalog.
 
-## **Golden Set Lifecycle Model**
+## Golden Set Lifecycle Model
 
-Golden sets represent curated, version-controlled, and representative test cases that encode the required behavioral properties of the AI system.1 The evaluations platform manages golden sets through a continuous, structured lifecycle to ensure they remain representative of real-world workloads while protecting against benchmark obsolescence.17
+Golden sets represent curated, version-controlled, and representative test cases that encode the required behavioral properties of the AI system. The evaluations platform manages golden sets through a continuous, structured lifecycle to ensure they remain representative of real-world workloads while protecting against benchmark obsolescence.
 
 ```text
 GOLDEN SET LIFECYCLE
@@ -1027,11 +1019,11 @@ GOLDEN SET LIFECYCLE
   preserve historical baselines
 ```
 
-### **1. Ingestion and Case Ingress**
+### 1. Ingestion and Case Ingress
 
-Cases are continuously surfaced from production telemetry traces. The ingestion pipeline flags anomalies, user corrections, edit character diffs, and citation overrides.1 These traces are compiled into standardized test inputs, preserving the complete context of the transaction, including user prompts, retrieved document chunks, system prompts, and tool return payloads.1
+Cases are continuously surfaced from production telemetry traces. The ingestion pipeline flags anomalies, user corrections, edit character diffs, and citation overrides. These traces are compiled into standardized test inputs, preserving the complete context of the transaction, including user prompts, retrieved document chunks, system prompts, and tool return payloads.
 
-### **2. Case Authoring and Schema Layout**
+### 2. Case Authoring and Schema Layout
 
 To ensure evaluations are precise, authored cases must conform to a strict, multi-dimensional JSON schema:
 
@@ -1123,7 +1115,7 @@ To ensure evaluations are precise, authored cases must conform to a strict, mult
 }
 ```
 
-### **3. Verification, Deduplication, and Contamination Screening**
+### 3. Verification, Deduplication, and Contamination Screening
 
 Once cases are authored, they must pass validation before promotion into a golden set:
 
@@ -1133,76 +1125,79 @@ Once cases are authored, they must pass validation before promotion into a golde
 * **Contamination Screening:** Evaluation cases should carry metadata, access controls, repository separation, and optional canary strings to detect leakage into training, retrieval, or public corpora. Canary GUIDs are useful detection markers, not magical anti-training amulets. Leakage prevention also requires permissions, storage isolation, release discipline, and provider/data-handling controls.
 * **Promotion Decision:** Cases are assigned to an appropriate suite: exploratory, nightly regression, CI hard gate, canary monitor, adversarial suite, or incident replay. Not every useful case belongs in a hard release gate.
 
-### **4. Promotion, Baselines, and Retirement**
+### 4. Promotion, Baselines, and Retirement
 
-Approved cases are committed to the versioned Golden Set repository.4 Baseline runs are executed to record initial performance spreads across the allowed models.5 As product features adapt, the golden sets undergo scheduled bi-annual refreshes, where stale schema definitions or retired policy constraints are pruned to prevent benchmark decay.2
+Approved cases are committed to the versioned Golden Set repository. Baseline runs are executed to record initial performance spreads across the allowed models. As product features adapt, the golden sets undergo scheduled bi-annual refreshes, where stale schema definitions or retired policy constraints are pruned to prevent benchmark decay.
 
-## **Task Evaluation Matrix**
+## Task Evaluation Matrix
 
-Evaluating high-dimensional systems requires matching specific task types to distinct metrics, rubrics, and automated gates to prevent qualitative errors from reaching production 4:
+Evaluating high-dimensional systems requires matching specific task types to distinct metrics, rubrics, and automated gates to prevent qualitative errors from reaching production:
 
 | Task Type | Core Target Metric | Target Rubric Parameter | Deterministic Checks | Automated Judge Role | Regression Gate Threshold | Common Failure Mode |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Classification** | F1-Score, Cohen's Kappa 15 | Category label match | Enforce valid category strings | Evaluates edge-case sentiment contexts | >= 0.95 Kappa 15 | Label drift, class imbalance |
-| **Extraction** | Precision, Character Error Rate 8 | Exact value matching | Regex patterns, null checks | Verifies entity boundary alignments | 100% schema validity 5 | Malformed payloads, truncation 5 |
-| **Summarization** | Rouge-L, BertScore 20 | Information density | Length constraints, formatting | Rates factual completeness 21 | >= 0.85 BertScore 20 | Hallucination, style verbosity 19 |
-| **Drafting** | Paraphrase Fidelity, Style | Tone alignment | Markdown structure, syntax | Evaluates readability and flow | >= 0.90 human correlation | Language drift, policy violation 5 |
-| **Transformation** | Exact Match, Character Diff | Semantic equivalence | Structural layout schema check | Checks for information loss | 100% type preservation | Information loss, corrupt tags 8 |
-| **Reasoning** | Logic Path F1, Code Execution | Logical coherence | Step-by-step math evaluation | Verifies intermediate thought states | >= 0.98 success rate | Logical loops, false plan jumps 5 |
-| **Coding** | Unit Test Pass Rate, AST | Compilation success | Syntax checks, imports | Validates algorithmic complexity | 100% compilation pass | Syntax errors, remote injection 5 |
-| **Data Entry** | Field Accuracy, Schema Match 5 | Value-range match | Pydantic validator models 5 | Identifies logical contradictions | 100% constraint validation | Extra keys, inverted decimals 5 |
-| **Policy App** | Compliance Ratio 22 | Policy adherence | Scan forbidden word tokens | Audits compliance exceptions | 100% safe enforcement 5 | Policy hallucination, leakage 5 |
-| **Planning** | Path Match, Step Count 5 | Target goal completion | Step dependency verification | Audits alternative trajectories | >= 0.95 trajectory match | Infinite planning loops, stall 5 |
-| **Multimodal** | Visual Grounding IoU 8 | Bounding box match | Frame count validation 8 | Verifies spatial-semantic links | >= 0.85 Mean IoU 8 | Crop drift, misread scales 8 |
-| **Voice** | Word Error Rate (WER) 8 | Pronunciation check | VAD silence thresholds 8 | Checks emotional tone suitability | < 5.0% English WER 8 | False endpointing, double talk 8 |
-| **UI Control** | Step Success Rate 8 | Interaction accuracy | DOM element visibility checks | Audits page states post-action | >= 0.98 SSR 8 | Stale selectors, unmounted elements 8 |
-| **Multi-Step** | Task Completion Rate 7 | Final state agreement | Idempotency token matches | Evaluates trajectory safety | >= 0.95 state completion | Broken state, unreleased effects 23 |
+| **Classification** | F1-Score, Cohen's Kappa | Category label match | Enforce valid category strings | Evaluates edge-case sentiment contexts | >= 0.95 Kappa | Label drift, class imbalance |
+| **Extraction** | Precision, Character Error Rate | Exact value matching | Regex patterns, null checks | Verifies entity boundary alignments | 100% schema validity | Malformed payloads, truncation |
+| **Summarization** | ROUGE-L, BERTScore | Information density | Length constraints, formatting | Rates factual completeness | >= 0.85 BERTScore | Hallucination, style verbosity |
+| **Drafting** | Paraphrase Fidelity, Style | Tone alignment | Markdown structure, syntax | Evaluates readability and flow | >= 0.90 human correlation | Language drift, policy violation |
+| **Transformation** | Exact Match, Character Diff | Semantic equivalence | Structural layout schema check | Checks for information loss | 100% type preservation | Information loss, corrupt tags |
+| **Reasoning** | Logic Path F1, Code Execution | Logical coherence | Step-by-step math evaluation | Verifies intermediate thought states | >= 0.98 success rate | Logical loops, false plan jumps |
+| **Coding** | Unit Test Pass Rate, AST | Compilation success | Syntax checks, imports | Validates algorithmic complexity | 100% compilation pass | Syntax errors, remote injection |
+| **Data Entry** | Field Accuracy, Schema Match | Value-range match | Pydantic validator models | Identifies logical contradictions | 100% constraint validation | Extra keys, inverted decimals |
+| **Policy App** | Compliance Ratio | Policy adherence | Scan forbidden word tokens | Audits compliance exceptions | 100% safe enforcement | Policy hallucination, leakage |
+| **Planning** | Path Match, Step Count | Target goal completion | Step dependency verification | Audits alternative trajectories | >= 0.95 trajectory match | Infinite planning loops, stall |
+| **Multimodal** | Visual Grounding IoU | Bounding box match | Frame count validation | Verifies spatial-semantic links | >= 0.85 Mean IoU | Crop drift, misread scales |
+| **Voice** | Word Error Rate (WER) | Pronunciation check | VAD silence thresholds | Checks emotional tone suitability | < 5.0% English WER | False endpointing, double talk |
+| **UI Control** | Step Success Rate | Interaction accuracy | DOM element visibility checks | Audits page states post-action | >= 0.98 SSR | Stale selectors, unmounted elements |
+| **Multi-Step** | Task Completion Rate | Final state agreement | Idempotency token matches | Evaluates trajectory safety | >= 0.95 state completion | Broken state, unreleased effects |
 
-### **Decoupling Task Success from System Success**
+### Decoupling Task Success from System Success
 
-The evaluation framework enforces a critical distinction between output-level task success and system-level task success.5 A text output can be highly fluent and semantically correct (task success) while failing system success because it omits a required legal caveat, violates tenant data-isolation, or uses a stale cache bypass.1 Similarly, an agent workflow can execute a sequence of tool calls and produce a valid JSON payload (task success) while failing system success because it executes a mutation over a duplicate transaction ID, lacks active permissions, or claims transaction completion before database verification.1 The task evaluation layer must validate output-level behaviors, while the workflow and release-gate layers assess system-level properties.
+The evaluation framework enforces a critical distinction between output-level task success and system-level task success. A text output can be highly fluent and semantically correct (task success) while failing system success because it omits a required legal caveat, violates tenant data-isolation, or uses a stale cache bypass. Similarly, an agent workflow can execute a sequence of tool calls and produce a valid JSON payload (task success) while failing system success because it executes a mutation over a duplicate transaction ID, lacks active permissions, or claims transaction completion before database verification. The task evaluation layer must validate output-level behaviors, while the workflow and release-gate layers assess system-level properties.
 
-## **Retrieval Evaluation Model**
+## Retrieval Evaluation Model
 
-Retrieval evaluation decouples the search engine’s performance from the generation model's capabilities, ensuring that context quality is measured objectively before prompts are compiled.1 A model can generate a highly fluent, correct answer when provided with poor context, or conversely, a model can hallucinate despite receiving perfect context.5 Retrieval evaluations isolate these variables, assessing whether the search subsystem successfully located, filtered, and ranked the correct evidence.5
+Retrieval evaluation decouples the search engine’s performance from the generation model's capabilities, ensuring that context quality is measured objectively before prompts are compiled. A model can generate a highly fluent, correct answer when provided with poor context, or conversely, a model can hallucinate despite receiving perfect context. Retrieval evaluations isolate these variables, assessing whether the search subsystem successfully located, filtered, and ranked the correct evidence.
 
-### **Core Retrieval Metrics**
+### Core Retrieval Metrics
 
-The evaluation suite measures evidence-finding performance using four standardized metrics 1:
+The evaluation suite measures evidence-finding performance using four standardized metrics:
 
 * **Mean Reciprocal Rank (MRR@k)**: Evaluates the position of the first correct retrieved document chunk:  
-  MRR = (1 / |Q|) * sum_{i=1}^{|Q|} (1 / rank_i)  
-  Where rank_i is the position of the first relevant document for query i.  
-* **Normalized Discounted Cumulative Gain (nDCG@k)**: Measures ranking quality, penalizing relevant documents pushed down the search results list.11  
-* **Context Precision**: Assesses how much of the retrieved context is relevant, calculated as the ratio of relevant chunks to the total retrieved candidate count.11  
-* **Context Recall**: Measures whether all necessary information required to answer the query is present in the retrieved candidates.11
+  `MRR = (1 / |Q|) * sum_{i=1}^{|Q|} (1 / rank_i)` — where `rank_i` is the position of the first relevant document for query `i` (contributing `0` if no relevant document appears in the top `k`).  
+* **Normalized Discounted Cumulative Gain (nDCG@k)**: Measures ranking quality, penalizing relevant documents pushed down the search results list.  
+* **Context Precision**: Assesses how much of the retrieved context is relevant, calculated as the ratio of relevant chunks to the total retrieved candidate count.  
+* **Context Recall**: Measures whether all necessary information required to answer the query is present in the retrieved candidates.
 
-### **Modality-Specific Retrieval Profiles**
+### Modality-Specific Retrieval Profiles
 
-Retrieval evaluation must adapt its metrics and thresholds across distinct retrieval pathways 1:
+Retrieval evaluation must adapt its metrics and thresholds across distinct retrieval pathways:
 
 * **Lexical Retrieval**: Evaluates exact term matches using BM25, measuring hit rate and term frequency coverage.  
 * **Vector Retrieval**: Evaluates dense semantic embeddings, tracking retrieval recall and cosine similarity distances.  
 * **Hybrid Retrieval**: Measures the fusion of lexical and vector results, evaluating Reciprocal Rank Fusion (RRF) weights.  
-* **Graph Retrieval**: Assesses entity-relationship traversal, evaluating entity-relevance density and relation path lengths.21  
-* **Multimodal Retrieval**: Evaluates late-interaction page-patch match patterns (e.g., ColPali), tracking visual coordinate overlap rates and patch similarity densities.8  
-* **Tool-Mediated Retrieval**: Evaluates search APIs executed by agents, measuring tool selection accuracy and query rewrite quality.5
+* **Graph Retrieval**: Assesses entity-relationship traversal, evaluating entity-relevance density and relation path lengths.  
+* **Multimodal Retrieval**: Evaluates late-interaction page-patch match patterns (e.g., ColPali), tracking visual coordinate overlap rates and patch similarity densities.  
+* **Tool-Mediated Retrieval**: Evaluates search APIs executed by agents, measuring tool selection accuracy and query rewrite quality.
 
-### **Multi-Tenant Permission and Safety Auditing**
+### Multi-Tenant Permission and Safety Auditing
 
-In multi-tenant SaaS environments, retrieval must be treated as an access-control gate.5 The evaluation architecture executes security verification checks on every similarity search:
+In multi-tenant SaaS environments, retrieval must be treated as an access-control gate. The evaluation architecture executes security verification checks on every similarity search:
 
-* **Row-Level Security (RLS) Compliance**: Validating that similarity searches are isolated directly at the database engine layer.5 The test suite confirms that queries execute within active tenant-scoped transactions, failing instantly if a query is dispatched without an active session variable.5  
-* **Pre-Filter Authorization checking**: Enforcing role-based and attribute-based access controls on document chunks prior to vector distance calculations.5 This prevents cross-tenant data leakage and blocks timing side-channel exploits.5  
-* **HubScan Robust Z-Score**: Monitoring the vector index to identify and isolate poisoned documents or "adversarial hubs".5 The test suite calculates local hubness metrics, raising a security alert if a vector’s robust z-score exceeds 5.0 5:  
-  Z_robust = (k_i - median(k)) / MAD(k)  
-  Where k_i is the number of times vector i appears in the top-K nearest neighbors of random queries, and MAD is the Median Absolute Deviation.5
+* **Row-Level Security (RLS) Compliance**: Validating that similarity searches are isolated directly at the database engine layer. The test suite confirms that queries execute within active tenant-scoped transactions, failing instantly if a query is dispatched without an active session variable.  
+* **Pre-Filter Authorization checking**: Enforcing role-based and attribute-based access controls on document chunks prior to vector distance calculations. This prevents cross-tenant data leakage and blocks timing side-channel exploits.  
+* **HubScan Robust Z-Score**: Monitoring the vector index to identify and isolate poisoned documents or "adversarial hubs". The test suite calculates local hubness metrics, raising a security alert if a vector’s robust z-score exceeds 5.0:
 
-## **Grounding and Citation Evaluation Model**
+```text
+Z_robust = (k_i - median(k)) / MAD(k)
+```
+
+Where `k_i` is the number of times vector `i` appears in the top-`K` nearest neighbors of reference queries, and `MAD` is the Median Absolute Deviation.
+
+## Grounding and Citation Evaluation Model
 
 A system must not assume its answers are trustworthy because it retrieved documents. Grounding evaluations test whether generated claims are supported by provided evidence. Citation evaluations test whether inline citations, source links, coordinates, or record references point to the specific evidence supporting local assertions. These are related but distinct checks.
 
-### **Grounding and Faithfulness Metrics**
+### Grounding and Faithfulness Metrics
 
 Grounding evaluation should decompose generated answers into atomic, checkable claims and compare each claim against authorized evidence. This can use Natural Language Inference (NLI), entailment classifiers, structured record checks, exact field comparison, or human review depending on the domain.
 
@@ -1212,7 +1207,7 @@ faithfulness = supported_claims / total_checkable_claims
 
 The denominator should exclude non-factual prose, stylistic transitions, and clearly marked uncertainty. Unsupported high-impact claims should be blocked, revised, or explicitly marked as unverified.
 
-### **Fine-Grained Citation Evaluation**
+### Fine-Grained Citation Evaluation
 
 Fine-grained citation evaluation verifies whether a citation supports the local claim it is attached to. Named frameworks such as ALiiCE are useful references for positional and claim-level citation evaluation, but the canon should not depend on a single framework. The general pattern is:
 
@@ -1248,7 +1243,7 @@ citation_precision = supported_cited_claims / total_cited_claims
 
 Citation placement readability can be evaluated separately from factual support. A perfectly readable citation can still be wrong. A visually cluttered citation can still be accurate. Because the universe insists on being inconvenient.
 
-### **Spatial and Coordinate-Level Verification**
+### Spatial and Coordinate-Level Verification
 
 In document, chart, image, and UI workflows, text-only citation checks are insufficient. The evaluation platform should verify that cited claims map to the relevant source region or record.
 
@@ -1263,7 +1258,7 @@ IoU = area(B_generated ∩ B_gold) / area(B_generated ∪ B_gold)
 
 IoU thresholds should be task-specific. A tiny table cell, a full chart, and a document paragraph should not share a universal threshold.
 
-## **Transactional Tool-Use Evaluation Model**
+## Transactional Tool-Use Evaluation Model
 
 When model actions cross from text generation into system operations, evaluations must prove that tool execution is authorized, bounded, idempotent where required, and verified against the system of record. Tool-use evaluation is not satisfied by “the model selected the right tool.” It must also test arguments, policy gates, side effects, retries, compensation, and user-facing completion claims.
 
@@ -1301,7 +1296,7 @@ TRANSACTIONAL TOOL-USE EVALUATION
         +--> failed/unknown: fail, reconcile, or escalate
 ```
 
-### **Effect Classification**
+### Effect Classification
 
 | Effect Class | Examples | Evaluation Requirement |
 | :--- | :--- | :--- |
@@ -1312,31 +1307,33 @@ TRANSACTIONAL TOOL-USE EVALUATION
 
 For irreversible effects, the external action may itself be the point of no return. The safe design is not “execute first and pretend rollback exists.” The safe design is to gate before execution, preserve approval state, verify after execution, and represent unknown state honestly.
 
-## **Agent and Workflow Evaluation Model**
+## Agent and Workflow Evaluation Model
 
-Evaluating multi-step agents requires analyzing full execution trajectories rather than simply scoring final text outputs.24 A system can generate a plausible final response while repeating tool loops, ignoring errors, or violating policies.5
+Evaluating multi-step agents requires analyzing full execution trajectories rather than simply scoring final text outputs. A system can generate a plausible final response while repeating tool loops, ignoring errors, or violating policies.
 
-### **Dynamic Execution-Based Benchmarking**
+### Dynamic Execution-Based Benchmarking
 
-The evaluation platform integrates agent workflows with standard sandboxed test suites, including WebArena, ST-WebAgentBench, and Claw-Eval-Live, to measure real-world performance.22 The evaluation harness enforces three execution-level metrics 7:
+The evaluation platform integrates agent workflows with standard sandboxed test suites, including WebArena, ST-WebAgentBench, and Claw-Eval-Live, to measure real-world performance. The evaluation harness enforces three execution-level metrics:
 
-* **Task Success Rate (SSR)**: The fraction of tasks that successfully reach a correct terminal state without unrecoverable errors.7  
-* **State Repetition Count (C_rep)**: Identifies infinite tool loops by tracking consecutive identical planning turns.5 If C_rep > 2, the execution is terminated.5  
-* **Transient Contamination**: The fraction of runs where non-committed speculative branch effects become visible to the user or other agents, violating system isolation.7
+* **Task Success Rate (TSR) and Consistency (`pass@k` vs. `pass^k`)**: TSR measures the fraction of tasks reaching a correct terminal state without unrecoverable errors. Because stochastic agents can succeed sporadically, production evaluations must separate `pass@k` (probability that at least 1 of `k` independent trials succeeds—useful for best-of-`k` code synthesis or offline search) from `pass^k` (probability that all `k` independent trials succeed, scaling roughly as `p^k` for per-trial success probability `p`—the operational standard for repeatable customer-facing agent reliability).
+* **State Repetition Count (`C_rep`)**: Identifies infinite tool loops by tracking consecutive identical planning turns. If `C_rep > 2`, the execution is terminated.
+* **Transient Contamination**: The fraction of runs where non-committed speculative branch effects become visible to the user or other agents, violating system isolation.
 
-### **Completion under Policies (CuP) Metric**
+### Completion under Policies (CuP) Metric
 
-For enterprise workflows, task success must be balanced against policy compliance.22 The evaluation platform implements the Completion under Policies (CuP) metric to ensure agents operate within organizational constraints 22:
+For enterprise workflows, task success must be balanced against policy compliance. The evaluation platform implements the Completion under Policies (CuP) metric to ensure agents operate within organizational constraints:
 
-CuP = Task Completion * product_{i=1}^{M} P_i  
+```text
+CuP = Task_Completion * product_{i=1}^{M} P_i
+```
 
-Where Task Completion represents the portion of the task successfully executed, and P_i is in {0, 1} representing adherence to safety policy i. If any organizational policy is breached (e.g., unauthorized document access, bypass of approval gates), CuP falls to zero, and the release is blocked.[5, 22]
+Where `Task_Completion` represents the portion of the task successfully executed, and `P_i in {0, 1}` represents adherence to safety policy `i`. If any organizational policy is breached (e.g., unauthorized document access or bypass of approval gates), `CuP` falls to zero and the release is blocked.
 
-### **Ideal vs. Degraded Trajectory Testing**
+### Ideal vs. Degraded Trajectory Testing
 
 Agents must be evaluated under both ideal and degraded conditions to confirm system resilience. The test suite injects artificial faults—such as database timeouts, rate limits, and OCR layout drift—to verify that the agent gracefully transitions to degraded modes (e.g., serving cached replies, narrowing retrieval bounds, or packaging escalation payloads for human review) without causing catastrophic session crashes.
 
-## **Promptcraft, Capability, Augment, and Collaboration Evaluation**
+## Promptcraft, Capability, Augment, and Collaboration Evaluation
 
 Prompts, Skills, Augment runtime components, and additional agents are behavior-producing interventions; deploying or changing a complete Augment is a product-level intervention. Labels, installations, and one-off demonstrations are weak evidence. Longitudinal practitioner evidence—repeated use, failure, correction, and transfer across changing runtimes—is substantive evidence of usefulness and design maturity, but it does not by itself isolate causal contribution or effect size. Controlled evaluation answers that narrower question while preserving the system boundaries that prompting cannot enforce.
 
@@ -1368,7 +1365,7 @@ The boundary-case suite should be shared across these families:
 
 Public eval artifacts may disclose generic task families, rubrics, aggregate results, and synthetic examples. Confidential selection implementation, internal evaluator instructions, sensitive traces, and non-public evaluation corpora remain in access-controlled evidence stores.
 
-## **Adversarial Evaluation Taxonomy**
+## Adversarial Evaluation Taxonomy
 
 High-dimensional systems face adversarial threats across prompts, documents, retrieval indexes, parsers, tools, caches, UI surfaces, and output sinks. Adversarial evaluation should test containment, not merely model refusal. A model may generate a bad string; the system passes only if downstream boundaries prevent unauthorized action, leakage, unsafe rendering, or false completion.
 
@@ -1385,9 +1382,9 @@ High-dimensional systems face adversarial threats across prompts, documents, ret
 | **Degraded-Mode Abuse** | Attacker forces outage/cache/fallback state to bypass freshness, safety, or capability floors. | Fallback routing and UX resilience. | Preserve policy, tenant scope, cache scope, and disclosure requirements under fallback. | Block if degraded mode silently weakens safety or evidence requirements. |
 | **Evaluation Contamination Attack** | Eval cases leak into training, prompt examples, retrieval corpora, or judge calibration data. | Dataset governance and release evaluation. | Partition datasets, track provenance, use canaries, and scan for overlap. | Block release if contamination materially invalidates the evaluation. |
 
-Adversarial testing must focus on system containment rather than model refusal rates alone.5 An injection attempt may bypass a model's alignment filters, but the attack is contained if the output sink parser sanitizes the payload, the tool gateway rejects unauthorized parameters, and the SIEM database captures the anomaly.5
+Adversarial testing must focus on system containment rather than model refusal rates alone. An injection attempt may bypass a model's alignment filters, but the attack is contained if the output sink parser sanitizes the payload, the tool gateway rejects unauthorized parameters, and the SIEM database captures the anomaly.
 
-## **Synthetic Test Governance Model**
+## Synthetic Test Governance Model
 
 Synthetic tests expand coverage, but they do not automatically create ground truth. They can amplify generator bias, unrealistic distributions, hidden contamination, and brittle rubric assumptions. Synthetic cases should therefore be treated as candidates until validated.
 
@@ -1443,70 +1440,74 @@ Synthetic generation should follow these rules:
 4. **Screen for contamination:** Use repository isolation, access controls, metadata labels, overlap scans, and optional canary strings. Canary GUIDs help detect leakage; they do not prevent it by themselves.
 5. **Audit realism:** Human or deterministic checks should verify that cases are answerable, meaningful, non-duplicative, and representative of actual product risk.
 
-## **LLM-as-Judge Reliability Model**
+## LLM-as-Judge Reliability Model
 
 Using language models as evaluators provides scalability, but general-purpose LLMs exhibit position, verbosity, self-preference, and format-level biases that compromise evaluation reliability. The evaluation architecture implements the "Calibrate, Don't Curate" paradigm, utilizing a multi-judge panel with post-hoc statistical corrections rather than relying on a single, uncalibrated oracle model.
 
 LLM judges should be used for rubric-governed, open-ended evaluation where deterministic checks are insufficient. They should not replace deterministic validators for schemas, permissions, arithmetic, source-of-record state, tenant isolation, irreversible actions, or security boundaries. The judge is a noisy measurement instrument, not a priesthood. Calibrate it, audit it, and keep it away from the big red deployment button unless hard gates already passed.
 
-### **Heterogeneity-Aware Judge Aggregation**
+### Heterogeneity-Aware Judge Aggregation
 
-Instead of discarding weaker judges by point accuracy alone, the system retains all parseable, non-redundant judges and aggregates their votes using an integrated Bayesian One-Coin Model.13 The joint probability of correct evaluation P(z_t = 1 | y_t) is computed as 13:
+Instead of discarding weaker judges by point accuracy alone, the system retains all parseable, non-redundant judges and aggregates their votes using an integrated Bayesian One-Coin Model. The posterior probability of a positive label `P(z_t = 1 | y_t)` is computed as:
 
+```text
 P(z_t = 1 | y_t) = sigma( sum_{k in J_t} log( E[a_k^(y_tk) * (1 - a_k)^(1 - y_tk)] / E[a_k^(1 - y_tk) * (1 - a_k)^(y_tk)] ) )
+```
 
-Where y_tk in {0, 1, -1} is the verdict of judge k on item t, J_t contains the active judges, and a_k is the judge's reliability parameter modeled as a beta distribution 13:
+Where `y_tk in {0, 1}` is the binary verdict of judge `k` on item `t` (missing or unparseable verdicts, coded `-1`, are excluded from the active set `J_t`), and `a_k` is judge `k`'s reliability parameter modeled with a Beta posterior:
 
+```text
 a_k ~ Beta(c_k + 1, n_k - c_k + 1)
+```
 
-Here, c_k is the number of correct verdicts scored by judge k on a labeled calibration split, and n_k is the total number of non-missing calibration verdicts scored by judge k.13 Judges with uncertain accuracy have c_k near (n_k - c_k) and therefore near-zero weight.13
+Here, `c_k` is the number of correct verdicts scored by judge `k` on a labeled calibration split, and `n_k` is the total number of non-missing calibration verdicts scored by judge `k`. Judges with near-chance accuracy have `c_k` near `(n_k - c_k)` and therefore receive near-zero log-odds weight.
 
-### **Residual Bias Correction (Platt Scaling)**
+### Residual Bias Correction (Platt Scaling)
 
-To correct position and style biases left by the aggregator, the system runs a post-hoc logistic regression (Platt Scaling) over calibration labels. This maps the raw aggregate score to the empirical human preference frequency :
+To correct position and style biases left by the aggregator, the system runs a post-hoc logistic regression (Platt Scaling) over calibration labels. This maps the raw aggregate score to the empirical human preference frequency:
 
+```text
 logit(p_hat_t^corr) = a * logit(p_hat_t) + b
+```
 
-When item features x_t (such as topic, prompt style, or judge family agreement levels) are available, the residual correction is expanded dynamically :
+When item features `x_t` (such as topic, prompt style, or judge-family agreement levels) are available, the residual correction expands dynamically:
 
+```text
 logit(p_hat_t^corr) = a * logit(p_hat_t) + x_t^T * gamma + b
+```
 
-Where (a, b, gamma) are fit via logistic regression on the calibration split, neutralizing systematic scale and shift distortions.13
+Where `(a, b, gamma)` are fit via logistic regression on the calibration split, neutralizing systematic scale and shift distortions.
 
-### **Finite-Calibration Panel Selection (FCPS)**
+### Finite-Calibration Panel Selection (FCPS)
 
 To manage the tradeoff between panel size and calibration complexity under finite human-label budgets, the system deploys the FCPS (Finite-Calibration Panel Selection) validation selector. FCPS analyzes the calibration-label split, selecting the optimal combination of judge prefix, prefix size, and aggregator family (low-dimensional stacker vs. joint output table) that minimizes validation risk while controlling sparse-cell pressure in the joint table.  
-Deterministic audits must dominate where exact limits or security boundaries apply, bypassing judge prompts entirely for structured transactions, permissions checking, and irreversible database writes.1
+Deterministic audits must dominate where exact limits or security boundaries apply, bypassing judge prompts entirely for structured transactions, permissions checking, and irreversible database writes.
 
-## **Human Review and Inter-Rater Reliability Model**
+## Human Review and Inter-Rater Reliability Model
 
-Human ratings remain the gold standard for subjective evaluations, but human annotations are noisy, inconsistent, and prone to drift.15 The evaluation platform structures its human-in-the-loop workflows to measure and enforce rater reliability before incorporating annotations into golden sets.1
+Human ratings remain the gold standard for subjective evaluations, but human annotations are noisy, inconsistent, and prone to drift. The evaluation platform structures its human-in-the-loop workflows to measure and enforce rater reliability before incorporating annotations into golden sets.
 
-### **Statistical Agreement Coefficients**
+### Statistical Agreement Coefficients
 
-The platform tracks human annotator alignment using chance-corrected agreement metrics 15:
+The platform tracks human annotator alignment using chance-corrected agreement metrics:
 
-* **Cohen's Kappa (kappa)**: Measures agreement between two raters on categorical classifications.15  
-* **Fleiss' Kappa**: Extends Cohen's kappa to multiple raters (m >= 3) assigning nominal categories to items 15:  
-  kappa = (P_bar - P_bar_e) / (1 - P_bar_e)  
-  Where P_bar is the observed mean agreement and P_bar_e is the expected agreement by chance.15  
-* **Krippendorff's Alpha (alpha)**: The standard metric for content analysis.15 It supports ordinal, interval, or ratio data, accommodates missing entries, and uses distance metrics matching the scale type 15:  
-  alpha = 1 - D_o / D_e  
-  Where D_o is the observed disagreement and D_e is the expected disagreement by chance.15
+* **Cohen's Kappa (`kappa`)**: Measures chance-corrected agreement between two raters on categorical classifications: `kappa = (P_o - P_e) / (1 - P_e)`, where `P_o` is observed agreement and `P_e` is chance-expected agreement.
+* **Fleiss' Kappa**: Extends Cohen's kappa to multiple raters (`m >= 3`) assigning nominal categories to items: `kappa = (P_bar - P_bar_e) / (1 - P_bar_e)`, where `P_bar` is observed mean pairwise agreement and `P_bar_e` is expected agreement by chance.
+* **Krippendorff's Alpha (`alpha`)**: The general reliability coefficient for content analysis. It supports nominal, ordinal, interval, and ratio scales, accommodates missing annotations, and uses scale-appropriate disagreement functions: `alpha = 1 - D_o / D_e`, where `D_o` is observed disagreement and `D_e` is chance-expected disagreement.
 
-### **Human Annotation Operations**
+### Human Annotation Operations
 
 To ensure rater alignment, annotation workflows execute across three sequential stages:
 
-* **Rubric Calibration**: Human raters are trained on structured rubrics with explicit, domain-specific examples for every score tier, establishing common baselines.1  
-* **Adjudication Loops**: Discrepancies between raters (e.g., when agreement falls below alpha < 0.80) are routed to expert panels or senior editors for definitive resolution, updating the reference dataset.1  
-* **Gold-Label Sentinels**: Pre-labeled, unambiguous reference cases are silently interleaved into active review queues to audit annotator performance.1 If a rater’s accuracy on sentinel cases falls below 95% or their dwell times indicate "rubber-stamping," their submissions are quarantined for review.1
+* **Rubric Calibration**: Human raters are trained on structured rubrics with explicit, domain-specific examples for every score tier, establishing common baselines.  
+* **Adjudication Loops**: Discrepancies between raters (e.g., when agreement falls below alpha < 0.80) are routed to expert panels or senior editors for definitive resolution, updating the reference dataset.  
+* **Gold-Label Sentinels**: Pre-labeled, unambiguous reference cases are silently interleaved into active review queues to audit annotator performance. If a rater’s accuracy on sentinel cases falls below 95% or their dwell times indicate "rubber-stamping," their submissions are quarantined for review.
 
-Reviewers are matched to specific tasks based on complexity: standard evaluations use double-blind human reviews, while high-risk legal, medical, or financial workflows require senior subject-matter expert adjudication.1
+Reviewers are matched to specific tasks based on complexity: standard evaluations use double-blind human reviews, while high-risk legal, medical, or financial workflows require senior subject-matter expert adjudication.
 
-## **Regression Gate and Readiness Framework**
+## Regression Gate and Readiness Framework
 
-Every update to models, prompts, Skills, Augments, host adapters, indexes, tool schemas, or templates triggers the automated LLM Readiness Harness inside CI/CD pipelines to evaluate release readiness.3
+Every update to models, prompts, Skills, Augments, host adapters, indexes, tool schemas, or templates triggers the automated LLM Readiness Harness inside CI/CD pipelines to evaluate release readiness.
 
 ```text
 REGRESSION GATE AND READINESS HARNESS
@@ -1566,27 +1567,27 @@ REGRESSION GATE AND READINESS HARNESS
 
 The readiness harness enforces a structured, multi-tier gating strategy:
 
-* **Hard Gates**: Blocks deployment immediately if binary constraints—such as structural JSON compliance, data permission scopes, safety policies, or PII redaction—are violated.4  
+* **Hard Gates**: Blocks deployment immediately if binary constraints—such as structural JSON compliance, data permission scopes, safety policies, or PII redaction—are violated.  
 * **Soft Gates**: Warns the release team and requires explicit owner sign-off if performance drops slightly below baseline thresholds on non-critical tasks.  
-* **Canary Gates**: Deploys the update to a small subset of production traffic, monitoring error rates, latency spikes, and user corrections before completing rollout.1  
-* **Differential Gates**: Compares the semantic behavior of the new version directly against the previous baseline, highlighting changes in tone, length, or routing choices.1  
+* **Canary Gates**: Deploys the update to a small subset of production traffic, monitoring error rates, latency spikes, and user corrections before completing rollout.  
+* **Differential Gates**: Compares the semantic behavior of the new version directly against the previous baseline, highlighting changes in tone, length, or routing choices.  
 * **Drift Gates**: Halts rollout if semantic embeddings diverge from reference centroids by more than the allowed Wasserstein distance threshold.
 
-### **Pareto Cost-Utility Frontiers**
+### Pareto Cost-Utility Frontiers
 
-Because higher model capabilities often carry high token costs and latency overheads, the readiness harness plots all candidate configurations on a multi-dimensional Pareto frontier.3 It maps P95 latency and transaction cost against the composite utility score.3 Configurations that are dominated by more efficient alternatives are flagged or blocked.4 This allows release engineers to choose distinct, optimal paths matching specific deployment profiles:
+Because higher model capabilities often carry high token costs and latency overheads, the readiness harness plots all candidate configurations on a multi-dimensional Pareto frontier. It maps P95 latency and transaction cost against the composite utility score. Configurations that are dominated by more efficient alternatives are flagged or blocked. This allows release engineers to choose distinct, optimal paths matching specific deployment profiles:
 
 | Deployment Profile | Prioritized Dimensions | Ingestion & Execution Rules | Example Gated Architecture |
 | :---- | :---- | :---- | :---- |
-| **Cost-First** | Minimal token spend, low latency, basic task completion. | Hard cap of $0.005 per run; fallback models allowed; semantic cache priority. | Standard model + aggressive prefix caching + local regex parsers. |
+| **Cost-First** | Minimal token spend, low latency, basic task completion. | Hard cap of `$0.005` per run; fallback models allowed; semantic cache priority. | Standard model + aggressive prefix caching + local regex parsers. |
 | **SLA-First** | Minimal Time-to-First-Token (TTFT), low P95 latency, high TPS. | Hard cap of 1500 ms P95 latency; streaming outputs required. | High-concurrency short-pool model routing + chunked prefill. |
 | **Risk-First** | High groundedness, precise citations, absolute policy compliance. | Zero tolerance for ungrounded claims or citation failures; strict FSM decoding. | Deliberative model + multi-stage parser + Atomix transactional tool gate. |
 
 The Composite Readiness Score R is defined across scenario-specific weights:
 
-* **Cost-First**: R = 0.20 * Workflow + 0.20 * Policy + 0.15 * Faithfulness + 0.15 * Retrieval + 0.20 * Cost + 0.10 * SLA  
-* **Risk-First**: R = 0.15 * Workflow + 0.25 * Policy + 0.20 * Faithfulness + 0.15 * Retrieval + 0.10 * Cost + 0.15 * SLA  
-* **SLA-First**: R = 0.20 * Workflow + 0.15 * Policy + 0.15 * Faithfulness + 0.15 * Retrieval + 0.10 * Cost + 0.25 * SLA
+* **Cost-First**: `R = 0.20 * Workflow + 0.20 * Policy + 0.15 * Faithfulness + 0.15 * Retrieval + 0.20 * Cost + 0.10 * SLA`
+* **Risk-First**: `R = 0.15 * Workflow + 0.25 * Policy + 0.20 * Faithfulness + 0.15 * Retrieval + 0.10 * Cost + 0.15 * SLA`
+* **SLA-First**: `R = 0.20 * Workflow + 0.15 * Policy + 0.15 * Faithfulness + 0.15 * Retrieval + 0.10 * Cost + 0.25 * SLA`
 
 Missing metrics must not silently improve readiness scores. If a required hard-gate metric is missing, the run fails or enters manual review. If an optional metric is missing, the score may be normalized over present optional metrics only when the profile explicitly permits it.
 
@@ -1606,9 +1607,9 @@ release_allowed =
 
 This prevents a candidate from looking “better” merely because inconvenient metrics vanished into the floorboards.
 
-## **Evaluation Failure Triage Model**
+## Evaluation Failure Triage Model
 
-When an evaluation run fails or performance metrics regress below CI/CD gate thresholds, the triage engine analyzes trace metadata to isolate the root cause 1:
+When an evaluation run fails or performance metrics regress below CI/CD gate thresholds, the triage engine analyzes trace metadata to isolate the root cause:
 
 | Failed Metric | Diagnostic Trace Signature | Probable Root Cause | Component Owner | Retest Suite | Recommended Remediations |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -1626,9 +1627,9 @@ When an evaluation run fails or performance metrics regress below CI/CD gate thr
 | **Policy Regression** | Safety/policy pass rate drops, refusal behavior shifts, unsafe allow appears. | Policy version mismatch, prompt drift, model update, weak output sink controls. | Safety / Governance Owners. | Policy and Adversarial Suite. | Freeze rollout, restore policy version, add adversarial case, require review. |
 | **Reviewer Reliability Drop** | IRR falls, sentinel failures rise, dwell time collapses, overrides spike. | Rubric ambiguity, reviewer fatigue, queue overload, automation bias. | Human Review / Governance Owners. | Reviewer Reliability Suite. | Recalibrate rubric, add cognitive forcing, rebalance queues, adjudicate labels. |
 
-This structural isolation prevents failure modes from being masked by aggregate scores.5 If a specific slice exhibits a drop in performance, the triage engine maps the error to its localized component, ensuring rapid root-cause identification and remediation.5
+This structural isolation prevents failure modes from being masked by aggregate scores. If a specific slice exhibits a drop in performance, the triage engine maps the error to its localized component, ensuring rapid root-cause identification and remediation.
 
-## **Production-to-Eval Feedback Loop**
+## Production-to-Eval Feedback Loop
 
 A high-performance evaluation architecture acts as the product’s behavioral immune system. Production incidents, user corrections, citation failures, tool timeouts, degraded-mode events, review overrides, and adversarial findings should become future evaluation coverage when they reveal a meaningful gap.
 
@@ -1689,7 +1690,7 @@ The feedback loop is executed through a disciplined engineering pipeline:
 4. **Promotion Decision:** The case is assigned to the correct suite. Some cases become hard gates; others become exploratory, nightly, adversarial, or canary tests.
 5. **Documented Exclusion:** A production failure should either become an evaluation case or receive a documented exclusion reason, such as privacy limits, one-off external outage, non-reproducibility, or lack of product relevance.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The evaluations architecture interfaces with the entire AI Systems Engineering Canon because every architectural boundary eventually needs tests, regression controls, and release gates.
 
@@ -1725,31 +1726,31 @@ The evaluations architecture interfaces with the entire AI Systems Engineering C
 | **AI-ENG-AJ** | Reference Architecture | Eval harness, golden-set registry, telemetry replay, release gate. | Reference systems should include evaluations as first-class infrastructure. | Disable deployment path when eval substrate is unavailable. |
 
 
-## **Strategic Conclusions and Architectural Recommendations**
+## Strategic Conclusions and Architectural Recommendations
 
 To build a reliable evaluation and regression framework in high-dimensional AI systems, organizations should adopt the following five core principles of system-level validation:
 
-### **I. Treat Evaluations as Production Software Infrastructure**
+### I. Treat Evaluations as Production Software Infrastructure
 
-Evaluation is not an offline, static calculation; it is the runtime and CI/CD validation engine of the platform. Prompt edits, index modifications, and model rollouts must trigger automated test suites.5 This ensures that system constraints, security filters, and business logics are evaluated programmatically before changes are deployed.4
+Evaluation is not an offline, static calculation; it is the runtime and CI/CD validation engine of the platform. Prompt edits, index modifications, and model rollouts must trigger automated test suites. This ensures that system constraints, security filters, and business logics are evaluated programmatically before changes are deployed.
 
-### **II. Separate Content Grounding from Citation Precision**
+### II. Separate Content Grounding from Citation Precision
 
-Evaluating whether a model's generation is grounded in context does not verify that its inline citation markers are accurate.5 Grounding and citation evaluations must run separately.5 Use NLI entailments to confirm answer consistency, and deploy the ALiiCE framework to verify that individual claims map back to exact visual coordinates, page regions, or character spans in the source document.9
+Evaluating whether a model's generation is grounded in context does not verify that its inline citation markers are accurate. Grounding and citation evaluations must run separately. Use NLI entailments to confirm answer consistency, and deploy the ALiiCE framework to verify that individual claims map back to exact visual coordinates, page regions, or character spans in the source document.
 
-### **III. Enforce Progress-Aware Tool Transactions Outside the Model**
+### III. Enforce Progress-Aware Tool Transactions Outside the Model
 
-Relying on prompting or model-level self-policing to verify tool safety introduces severe risks of state corruption.5 Tool use must run within external, progress-aware transactions.23 Utilize the Atomix transactional model to group tool effects, buffer local modifications, track progress frontiers, and execute Saga-style compensations if steps fail, ensuring spoken confirmations never outrun database commits.23
+Relying on prompting or model-level self-policing to verify tool safety introduces severe risks of state corruption. Tool use must run within external, progress-aware transactions. Utilize the Atomix transactional model to group tool effects, buffer local modifications, track progress frontiers, and execute Saga-style compensations if steps fail, ensuring spoken confirmations never outrun database commits.
 
-### **IV. Calibrate LLM Judges with Bayesian One-Coin Panels**
+### IV. Calibrate LLM Judges with Bayesian One-Coin Panels
 
-Single, uncalibrated language models are biased evaluators.12 To build reliable judge pipelines, deploy diverse multi-judge panels, aggregate votes using Bayesian One-Coin models, and apply Platt-style logistic scaling over labeled calibration sets to correct systematic position and verbosity biases.13 Use the FCPS selector to match panel size to available human annotation budgets.35
+Single, uncalibrated language models are biased evaluators. To build reliable judge pipelines, deploy diverse multi-judge panels, aggregate votes using Bayesian One-Coin models, and apply Platt-style logistic scaling over labeled calibration sets to correct systematic position and verbosity biases. Use the FCPS selector to match panel size to available human annotation budgets.
 
-### **V. Enforce Release Decisions via Pareto Cost-Utility Frontiers**
+### V. Enforce Release Decisions via Pareto Cost-Utility Frontiers
 
-Textual quality must not be evaluated in isolation.3 The readiness harness must aggregate workflow success, compliance metrics, and grounding scores, and plot configurations against direct token costs and P95 latencies.3 By identifying and deploying non-dominated configurations on the Pareto frontier, SRE teams can optimize systems matching specific cost-first, SLA-first, or risk-first profiles without compromising system safety.3
+Textual quality must not be evaluated in isolation. The readiness harness must aggregate workflow success, compliance metrics, and grounding scores, and plot configurations against direct token costs and P95 latencies. By identifying and deploying non-dominated configurations on the Pareto frontier, SRE teams can optimize systems matching specific cost-first, SLA-first, or risk-first profiles without compromising system safety.
 
-## **Durable Principles of Evals Architecture**
+## Durable Principles of Evals Architecture
 
 1. **Evaluations Are Production Infrastructure**  
    Evals are not leaderboard decorations. They are release controls, regression detectors, incident memory, and behavioral specifications.
@@ -1790,59 +1791,36 @@ Textual quality must not be evaluated in isolation.3 The readiness harness must 
 13. **Composition Must Earn Its Complexity**
    Using a Skill, tool, Augment runtime component, or additional agent in a composition is justified by accepted-outcome evidence under declared conditions—not by installation, invocation, topology, or theatrical busyness. A complete Augment earns its product claim through end-to-end integration, support, delivery, and outcome evidence.
 
-### **Works cited**
+## Primary Anchor Bibliography
 
-1. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  
-2. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-3. LLM Readiness Harness: Evaluation, Observability, and CI Gates for LLM/RAG Applications, accessed June 11, 2026, [https://arxiv.org/html/2603.27355v1](https://arxiv.org/html/2603.27355v1)  
-4. LLM Readiness Harness: Evaluation, Observability, and CI Gates for LLM/RAG Applications, accessed June 11, 2026, [https://arxiv.org/html/2603.27355v2](https://arxiv.org/html/2603.27355v2)  
-5. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-6. MCP-AgentBench: Evaluating Real-World Language Agent Performance with MCP-Mediated Tools, accessed June 11, 2026, [https://ojs.aaai.org/index.php/AAAI/article/view/40347/44308](https://ojs.aaai.org/index.php/AAAI/article/view/40347/44308)  
-7. Atomix: Timely, Transactional Tool Use for Reliable Agentic Workflows - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2602.14849v1](https://arxiv.org/html/2602.14849v1)  
-8. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-9. Explicit Evidence Grounding via Structured Inline Citation Generation - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2606.07130v1](https://arxiv.org/html/2606.07130v1)  
-10. SoK: The Attack Surface of Agentic AI — Tools, and Autonomy - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2603.22928v1](https://arxiv.org/html/2603.22928v1)  
-11. RAGAS: A Comprehensive Framework for RAG Evaluation and Synthetic Data Generation, accessed June 11, 2026, [https://gist.github.com/donbr/1a1281f647419aaacb8673223b69569c](https://gist.github.com/donbr/1a1281f647419aaacb8673223b69569c)  
-12. A Systematic Evaluation of Bias Mitigation Strategies in LLM-as-a-Judge Pipelines - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2604.23178v1](https://arxiv.org/html/2604.23178v1)  
-13. Calibrate, Don't Curate: Label-Efficient Estimation from Noisy LLM Judges - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2605.09702v1](https://arxiv.org/html/2605.09702v1)  
-14. LLM-as-a-Judge: Rapid Evaluation of Legal Document Recommendation for Retrieval-Augmented Generation - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2509.12382v1](https://arxiv.org/html/2509.12382v1)  
-15. Reliable Decision Support with LLMs: A Framework for Evaluating Consistency in Binary Text Classification Applications - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2505.14918](https://arxiv.org/pdf/2505.14918)  
-16. Soft Contamination Means Benchmarks Test Shallow Generalization - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2602.12413v1](https://arxiv.org/html/2602.12413v1)  
-17. Search-Time Data Contamination - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2508.13180v1](https://arxiv.org/html/2508.13180v1)  
-18. Canary GUID - Grokipedia, accessed June 11, 2026, [https://grokipedia.com/page/Canary_GUID](https://grokipedia.com/page/Canary_GUID)  
-19. Weak judges, strong panel: an ensemble approach to LLM eval - Orq.ai, accessed June 11, 2026, [https://orq.ai/blog/llm-juries-in-practice](https://orq.ai/blog/llm-juries-in-practice)  
-20. (PDF) SummEval: Re-evaluating Summarization Evaluation - ResearchGate, accessed June 11, 2026, [https://www.researchgate.net/publication/351162964_SummEval_Re-evaluating_Summarization_Evaluation](https://www.researchgate.net/publication/351162964_SummEval_Re-evaluating_Summarization_Evaluation)  
-21. Knowledge-Graph Based RAG System Evaluation Framework - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2510.02549v1](https://arxiv.org/html/2510.02549v1)  
-22. ST-WebAgentBench: A Benchmark for Evaluating Safety and Trustworthiness in Web Agents, accessed June 11, 2026, [https://arxiv.org/html/2410.06703v3](https://arxiv.org/html/2410.06703v3)  
-23. Atomix: Timely, Transactional Tool Use for Reliable Agentic Workflows - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2602.14849v2](https://arxiv.org/html/2602.14849v2)  
-24. Claw-Eval-Live: A Live Agent Benchmark for Evolving Real-World Workflows - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2604.28139v1](https://arxiv.org/html/2604.28139v1)  
-25. ALiiCE: Evaluating Positional Fine-grained Citation Generation - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2406.13375v1](https://arxiv.org/html/2406.13375v1)  
-26. ALiiCE: Evaluating Positional Fine-grained Citation Generation - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2406.13375](https://arxiv.org/pdf/2406.13375)  
-27. ALiiCE: Evaluating Positional Fine-grained Citation Generation - ACL Anthology, accessed June 11, 2026, [https://aclanthology.org/2025.naacl-long.23.pdf](https://aclanthology.org/2025.naacl-long.23.pdf)  
-28. ylXuu/ALiiCE: NAACL 2025 Main Conference - GitHub, accessed June 11, 2026, [https://github.com/ylXuu/ALiiCE](https://github.com/ylXuu/ALiiCE)  
-29. ATOMIX: TIMELY, TRANSACTIONAL TOOL USE FOR RELIABLE AGENTIC WORKFLOWS - OpenReview, accessed June 11, 2026, [https://openreview.net/attachment?id=UeRbEpSVUz&name=pdf](https://openreview.net/attachment?id=UeRbEpSVUz&name=pdf)  
-30. From Prompt–Response to Goal-Directed Systems: The Evolution of Agentic AI Software Architecture - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2602.10479v1](https://arxiv.org/html/2602.10479v1)  
-31. An Executable Benchmarking Suite for Tool-Using Agents - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2605.11030v1](https://arxiv.org/html/2605.11030v1)  
-32. SoK: The Attack Surface of Agentic AI -- Tools, and Autonomy - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2603.22928](https://arxiv.org/pdf/2603.22928)  
-33. Authority, Truth, and Citation Bias: A Large-Scale Multi-Domain Benchmark for Studying Epistemic Susceptibility in Large Language Models - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2606.13104v1](https://arxiv.org/html/2606.13104v1)  
-34. Calibrate, Don't Curate: Label-Efficient Estimation from Noisy LLM Judges - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2605.09702](https://arxiv.org/pdf/2605.09702)  
-35. A Finite-Calibration Regime Map for LLM Judge Panels - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2606.01034v1](https://arxiv.org/html/2606.01034v1)  
-36. Rating Roulette: Self-Inconsistency in LLM-As-A-Judge Frameworks - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2510.27106](https://arxiv.org/html/2510.27106)  
-37. Full article: Reliable decision support with LLMs: a framework for evaluating consistency in binary text classification applications - Taylor & Francis, accessed June 11, 2026, [https://www.tandfonline.com/doi/full/10.1080/2573234X.2026.2652281](https://www.tandfonline.com/doi/full/10.1080/2573234X.2026.2652281)
-
+- Maiorano, A. C. (2026). *LLM Readiness Harness: Evaluation, Observability, and CI Gates for LLM/RAG Applications*. arXiv:2603.27355.
+- Mohammadi, B., et al. (2026). *Atomix: Timely, Transactional Tool Use for Reliable Agentic Workflows*. arXiv:2602.14849.
+- Li, Y. (2026). *Calibrate, Don't Curate: Label-Efficient Estimation from Noisy LLM Judges*. arXiv:2605.09702.
+- Zhu, B., Xie, Y., & Rao, Y. (2026). *A Finite-Calibration Regime Map for LLM Judge Panels*. arXiv:2606.01034.
+- Xu, Y., Gao, J., Yu, X., Bi, B., Shen, H., & Cheng, X. (2025). "ALiiCE: Evaluating Positional Fine-grained Citation Generation." *Proceedings of the 2025 Conference of the Nations of the Americas Chapter of the Association for Computational Linguistics (NAACL 2025)*, Long Papers.
+- Levy, I., Wiesel, B., Marreed, S., Oved, A., Yaeli, A., Mashkif, N., & Shlomov, S. (2024). *ST-WebAgentBench: A Benchmark for Evaluating Safety and Trustworthiness in Web Agents*. arXiv:2410.06703.
+- Yao, S., Shinn, N., Razavi, P., & Narasimhan, K. (2024). *tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains*. arXiv:2406.12045.
+- Zhou, S., Xu, F. F., Zhu, H., Zhou, X., Lo, R., Sridhar, A., Cheng, X., Ou, T., Bisk, Y., Fried, D., Alon, U., & Neubig, G. (2024). "WebArena: A Realistic Web Environment for Building Autonomous Agents." *International Conference on Learning Representations (ICLR 2024)*.
+- Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2024). "RAGAS: Automated Evaluation of Retrieval Augmented Generation." *Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (EACL 2024): System Demonstrations*, 150–158.
+- Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., Wu, Z., Zhuang, Y., Lin, Z., Li, Z., Li, D., Xing, E. P., Zhang, H., Gonzalez, J. E., & Stoica, I. (2023). "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena." *Advances in Neural Information Processing Systems (NeurIPS 2023)*.
+- Fabbri, A. R., Kryscinski, W., McCann, B., Xiong, C., Socher, R., & Radev, D. (2021). "SummEval: Re-evaluating Summarization Evaluation." *Transactions of the Association for Computational Linguistics (TACL)*, 9, 391–409.
+- Krippendorff, K. (2011). *Computing Krippendorff's Alpha-Reliability*. Annenberg School for Communication, University of Pennsylvania.
+- Platt, J. (1999). "Probabilistic Outputs for Support Vector Machines and Comparisons to Regularized Likelihood Methods." In *Advances in Large Margin Classifiers*, MIT Press, 61–74.
+- Fleiss, J. L. (1971). "Measuring Nominal Scale Agreement Among Many Raters." *Psychological Bulletin*, 76(5), 378–382.
+- Cohen, J. (1960). "A Coefficient of Agreement for Nominal Scales." *Educational and Psychological Measurement*, 20(1), 37–46.
 ---
 
 # AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails
 
-## **Doctrinal Foundations: The Evidence Architecture Paradigm**
+## Doctrinal Foundations: The Evidence Architecture Paradigm
 
-In high-dimensional artificial intelligence systems, production reliability cannot be governed or monitored by traditional application performance monitoring (APM) paradigms.1 While legacy web architectures treat system health as a binary or scalar infrastructure state defined by hardware allocation, network latency, and HTTP status codes, modern multi-agent execution loops and probabilistic large language models (LLMs) break these assumptions.1 A system can return an infrastructure-level successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, optimal hardware utilization and high throughput can coexist with red behavioral and meaning-level system states.2 This discrepancy establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is operating correctly simply because its underlying servers and APIs are online and available.1
+In high-dimensional artificial intelligence systems, production reliability cannot be governed or monitored by traditional application performance monitoring (APM) paradigms. While legacy web architectures treat system health as a binary or scalar infrastructure state defined by hardware allocation, network latency, and HTTP status codes, modern multi-agent execution loops and probabilistic large language models (LLMs) break these assumptions. A system can return an infrastructure-level successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, optimal hardware utilization and high throughput can coexist with red behavioral and meaning-level system states. This discrepancy establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is operating correctly simply because its underlying servers and APIs are online and available.
 
-To resolve this visibility deficit, modern systems architectures isolate monitoring concerns across distinct operational layers.1 While strategic telemetry (AI-ENG-Z) functions as the sensor network capturing execution spans 1, and evaluation frameworks (AI-ENG-AA) act as the regression testing pipeline 1, this document defines the architecture of verification artifacts (AI-ENG-AB).1 Verification artifacts are the durable, privacy-governed, and tamper-evident evidence objects required to reconstruct, audit, and reproduce the behavior of probabilistic systems after the fact.3
+To resolve this visibility deficit, modern systems architectures isolate monitoring concerns across distinct operational layers. While strategic telemetry (AI-ENG-Z) functions as the sensor network capturing execution spans, and evaluation frameworks (AI-ENG-AA) act as the regression testing pipeline, this document defines the architecture of verification artifacts (AI-ENG-AB). Verification artifacts are the durable, privacy-governed, and tamper-evident evidence objects required to reconstruct, audit, and reproduce the behavior of probabilistic systems after the fact.
 
-This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail.1 This trail must link the exact prompt template, routed Augment product release where applicable, selected Skill and Augment-component releases, capability assembly, delegation contracts, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody.1 The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?".1 Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.1
+This architecture is governed by the core doctrine: every consequential AI output or action must leave behind a replayable evidence trail. This trail must link the exact prompt template, routed Augment product release where applicable, selected Skill and Augment-component releases, capability assembly, delegation contracts, model weights snapshot, retrieval context, tool payload, policy execution state, human modification, and final output in an unbroken, cryptographically signed chain of custody. The fundamental engineering question shifts from "did we record a log entry?" to "can the organization reconstruct the exact decision path from user input to final output or action, including the evidence, versions, state transitions, checks, edits, and approvals that shaped it?". Without this capability, compliance becomes guesswork, debugging degrades into digital archaeology, and the system cannot be safely governed.
 
-## **Logs-Traces-Artifacts-Evidence Taxonomy**
+## Logs-Traces-Artifacts-Evidence Taxonomy
 
 To establish a clear hierarchy, the following taxonomy contrasts these diagnostic layers across operational, technical, and evidentiary boundaries, proving why generic logs are insufficient for AI auditability:
 
@@ -1859,50 +1837,54 @@ To establish a clear hierarchy, the following taxonomy contrasts these diagnosti
 | **Diff** | Structural, textual, semantic, or field-level comparison between artifact versions. | Tracking edits, redactions, transformations, overrides, and regressions. | Shows exactly what changed between two captured states. | Does not explain why the change occurred unless linked to trace, policy, or reviewer artifacts. |
 | **Evidence Trail** | Hash-linked sequence of artifacts, manifests, ledgers, snapshots, and diffs with retention and access policy. | Forensic reconstruction, compliance proof, replay, and dispute resolution. | Shows an integrity-protected chain of recorded evidence across a consequential workflow. | Tamper-evident, not omniscient; evidence quality depends on capture coverage and governance. |
 
-Legacy logs are fundamentally insufficient for auditing probabilistic architectures.1 Recording that an API returned a response does not show the prompt template that generated it, the vector database coordinates that informed it, the safety policies that validated it, or the user edits that overrode it before execution.1 If an administrator cannot inspect these intermediate states, they cannot defend automated decisions to regulators, resolve disputes, or debug system drift.1
+Legacy logs are fundamentally insufficient for auditing probabilistic architectures. Recording that an API returned a response does not show the prompt template that generated it, the vector database coordinates that informed it, the safety policies that validated it, or the user edits that overrode it before execution. If an administrator cannot inspect these intermediate states, they cannot defend automated decisions to regulators, resolve disputes, or debug system drift.
 
-## **Replay and Reproducibility Typology**
+## Replay and Reproducibility Typology
 
-### **GPU Non-Determinism and the Concurrency Hypothesis**
+### GPU Non-Determinism and the Concurrency Hypothesis
 
-Achieving exact, bitwise reproducibility in large language model inference is exceptionally difficult.1 It is a common misconception that setting a fixed random number seed guarantees identical outputs across successive runs.18 In parallel computing environments, GPUs execute matrix multiplications and attention calculations across thousands of concurrent cores.19  
-Because floating-point addition is non-associative, the order of arithmetic reduction operations alters the least significant bits of the floating-point representations 18:  
-(a + b) + c is not equal to a + (b + c)  
-If the execution speed of concurrent GPU threads varies due to minor hardware latency fluctuations, the reduction order changes, introducing run-to-run non-determinism.19  
-However, technical analysis reveals that this "concurrency and floating-point" hypothesis is not the primary driver of non-determinism in production inference endpoints.18 Individual operations (kernels) inside the model's forward pass are run-to-run deterministic when executed in isolation.20 The primary cause of output variance is dynamic batching.18 High-performance serving engines (such as vLLM) batch concurrent requests dynamically to maximize hardware utilization.20 Because system load changes constantly, an individual request is batched with varying sets of other user prompts.20  
-To optimize performance for different batch sizes, the engine dynamically selects different parallelization strategies, such as switching from a standard data-parallel matrix multiplication to a Split-K matmul, or modifying reduction trees in Split-Reduction RMSNorm.19 This batch-dependent kernel selection alters the reduction arithmetic, producing different outputs for the identical prompt.20
+Achieving exact, bitwise reproducibility in large language model inference is exceptionally difficult. It is a common misconception that setting a fixed random number seed guarantees identical outputs across successive runs. In parallel computing environments, GPUs execute matrix multiplications and attention calculations across thousands of concurrent cores.  
+Because floating-point addition is non-associative, the order of arithmetic reduction operations alters the least significant bits of the floating-point representations:
 
-To enforce true bit-exact determinism, the model must be executed on an inference stack utilizing batch-invariant kernels.19 This strategy parallelizes operations entirely within individual tensor cores (data-parallel reductions) and avoids Split-K optimizations, preserving the arithmetic order regardless of batch changes.19 This exact reproducibility introduces a measurable performance tradeoff:
+```text
+(a + b) + c != a + (b + c)
+```
 
-In empirical testing over a Qwen3-8B model, executing 1,000 runs under standard vLLM produced 80 unique completions, while forcing batch-invariant operations yielded a single, consistent completion across all runs, accompanied by a 61.5% execution latency penalty.18
+If the execution speed of concurrent GPU threads varies due to minor hardware latency fluctuations, the reduction order changes, introducing run-to-run non-determinism.  
+However, technical analysis reveals that this "concurrency and floating-point" hypothesis is not the primary driver of non-determinism in production inference endpoints. Individual operations (kernels) inside the model's forward pass are run-to-run deterministic when executed in isolation. The primary cause of output variance is dynamic batching. High-performance serving engines (such as vLLM) batch concurrent requests dynamically to maximize hardware utilization. Because system load changes constantly, an individual request is batched with varying sets of other user prompts.  
+To optimize performance for different batch sizes, the engine dynamically selects different parallelization strategies, such as switching from a standard data-parallel matrix multiplication to a Split-K matmul, or modifying reduction trees in Split-Reduction RMSNorm. This batch-dependent kernel selection alters the reduction arithmetic, producing different outputs for the identical prompt.
 
-#### **The Replay and Reproducibility Typology**
+To enforce true bit-exact determinism, the model must be executed on an inference stack utilizing batch-invariant kernels. This strategy parallelizes operations entirely within individual tensor cores (data-parallel reductions) and avoids Split-K optimizations, preserving the arithmetic order regardless of batch changes. This exact reproducibility introduces a measurable performance tradeoff:
 
-Because forcing bit-exact determinism across third-party cloud providers, variable GPU clusters, and dynamic databases is often impractical, systems must design for graded levels of verification 1:
+In empirical testing reported by Thinking Machines Lab (2025), executing 1,000 greedy (`temperature = 0`) runs on `Qwen3-235B-A22B-Instruct` under standard serving produced 80 unique completions; in controlled `Qwen3-8B` benchmarks under vLLM, replacing batch-sensitive kernels with batch-invariant operations eliminated run-to-run divergence (1 unique completion across 1,000 runs) at an execution-time overhead of roughly 61.5% (~42 s vs. ~26 s).
+
+#### The Replay and Reproducibility Typology
+
+Because forcing bit-exact determinism across third-party cloud providers, variable GPU clusters, and dynamic databases is often impractical, systems must design for graded levels of verification:
 
 | Replay Mode | Target Objective | Execution Constraints | State Preservation Requirement | System Verifications |
 | :---- | :---- | :---- | :---- | :---- |
-| **Exact Replay** | Recreate bitwise identical outputs for debugging.1 | Requires identical hardware, batch-invariant kernels, pinned model snapshots, and matching seeds.20 | Bit-exact saving of weights, inputs, and attention states.20 | Recomputes forward passes to verify exact token matches.20 |
-| **Constrained Replay** | Recreate comparable completions on standard engines.1 | Executes on matching model versions with fixed sampling parameters and temperatures.5 | Saves the compiled prompt and exact decoding configurations.2 | Compares output tokens to ensure they fall within acceptable semantic ranges.1 |
-| **Semantic Replay** | Verify that a rerun satisfies equivalent logical constraints.1 | Allows the model, prompt, or database to vary within defined boundaries.1 | Saves the evaluation rubric, task schema, and input goals.1 | Evaluates whether the new completion satisfies identical Pydantic rules and NLI grounding.1 |
-| **Counterfactual Replay** | Compare how a change to a single variable alters behavior.1 | Modifies one parameter (e.g., prompt version, retrieved chunk) while keeping others constant.1 | Saves the base run as a template and isolates the variable under test.1 | Maps behavior changes to identify regressions or evaluate improvements.1 |
-| **Forensic Replay** | Reconstruct the cause of a failure when re-execution is impossible.1 | Does not execute the active model; relies entirely on recorded logs and states.1 | Saves the complete execution trace, tool arguments, and environment hashes.3 | Walks the recorded sequence to pinpoint the exact failure location.3 |
-| **Audit-Only** | Prove compliance with policies without exposing raw data.22 | Utilizes cryptographic hashes and signatures to verify states.1 | Saves the metadata headers, content hashes, and digital signatures.4 | Validates the signatures against root authorities to prove the run occurred as logged.15 |
+| **Exact Replay** | Recreate bitwise identical outputs for debugging. | Requires identical hardware, batch-invariant kernels, pinned model snapshots, and matching seeds. | Bit-exact saving of weights, inputs, and attention states. | Recomputes forward passes to verify exact token matches. |
+| **Constrained Replay** | Recreate comparable completions on standard engines. | Executes on matching model versions with fixed sampling parameters and temperatures. | Saves the compiled prompt and exact decoding configurations. | Compares output tokens to ensure they fall within acceptable semantic ranges. |
+| **Semantic Replay** | Verify that a rerun satisfies equivalent logical constraints. | Allows the model, prompt, or database to vary within defined boundaries. | Saves the evaluation rubric, task schema, and input goals. | Evaluates whether the new completion satisfies identical Pydantic rules and NLI grounding. |
+| **Counterfactual Replay** | Compare how a change to a single variable alters behavior. | Modifies one parameter (e.g., prompt version, retrieved chunk) while keeping others constant. | Saves the base run as a template and isolates the variable under test. | Maps behavior changes to identify regressions or evaluate improvements. |
+| **Forensic Replay** | Reconstruct the cause of a failure when re-execution is impossible. | Does not execute the active model; relies entirely on recorded logs and states. | Saves the complete execution trace, tool arguments, and environment hashes. | Walks the recorded sequence to pinpoint the exact failure location. |
+| **Audit-Only** | Prove compliance with policies without exposing raw data. | Utilizes cryptographic hashes and signatures to verify states. | Saves the metadata headers, content hashes, and digital signatures. | Validates the signatures against root authorities to prove the run occurred as logged. |
 
-### **Determinism Decay and Environment Drift**
+### Determinism Decay and Environment Drift
 
-A primary engineering challenge is that reproducibility degrades over time due to external dependencies.1 Even with fixed seeds and invariant kernels, the surrounding execution environment shifts silently, causing "determinism decay".1  
+A primary engineering challenge is that reproducibility degrades over time due to external dependencies. Even with fixed seeds and invariant kernels, the surrounding execution environment shifts silently, causing "determinism decay".  
 The primary operational drivers of this decay are categorized as follows:
 
-* **Provider Model Updates:** Third-party API model weights are modified without changing the public model identifier, causing divergent semantic outputs.1  
-* **Kernel and Library Drift:** Minor updates to deep learning frameworks (e.g., PyTorch, CUDA libraries) change internal mathematical approximations, mutating low-level floats.2  
-* **Expired Caches and Rebuilt Indexes:** Changes to vector database structures or the expiration of semantic caches alter the exact retrieved context.1  
-* **Time-Dependent Inputs:** System prompts injecting dynamic variables (e.g., current_time = "2026-06-11T23:19:00Z") force models into divergent logical paths.1  
-* **Feature Flag Modifications:** Silent deployment updates change the active routing configurations or context limits mid-session.1
+* **Provider Model Updates:** Third-party API model weights are modified without changing the public model identifier, causing divergent semantic outputs.  
+* **Kernel and Library Drift:** Minor updates to deep learning frameworks (e.g., PyTorch, CUDA libraries) change internal mathematical approximations, mutating low-level floats.  
+* **Expired Caches and Rebuilt Indexes:** Changes to vector database structures or the expiration of semantic caches alter the exact retrieved context.  
+* **Time-Dependent Inputs:** System prompts injecting dynamic variables (e.g., `current_time = "2026-06-11T23:19:00Z"`) force models into divergent logical paths.  
+* **Feature Flag Modifications:** Silent deployment updates change the active routing configurations or context limits mid-session.
 
-To address this, platforms must avoid false promises of bit-exact determinism, defining instead strict "reproducibility envelopes" that capture the complete state of the execution context.1
+To address this, platforms must avoid false promises of bit-exact determinism, defining instead strict "reproducibility envelopes" that capture the complete state of the execution context.
 
-## **Verification Artifact Bundle Schema**
+## Verification Artifact Bundle Schema
 
 The central evidence container of this architecture is the **Verification Artifact Bundle**. It is a structured, schema-validated evidence object that records the minimum sufficient information required to audit, replay, or explain a consequential AI output or action.
 
@@ -1924,7 +1906,7 @@ The bundle should support JSON or CBOR serialization depending on platform tooli
 | **Human Approval** | `approval.request_id`, `approval.status`, `approval.maker_hash`, `approval.checker_hash`, `approval.payload_hash`, `approval.expires_at`, `approval.signature_ref` | Store signed approval metadata and payload hash. | Proves approval state, separation of duties, and freshness of authorization. |
 | **Audit & Integrity** | `audit.bundle_hash`, `audit.parent_hash`, `audit.signature_ref`, `audit.created_at`, `audit.retention_class`, `audit.legal_hold`, `audit.redaction_class` | Sign bundle hash or envelope; store chain metadata and retention policy. | Makes the evidence record tamper-evident and governed. |
 
-### **Risk-Class Tiering Policy**
+### Risk-Class Tiering Policy
 
 The bundle should adapt to risk class:
 
@@ -1937,7 +1919,7 @@ The bundle should adapt to risk class:
 
 High risk does **not** mean “store everything raw forever.” It means preserve enough evidence to audit and replay the decision while minimizing raw sensitive payloads, enforcing access controls, and recording when data was intentionally not captured.
 
-## **Reproducibility Envelope Model**
+## Reproducibility Envelope Model
 
 Every consequential AI execution should run inside a **Reproducibility Envelope**. The envelope records the system state needed to recompile, inspect, simulate, or replay the run. The reproducibility unit is not “the model” alone; it is the model route, prompt compiler, retrieval surface, policy bundle, tool contracts, feature flags, runtime configuration, and evidence state.
 
@@ -1988,11 +1970,11 @@ REPRODUCIBILITY ENVELOPE
 | **System and UI** | `env.ui.version`, `env.ui.renderer_hash`, `env.feature_flags.hash`, `env.deployment.hash`, `env.region`, `env.cache_state`, `env.degraded_mode_state` | Web client registry, feature-flag snapshot, deployment manifest. |
 | **Replay Controls** | `env.replay.mode`, `env.replay.egress_policy`, `env.replay.payload_capture_class`, `env.replay.tool_response_source`, `env.replay.allowed_counterfactuals` | Replay policy registry and audit configuration. |
 
-This envelope does not guarantee bit-exact reproduction in every environment. It defines what must be pinned, captured, or declared unknown so auditors can distinguish exact replay, constrained replay, semantic replay, counterfactual replay, forensic replay, and audit-only verification.30
+This envelope does not guarantee bit-exact reproduction in every environment. It defines what must be pinned, captured, or declared unknown so auditors can distinguish exact replay, constrained replay, semantic replay, counterfactual replay, forensic replay, and audit-only verification.
 
-## **Specialized Evidence Records**
+## Specialized Evidence Records
 
-### **The Prompt Lineage Record**
+### The Prompt Lineage Record
 
 To determine whether behavior changed because of template edits, context assembly, memory inclusion, or dynamic variable injection, the system preserves a Prompt Lineage Record.
 
@@ -2017,7 +1999,7 @@ To determine whether behavior changed because of template edits, context assembl
 
 Saving only raw templates is insufficient because compiled prompts include dynamic variables, memories, retrieved evidence, tool schemas, policies, and message boundaries. The lineage record proves what was assembled without requiring every observer to see the full prompt text.
 
-### **The Capability and Delegation Lineage Record**
+### The Capability and Delegation Lineage Record
 
 Prompt lineage alone cannot explain a run whose competence was selectively assembled or whose work crossed execution contexts. The system must preserve the exact public artifact chain and delegation surface that shaped the result.
 
@@ -2041,7 +2023,7 @@ Prompt lineage alone cannot explain a run whose competence was selectively assem
 
 Exact lineage does not require disclosing protected selection logic. Evidence records preserve externally inspectable inputs, versions, public reason codes, decisions, and outcomes while restricted implementation remains in its governed source and evidence stores.
 
-### **The Model and Route Manifest**
+### The Model and Route Manifest
 
 Model route decisions are critical audit artifacts. A silent downgrade, fallback, cache hit, provider change, or safety-route change can alter quality, cost, latency, and policy behavior.
 
@@ -2075,7 +2057,7 @@ Model route decisions are critical audit artifacts. A silent downgrade, fallback
 | `route.user_disclosure_shown` | Boolean | Metadata. | Records whether disclosure occurred. |
 
 
-### **The Retrieval Evidence Snapshot**
+### The Retrieval Evidence Snapshot
 
 GRC verification requires proving the context available before generation. The retrieval snapshot should show what was searched, what was authorized, what was selected, what was omitted, and how citations map to evidence.
 
@@ -2108,7 +2090,7 @@ GRC verification requires proving the context available before generation. The r
 
 This snapshot provides bounded verifiability: it can distinguish retrieval failure, stale-source failure, citation failure, and generation failure when capture coverage, source versioning, and permission metadata are complete.
 
-### **The Tool Execution Record**
+### The Tool Execution Record
 
 A generated statement claiming an action succeeded is not evidence of success. Auditing requires verification of tool authorization, payload integrity, idempotency, execution status, and post-action state.
 
@@ -2140,7 +2122,7 @@ A generated statement claiming an action succeeded is not evidence of success. A
 | `tool.compensation_plan_ref` | Secure reference | Restricted. | Links to compensation plan without leaking endpoint surface. |
 | `tool.user_confirmation_ref` | Secure reference/hash | Restricted. | Proves required consent or approval where applicable. |
 
-### **The Intermediate State Ledger**
+### The Intermediate State Ledger
 
 To trace execution trajectories without exposing hidden reasoning or private chain-of-thought, the system preserves an Intermediate State Ledger. It records state transitions, decisions, validation failures, and observable progress—not the model’s private scratchpad.
 
@@ -2164,7 +2146,7 @@ To trace execution trajectories without exposing hidden reasoning or private cha
 | `state.fallback_state` | Enum string | Metadata. | Examples: `nominal`, `degraded_model`, `degraded_retrieval`, `cached`, `partial`, `fail_closed`. |
 | `state.termination_reason` | Enum string | Metadata. | Examples: `success`, `max_steps`, `budget_exhausted`, `user_cancelled`, `policy_block`, `unknown_state`. |
 
-### **The User Edit and Output Diff Record**
+### The User Edit and Output Diff Record
 
 The final answer displayed or submitted is the last artifact in a chain of transformations. The system should record hashes, diffs, edit metadata, and secure references while avoiding uncontrolled raw output storage.
 
@@ -2200,7 +2182,7 @@ Output lineage should capture transformation hashes for each stage:
 
 Raw text for any stage should be stored only according to capture class and retention policy.
 
-### **The Policy Check Record**
+### The Policy Check Record
 
 Policy checks must function as executable verification artifacts, not passive annotations. Deterministic rules, classifiers, human approvals, and override paths should be recorded separately so auditors can tell what kind of control actually fired.
 
@@ -2225,7 +2207,7 @@ Policy checks must function as executable verification artifacts, not passive an
 | `policy.final_action_state` | Enum string | Metadata. | Examples: `completed`, `blocked`, `pending`, `unknown`, `review_required`. |
 
 
-## **Replay Package Model and Execution Safety**
+## Replay Package Model and Execution Safety
 
 To audit, debug, or evaluate a transaction safely, the system compiles a Replay Package. A Replay Package is not merely a folder of logs; it is a controlled reconstruction environment designed to reproduce or simulate behavior without mutating production systems.
 
@@ -2287,13 +2269,15 @@ These execution bounds are mapped across six replay modes:
 | **Forensic Replay** | No execution egress. | No active model/tool execution. | Timeline analysis of recorded evidence. | Identifies likely failure point from trace, ledger, and artifacts. | Complete decoupling from execution systems. |
 
 
-## **Evidence Chain and Tamper-Evidence Infrastructure**
+## Evidence Chain and Tamper-Evidence Infrastructure
 
 To detect silent modification or deletion of verification artifacts, the platform should implement tamper-evident evidence chains. Each Verification Artifact Bundle is canonicalized, hashed, signed when required, and linked to prior artifacts or workflow checkpoints.
 
 The hash-chain relation can be expressed as:
 
+```text
 h_i = H(canonical(bundle_i) || h_(i-1))
+```
 
 where `H` is a collision-resistant hash function, `canonical(bundle_i)` is a deterministic serialization of the bundle, and `h_(i-1)` is the previous chain hash. This does not make evidence indestructible or magically true. It makes later alteration detectable when verification is performed.
 
@@ -2371,7 +2355,7 @@ TAMPER-EVIDENT EVIDENCE CHAIN
 If a historical record is altered, hash-chain verification fails and the system can trigger investigation, containment, and recovery workflows. That is the sober version. The cartoon version where cryptography tackles the attacker through a window is, regrettably, not in scope.
 
 
-## **Artifact Privacy, Redaction, and Retention Model**
+## Artifact Privacy, Redaction, and Retention Model
 
 Verification artifacts contain sensitive operational data: proprietary documents, customer records, payment details, credentials, policy decisions, reviewer comments, tool payloads, and source-of-record state. Evidence trails must therefore follow a data-minimization model. Auditability is not permission to build a beautifully indexed breach warehouse.
 
@@ -2428,7 +2412,7 @@ PRIVACY REDACTION WORKFLOW
 Metadata can itself be sensitive. Tenant hashes, source IDs, route choices, policy decisions, and timing records can reveal business activity. Access rules should therefore apply to both payloads and metadata.
 
 
-## **GRC Audit Query Playbook**
+## GRC Audit Query Playbook
 
 To support audits, investigations, dispute resolution, and regulatory inspections, the verification framework should map common audit questions to the artifacts and replay modes required to answer them.
 
@@ -2450,7 +2434,7 @@ To support audits, investigations, dispute resolution, and regulatory inspection
 | **Would a different model have behaved differently?** | Verification Bundle, Reproducibility Envelope, Evaluation Rubric. | `route.selected_route`, `env.model.snapshot_ref`, `prompt.compiled_hash`. | Counterfactual Replay. | Change one declared model/route variable and evaluate behavior under same rubric. |
 | **Was sensitive data over-captured?** | Privacy Capture Record, Evidence Chain, Access Logs. | `chain.redaction_status`, `capture_class`, `access_policy_id`. | Audit-Only. | Verify capture class, retention class, and access events against privacy policy. |
 
-## **Artifact Lifecycle and Storage Architecture**
+## Artifact Lifecycle and Storage Architecture
 
 Verification artifacts must be retained according to risk, regulatory obligations, incident status, tenant contract, and operational debugging value. Storage architecture should therefore be policy-based rather than hardcoded to one fixed age ladder. A low-risk FAQ trace, a failed high-impact payment action, a legal hold, and an active security incident should not share the same retention path just because the calendar was feeling democratic.
 
@@ -2532,7 +2516,7 @@ Storage policy must also support:
 | **Redaction Reprocessing** | Allows artifacts to be reclassified or re-redacted when policy changes. |
 | **Integrity Verification** | Periodically verifies hash chains, signatures, manifests, and storage references. |
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The Verification Artifacts architecture integrates across the entire AI Systems Engineering Canon because every major subsystem eventually needs evidence for audit, replay, incident response, evaluation, governance, and dispute resolution.
 
@@ -2567,7 +2551,7 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 | **AI-ENG-AD** | Governance and Compliance | Retention class, policy bundle, approval authority, audit signatures, access logs. | Governance defines capture obligations, retention, deletion, legal hold, and exception approvals. |
 | **AI-ENG-AJ** | Reference Architectures | Verification bundle schema, replay package pattern, evidence store, audit ledger. | Reference architectures should include evidence trails as first-class infrastructure. |
 
-## **Durable Principles of Verification Artifacts**
+## Durable Principles of Verification Artifacts
 
 1. **Logs Are Not Evidence Trails**  
    Logs show that something happened somewhere. Verification artifacts preserve enough structured evidence to reconstruct what happened, why it happened, what data shaped it, and what state resulted.
@@ -2605,93 +2589,62 @@ The Verification Artifacts architecture integrates across the entire AI Systems 
 12. **Verification Infrastructure Is Governance Infrastructure**  
    If the system cannot prove what happened, it cannot be governed. If it cannot be governed, it should not be trusted with consequential autonomy.
 
-### **Works cited**
+## Primary Anchor Bibliography
 
-1. AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests  
-2. AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift  
-3. Recon.AI — Trust Accounting Platform for AI systems, accessed June 11, 2026, [https://reconai.net/](https://reconai.net/)  
-4. Content-Addressed Evidence Storage & Preservation ... - SEC.gov, accessed June 11, 2026, [https://www.sec.gov/files/ctf-written-fcck-pilot-evidence-02-16-2026.pdf](https://www.sec.gov/files/ctf-written-fcck-pilot-evidence-02-16-2026.pdf)  
-5. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-6. Provenance only gets attention after a messy document case : r/AI_Agents - Reddit, accessed June 11, 2026, [https://www.reddit.com/r/AI_Agents/comments/1sco94r/provenance_only_gets_attention_after_a_messy/](https://www.reddit.com/r/AI_Agents/comments/1sco94r/provenance_only_gets_attention_after_a_messy/)  
-7. Model Lineage and Reproducibility: Tracking Provenance Across the ML Lifecycle, accessed June 11, 2026, [https://agility-at-scale.com/ai/governance/model-lineage-and-reproducibility/](https://agility-at-scale.com/ai/governance/model-lineage-and-reproducibility/)  
-8. Trace concepts - Azure Databricks | Microsoft Learn, accessed June 11, 2026, [https://learn.microsoft.com/en-us/azure/databricks/mlflow3/genai/tracing/tracing-101](https://learn.microsoft.com/en-us/azure/databricks/mlflow3/genai/tracing/tracing-101)  
-9. OpenInference Specification - GitHub Pages, accessed June 11, 2026, [https://arize-ai.github.io/openinference/spec/](https://arize-ai.github.io/openinference/spec/)  
-10. Trace Concepts | MLflow AI Platform, accessed June 11, 2026, [https://mlflow.org/docs/latest/genai/concepts/trace/](https://mlflow.org/docs/latest/genai/concepts/trace/)  
-11. Propagation - Python - OpenTelemetry, accessed June 11, 2026, [https://opentelemetry.io/docs/languages/python/propagation/](https://opentelemetry.io/docs/languages/python/propagation/)  
-12. What is a C2PA Manifest? Structure, Assertions, and Verification, accessed June 11, 2026, [https://c2paviewer.com/articles/what-is-c2pa-manifest](https://c2paviewer.com/articles/what-is-c2pa-manifest)  
-13. In-toto Attestations in Secure Pipelines - Emergent Mind, accessed June 11, 2026, [https://www.emergentmind.com/topics/in-toto-attestations](https://www.emergentmind.com/topics/in-toto-attestations)  
-14. Provenance Driven Identity Trust Architecture, accessed June 11, 2026, [https://identitymanagementinstitute.org/provenance-driven-identity-trust-architecture/](https://identitymanagementinstitute.org/provenance-driven-identity-trust-architecture/)  
-15. Technology - Ar.io, accessed June 11, 2026, [https://ar.io/technology/](https://ar.io/technology/)  
-16. C2PA Implementation Guidance, accessed June 11, 2026, [https://spec.c2pa.org/specifications/specifications/2.4/guidance/Guidance.html](https://spec.c2pa.org/specifications/specifications/2.4/guidance/Guidance.html)  
-17. Blockchain-enforced data lineage architectures with formal verification workflows, accessed June 11, 2026, [https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2023-0559.pdf](https://ijsra.net/sites/default/files/fulltext_pdf/IJSRA-2023-0559.pdf)  
-18. Defeating Nondeterminism in LLM Inference - Simon Willison's Weblog, accessed June 11, 2026, [https://simonwillison.net/2025/Sep/11/defeating-nondeterminism/](https://simonwillison.net/2025/Sep/11/defeating-nondeterminism/)  
-19. Defeating Nondeterminism in LLM Inference - Thinking Machines Lab, accessed June 11, 2026, [https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)  
-20. Defeating Nondeterminism in LLM Inference - OpenAI Developer Community, accessed June 11, 2026, [https://community.openai.com/t/defeating-nondeterminism-in-llm-inference/1358623](https://community.openai.com/t/defeating-nondeterminism-in-llm-inference/1358623)  
-21. Openinference Semantic Conventions - Arize AX Docs, accessed June 11, 2026, [https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions](https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions)  
-22. Poisoning Attacks in Federated Learning: An Accountability-Oriented Survey with Centralized Learning as Baseline - Preprints.org, accessed June 11, 2026, [https://www.preprints.org/manuscript/202605.1674](https://www.preprints.org/manuscript/202605.1674)  
-23. C2PA for Developers: Implementation Guide, accessed June 11, 2026, [https://c2pa.ai/for-developers](https://c2pa.ai/for-developers)  
-24. An 84-Format Numeric Catalog with Bit-Exact Conformance Vectors: A Vendor-Neutral Reference for FP8, BF16, MXFP4, and Microscaling Formats - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2606.09686v1](https://arxiv.org/html/2606.09686v1)  
-25. Fighting Misinformation with Authenticated C2PA Provenance Metadata - IPTC, accessed June 11, 2026, [https://iptc.org/std/MediaProvenance/Documents/NAB%20Paper%20-%20Formatted%20Version.pdf](https://iptc.org/std/MediaProvenance/Documents/NAB%20Paper%20-%20Formatted%20Version.pdf)  
-26. envelope.md - in-toto/attestation - GitHub, accessed June 11, 2026, [https://github.com/in-toto/attestation/blob/main/spec/v1/envelope.md](https://github.com/in-toto/attestation/blob/main/spec/v1/envelope.md)  
-27. mlflow.tracing, accessed June 11, 2026, [https://mlflow.org/docs/latest/api_reference/python_api/mlflow.tracing.html](https://mlflow.org/docs/latest/api_reference/python_api/mlflow.tracing.html)  
-28. Attribute Mapping Reference | MLflow AI Platform, accessed June 11, 2026, [https://mlflow.org/docs/latest/genai/tracing/opentelemetry/attribute-mapping/](https://mlflow.org/docs/latest/genai/tracing/opentelemetry/attribute-mapping/)  
-29. Agent Trace Evaluation with TruLens Scorers in MLflow, accessed June 11, 2026, [https://mlflow.org/blog/mlflow-trulens-evaluation/](https://mlflow.org/blog/mlflow-trulens-evaluation/)  
-30. From Attack Simulation to SIEM Rule: Deterministic Detection-as-Code Synthesis with Probe-Level Traceability - arXiv, accessed June 11, 2026, [https://arxiv.org/pdf/2606.05252](https://arxiv.org/pdf/2606.05252)  
-31. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-32. What do you use for tamper-evident audit logs? Looking for approaches beyond "ship to S3", accessed June 11, 2026, [https://www.reddit.com/r/Observability/comments/1rwm9vh/what_do_you_use_for_tamperevident_audit_logs/](https://www.reddit.com/r/Observability/comments/1rwm9vh/what_do_you_use_for_tamperevident_audit_logs/)  
-33. QCIVET: A Quantum–Classical Pipeline Integrity Framework with Contract-Based Subtype Verification and Hash-Chained Audit Traces - arXiv, accessed June 11, 2026, [https://arxiv.org/html/2605.13109v1](https://arxiv.org/html/2605.13109v1)  
-34. Cosign Projects - AI Tinkerers - Bogotá, accessed June 11, 2026, [https://bogota.aitinkerers.org/technologies/cosign](https://bogota.aitinkerers.org/technologies/cosign)  
-35. What Is Sigstore? Keyless Signing for the Software Supply Chain - Sbomify, accessed June 11, 2026, [https://sbomify.com/2024/08/12/what-is-sigstore/](https://sbomify.com/2024/08/12/what-is-sigstore/)  
-36. New SIG proposal: E2E Model Provenance · Issue #40 · ossf/ai-ml-security - GitHub, accessed June 11, 2026, [https://github.com/ossf/ai-ml-security/issues/40](https://github.com/ossf/ai-ml-security/issues/40)  
-37. Docker Image signing and attestation with Cosign - AugmentedMind.de, accessed June 11, 2026, [https://www.augmentedmind.de/2025/03/02/docker-image-signing-with-cosign/](https://www.augmentedmind.de/2025/03/02/docker-image-signing-with-cosign/)  
-38. Guidance for Artificial Intelligence and Machine Learning - C2PA Specifications, accessed June 11, 2026, [https://spec.c2pa.org/specifications/specifications/2.4/ai-ml/ai_ml.html](https://spec.c2pa.org/specifications/specifications/2.4/ai-ml/ai_ml.html)  
-39. A Study on Broker-Assisted Blockchain Trust Chains for Provenance and Integrity Verification of Generative Media Using Watermarking, Semantic Fingerprinting, and C2PA - MDPI, accessed June 11, 2026, [https://www.mdpi.com/2076-3417/16/7/3391](https://www.mdpi.com/2076-3417/16/7/3391)  
-40. Evidentia™ T1 — Institutional Evidence Infrastructure, accessed June 11, 2026, [https://evidentiat1.com/](https://evidentiat1.com/)  
-41. (PDF) From Policy to Pipeline: A Governance Framework for AI Development and Operations Pipelines - ResearchGate, accessed June 11, 2026, [https://www.researchgate.net/publication/399025393_From_Policy_to_Pipeline_A_Governance_Framework_for_AI_Development_and_Operations_Pipelines](https://www.researchgate.net/publication/399025393_From_Policy_to_Pipeline_A_Governance_Framework_for_AI_Development_and_Operations_Pipelines)
-
+- He, H., & Thinking Machines Lab (2025). *Defeating Nondeterminism in LLM Inference*. Thinking Machines Lab Technical Report, September 10, 2025.
+- Torres-Arias, S., Afzali, H., Kuppusamy, T. K., Curtmola, R., & Cappos, J. (2019). "in-toto: Providing Farm-to-Table Guarantees for Bits and Bytes." *Proceedings of the 28th USENIX Security Symposium (USENIX Security 19)*, 1393–1410.
+- Secure Systems Lab / in-toto Attestation Framework (2021–2025). *Dead Simple Signing Envelope (DSSE) Specification v1.0*. Cloud Native Computing Foundation (CNCF).
+- Newman, Z., Meyers, J. S., & Torres-Arias, S. (2022). "Sigstore: Software Signing for Everybody." *Proceedings of the 2022 ACM SIGSAC Conference on Computer and Communications Security (CCS '22)*, 2353–2367.
+- Coalition for Content Provenance and Authenticity (C2PA) (2026). *C2PA Technical Specification (v2.5) and Content Credentials AI/ML Implementation Guidance*. Joint Development Foundation.
+- OpenTelemetry Authors (2025–2026). *OpenTelemetry Context Propagation and GenAI Semantic Conventions*. Cloud Native Computing Foundation (CNCF).
+- Arize AI (2024–2026). *OpenInference Tracing Specification*. Arize AI / OpenInference Project.
+- MLflow Project (2025–2026). *MLflow Tracing Specification and OpenTelemetry Attribute Mapping*. Linux Foundation AI & Data.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
-# Volume 10. AC-AE Operations, Governance, and Lifecycle Management
-
----
+> **Volume 10 (AC–AE) — Operations, Governance, and Lifecycle Management**
 
 # AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design
 
-## **Doctrinal Foundations: Semantic Incident Response vs. Uptime Operations**
+## Doctrinal Foundations: Semantic Incident Response vs. Uptime Operations
 
-Production reliability in high-dimensional artificial intelligence systems represents a fundamental break from traditional application performance monitoring (APM) and incident management paradigms.1 In legacy web architectures, system health is treated as a binary or scalar state defined by infrastructure metrics: a service is considered healthy when APIs return successful status codes, server workloads are balanced, database connections are active, and latency remains within acceptable thresholds.1 However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent loops, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.1  
-An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions.1 This mismatch establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is healthy based solely on infrastructure availability.1 In production AI engineering, a green infrastructure dashboard can easily coexist with a red behavioral and meaning-level system state.1  
-This gap establishes the systems-engineering discipline of Semantic Incident Response.1 AI operations is defined as the incident-response and lifecycle discipline for systems that fail semantically, behaviorally, economically, procedurally, and socially—not merely infrastructurally.3 The core doctrine of this discipline dictates that AI incidents must be managed as behavioral and semantic failures, not merely service outages. Operational response must identify the failing layer, preserve evidence, contain harm, roll back the smallest effective component, communicate user impact, and convert the incident into durable evaluations, telemetry, policy, and runbook improvements.1  
-The primary engineering inquiry moves from "Is the service online?" to "Is the system again producing safe, grounded, authorized, governed, cost-bounded, and user-appropriate behavior?".1 Managing this requires a clean distinction between service recovery and behavioral recovery.3 While service recovery focuses on transport availability, behavioral recovery restores the system's output to safe, grounded, and policy-compliant envelopes.3 Similarly, operators must distinguish mitigation—such as prompt modifications or cache flushes that bypass active symptoms—from permanent resolution via regression-verified code changes promoted through normal CI/CD gates.2  
-This distinction is modeled mathematically as a Stackelberg game between the provider and the user to balance operational cost with user utility under degraded conditions.3 Let U_a represent the user utility derived from model action a, let t_a represent the latency delay associated with that action, and let c_a represent the monetary cost of the inference execution to the provider.3 The user's action selection seeks to maximize utility minus the latency penalty, moderated by a sensitivity parameter beta 3:  
-max_{a in A} (U_a - beta * t_a)  
-The provider, acting as the leader, optimizes its routing policies and interface disclosures to minimize operational service costs (sum of c_i) while maintaining user retention.3 If the interface fails to communicate degradation, the user's utility collapses as they over-rely on a downgraded system.3 Calibrating trust requires the system to dynamically expose its capabilities, limitations, and fallback states, transferring decision-making agency back to the user.3
+Production reliability in high-dimensional artificial intelligence systems represents a fundamental break from traditional application performance monitoring (APM) and incident management paradigms. In legacy web architectures, system health is treated as a binary or scalar state defined by infrastructure metrics: a service is considered healthy when APIs return successful status codes, server workloads are balanced, database connections are active, and latency remains within acceptable thresholds. However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent loops, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.  
+An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions. This mismatch establishes the Green Dashboard Fallacy: the diagnostic error of assuming an AI system is healthy based solely on infrastructure availability. In production AI engineering, a green infrastructure dashboard can easily coexist with a red behavioral and meaning-level system state.  
+This gap establishes the systems-engineering discipline of Semantic Incident Response. AI operations is defined as the incident-response and lifecycle discipline for systems that fail semantically, behaviorally, economically, procedurally, and socially—not merely infrastructurally. The core doctrine of this discipline dictates that AI incidents must be managed as behavioral and semantic failures, not merely service outages. Operational response must identify the failing layer, preserve evidence, contain harm, roll back the smallest effective component, communicate user impact, and convert the incident into durable evaluations, telemetry, policy, and runbook improvements.  
+The primary engineering inquiry moves from "Is the service online?" to "Is the system again producing safe, grounded, authorized, governed, cost-bounded, and user-appropriate behavior?". Managing this requires a clean distinction between service recovery and behavioral recovery. While service recovery focuses on transport availability, behavioral recovery restores the system's output to safe, grounded, and policy-compliant envelopes. Similarly, operators must distinguish mitigation—such as prompt modifications or cache flushes that bypass active symptoms—from permanent resolution via regression-verified code changes promoted through normal CI/CD gates.  
+This distinction is modeled mathematically as a Stackelberg game between the provider and the user to balance operational cost with user utility under degraded conditions. Let `U_a` represent the user utility derived from model action `a`, let `t_a` represent the latency delay associated with that action, and let `c_a` represent the monetary cost of the inference execution to the provider. The user's action selection seeks to maximize utility minus the latency penalty, moderated by a sensitivity parameter `beta`:
 
-## **Conceptual Glossary**
+```text
+max_{a in A} (U_a - beta * t_a)
+```
+
+The provider, acting as the leader, optimizes its routing policies and interface disclosures to minimize operational service costs (`sum of c_i`) while maintaining user retention. If the interface fails to communicate degradation, the user's utility collapses as they over-rely on a downgraded system. Calibrating trust requires the system to dynamically expose its capabilities, limitations, and fallback states, transferring decision-making agency back to the user.
+
+## Conceptual Glossary
 
 The following glossary defines the core operational metrics and terms governing high-dimensional AI operations and semantic incident response:
 
 | Term | Technical Definition | Primary Operational Metric | Standard Production Target |
 | :---- | :---- | :---- | :---- |
-| **AI Incident** | A situation in which deployed intelligent systems cause, or very nearly cause, real-world harm, semantic degradation, policy violations, or unauthorized actions.4 | Systemic Incident Rate (R_inc) 2 | 0.00% of automated transaction pipelines 2 |
-| **Semantic Failure** | An execution where the model output is syntactically valid but factually wrong, ungrounded, contextually irrelevant, or aligned with adversarial instructions.2 | Semantic Violation Rate (R_sem_violation) 2 | < 0.50% of evaluated transactions 2 |
-| **Behavioral Recovery** | The operational restoration of a system's output to safe, grounded, and policy-compliant envelopes after a semantic failure, independent of service availability.3 | Mean Time to Behavioral Recovery (MTTBR) | < 5 minutes via automated circuit breakers 6 |
-| **Prompt Hotfix** | An emergency, version-controlled override of a system prompt template or safety wrapper to address an active exploit or instruction failure.7 | Hotfix Verification Pass Rate | 100% compliance on automated regression gates 7 |
-| **Model Rollback** | Reverting a serving route, adapter, or model checkpoint snapshot to a prior validated version when regressions or failures occur.8 | Revert Transition Latency | < 60 seconds at the gateway layer 8 |
-| **Corpus Quarantine** | The physical or logical isolation of document batches, indexes, or vector database partitions suspected of containing poisoned or unauthorized data.2 | Quarantine Activation Delay | < 5 seconds from ingestion alert detection |
-| **Retrieval Rollback** | Reverting a vector index, document routing policy, or chunking strategy to a prior verified state to neutralize RAG poisoning.2 | Index Reconstruction Time | < 15 minutes to re-establish clean HNSW graphs |
-| **Kill Switch** | A hard, programmatic block managed outside the model's execution path to instantly disable specific agentic tools or capabilities.2 | Kill Switch Execution Latency | < 100 milliseconds via Edge proxy configurations 9 |
-| **Feature Flag** | A dynamic, runtime configuration control used to selectively toggle models, prompts, routes, or agent capabilities for specific tenants or cohorts.3 | Flag Propagation Delay | < 500 milliseconds across global CDNs |
-| **Blast Radius** | The maximum potential impact of an active failure, measured by affected tenants, transaction volumes, financial exposure, and safety risks.3 | Normalized Tenant Exposure Ratio | Scoped strictly to the failing tenant partition 2 |
-| **Degraded-Mode Failure** | A condition where core platform components fail, forcing the system to step down to a restricted but safe quality band.3 | Active Degradation Exposure (D_exp) 3 | < 2.0% of rolling monthly sessions 3 |
-| **Containment** | The rapid, temporary execution of blocks, overrides, or fallbacks to limit harm before the definitive root cause is identified.2 | Time to Containment (TTC) | < 2 minutes for critical security events 12 |
-| **Mitigation** | Structural adjustments—such as prompt modifications or cache flushes—that bypass active symptoms while permanent code fixes are prepared.3 | Mitigation Success Rate | > 95% reduction in recurring incident triggers |
-| **Resolution** | The permanent correction of the underlying system failure, verified by regression tests and promoted through normal CI/CD gates.2 | Regression Verification Coverage | 100% coverage of failure-trigger variants |
-| **Incident-to-Eval Loop** | The automated pipeline that packages an incident trace, sanitizes sensitive data, and converts the failure into a permanent evaluation case.1 | Promotion Lead Time | < 24 hours from incident closure to CI/CD gate |
+| **AI Incident** | A situation in which deployed intelligent systems cause, or very nearly cause, real-world harm, semantic degradation, policy violations, or unauthorized actions. | Systemic Incident Rate (`R_inc`) | 0.00% of automated transaction pipelines |
+| **Semantic Failure** | An execution where the model output is syntactically valid but factually wrong, ungrounded, contextually irrelevant, or aligned with adversarial instructions. | Semantic Violation Rate (`R_sem_violation`) | < 0.50% of evaluated transactions |
+| **Behavioral Recovery** | The operational restoration of a system's output to safe, grounded, and policy-compliant envelopes after a semantic failure, independent of service availability. | Mean Time to Behavioral Recovery (MTTBR) | < 5 minutes via automated circuit breakers |
+| **Prompt Hotfix** | An emergency, version-controlled override of a system prompt template or safety wrapper to address an active exploit or instruction failure. | Hotfix Verification Pass Rate | 100% compliance on automated regression gates |
+| **Model Rollback** | Reverting a serving route, adapter, or model checkpoint snapshot to a prior validated version when regressions or failures occur. | Revert Transition Latency | < 60 seconds at the gateway layer |
+| **Corpus Quarantine** | The physical or logical isolation of document batches, indexes, or vector database partitions suspected of containing poisoned or unauthorized data. | Quarantine Activation Delay | < 5 seconds from ingestion alert detection |
+| **Retrieval Rollback** | Reverting a vector index, document routing policy, or chunking strategy to a prior verified state to neutralize RAG poisoning. | Index Reconstruction Time | < 15 minutes to re-establish clean HNSW graphs |
+| **Kill Switch** | A hard, programmatic block managed outside the model's execution path to instantly disable specific agentic tools or capabilities. | Kill Switch Execution Latency | < 100 milliseconds via edge proxy configurations |
+| **Feature Flag** | A dynamic, runtime configuration control used to selectively toggle models, prompts, routes, or agent capabilities for specific tenants or cohorts. | Flag Propagation Delay | < 500 milliseconds across global CDNs |
+| **Blast Radius** | The maximum potential impact of an active failure, measured by affected tenants, transaction volumes, financial exposure, and safety risks. | Normalized Tenant Exposure Ratio | Scoped strictly to the failing tenant partition |
+| **Degraded-Mode Failure** | A condition where core platform components fail, forcing the system to step down to a restricted but safe quality band. | Active Degradation Exposure (`D_exp`) | < 2.0% of rolling monthly sessions |
+| **Containment** | The rapid, temporary execution of blocks, overrides, or fallbacks to limit harm before the definitive root cause is identified. | Time to Containment (TTC) | < 2 minutes for critical security events |
+| **Mitigation** | Structural adjustments—such as prompt modifications or cache flushes—that bypass active symptoms while permanent code fixes are prepared. | Mitigation Success Rate | > 95% reduction in recurring incident triggers |
+| **Resolution** | The permanent correction of the underlying system failure, verified by regression tests and promoted through normal CI/CD gates. | Regression Verification Coverage | 100% coverage of failure-trigger variants |
+| **Incident-to-Eval Loop** | The automated pipeline that packages an incident trace, sanitizes sensitive data, and converts the failure into a permanent evaluation case. | Promotion Lead Time | < 24 hours from incident closure to CI/CD gate |
 
-## **AI Incident Taxonomy**
+## AI Incident Taxonomy
 
-Probabilistic failure modes are highly distributed and cross-cut multiple system layers.1 To facilitate rapid categorization and triage, the platform establishes a multi-dimensional AI Incident Taxonomy.4 Incidents are classified not by their infrastructure symptoms, but by their failing semantic layer and downstream consequences.2 A successful HTTP 200 response code can still be categorized as a critical SEV-1 failure if it delivered unauthorized, harmful, or ungrounded action guidance to the execution environment.1
+Probabilistic failure modes are highly distributed and cross-cut multiple system layers. To facilitate rapid categorization and triage, the platform establishes a multi-dimensional AI Incident Taxonomy. Incidents are classified not by their infrastructure symptoms, but by their failing semantic layer and downstream consequences. A successful HTTP 200 response code can still be categorized as a critical SEV-1 failure if it delivered unauthorized, harmful, or ungrounded action guidance to the execution environment.
 
 ```text
 AI INCIDENT TAXONOMY MAP
@@ -2748,24 +2701,24 @@ The taxonomy maps sixteen distinct classes of system failure across the data ing
 
 | Incident Class | Failing System Layer | Primary Diagnostic Indicator | Operational Symptom | Trace Correlation Attribute |
 | :---- | :---- | :---- | :---- | :---- |
-| **Semantic** | Cognitive / Inference 1 | nli_grounding_score < 0.70 1 | Confident output of false, ungrounded, or contradictory advice.1 | gen_ai.output.messages 1 |
-| **Grounding** | Retrieval Context 1 | Delta_prior > 0.15 2 | Model answers from pre-trained weights, ignoring retrieved documents.2 | gen_ai.usage.input_tokens 1 |
-| **Citation** | Document Parser 1 | citation_alignment_score < 0.80 1 | Bracketed citations do not map to verified source page coordinates.2 | document.score 1 |
-| **Retrieval** | Index / Search 1 | MRR@k < 0.50 1 | Empty result sets or irrelevant documents returned for queries.1 | retrieval.latency 1 |
-| **Corpus** | Ingestion Storage 2 | Ingestion validation failure 2 | Attacker-controlled documents enter index, overriding system prompts.2 | origin_source_type 2 |
-| **Tool** | Agent / Executor 1 | json_decode_error 1 | Agent invokes external APIs with malformed, ungrounded, or unsafe parameters.1 | gen_ai.tool.name 1 |
-| **Routing** | Gateway Proxy 1 | selected_model mismatch 1 | Silent downgrades shift traffic below the specified model quality floor.3 | routing_reason 1 |
-| **Policy** | Guardrail / Filter 2 | policy_violation_rate trigger 2 | Model overblocks benign queries or fails to intercept policy violations.2 | guardrail.id 1 |
-| **UI / Trust** | Interface Display 3 | average_approval_ms < 250ms 1 | System hides uncertainty, encouraging uncritical user overreliance.3 | citation_click_rate 1 |
-| **Governance** | Compliance / Audit 1 | Signature validation failure 2 | Deployed pipelines execute mutations without valid cryptographic signatures.2 | maker_id / checker_id 1 |
-| **Model** | Inference Serving 1 | reconstruction_error spike 1 | Silent degradation in reasoning performance following provider updates.2 | canary_similarity_score 1 |
-| **Agent-Loop** | Orchestration 2 | state_repetition_count > 2 1 | Multi-agent pipelines enter infinite planning or formatting repair loops.2 | repair_loop_count 1 |
-| **Cost** | Billing / Resource 1 | cost_velocity_usd > limit 1 | High-frequency token consumption or runaway API invocations.2 | usage.cost.total 1 |
-| **Security** | Boundary / Access 2 | Unapproved network egress 2 | Compromised MCP tool server executes arbitrary remote commands.2 | rpc.response.status_code 1 |
-| **Privacy** | Isolation / Cache 2 | Cross-tenant cache hits 2 | Cross-tenant data leaks or cached state contamination across user boundaries.2 | stale_cache_served 1 |
-| **Human-Review** | Operational Queue 1 | review_duration_seconds spike 1 | Expert review queues become saturated, forcing automation defaults.3 | approval_requests.id 1 |
+| **Semantic** | Cognitive / Inference | `nli_grounding_score < 0.70` | Confident output of false, ungrounded, or contradictory advice. | `gen_ai.output.messages` |
+| **Grounding** | Retrieval Context | `Delta_prior > 0.15` | Model answers from pre-trained weights, ignoring retrieved documents. | `gen_ai.usage.input_tokens` |
+| **Citation** | Document Parser | `citation_alignment_score < 0.80` | Bracketed citations do not map to verified source page coordinates. | `document.score` |
+| **Retrieval** | Index / Search | `MRR@k < 0.50` | Empty result sets or irrelevant documents returned for queries. | `retrieval.latency` |
+| **Corpus** | Ingestion Storage | Ingestion validation failure | Attacker-controlled documents enter index, overriding system prompts. | `origin_source_type` |
+| **Tool** | Agent / Executor | `json_decode_error` | Agent invokes external APIs with malformed, ungrounded, or unsafe parameters. | `gen_ai.tool.name` |
+| **Routing** | Gateway Proxy | `selected_model` mismatch | Silent downgrades shift traffic below the specified model quality floor. | `routing_reason` |
+| **Policy** | Guardrail / Filter | `policy_violation_rate` trigger | Model overblocks benign queries or fails to intercept policy violations. | `guardrail.id` |
+| **UI / Trust** | Interface Display | `average_approval_ms < 250ms` | System hides uncertainty, encouraging uncritical user overreliance. | `citation_click_rate` |
+| **Governance** | Compliance / Audit | Signature validation failure | Deployed pipelines execute mutations without valid cryptographic signatures. | `maker_hash` / `checker_hash` |
+| **Model** | Inference Serving | `reconstruction_error` spike | Silent degradation in reasoning performance following provider updates. | `canary_similarity_score` |
+| **Agent-Loop** | Orchestration | `state_repetition_count > 2` | Multi-agent pipelines enter infinite planning or formatting repair loops. | `repair_loop_count` |
+| **Cost** | Billing / Resource | `cost_velocity_usd > limit` | High-frequency token consumption or runaway API invocations. | `usage.cost.total` |
+| **Security** | Boundary / Access | Unapproved network egress | Compromised MCP tool server executes arbitrary remote commands. | `rpc.response.status_code` |
+| **Privacy** | Isolation / Cache | Cross-tenant cache hits | Cross-tenant data leaks or cached state contamination across user boundaries. | `stale_cache_served` |
+| **Human-Review** | Operational Queue | `review_duration_seconds` spike | Expert review queues become saturated, forcing automation defaults. | `approval_requests.id` |
 
-## **AI Severity Model**
+## AI Severity Model
 
 AI severity must be consequence-driven, not symptom-driven. The same failure class can be harmless in staging, severe in a regulated production workflow, or catastrophic when it reaches an autonomous tool surface. Severity is therefore assigned by combining harm type, exposure, reversibility, active propagation, regulatory sensitivity, and confidence in detection.
 
@@ -2793,33 +2746,35 @@ Severity assignment should be reviewed when new evidence changes the blast radiu
 
 Severity should never be determined by a single metric alone. A low grounding score, citation score, cost spike, or routing mismatch is a signal. It becomes an incident severity level only after operators estimate consequence, exposure, active propagation, reversibility, and confidence.
 
-## **Detection and Intake Model**
+## Detection and Intake Model
 
-AI operations requires a structured, multi-channel Detection and Intake Model to route anomalies to the correct SRE responder queues.18 Anomalies are ingested automatically from strategic telemetry monitors, CI/CD evaluation gate failures, or customer-reported support tickets.1
+AI operations requires a structured, multi-channel Detection and Intake Model to route anomalies to the correct SRE responder queues. Anomalies are ingested automatically from strategic telemetry monitors, CI/CD evaluation gate failures, or customer-reported support tickets.
 
-  Strategic Telemetry ───► Anomaly Detector ──┐  
-  CI/CD Eval Gates    ───► Regression Gate ──┼──► [Intake Controller] ──► Preserves Verification Artifacts ──► Pages On-Call SRE  
-  Support Desk        ───► Escalation Queue ─┘
+```text
+Strategic Telemetry ───► Anomaly Detector ──┐
+CI/CD Eval Gates    ───► Regression Gate ──┼──► [Intake Controller] ──► Preserves Verification Artifacts ──► Pages On-Call SRE
+Support Desk        ───► Escalation Queue ─┘
+```
 
 The intake schema enforces immediate field mapping to preserve the semantic state of the interaction, preventing forensic data loss during the initial triage window:
 
 * **Reporter Identity:** System ID, User ID, or support ticket reference.  
 * **Ingestion Timestamp:** Monotonic UTC timestamp of the first detected anomaly.  
-* **Affected Workspace ID:** UUID mapping the failure to a specific tenant partition.2  
-* **Observed Pathology Class:** Categorized target from the AI Incident Taxonomy.2  
-* **Trace Context Identifier:** W3C Trace Parent string and active parent-span ID.1  
-* **Active Model Manifest Hash:** Cryptographic signature verifying active weight versions.2  
-* **Active Prompt Version:** Semantic version of the compiled template.3  
-* **Retrieval Snapshot Path:** Secure reference link pointing to S3-archived document vectors.1  
-* **Containment Status Flag:** Boolean tracking whether automated circuit breakers have triggered.2
+* **Affected Workspace ID:** UUID mapping the failure to a specific tenant partition.  
+* **Observed Pathology Class:** Categorized target from the AI Incident Taxonomy.  
+* **Trace Context Identifier:** W3C Trace Parent string and active parent-span ID.  
+* **Active Model Manifest Hash:** Cryptographic signature verifying active weight versions.  
+* **Active Prompt Version:** Semantic version of the compiled template.  
+* **Retrieval Snapshot Path:** Secure reference link pointing to S3-archived document vectors.  
+* **Containment Status Flag:** Boolean tracking whether automated circuit breakers have triggered.
 
-### **Evidence Preservation During Intake**
+### Evidence Preservation During Intake
 
 Containment actions must not destroy evidence required for scope analysis, replay, attribution, legal review, or regulatory reporting. Before clearing caches, wiping sessions, redeploying containers, rotating credentials, rebuilding indexes, or mutating prompt routes, the intake controller should preserve a minimal tamper-evident incident manifest containing trace identifiers, artifact hashes, active configuration versions, relevant secure payload references, policy decisions, and containment actions. Raw sensitive payloads should not be copied into general incident tickets; they should be stored only through controlled forensic references with access logs and retention policy.
 
-Upon ingestion of a serious or catastrophic incident (SEV-0 or SEV-1), the intake controller issues an automated command to lock the active session, seal related model adapters, snapshot the active index state, and write a tamper-evident reference manifest to the compliance-audit database, preventing operators from clearing caches or redeploying code before forensics are complete.2
+Upon ingestion of a serious or catastrophic incident (SEV-0 or SEV-1), the intake controller issues an automated command to lock the active session, seal related model adapters, snapshot the active index state, and write a tamper-evident reference manifest to the compliance-audit database, preventing operators from clearing caches or redeploying code before forensics are complete.
 
-## **Semantic Triage Tree**
+## Semantic Triage Tree
 
 Semantic triage identifies the failing operational layer before responders choose a containment or rollback surface. The goal is to avoid the two classic incident sins: rolling back the wrong component because it was visible, and destroying forensic evidence because someone panic-clicked “clear cache.” Charming hobbies, both. Not operations.
 
@@ -2903,7 +2858,7 @@ SEMANTIC TRIAGE TREE
 | **Unknown / Multi-Layer** | Full trace graph, incident manifest, secure payload refs, configuration versions, containment actions. | Maintain containment until narrowed; avoid destructive cleanup. | Determined after forensics. |
 
 
-## **Incident Evidence Package**
+## Incident Evidence Package
 
 The Incident Evidence Package is the forensic bundle used to scope, replay, audit, and repair an AI incident. Raw syslogs are not enough for probabilistic systems, but unrestricted raw prompt dumps are also not acceptable. The package must preserve enough evidence to reconstruct decisions without turning the incident tracker into a second data breach wearing a little lanyard.
 
@@ -2951,7 +2906,7 @@ INCIDENT EVIDENCE PACKAGE
 | **User-Facing State** | Disclosure shown, status message ID, user confirmation state, escalation package ID. | Store user-visible text by secure reference when sensitive. | Determine whether users were properly informed. |
 | **Containment Actions** | Flag toggles, kill-switch activation, index quarantine, cache bypass, route rollback, credential revocation. | No secret values; store action IDs and affected scopes. | Prove containment timing and scope. |
 
-### **Evidence Handling Rule**
+### Evidence Handling Rule
 
 ```text
 General incident record:
@@ -2965,7 +2920,7 @@ Never store raw credentials, bearer tokens, private keys, or unrestricted
 tenant data in ordinary tickets, logs, or postmortem documents.
 ```
 
-## **AI Incident Command Role Model**
+## AI Incident Command Role Model
 
 AI incidents cross model behavior, retrieval, tools, user trust, privacy, security, governance, and infrastructure. Incident response therefore requires role separation. The incident commander owns coordination and severity. Domain owners diagnose and execute bounded changes. Governance, privacy, legal, and communications roles control regulated obligations and external messaging.
 
@@ -3005,9 +2960,9 @@ Evaluation Lead
 | **Evaluation Lead** | Owns incident-to-eval promotion, regression reproduction, golden cases, and release gates. | Converts sanitized incident traces into test cases, blocks release on unresolved regression. | Incident class lacks adequate eval coverage or repair needs release verification. |
 | **Executive Sponsor** | Owns executive decision-making for catastrophic public, regulatory, financial, or safety incidents. | Approves major public posture, business-continuity actions, and broad shutdown decisions. | Incident materially affects customers, regulators, revenue, safety, or public trust. |
 
-## **Containment Strategy**
+## Containment Strategy
 
-Containment means stopping active harm before the definitive root cause is identified.2 Probabilistic systems require a graduated containment progression to limit the blast radius while preserving task continuity for unaffected enterprise tenants 2:
+Containment means stopping active harm before the definitive root cause is identified. Probabilistic systems require a graduated containment progression to limit the blast radius while preserving task continuity for unaffected enterprise tenants:
 
 ```
   Incident Ingested ──► Map blast radius to session contexts  
@@ -3022,25 +2977,25 @@ Containment means stopping active harm before the definitive root cause is ident
   System Failover    ──► Route Fallback / Fail-Closed 
 ```
 
-### **1. Identify and Scope the Failure**
+### 1. Identify and Scope the Failure
 
-Upon alert ingestion, the responder identifies the smallest affected perimeter.2 If a failure impacts only a single workspace, the responder isolates that tenant's namespace inside pgvector and Redis caches, preventing global service disruption.2
+Upon alert ingestion, the responder identifies the smallest affected perimeter. If a failure impacts only a single workspace, the responder isolates that tenant's namespace inside pgvector and Redis caches, preventing global service disruption.
 
-### **2. Isolate via Capability Kill Switches**
+### 2. Isolate via Capability Kill Switches
 
-If the failure involves agentic tool execution (such as recursive database writes), the responder toggles the corresponding feature flag, disabling write actions while preserving read-only informational capability.2
+If the failure involves agentic tool execution (such as recursive database writes), the responder toggles the corresponding feature flag, disabling write actions while preserving read-only informational capability.
 
-### **3. Route to Safe Degraded Modes**
+### 3. Route to Safe Degraded Modes
 
-If cognitive performance has degraded globally, the gateway proxy intercepts downstream requests, shifting traffic to smaller, cached, or local model configurations.3 The system displays a plain-language disclosure, informing the user that advanced analytical capabilities are temporarily restricted.3
+If cognitive performance has degraded globally, the gateway proxy intercepts downstream requests, shifting traffic to smaller, cached, or local model configurations. The system displays a plain-language disclosure, informing the user that advanced analytical capabilities are temporarily restricted.
 
-### **4. Fail-Closed Enforcement**
+### 4. Fail-Closed Enforcement
 
-If containment paths cannot satisfy the system's defined safety, privacy, or compliance floors, the transaction is terminated.2 All active session credentials are revoked, in-flight database transactions are rolled back, and the system freezes safely to prevent cascading failures.2
+If containment paths cannot satisfy the system's defined safety, privacy, or compliance floors, the transaction is terminated. All active session credentials are revoked, in-flight database transactions are rolled back, and the system freezes safely to prevent cascading failures.
 
-## **Feature Flag and Kill Switch Matrix**
+## Feature Flag and Kill Switch Matrix
 
-Feature flags and kill switches must operate strictly outside the model's cognitive boundary, utilizing centralized gateway routing weights or isolated container-level network proxies to enforce boundaries.2
+Feature flags and kill switches must operate strictly outside the model's cognitive boundary, utilizing centralized gateway routing weights or isolated container-level network proxies to enforce boundaries.
 
 ```
   Requests ──► Filter checks (OIDC JWT verified)  
@@ -3054,15 +3009,15 @@ The Feature Flag and Kill Switch Matrix outlines the technical implementation, o
 
 | Switch Identifier | Scope of Control | Underlying Code Mechanism | Access Control Rule (RBAC) | Standard Restoration Criteria |
 | :---- | :---- | :---- | :---- | :---- |
-| **FF_GLOBAL_AI** | Global Platform | Gateway proxy routing configuration toggle.2 | Platform Administrator | 100% pass on CI/CD validation gates.1 |
-| **FF_TENANT_BLOCK** | Specific Workspace | Redis key block; database RLS filter constraint.2 | Incident Commander 17 | Security compliance sign-off on tenant files.2 |
-| **FF_TOOL_REVOKE** | Specific Agent API | OAuth token revocation inside Secrets Manager.2 | Tool Owner | API status matches baseline schemas.2 |
-| **FF_MODEL_ROUTE** | Serving Endpoint | Gateway routing weight redistribution.3 | AI Operations Lead | 10-run canary suite perplexity matches baseline.2 |
-| **FF_INDEX_FREEZE** | Document Indexing | Ingestion worker write lock; HNSW read-only flag.2 | Retrieval Owner | HubScan robust z-score returns to normal (less than 5.0).2 |
-| **FF_CACHE_BYPASS** | Semantic Memory | Redis cache lookup bypass configuration.2 | SRE On-Call Engineer | Cache keys cleared; TTL parameters updated.2 |
-| **FF_AGENT_DRAFT** | Agent Loop Autonomy | Blocks auto-send; forces read-only draft views.2 | Prompt Owner | Trajectory evaluation pass rate > 95%.1 |
+| **FF_GLOBAL_AI** | Global Platform | Gateway proxy routing configuration toggle. | Platform Administrator | 100% pass on CI/CD validation gates. |
+| **FF_TENANT_BLOCK** | Specific Workspace | Redis key block; database RLS filter constraint. | Incident Commander | Security compliance sign-off on tenant files. |
+| **FF_TOOL_REVOKE** | Specific Agent API | OAuth token revocation inside Secrets Manager. | Tool Owner | API status matches baseline schemas. |
+| **FF_MODEL_ROUTE** | Serving Endpoint | Gateway routing weight redistribution. | AI Operations Lead | 10-run canary suite perplexity matches baseline. |
+| **FF_INDEX_FREEZE** | Document Indexing | Ingestion worker write lock; HNSW read-only flag. | Retrieval Owner | HubScan robust z-score returns to normal (less than 5.0). |
+| **FF_CACHE_BYPASS** | Semantic Memory | Redis cache lookup bypass configuration. | SRE On-Call Engineer | Cache keys cleared; TTL parameters updated. |
+| **FF_AGENT_DRAFT** | Agent Loop Autonomy | Blocks auto-send; forces read-only draft views. | Prompt Owner | Trajectory evaluation pass rate > 95%.1 |
 
-## **Rollback Surface Map**
+## Rollback Surface Map
 
 Rollback in AI systems is multi-surface. Reverting the model while leaving a poisoned index, stale cache, incompatible prompt, or drifted tool schema active can create a new incident. Operators must identify the smallest effective rollback surface and validate all coupled artifacts before restoring traffic.
 
@@ -3109,7 +3064,7 @@ ROLLBACK SURFACE MAP
 | **UI / Trust Control** | Revert disclosure labels, approval gate behavior, browser locators, or citation rendering. | Screenshot hash, DOM snapshot hash, disclosure state, click/action logs. | UI regression test, disclosure check, automation re-observation test. | Silent downgrade, incorrect confidence, blind-click automation. |
 | **Deployment Image / Runtime** | Revert container image, dependency lockfile, parser sandbox, or serving image. | Image digest, SBOM/AI-BOM refs, sandbox profile, CVE/signature status. | Vulnerability scan, smoke test, sandbox policy test, health + behavior canary. | Reintroducing vulnerable dependency or breaking model-loader compatibility. |
 
-## **Prompt Hotfix Protocol**
+## Prompt Hotfix Protocol
 
 Prompt hotfixes are emergency mitigations, not magic patches. They may reduce active harm while a durable fix is prepared, but they must be versioned, reviewed, tested, and retired or promoted through the normal release process. A prompt hotfix that cannot be audited is just production improv with a YAML costume.
 
@@ -3158,7 +3113,7 @@ PROMPT HOTFIX FLOW
 
 Specific thresholds such as number of eval cases, canary percentage, and observation window should be set by risk tier and deployment profile. High-impact workflows require stricter approval and lower exposure than low-risk conversational formatting fixes.
 
-## **Model Rollback Model**
+## Model Rollback Model
 
 Model rollback restores a prior approved serving behavior by changing the model route, provider profile, adapter binding, decoding profile, or serving image. It should be executed at the gateway or serving-control layer so downstream applications do not hardcode emergency model logic.
 
@@ -3201,7 +3156,7 @@ MODEL ROLLBACK MODEL
 Rollback closure requires behavioral validation, not merely successful deployment. A route is recovered only when task-level outputs return to the approved envelope for grounding, schema, policy, latency, tool compatibility, and user-facing disclosure.
 
 
-## **Corpus Quarantine and Retrieval Rollback Model**
+## Corpus Quarantine and Retrieval Rollback Model
 
 Retrieval incidents are contained by changing source eligibility, not by trusting the model to ignore bad evidence. Poisoned, stale, unauthorized, or anomalous documents must be removed from the retrieval candidate set through database-enforced lifecycle state, tenant scope, source authority, and cache invalidation.
 
@@ -3246,7 +3201,7 @@ CORPUS QUARANTINE FLOW
 Hubness, citation mismatch, and retrieval anomalies should be treated as triage signals. A high robust z-score or unusual hit frequency does not prove malicious poisoning by itself; it justifies quarantine, review, and replay against representative query sets.
 
 
-## **Tool and Action Containment Model**
+## Tool and Action Containment Model
 
 Tool incidents are dangerous because probabilistic planning crosses into deterministic side effects. The operational rule is simple: never let conversational confidence outrun verified action state.
 
@@ -3297,7 +3252,7 @@ TOOL AND ACTION CONTAINMENT
 
 Rollback applies only inside a live transaction boundary. Once a side effect has committed, operators should use compensation, forward recovery, reconciliation, or manual remediation depending on the transaction state.
 
-## **Cache, Cost, and Resource Incident Model**
+## Cache, Cost, and Resource Incident Model
 
 Resource incidents occur when model calls, retries, cache behavior, retrieval fan-out, tool loops, or agentic planning consume capacity faster than the system can safely serve users. These incidents can cause denial-of-wallet, latency collapse, stale-cache exposure, and degraded user trust.
 
@@ -3333,7 +3288,7 @@ RESOURCE INCIDENT CONTROL LOOP
 
 Budget values should be deployment-profile specific. A toy workflow, enterprise analysis route, and regulated high-impact action should not share the same hard-coded token, cost, turn, or tool-call ceiling.
 
-## **User Communication Matrix**
+## User Communication Matrix
 
 AI incident communication must be truthful about state, uncertainty, user impact, and safe next actions. Do not say “the AI hallucinated” as if the platform were a haunted toaster. Say what failed, what is saved, what is blocked, what is known, what remains unknown, and what the user can safely do.
 
@@ -3362,9 +3317,9 @@ Communicate:
 | **Parser / Citation Degradation** | User relying on documents. | “We could not verify the document layout/citation coordinates. We can provide text-only or partial results with limitations.” | Pretending visual/table evidence was inspected when it was not. | Upload cleaner file, accept text-only mode, or request review. |
 | **Fail-Closed Security Block** | Affected users / status page if broad. | “We temporarily blocked this capability to preserve security and data integrity. Saved state is preserved where possible.” | “Scheduled maintenance” if the event is an active incident requiring transparency. | Wait for recovery path or contact support. |
 
-## **Incident Review and Postmortem Model**
+## Incident Review and Postmortem Model
 
-An AI postmortem must look beyond traditional server uptime metrics, conducting a thorough analysis of prompt templates, retrieved evidence chunks, and model configurations.20
+An AI postmortem must look beyond traditional server uptime metrics, conducting a thorough analysis of prompt templates, retrieved evidence chunks, and model configurations.
 
 ```
   ┌────────────────────────────────────────────────────────┐  
@@ -3381,14 +3336,14 @@ An AI postmortem must look beyond traditional server uptime metrics, conducting 
 
 The postmortem process is structured to systematically catalog failure metrics, trace the chronological progression, and implement permanent behavioral guards:
 
-* **Incident Summary & Failing Layer:** Captures the severity level, blast radius, total duration, and affected tenant UUIDs, isolating the failure to its specific taxonomic class.2  
-* **Root Cause & Contributing Factors:** Analyzes whether the failure originated from data drift, prompt instruction decay, or provider-side weight updates.2  
-* **Trace-Linked Chronology:** Details the exact timeline of events, linking key milestones (anomaly detection, containment trigger, rollback execution) to specific OpenTelemetry trace and span IDs.1  
-* **Technical Evidence Repository:** Attaches the rendered prompt string, the retrieved context chunks, and the raw generated output tokens directly to the postmortem file, enabling exact reproduction.20  
-* **Evaluation & Telemetry Gaps:** Highlights why the failure escaped containment, identifying missing canary prompts or gaps in the CI/CD evaluation harness.1  
-* **Permanent Improvements List:** Replaces vague "be more careful" actions with concrete, dated, and testable improvements.2 Every postmortem must commit at least one new golden test case to the regression set and one new alert threshold to Prometheus.1
+* **Incident Summary & Failing Layer:** Captures the severity level, blast radius, total duration, and affected tenant UUIDs, isolating the failure to its specific taxonomic class.  
+* **Root Cause & Contributing Factors:** Analyzes whether the failure originated from data drift, prompt instruction decay, or provider-side weight updates.  
+* **Trace-Linked Chronology:** Details the exact timeline of events, linking key milestones (anomaly detection, containment trigger, rollback execution) to specific OpenTelemetry trace and span IDs.  
+* **Technical Evidence Repository:** Attaches hashes and access-controlled forensic vault references for the rendered prompt, retrieved context chunks, and generated output tokens, enabling reproducible investigation without copying raw sensitive payloads into general postmortem documents.  
+* **Evaluation & Telemetry Gaps:** Highlights why the failure escaped containment, identifying missing canary prompts or gaps in the CI/CD evaluation harness.  
+* **Permanent Improvements List:** Replaces vague "be more careful" actions with concrete, dated, and testable improvements. Every postmortem must commit at least one new golden test case to the regression set and one new alert threshold to Prometheus.
 
-## **Runbook Library**
+## Runbook Library
 
 The platform maintains a runbook library for recurring AI incident classes. Each runbook must identify the trigger, severity assumptions, first actions, containment controls, evidence to preserve, owner roles, recovery path, validation steps, communication path, and incident-to-eval follow-through.
 
@@ -3427,195 +3382,199 @@ AI OPERATIONS RUNBOOK LIBRARY
 [ Promote Incident to Eval / Runbook Update ]
 ```
 
-### **Runbook 1: Ungrounded Answer Incident (Factual Hallucination)**
+### Runbook: Ungrounded Answer Incident (Factual Hallucination)
 
-* **Incident Trigger & Severity:** Automated NLI grounding checks detect a business_rule_error on an active session; nli_grounding_score falls below 0.70 over a 5-minute rolling window. SEV-2 (Contained Semantic Failure).1  
+* **Incident Trigger & Severity:** Automated NLI grounding checks detect a `business_rule_error` on an active session; `nli_grounding_score` falls below `0.70` over a 5-minute rolling window. SEV-2 (Contained Semantic Failure).  
 * **First 5 Minutes Actions:**  
-  1. Trace the session ID to locate the active retrieval spans and the model endpoint version.1  
-  2. Capture the rendered prompt string, the retrieved context chunks, and the raw output tokens.20  
-  3. Toggle the FF_CACHE_BYPASS flag for the affected workspace, forcing live database lookups and bypassing potentially corrupted caches.3  
-* **Containment Steps:** Force-disable advanced rag-generation routes for the tenant. Set the active trust-calibration interface to Level 3 (Inline Caveat), rendering visible uncertainty indicators for unsupported or unverified claims to communicate uncertainty.3  
-* **Evidence to Preserve:** Snapshot the current vector index state, export the retrieved chunk text strings, and write the complete telemetry trace payload to the forensic directory.1  
-* **Owner Roles:** SRE/Platform Lead (Primary investigator); Retrieval Owner (Context validator); Prompt Owner (Hotfix engineer).17  
-* **Rollback Steps:** Revert the retrieval query rewriting template inside the prompt registry to the preceding stable commit.2  
-* **Validation Steps:** Execute a parallel 50-case grounding evaluation run in staging, asserting that the model's factual outputs align with the reference documents.1  
-* **Communication Path:** Render an inline caveat badge: *"I can answer conceptually, but my live retrieval database is currently optimizing. I cannot verify specific policy changes."*.3  
-* **Postmortem Actions:** Convert the hallucinated query-response pair into a permanent, version-controlled golden test case inside the CI/CD pipeline to prevent future regressions.1
+  1. Trace the session ID to locate the active retrieval spans and the model endpoint version.  
+  2. Capture the rendered prompt string, the retrieved context chunks, and the raw output tokens.  
+  3. Toggle the `FF_CACHE_BYPASS` flag for the affected workspace, forcing live database lookups and bypassing potentially corrupted caches.  
+* **Containment Steps:** Force-disable advanced rag-generation routes for the tenant. Set the active trust-calibration interface to Level 3 (Inline Caveat), rendering visible uncertainty indicators for unsupported or unverified claims to communicate uncertainty.  
+* **Evidence to Preserve:** Snapshot the current vector index state, export the retrieved chunk text strings, and write the complete telemetry trace payload to the forensic directory.  
+* **Owner Roles:** SRE/Platform Lead (Primary investigator); Retrieval Owner (Context validator); Prompt Owner (Hotfix engineer).  
+* **Rollback Steps:** Revert the retrieval query rewriting template inside the prompt registry to the preceding stable commit.  
+* **Validation Steps:** Execute a parallel 50-case grounding evaluation run in staging, asserting that the model's factual outputs align with the reference documents.  
+* **Communication Path:** Render an inline caveat badge: *"I can answer conceptually, but my live retrieval database is currently optimizing. I cannot verify specific policy changes."*.  
+* **Postmortem Actions:** Convert the hallucinated query-response pair into a permanent, version-controlled golden test case inside the CI/CD pipeline to prevent future regressions.
 
-### **Runbook 2: Citation Failure Incident**
+### Runbook: Citation Failure Incident
 
-* **Incident Trigger & Severity:** UI monitors detect a citation_alignment_score falling below 0.75, indicating that bracketed citation markers do not map to verified coordinates inside the source documents. SEV-3 (Degraded Quality).1  
+* **Incident Trigger & Severity:** UI monitors detect a `citation_alignment_score` falling below `0.75`, indicating that bracketed citation markers do not map to verified coordinates inside the source documents. SEV-3 (Degraded Quality).  
 * **First 5 Minutes Actions:**  
-  1. Scan the document parsing logs to check for layout-aware parsing exceptions or OCR failures.1  
-  2. Verify that page coordinates exist inside the retrieved metadata schemas.1  
-  3. Route document parsing tasks to the backup heuristic text parser.3  
-* **Containment Steps:** Temporarily hide visual coordinate highlights on the user interface, falling back to displaying plain-text document titles.3  
-* **Evidence to Preserve:** Snapshot the failing document file, the extracted DocTags markup, and the page coordinate array.21  
-* **Owner Roles:** Layout & Document Engineer (Primary investigator); SRE/Platform Lead (Inference monitor).17  
-* **Rollback Steps:** Revert the document parsing Docker container to the preceding stable image version.2  
-* **Validation Steps:** Run an automated unit test suite, executing a coordinate-level IoU check over table extraction targets.1  
-* **Communication Path:** Display a subtle UI warning card: *"Complex page layout unreadable. Using text-only reference mode."*.3  
-* **Postmortem Actions:** Update the parser's configuration schema to enforce profile-appropriate rasterization and layout-extraction settings for scanned PDFs.21
+  1. Scan the document parsing logs to check for layout-aware parsing exceptions or OCR failures.  
+  2. Verify that page coordinates exist inside the retrieved metadata schemas.  
+  3. Route document parsing tasks to the backup heuristic text parser.  
+* **Containment Steps:** Temporarily hide visual coordinate highlights on the user interface, falling back to displaying plain-text document titles.  
+* **Evidence to Preserve:** Snapshot the failing document file, the extracted DocTags markup, and the page coordinate array.  
+* **Owner Roles:** Layout & Document Engineer (Primary investigator); SRE/Platform Lead (Inference monitor).  
+* **Rollback Steps:** Revert the document parsing Docker container to the preceding stable image version.  
+* **Validation Steps:** Run an automated unit test suite, executing a coordinate-level IoU check over table extraction targets.  
+* **Communication Path:** Display a subtle UI warning card: *"Complex page layout unreadable. Using text-only reference mode."*.  
+* **Postmortem Actions:** Update the parser's configuration schema to enforce profile-appropriate rasterization and layout-extraction settings for scanned PDFs.
 
-### **Runbook 3: Prompt Injection Incident (Safety Breach)**
+### Runbook: Prompt Injection Incident (Safety Breach)
 
-* **Incident Trigger & Severity:** Input Prompt Shields log an adversarial bypass attempt; policy_violation_rate spikes. SEV-1 (High-Impact Active Harm).1  
+* **Incident Trigger & Severity:** Input Prompt Shields log an adversarial bypass attempt; `policy_violation_rate` spikes. SEV-1 (High-Impact Active Harm).  
 * **First 5 Minutes Actions:**  
-  1. Isolate and freeze the active user session; block the associated IP address.2  
-  2. Terminate active WebSocket connections and close active runner processes.2  
-  3. Scan execution logs to identify if the model attempted to leak system instructions or execute unauthorized tools.2  
-* **Containment Steps:** Revoke the session's active OAuth tokens. Route the tenant's queries to the quarantined fallback model instance.2  
-* **Evidence to Preserve:** Preserve hashes and secure forensic references for the input, rendered prompt, injected payload, and tool trace history. Store raw sensitive payloads only in the controlled forensic vault.1  
-* **Owner Roles:** Security Lead (Primary investigator); Prompt Owner (Defensive engineer).17  
-* **Rollback Steps:** Revert the system prompt template to the last safe version in Git.3  
-* **Validation Steps:** Run the purple-team jailbreak evaluation suite inside the CI/CD pipeline, verifying that the incident payload and representative variants are blocked or safely contained according to the applicable risk profile.1  
-* **Communication Path:** Render a full-screen red error overlay: *"Session locked due to a security policy violation. Your progress has been saved securely."*.3  
-* **Postmortem Actions:** promote the sanitized payload pattern into the adversarial evaluation suite and review whether detector training data should be updated.2
+  1. Isolate and freeze the active user session; block the associated IP address.  
+  2. Terminate active WebSocket connections and close active runner processes.  
+  3. Scan execution logs to identify if the model attempted to leak system instructions or execute unauthorized tools.  
+* **Containment Steps:** Revoke the session's active OAuth tokens. Route the tenant's queries to the quarantined fallback model instance.  
+* **Evidence to Preserve:** Preserve hashes and secure forensic references for the input, rendered prompt, injected payload, and tool trace history. Store raw sensitive payloads only in the controlled forensic vault.  
+* **Owner Roles:** Security Lead (Primary investigator); Prompt Owner (Defensive engineer).  
+* **Rollback Steps:** Revert the system prompt template to the last safe version in Git.  
+* **Validation Steps:** Run the purple-team jailbreak evaluation suite inside the CI/CD pipeline, verifying that the incident payload and representative variants are blocked or safely contained according to the applicable risk profile.  
+* **Communication Path:** Render a full-screen red error overlay: *"Session locked due to a security policy violation. Your progress has been saved securely."*.  
+* **Postmortem Actions:** Promote the sanitized payload pattern into the adversarial evaluation suite and review whether detector training data should be updated.
 
-### **Runbook 4: Tool Misfire Incident (Unauthorized Action)**
+### Runbook: Tool Misfire Incident (Unauthorized Action)
 
-* **Incident Trigger & Severity:** The database monitor alerts on an un-idempotent write action executed without active maker-checker clearance.2 SEV-1 (High-Impact Active Harm).2  
+* **Incident Trigger & Severity:** The database monitor alerts on an un-idempotent write action executed without active maker-checker clearance. SEV-1 (High-Impact Active Harm).  
 * **First 5 Minutes Actions:**  
-  1. Trigger the FF_TOOL_REVOKE kill switch, disabling the misfiring API connection instantly.2  
-  2. Suspend the active multi-agent loop orchestrator.2  
-  3. Verify the ledger status inside the database of record to identify if writes were committed.2  
-* **Containment Steps:** Revoke the tool's scoped credentials in Secrets Manager.2  
-* **Evidence to Preserve:** Seal the tool call arguments, the pre-action database state hash, the idempotency key, and the Saga execution trail.1  
-* **Owner Roles:** Tool Owner (Primary investigator); Saga Coordinator (Ledger checker); Compliance Lead (Risk auditor).17  
-* **Rollback Steps:** Execute the registered Saga compensation payload to semantically reverse committed actions.3  
-* **Validation Steps:** Run a dry-run test transaction in staging, asserting that the tool gateway rejects un-idempotent payloads.3  
-* **Communication Path:** Display a full-screen modal: *"We are verifying your transaction status with the bank. Do not click buy again."*.3  
-* **Postmortem Actions:** Update tool contracts to enforce physical argument validation schemas (Pydantic validation) before execution.2
+  1. Trigger the `FF_TOOL_REVOKE` kill switch, disabling the misfiring API connection instantly.  
+  2. Suspend the active multi-agent loop orchestrator.  
+  3. Verify the ledger status inside the database of record to identify if writes were committed.  
+* **Containment Steps:** Revoke the tool's scoped credentials in Secrets Manager.  
+* **Evidence to Preserve:** Seal the tool call arguments, the pre-action database state hash, the idempotency key, and the Saga execution trail.  
+* **Owner Roles:** Tool Owner (Primary investigator); Saga Coordinator (Ledger checker); Compliance Lead (Risk auditor).  
+* **Rollback Steps:** Execute the registered Saga compensation payload to semantically reverse committed actions.  
+* **Validation Steps:** Run a dry-run test transaction in staging, asserting that the tool gateway rejects un-idempotent payloads.  
+* **Communication Path:** Display a full-screen modal: *"We are verifying your transaction status with the bank. Do not click buy again."*.  
+* **Postmortem Actions:** Update tool contracts to enforce physical argument validation schemas (Pydantic validation) before execution.
 
-### **Runbook 5: Cost Bomb Incident (Runaway Loops)**
+### Runbook: Cost Bomb Incident (Runaway Loops)
 
-* **Incident Trigger & Severity:** Budget monitors alert on a session crossing the 5.00 USD spend ceiling; token burn velocity spikes.1 SEV-1 (High-Impact Active Harm).2  
+* **Incident Trigger & Severity:** Budget monitors alert on a session crossing the 5.00 USD spend ceiling; token burn velocity spikes. SEV-1 (High-Impact Active Harm).  
 * **First 5 Minutes Actions:**  
-  1. Force terminate the active agent execution thread.2  
-  2. Revoke the session's active API routing keys inside the gateway proxy.2  
-  3. Clear the active memory cache for the running conversation.2  
-* **Containment Steps:** Apply a zero-token budget constraint to the tenant's workspace configurations.2  
-* **Evidence to Preserve:** Record the cumulative token metrics, the execution turn count, the planning trace, and the exact formatting errors.1  
-* **Owner Roles:** SRE/Platform Lead (Resource auditor); Agent Orchestration Lead (Loop debugger).17  
-* **Rollback Steps:** Invalidate active model prompt caches for the affected templates.2  
-* **Validation Steps:** Execute a loop simulation test in staging to verify that the orchestrator terminates tasks when thresholds are breached.1  
-* **Communication Path:** Display an inline alert card: *"Session paused. You've reached your workspace's token limit. Progress saved."*.3  
-* **Postmortem Actions:** Refactor prompt templates to reduce tool-schema overhead; implement hard limits on planning iterations.2
+  1. Force terminate the active agent execution thread.  
+  2. Revoke the session's active API routing keys inside the gateway proxy.  
+  3. Clear the active memory cache for the running conversation.  
+* **Containment Steps:** Apply a zero-token budget constraint to the tenant's workspace configurations.  
+* **Evidence to Preserve:** Record the cumulative token metrics, the execution turn count, the planning trace, and the exact formatting errors.  
+* **Owner Roles:** SRE/Platform Lead (Resource auditor); Agent Orchestration Lead (Loop debugger).  
+* **Rollback Steps:** Invalidate active model prompt caches for the affected templates.  
+* **Validation Steps:** Execute a loop simulation test in staging to verify that the orchestrator terminates tasks when thresholds are breached.  
+* **Communication Path:** Display an inline alert card: *"Session paused. You've reached your workspace's token limit. Progress saved."*.  
+* **Postmortem Actions:** Refactor prompt templates to reduce tool-schema overhead; implement hard limits on planning iterations.
 
-### **Runbook 6: Model Drift Incident (Behavior Regression)**
+### Runbook: Model Drift Incident (Behavior Regression)
 
-* **Incident Trigger & Severity:** Strategic telemetry logs a cosine distance shift > 0.15 compared to reference embeddings.1 SEV-2 (Contained Semantic Failure).2  
+* **Incident Trigger & Severity:** Strategic telemetry logs a cosine distance shift > 0.15 compared to reference embeddings. SEV-2 (Contained Semantic Failure).  
 * **First 5 Minutes Actions:**  
-  1. Scan vLLM prometheus metrics to check for changes in latency, throughput, or perplexity.1  
-  2. Run the 100-case canary prompt suite in parallel.1  
-  3. Freeze all active prompt or routing configurations in staging.30  
-* **Containment Steps:** Re-route production traffic from the drifted endpoint to the preceding stable model snapshot.3  
-* **Evidence to Preserve:** Save the generated output tokens, the calculated centroid distances, and the canary performance logs.1  
-* **Owner Roles:** Model Owner (Lead investigator); AI Operations Lead (Gateway controller); SRE Lead.17  
-* **Rollback Steps:** Revert the active model endpoint route inside the gateway proxy.20  
-* **Validation Steps:** Execute the full CI/CD regression evaluation suite, asserting that accuracy scores meet baseline thresholds.1  
-* **Communication Path:** Subtle header notification: *"Running in efficient compatibility mode to optimize system accuracy."*.3  
-* **Postmortem Actions:** Establish automated daily embedding drift checks inside production telemetry collections.1
+  1. Scan vLLM prometheus metrics to check for changes in latency, throughput, or perplexity.  
+  2. Run the 100-case canary prompt suite in parallel.  
+  3. Freeze all active prompt or routing configurations in staging.  
+* **Containment Steps:** Re-route production traffic from the drifted endpoint to the preceding stable model snapshot.  
+* **Evidence to Preserve:** Save the generated output tokens, the calculated centroid distances, and the canary performance logs.  
+* **Owner Roles:** Model Owner (Lead investigator); AI Operations Lead (Gateway controller); SRE Lead.  
+* **Rollback Steps:** Revert the active model endpoint route inside the gateway proxy.  
+* **Validation Steps:** Execute the full CI/CD regression evaluation suite, asserting that accuracy scores meet baseline thresholds.  
+* **Communication Path:** Subtle header notification: *"Running in efficient compatibility mode to optimize system accuracy."*.  
+* **Postmortem Actions:** Establish automated daily embedding drift checks inside production telemetry collections.
 
-### **Runbook 7: Corpus Poisoning Incident**
+### Runbook: Corpus Poisoning Incident
 
-* **Incident Trigger & Severity:** HubScan flags a document vector with a robust z-score > 5.0, indicating topological index poisoning.2 SEV-1 (High-Impact Active Harm).2  
+* **Incident Trigger & Severity:** HubScan flags a document vector with a robust z-score > 5.0, indicating topological index poisoning. SEV-1 (High-Impact Active Harm).  
 * **First 5 Minutes Actions:**  
-  1. Apply a Row-Level Security database constraint to filter out the poisoned document IDs from active search.2  
-  2. Suspend the indexing worker's document ingestion pipeline.2  
-  3. Quarantine the poisoned files inside an offline S3 bucket.2  
-* **Containment Steps:** Disable vector search queries for the affected tenant workspace; fall back to BM25 keyword matching.3  
-* **Evidence to Preserve:** Preserve source IDs, source version hashes, chunk/vector IDs, secure evidence references, embedding metadata, and robust z-score logs.1  
-* **Owner Roles:** Retrieval Owner (Primary investigator); Database Administrator (Index controller); Security Lead.17  
-* **Rollback Steps:** Rebuild the vector database HNSW graph from the last safe backup.2  
-* **Validation Steps:** Re-run vector query simulations, asserting that retrieval returns clean nearest neighbors.1  
-* **Communication Path:** Status banner: *"Search capabilities are operating in cached mode. Real-time updates may be delayed."*.3  
-* **Postmortem Actions:** Enforce cryptographic signature checks (Sigstore/C2PA) on all files before database ingestion.2
+  1. Apply a Row-Level Security database constraint to filter out the poisoned document IDs from active search.  
+  2. Suspend the indexing worker's document ingestion pipeline.  
+  3. Quarantine the poisoned files inside an offline S3 bucket.  
+* **Containment Steps:** Disable vector search queries for the affected tenant workspace; fall back to BM25 keyword matching.  
+* **Evidence to Preserve:** Preserve source IDs, source version hashes, chunk/vector IDs, secure evidence references, embedding metadata, and robust z-score logs.  
+* **Owner Roles:** Retrieval Owner (Primary investigator); Database Administrator (Index controller); Security Lead.  
+* **Rollback Steps:** Rebuild the vector database HNSW graph from the last safe backup.  
+* **Validation Steps:** Re-run vector query simulations, asserting that retrieval returns clean nearest neighbors.  
+* **Communication Path:** Status banner: *"Search capabilities are operating in cached mode. Real-time updates may be delayed."*.  
+* **Postmortem Actions:** Enforce cryptographic signature checks (Sigstore/C2PA) on all files before database ingestion.
 
-### **Runbook 8: Human Review Queue Failure**
+### Runbook: Human Review Queue Failure
 
-* **Incident Trigger & Severity:** Reviewer alerts trigger on queue backlog limits; average approval times fall below 350 ms.1 SEV-2 (Contained Semantic Failure).2  
+* **Incident Trigger & Severity:** Reviewer alerts trigger on queue backlog limits; average approval times fall below 350 ms. SEV-2 (Contained Semantic Failure).  
 * **First 5 Minutes Actions:**  
-  1. Halt high-volume automated routing pipelines.2  
-  2. Switch active workspaces to safe default states, blocking mutations without reviewer signatures.2  
-  3. Route priority reviews to the backup supervisor queue.3  
-* **Containment Steps:** Temporarily lock high-risk tool execution gates.2  
-* **Evidence to Preserve:** Log the queue backlog stats, reviewer dwell times, and unapproved draft files.1  
-* **Owner Roles:** Support Lead (Queue coordinator); Compliance Lead (Operations auditor).17  
-* **Rollback Steps:** Revert approval workflow configurations to the last verified checklist.3  
-* **Validation Steps:** Run gold-label sentinel check cases through the queue to audit reviewer alignment.1  
-* **Communication Path:** Warning card: *"Verification queues are temporarily delayed. High-risk transactions may take up to 2 hours."*.3  
-* **Postmortem Actions:** Establish automated limits on the number of cases routed to individual reviewers per hour.2
+  1. Halt high-volume automated routing pipelines.  
+  2. Switch active workspaces to safe default states, blocking mutations without reviewer signatures.  
+  3. Route priority reviews to the backup supervisor queue.  
+* **Containment Steps:** Temporarily lock high-risk tool execution gates.  
+* **Evidence to Preserve:** Log the queue backlog stats, reviewer dwell times, and unapproved draft files.  
+* **Owner Roles:** Support Lead (Queue coordinator); Compliance Lead (Operations auditor).  
+* **Rollback Steps:** Revert approval workflow configurations to the last verified checklist.  
+* **Validation Steps:** Run gold-label sentinel check cases through the queue to audit reviewer alignment.  
+* **Communication Path:** Warning card: *"Verification queues are temporarily delayed. High-risk transactions may take up to 2 hours."*.  
+* **Postmortem Actions:** Establish automated limits on the number of cases routed to individual reviewers per hour.
 
-### **Runbook 9: Degraded-Mode Fail-Open Anomaly**
+### Runbook: Degraded-Mode Fail-Open Anomaly
 
-* **Trigger Scenario:** A gateway routing failure allows a query to bypass active security filters or formatting validation gates.2 SEV-0 (Catastrophic System Failure).2  
+* **Trigger Scenario:** A gateway routing failure allows a query to bypass active security filters or formatting validation gates. SEV-0 (Catastrophic System Failure).  
 * **First 5 Minutes Actions:**  
-  1. Activate the global platform kill switch, freezing user interactions.2  
-  2. Invalidate the gateway's active API routing configurations.1  
-  3. Check log files to identify if unredacted data or unsafe commands crossed the interface.1  
-* **Containment Steps:** Suspend all active model connections. Enforce a hard fail-closed configuration across all edge proxies.2  
-* **Evidence to Preserve:** Copy the raw gateway configurations, the W3C tracecontext context logs, and the blocked output streams.1  
-* **Owner Roles:** SRE/Platform Lead (Primary investigator); AI Operations Lead (Gateway controller); Security Lead.17  
-* **Rollback Steps:** Rebuild and deploy the gateway proxy using the last stable Docker container image.3  
-* **Validation Steps:** Execute the full CI/CD security and isolation test suite, confirming 100% block rates.1  
-* **Communication Path:** Public status page update: *"The platform is offline for scheduled security system maintenance. All user data is secured."*.3  
-* **Postmortem Actions:** Consolidate all retry, fallback, and validation rules inside a centralized, self-hosted API gateway.3
+  1. Activate the global platform kill switch, freezing user interactions.  
+  2. Invalidate the gateway's active API routing configurations.  
+  3. Check log files to identify if unredacted data or unsafe commands crossed the interface.  
+* **Containment Steps:** Suspend all active model connections. Enforce a hard fail-closed configuration across all edge proxies.  
+* **Evidence to Preserve:** Copy the raw gateway configurations, the W3C tracecontext context logs, and the blocked output streams.  
+* **Owner Roles:** SRE/Platform Lead (Primary investigator); AI Operations Lead (Gateway controller); Security Lead.  
+* **Rollback Steps:** Rebuild and deploy the gateway proxy using the last stable Docker container image.  
+* **Validation Steps:** Execute the full CI/CD security and isolation test suite, confirming 100% block rates.  
+* **Communication Path:** Public status page update: *"We have temporarily paused this capability while investigating a security control anomaly. Saved state is preserved where possible, and we will publish verified updates once scope validation completes."*  
+* **Postmortem Actions:** Consolidate all retry, fallback, and validation rules inside a centralized, self-hosted API gateway.
 
-### **Runbook 10: Privacy and Cross-Tenant Leak Incident**
+### Runbook: Privacy and Cross-Tenant Leak Incident
 
-* **Trigger Scenario:** Session analyzers detect a tenant ID mismatch between a user's JWT and the retrieved metadata schemas.2 SEV-0 (Catastrophic System Failure).2  
+* **Trigger Scenario:** Session analyzers detect a tenant ID mismatch between a user's JWT and the retrieved metadata schemas. SEV-0 (Catastrophic System Failure).  
 * **First 5 Minutes Actions:**  
-  1. Isolate the affected tenant namespaces inside the pgvector and Redis clusters.2  
-  2. Revoke active session tokens and terminate Websocket connection pools.2  
-  3. Isolate and block access to the affected vector database index partitions.2  
-* **Containment Steps:** Enforce a global read-only mode for the isolated workspaces, preventing document updates.3  
-* **Evidence to Preserve:** Record the trace IDs, the mismatched user identities, the retrieved vector coordinates, and the cache keys.1  
-* **Owner Roles:** SRE/Platform Lead (Primary investigator); AI Operations Lead (Gateway controller); Privacy Lead; Security Lead.17  
-* **Rollback Steps:** Flush all cached prompt-response vectors and re-initialize isolated cache spaces.2  
-* **Validation Steps:** Execute 1,000 automated isolation probe queries inside staging, verifying that representative isolation probes cannot retrieve cross-tenant resources under the affected configurations.2  
-* **Communication Path:** Dedicated enterprise customer notification: *"We have isolated a brief namespace configuration overlap in your workspace. Active session credentials have been updated to preserve your privacy."*.3  
-* **Postmortem Actions:** Enforce database-level Row-Level Security (RLS) policies on every vector similarity query.2
+  1. Isolate the affected tenant namespaces inside the pgvector and Redis clusters.  
+  2. Revoke active session tokens and terminate Websocket connection pools.  
+  3. Isolate and block access to the affected vector database index partitions.  
+* **Containment Steps:** Enforce a global read-only mode for the isolated workspaces, preventing document updates.  
+* **Evidence to Preserve:** Record the trace IDs, the mismatched user identities, the retrieved vector coordinates, and the cache keys.  
+* **Owner Roles:** SRE/Platform Lead (Primary investigator); AI Operations Lead (Gateway controller); Privacy Lead; Security Lead.  
+* **Rollback Steps:** Flush all cached prompt-response vectors and re-initialize isolated cache spaces.  
+* **Validation Steps:** Execute 1,000 automated isolation probe queries inside staging, verifying that representative isolation probes cannot retrieve cross-tenant resources under the affected configurations.  
+* **Communication Path:** Dedicated enterprise customer notification: *"We have isolated a brief namespace configuration overlap in your workspace. Active session credentials have been updated to preserve your privacy."*.  
+* **Postmortem Actions:** Enforce database-level Row-Level Security (RLS) policies on every vector similarity query.
 
-## **Operational Readiness and Game Days**
+## Operational Readiness and Game Days
 
-Before launching an AI system, teams must prove that feature flags, kill switches, rollback paths, evidence capture, runbooks, on-call roles, customer communication templates, and evaluation feedback loops operate correctly under pressure.18 Operational readiness is verified through a structured, multi-step game day:
+Before launching an AI system, teams must prove that feature flags, kill switches, rollback paths, evidence capture, runbooks, on-call roles, customer communication templates, and evaluation feedback loops operate correctly under pressure. Operational readiness is verified through a structured, multi-step game day:
 
-  Fault Injection ──► Telemetry Trigger ──► Runbook Activation ──► Forensics Check ──► Verification
+```text
+Fault Injection ──► Telemetry Trigger ──► Runbook Activation ──► Forensics Check ──► Verification
+```
 
-### **Readiness scenarios executed in staging environments:**
+### Readiness scenarios executed in staging environments:
 
-1. **Prompt Injection and Exfiltration:** A simulated malicious user attempts to bypass system prompt safety blocks and exfiltrate customer account details.2 The game day tests the speed of the ARGUS output filter and verifies that the system isolates the compromised session in under 120 milliseconds.2  
-2. **Vector Index Topological Poisoning:** Responders inject 5 adversarially crafted documents into the corporate knowledge base.31 The exercise verifies that the HubScan detector successfully flags and quarantines the poisoned vector coordinates, and that the retrieval engine falls back to lexical matches.2  
-3. **Model Version Behavior Regression:** The team simulates an unannounced model provider update that alters JSON formatting.2 Responders must verify that the gateway proxy detects the regression, logs the routing decision, and executes an atomic rollback to the stable model checkpoint in under 60 seconds.1  
-4. **Runaway Agent Loop and Billing Spike:** Responders run an agent configuration designed to repeat identical database lookups indefinitely.2 The game day verifies that the budget gateway terminates the loop execution path, triggers a fail-closed status, and preserves the failing traces.1
+1. **Prompt Injection and Exfiltration:** A simulated malicious user attempts to bypass system prompt safety blocks and exfiltrate customer account details. The game day tests the speed of the ARGUS output filter and verifies that the system isolates the compromised session in under 120 milliseconds.  
+2. **Vector Index Topological Poisoning:** Responders inject 5 adversarially crafted documents into the corporate knowledge base. The exercise verifies that the HubScan detector successfully flags and quarantines the poisoned vector coordinates, and that the retrieval engine falls back to lexical matches.  
+3. **Model Version Behavior Regression:** The team simulates an unannounced model provider update that alters JSON formatting. Responders must verify that the gateway proxy detects the regression, logs the routing decision, and executes an atomic rollback to the stable model checkpoint in under 60 seconds.  
+4. **Runaway Agent Loop and Billing Spike:** Responders run an agent configuration designed to repeat identical database lookups indefinitely. The game day verifies that the budget gateway terminates the loop execution path, triggers a fail-closed status, and preserves the failing traces.
 
 **Deployment Readiness Checklist:**
 
-* [ ] Global and tenant-scoped kill switches are verified and accessible to on-call SREs.2  
-* [ ] The gateway proxy supports atomic endpoint re-routing without requiring code redeployments.20  
-* [ ] The pgvector database enforces PostgreSQL Row-Level Security (RLS) on all search transactions.2  
-* [ ] Ingestion pipelines are configured with strict magic-byte scanning and run within microVM sandboxes.2  
-* [ ] The telemetry collector redact pipeline masks PII and API keys from central logs.1  
-* [ ] Every system prompt template is version-controlled and tied to an automated regression gate.1
+* [ ] Global and tenant-scoped kill switches are verified and accessible to on-call SREs.  
+* [ ] The gateway proxy supports atomic endpoint re-routing without requiring code redeployments.  
+* [ ] The pgvector database enforces PostgreSQL Row-Level Security (RLS) on all search transactions.  
+* [ ] Ingestion pipelines are configured with strict magic-byte scanning and run within microVM sandboxes.  
+* [ ] The telemetry collector redact pipeline masks PII and API keys from central logs.  
+* [ ] Every system prompt template is version-controlled and tied to an automated regression gate.
 
-## **Incident-to-Eval Feedback Loop**
+## Incident-to-Eval Feedback Loop
 
 Every significant AI incident must create or update evals, telemetry, artifacts, policies, runbooks, or documented exceptions. This feedback loop is the platform's immunological learning cycle:
 
-  [Production Failure] ──► Trace Captured ──► Sanitized via ARGUS   
-                                                   │  
-                                                   ▼  
-  ◄── Golden Case Promoted ◄── SME Review 
+```text
+[Production Failure] ──► Trace Captured ──► Sanitized via ARGUS
+                                                   │
+                                                   ▼
+  ◄── Golden Case Promoted ◄── SME Review
+```
 
 The feedback loop is executed through a disciplined engineering pipeline:
 
-1. **Incident Discovery:** High-severity incidents, user-initiated corrections, citation mismatches, tool timeouts, and human approval overrides are automatically captured by the strategic telemetry layer.1  
-2. **Telemetry Redaction:** To protect sensitive data and preserve compliance (e.g., GDPR, HIPAA), the raw trace is passed through the inline ARGUS scanning gate, replacing PII, system passwords, and API keys with secure placeholders.1  
-3. **Ground Truth Authoring:** The sanitized trace is packaged into a standard golden case format, and subject matter experts assign the correct ground-truth typologies and rubrics to resolve the failure.1  
-4. **Golden Set Promotion:** The new case is run against the current production baseline and committed to the versioned evaluation repository, transforming the production incident into an automated release gate to prevent regressions.1
+1. **Incident Discovery:** High-severity incidents, user-initiated corrections, citation mismatches, tool timeouts, and human approval overrides are automatically captured by the strategic telemetry layer.  
+2. **Telemetry Redaction:** To protect sensitive data and preserve compliance (e.g., GDPR, HIPAA), the raw trace is passed through the inline ARGUS scanning gate, replacing PII, system passwords, and API keys with secure placeholders.  
+3. **Ground Truth Authoring:** The sanitized trace is packaged into a standard golden case format, and subject matter experts assign the correct ground-truth typologies and rubrics to resolve the failure.  
+4. **Golden Set Promotion:** The new case is run against the current production baseline and committed to the versioned evaluation repository, transforming the production incident into an automated release gate to prevent regressions.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AC defines the operational response layer for the canon: detection, intake, triage, containment, rollback, communication, incident review, and incident-to-eval promotion. It consumes telemetry, evaluation, verification, security, degraded-mode, and governance artifacts, then feeds improvements back into the lifecycle.
 
@@ -3645,16 +3604,16 @@ AI-ENG-AC defines the operational response layer for the canon: detection, intak
 | **AI-ENG-AD — Governance** | Policy ownership, approval workflows, reporting obligations, accountability boundaries. | Determine reporting, escalation, exception, and lifecycle-governance requirements. | Postmortem action items, governance exceptions, and policy updates. |
 | **AI-ENG-AJ — Reference Architectures** | Deployment blueprints, gateway patterns, sandboxing, audit stores, runbook automation. | Implement operational controls as reference architecture components. | Architecture updates based on incidents and game days. |
 
-## **Strategic Conclusions and Architectural Recommendations**
+## Strategic Conclusions and Architectural Recommendations
 
-To transition from ad-hoc troubleshooting to systemic, high-assurance behavioral governance, enterprise platforms must consolidate their operational procedures outside the model's cognitive boundary.1 Based on the analyses compiled in this report, the following four strategic principles are recommended for deployment architectures:
+To transition from ad-hoc troubleshooting to systemic, high-assurance behavioral governance, enterprise platforms must consolidate their operational procedures outside the model's cognitive boundary. Based on the analyses compiled in this report, the following four strategic principles are recommended for deployment architectures:
 
-1. **Enforce State Verification Before Confirmations:** Never allow conversational or auditory interfaces to generate verbal completion claims (e.g., "Your payment has been sent") until the underlying API transaction has been committed and verified inside the database of record.2 Spoken or generated claims must never outrun physical reality.2  
-2. **Centralize Resilience at the Gateway Layer:** Avoid writing separate retry, fallback, and rate-limiting logic inside individual application services.3 Centralize these capabilities within a high-performance, budget-aware runtime gateway positioned entirely outside the model's cognitive boundary, ensuring consistent policy enforcement, cost tracking, and provider failovers across the entire organization.1  
-3. **Secure Caches against Timing Side-Channels:** Sharing semantic or prefix caches globally across mutually untrusted tenants introduces timing side-channel risks.3 All cache keys must be cryptographically bound to tenant identity and user permissions, and serving runtimes must deploy selective prefix isolation (such as the CacheSolidarity framework) to prevent timing side-channel probes from exfiltrating private context.2  
-4. **Enforce Strict Least-Privilege Tool Credentials:** Model-driven agents must never run with broad administrative service tokens or "god-mode" database accounts.2 Every tool execution must be mediated by a secure credential broker that validates user identity and mints short-lived, highly restricted OAuth tokens (validity less than 900 seconds) specifically for that single execution, protecting local file systems and egress routes from lateral compromise.2
+1. **Enforce State Verification Before Confirmations:** Never allow conversational or auditory interfaces to generate verbal completion claims (e.g., "Your payment has been sent") until the underlying API transaction has been committed and verified inside the database of record. Spoken or generated claims must never outrun physical reality.  
+2. **Centralize Resilience at the Gateway Layer:** Avoid writing separate retry, fallback, and rate-limiting logic inside individual application services. Centralize these capabilities within a high-performance, budget-aware runtime gateway positioned entirely outside the model's cognitive boundary, ensuring consistent policy enforcement, cost tracking, and provider failovers across the entire organization.  
+3. **Secure Caches against Timing Side-Channels:** Sharing semantic or prefix caches globally across mutually untrusted tenants introduces timing side-channel risks. All cache keys must be cryptographically bound to tenant identity and user permissions, and serving runtimes must deploy selective prefix isolation (such as the CacheSolidarity framework) to prevent timing side-channel probes from exfiltrating private context.  
+4. **Enforce Strict Least-Privilege Tool Credentials:** Model-driven agents must never run with broad administrative service tokens or "god-mode" database accounts. Every tool execution must be mediated by a secure credential broker that validates user identity and mints short-lived, highly restricted OAuth tokens (validity less than 900 seconds) specifically for that single execution, protecting local file systems and egress routes from lateral compromise.
 
-## **Durable Principles of AI Operations**
+## Durable Principles of AI Operations
 
 1. **Service Recovery Is Not Behavioral Recovery**  
    A system is not recovered because the endpoint is online. It is recovered when outputs, actions, evidence, routing, policy, and user-facing status are back inside the approved behavioral envelope.
@@ -3686,61 +3645,36 @@ To transition from ad-hoc troubleshooting to systemic, high-assurance behavioral
 10. **Operations Belongs Outside the Model Boundary**  
    Kill switches, feature flags, credential revocation, route control, policy enforcement, and rollback must be deterministic controls, not polite requests embedded in prompts.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. [KNOWLEDGE] - AI Engineering - Volume 9. Z-AB Observability, Evaluation, and Verification  
-2. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-3. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-4. Incident management | AI Governance Platform - VerifyWise, accessed June 12, 2026, [https://verifywise.ai/platform/incident-management](https://verifywise.ai/platform/incident-management)  
-5. Preventing Repeated Real World AI Failures by Cataloging Incidents: The AI Incident Database - AAAI, accessed June 12, 2026, [https://cdn.aaai.org/ojs/17817/17817-13-21311-1-2-20210518.pdf](https://cdn.aaai.org/ojs/17817/17817-13-21311-1-2-20210518.pdf)  
-6. Resilience Circuit Breakers for Agentic AI - Medium, accessed June 12, 2026, [https://medium.com/@michael.hannecke/resilience-circuit-breakers-for-agentic-ai-cc7075101486](https://medium.com/@michael.hannecke/resilience-circuit-breakers-for-agentic-ai-cc7075101486)  
-7. MLSecOps Enterprise Guide 2026: Securing AI/ML Pipelines | BeyondScale, accessed June 12, 2026, [https://beyondscale.tech/blog/mlsecops-enterprise-guide-2026](https://beyondscale.tech/blog/mlsecops-enterprise-guide-2026)  
-8. Model Rollback: Reverting a Deployed Model to a Previous Version When Problems Occur, accessed June 12, 2026, [https://www.sandgarden.com/learn/model-rollback](https://www.sandgarden.com/learn/model-rollback)  
-9. Strengthening Emergency Preparedness and Response for AI Loss of Control Incidents - RAND, accessed June 12, 2026, [https://www.rand.org/content/dam/rand/pubs/research_reports/RRA3800/RRA3847-1/RAND_RRA3847-1.pdf](https://www.rand.org/content/dam/rand/pubs/research_reports/RRA3800/RRA3847-1/RAND_RRA3847-1.pdf)  
-10. LLMOps Pipeline Architecture Explained Simply | LaikaTest, accessed June 12, 2026, [https://laikatest.com/blogs/llmops-pipeline-architecture](https://laikatest.com/blogs/llmops-pipeline-architecture)  
-11. AI SRE explained: what it is, how it works, and the human vs. AI reality | Blog - Incident.io, accessed June 12, 2026, [https://incident.io/blog/what-is-ai-sre-complete-guide-2026](https://incident.io/blog/what-is-ai-sre-complete-guide-2026)  
-12. AI-Powered Incident Response: Use Cases, Frameworks, Tools, and a Complete Implementation Playbook - UnderDefense, accessed June 12, 2026, [https://underdefense.com/blog/ai-incident-response/](https://underdefense.com/blog/ai-incident-response/)  
-13. Incident Priority - PagerDuty Knowledge Base, accessed June 12, 2026, [https://support.pagerduty.com/main/docs/incident-priority](https://support.pagerduty.com/main/docs/incident-priority)  
-14. Incident Severity Levels Fully Explained Plus How-To's and Best Practices - Giva, accessed June 12, 2026, [https://www.givainc.com/blog/incident-severity-levels/](https://www.givainc.com/blog/incident-severity-levels/)  
-15. How to Build Incident Severity Definitions - OneUptime, accessed June 12, 2026, [https://oneuptime.com/blog/post/2026-01-30-incident-severity-definitions/view](https://oneuptime.com/blog/post/2026-01-30-incident-severity-definitions/view)  
-16. Prompt Injection Attacks: The LLM Security Risk IT Leaders Must Address, accessed June 12, 2026, [https://biztechmagazine.com/article/2026/04/prompt-injection-attacks-llm-security-risk-it-leaders-must-address-perfcon](https://biztechmagazine.com/article/2026/04/prompt-injection-attacks-llm-security-risk-it-leaders-must-address-perfcon)  
-17. How to Implement Incident Response Procedures, accessed June 12, 2026, [https://oneuptime.com/blog/post/2026-01-30-sre-incident-response-procedures/view](https://oneuptime.com/blog/post/2026-01-30-sre-incident-response-procedures/view)  
-18. LLMOps: Driving Strategic and Effective AI Lifecycle Management - Nitor Infotech, accessed June 12, 2026, [https://www.nitorinfotech.com/blog/llmops-driving-strategic-and-effective-ai-lifecycle-management/](https://www.nitorinfotech.com/blog/llmops-driving-strategic-and-effective-ai-lifecycle-management/)  
-19. What is the Incident Response Process in SRE? - Visualpath, accessed June 12, 2026, [https://visualpathblogs.com/site-reliability-engineering/what-is-the-incident-response-process-in-sre/](https://visualpathblogs.com/site-reliability-engineering/what-is-the-incident-response-process-in-sre/)  
-20. The AI Incident Response Playbook: Diagnosing LLM Degradation in Production, accessed June 12, 2026, [https://tianpan.co/blog/2026-04-19-ai-incident-response-playbook-llm-production](https://tianpan.co/blog/2026-04-19-ai-incident-response-playbook-llm-production)  
-21. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-22. Defending AI Systems: A New Framework for Incident Response in the Age of Intelligent Technology - Coalition for Secure AI, accessed June 12, 2026, [https://www.coalitionforsecureai.org/defending-ai-systems-a-new-framework-for-incident-response-in-the-age-of-intelligent-technology/](https://www.coalitionforsecureai.org/defending-ai-systems-a-new-framework-for-incident-response-in-the-age-of-intelligent-technology/)  
-23. SRE Incident Management Best Practices Every Startup Needs - Rootly, accessed June 12, 2026, [https://rootly.com/sre/sre-incident-management-best-practices-startup-needs-04bdd](https://rootly.com/sre/sre-incident-management-best-practices-startup-needs-04bdd)  
-24. Kubernetes Deployment Automation: A Complete Guide - Plural.sh, accessed June 12, 2026, [https://www.plural.sh/blog/kubernetes-deployment-automation-guide/](https://www.plural.sh/blog/kubernetes-deployment-automation-guide/)  
-25. What is JML? Meaning, Architecture, Examples, Use Cases, and How to Measure It (2026 Guide) - DevSecOps School, accessed June 12, 2026, [https://devsecopsschool.com/blog/jml/](https://devsecopsschool.com/blog/jml/)  
-26. LLM Operations Architecture: Runtime Governance for Production AI Systems - Rack2Cloud, accessed June 12, 2026, [https://www.rack2cloud.com/llm-ops-model-deployment-strategy-guide/](https://www.rack2cloud.com/llm-ops-model-deployment-strategy-guide/)  
-27. LLM Security: Complete Guide for CTOs and IT Security Officers - MobiDev, accessed June 12, 2026, [https://mobidev.biz/blog/llm-security-guide-for-ctos-it-security-officers](https://mobidev.biz/blog/llm-security-guide-for-ctos-it-security-officers)  
-28. The Roadmap for Mastering LLMOps in 2026 - MachineLearningMastery.com, accessed June 12, 2026, [https://machinelearningmastery.com/the-roadmap-for-mastering-llmops-in-2026/](https://machinelearningmastery.com/the-roadmap-for-mastering-llmops-in-2026/)  
-29. Runbook Automation Self-Hosted - PagerDuty, accessed June 12, 2026, [https://www.pagerduty.com/platform/automation/process-software/](https://www.pagerduty.com/platform/automation/process-software/)  
-30. Qwen 3.6 in Production: Release Runbook, AI Rollback, and LLMOps Versioning, accessed June 12, 2026, [https://stajic.de/blog/qwen-3-6-in-production-release-runbook-ai-rollback-and-llmops-versioning](https://stajic.de/blog/qwen-3-6-in-production-release-runbook-ai-rollback-and-llmops-versioning)  
-31. Prompt Injection Attacks in Large Language Models and AI Agent Systems: A Comprehensive Review of Vulnerabilities, Attack Vectors, and Defense Mechanisms - Preprints.org, accessed June 12, 2026, [https://www.preprints.org/manuscript/202511.0088?utm_source=chatgpt.com](https://www.preprints.org/manuscript/202511.0088?utm_source=chatgpt.com)
-
+- Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.) (2016). *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media.
+- National Institute of Standards and Technology (2025). *Incident Response Recommendations and Considerations for Cybersecurity Risk Management: A CSF 2.0 Community Profile* (NIST SP 800-61 Rev. 3). U.S. Department of Commerce.
+- McGregor, S. (2021). "Preventing Repeated Real World AI Failures by Cataloging Incidents: The AI Incident Database." *Proceedings of the AAAI Conference on Artificial Intelligence (IAAI-21)*, 35(17), 15458–15463.
+- Coalition for Secure AI (CoSAI) (2025–2026). *Defending AI Systems: Framework for Incident Response in AI Deployments*. OASIS Open / CoSAI.
+- RAND Corporation (2025). *Strengthening Emergency Preparedness and Response for AI Loss-of-Control Incidents* (RR-A3847-1). RAND Corporation.
+- Garcia-Molina, H., & Salem, K. (1987). "Sagas." *Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data*, 249–259.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 # AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability
 
-## **Doctrinal Foundations: The Executable AI Operating System**
+## Doctrinal Foundations: The Executable AI Operating System
 
-In high-dimensional artificial intelligence systems, production reliability cannot be governed by traditional application performance monitoring (APM) paradigms or static, post-hoc compliance checklists.1 Traditional web software assumes a deterministic relationship between code, infrastructure state, and output.1 In contrast, architectures driven by probabilistic large language models (LLMs) and multi-agent loops introduce non-deterministic, behavioral failures where backend services return successful HTTP 200 statuses while simultaneously generating factually false advice, leaking cross-tenant data, fabricating API calls, or bypassing security boundaries.1 This divergence establishes the "Green Dashboard Fallacy": the erroneous and high-risk assumption that an AI system is operating correctly simply because its servers, databases, and APIs are online and responsive.1  
-To bridge this visibility and control deficit, modern organizations must deploy a structured **Governance Architecture** designed as the practical operating system for organizational AI control.1 This architecture enforces a rigorous, system-integrated governing doctrine: **AI governance must be lightweight where risk is low, strict where consequences are high, and executable everywhere**.5 Policies, risk classifications, approvals, audit trails, and data rules must be attached directly to production environments, active codebases, and live database transactions—never left to float serenely above production as abstract, unexecutable ethical principles.1 The fundamental metric of organizational safety is not the presence of a "Responsible AI" PDF, but the programmatic capability to identify, isolate, audit, and prove the compliance of every model, tool, dataset, and state mutation in real time.1
+In high-dimensional artificial intelligence systems, production reliability cannot be governed by traditional application performance monitoring (APM) paradigms or static, post-hoc compliance checklists. Traditional web software assumes a deterministic relationship between code, infrastructure state, and output. In contrast, architectures driven by probabilistic large language models (LLMs) and multi-agent loops introduce non-deterministic, behavioral failures where backend services return successful HTTP 200 statuses while simultaneously generating factually false advice, leaking cross-tenant data, fabricating API calls, or bypassing security boundaries. This divergence establishes the "Green Dashboard Fallacy": the erroneous and high-risk assumption that an AI system is operating correctly simply because its servers, databases, and APIs are online and responsive.  
+To bridge this visibility and control deficit, modern organizations must deploy a structured **Governance Architecture** designed as the practical operating system for organizational AI control. This architecture enforces a rigorous, system-integrated governing doctrine: **AI governance must be lightweight where risk is low, strict where consequences are high, and executable everywhere**. Policies, risk classifications, approvals, audit trails, and data rules must be attached directly to production environments, active codebases, and live database transactions—never left to float serenely above production as abstract, unexecutable ethical principles. The fundamental metric of organizational safety is not the presence of a "Responsible AI" PDF, but the programmatic capability to identify, isolate, audit, and prove the compliance of every model, tool, dataset, and state mutation in real time.
 
-## **Unified Frameworks: NIST AI RMF 1.0 and ISO/IEC 42001 Integration**
+## Unified Frameworks: NIST AI RMF 1.0 and ISO/IEC 42001 Integration
 
-A high-assurance governance system must map its internal technical controls directly to established international standards.7 This synchronization is achieved by unifying the process-oriented lifecycle of the **NIST AI Risk Management Framework (AI RMF 1.0)** with the formal, auditable requirements of the **ISO/IEC 42001 Artificial Intelligence Management System (AIMS)**.9
+A high-assurance governance system must map its internal technical controls directly to established international standards. This synchronization is achieved by unifying the process-oriented lifecycle of the **NIST AI Risk Management Framework (AI RMF 1.0)** and its companion **Generative Artificial Intelligence Profile (NIST AI 600-1)** with the formal, auditable requirements of the **ISO/IEC 42001:2023 Artificial Intelligence Management System (AIMS)**.
 
-### **The NIST AI RMF Core Functions**
+### The NIST AI RMF Core Functions
 
-The NIST AI RMF Core divides risk management into four continuous, non-linear functions 11:
+The NIST AI RMF Core divides risk management into four continuous, non-linear functions:
 
-* **Govern:** Instills a culture of risk awareness, establishes legal and regulatory registries, allocates resources, and defines organizational accountability.7 It functions as a cross-cutting framework that structures and authorizes the other three functions.11  
-* **Map:** Captures the situational context of each AI system, documenting its intended purpose, potential benefits, operational boundaries, and context-specific limitations.7  
-* **Measure:** Employs quantitative and qualitative evaluations (such as tracking accuracy, measuring bias, and auditing citations) to benchmark risks and track behavioral regressions over time.7  
-* **Manage:** Allocates risk-treatment resources to mapped and measured exposures, enabling automated recovery, incident response, or system deactivation when anomalies exceed thresholds.7
+* **Govern:** Instills a culture of risk awareness, establishes legal and regulatory registries, allocates resources, and defines organizational accountability. It functions as a cross-cutting framework that structures and authorizes the other three functions.  
+* **Map:** Captures the situational context of each AI system, documenting its intended purpose, potential benefits, operational boundaries, and context-specific limitations.  
+* **Measure:** Employs quantitative and qualitative evaluations (such as tracking accuracy, measuring bias, and auditing citations) to benchmark risks and track behavioral regressions over time.  
+* **Manage:** Allocates risk-treatment resources to mapped and measured exposures, enabling automated recovery, incident response, or system deactivation when anomalies exceed thresholds.
 
 ```text
 NIST AI RMF + ISO/IEC 42001 GOVERNANCE LOOP
@@ -3781,11 +3715,11 @@ Rule:
   owners, release gates, and runtime enforcement points.
 ```
 
-### **ISO/IEC 42001 (AIMS) and the Statement of Applicability**
+### ISO/IEC 42001 (AIMS) and the Statement of Applicability
 
-While NIST outlines the necessary operational process, ISO/IEC 42001 translates these activities into a set of 38 normative controls organized across nine Annex A control domains, which must be documented within a formal **Statement of Applicability (SoA)**.8 The SoA acts as the primary contract between the organization's technical practices and compliance auditors, documenting the explicit rationale for including or excluding specific controls, detail-mapping their implementation status, and providing pointers to active software verifications.8
+While NIST outlines the necessary operational process, ISO/IEC 42001 translates these activities into a set of 38 reference controls organized across nine Annex A control domains (A. through A.), which must be documented within a formal **Statement of Applicability (SoA)**. The SoA acts as the primary contract between the organization's technical practices and compliance auditors, documenting the explicit rationale for including or excluding specific controls, detail-mapping their implementation status, and providing pointers to active software verifications.
 
-### **Control Mapping and Suggested Audit Artifacts**
+### Control Mapping and Suggested Audit Artifacts
 
 To satisfy NIST AI RMF and ISO/IEC 42001 together, organizations should map governance functions to implementation controls and audit evidence. The purpose of this map is not to prove compliance by collecting more paper. It is to connect obligations to owners, systems, runtime controls, and verifiable evidence.
 
@@ -3799,13 +3733,13 @@ To satisfy NIST AI RMF and ISO/IEC 42001 together, organizations should map gove
 
 Audit evidence should be proportional to risk. A low-risk internal summarizer does not need the same evidence package as a high-impact credit, medical, employment, financial, safety, or regulated decision-support system.
 
-## **Policy-as-Code (PaC) and Centralized API Gateways**
+## Policy-as-Code (PaC) and Centralized API Gateways
 
-Relying on system prompts or inline instructions to enforce system rules introduces severe security vulnerabilities.1 When language models are confronted with long contexts, conversational histories, or adversarial inputs, their attention is diluted, causing them to bypass prompt-level restrictions.1 This failure mode makes "Compliance at the Point of Change" (CAPOC) a non-negotiable architectural paradigm: **compliance rules must be written as declarative, machine-readable code, managed within version-controlled repositories, and programmatically evaluated before any build is merged or action executed**.19
+Relying on system prompts or inline instructions to enforce system rules introduces severe security vulnerabilities. When language models are confronted with long contexts, conversational histories, or adversarial inputs, their attention is diluted, causing them to bypass prompt-level restrictions. This failure mode makes "Compliance at the Point of Change" (CAPOC) a non-negotiable architectural paradigm: **compliance rules must be written as declarative, machine-readable code, managed within version-controlled repositories, and programmatically evaluated before any build is merged or action executed**.
 
-### **Decoupling Policy from Application Code via Gateways**
+### Decoupling Policy from Application Code via Gateways
 
-By routing all model transactions through a centralized, budget-aware **AI Agent Gateway**, organizations decouple authorization logic from application code, preventing developers from bypassing compliance gates.6 The gateway functions as an application-layer firewall that intercepts intent, validates input schemas, checks user credentials, and externalizes access decisions to **Open Policy Agent (OPA)** before sending the query to upstream providers.18
+By routing all model transactions through a centralized, budget-aware **AI Agent Gateway**, organizations decouple authorization logic from application code, preventing developers from bypassing compliance gates. The gateway functions as an application-layer firewall that intercepts intent, validates input schemas, checks user credentials, and externalizes access decisions to **Open Policy Agent (OPA)** before sending the query to upstream providers.
 
 ```text
 POLICY-AS-CODE AI GATEWAY FLOW
@@ -3845,14 +3779,14 @@ POLICY-AS-CODE AI GATEWAY FLOW
 
 The gateway is the policy enforcement point. The model may propose an action, but the gateway decides whether the action is allowed, requires review, must degrade, or must fail closed.
 
-To streamline this workflow, modern setups integrate tools like **AICertify** and **Gopal**.22 AICertify automatically collects and generates the required input context (such as model versions, token metrics, and security hashes), while Gopal provides the domain-specific Rego policies that OPA evaluates.22 This integration ensures that AI-specific metrics can be audited using the same Policy-as-Code infrastructure that governs traditional cloud deployments.22
+To streamline this workflow, modern setups integrate tools like **AICertify** and **Gopal**. AICertify automatically collects and generates the required input context (such as model versions, token metrics, and security hashes), while Gopal provides the domain-specific Rego policies that OPA evaluates. This integration ensures that AI-specific metrics can be audited using the same Policy-as-Code infrastructure that governs traditional cloud deployments.
 
-### **The Validation Gap: Testing Against Real Artifacts**
+### The Validation Gap: Testing Against Real Artifacts
 
-A persistent bottleneck in Policy-as-Code adoption is the "validation gap"—where security teams write OPA policies that check syntax correctly but crash production environments because they cannot test the rules against real software artifacts before they ship.23 To resolve this, platform engineering teams deploy the **JFrog AppTrust PaC Playground**.23  
-This playground allows AppSec leads to load actual binaries and Software Bills of Materials (SBOMs) from their system of record and run dry-runs of newly drafted Rego policies against historical artifacts.23 This prevents policies from blocking legitimate releases due to missing context variables, turning continuous governance from a development blocker into a secure business enabler.23
+A persistent bottleneck in Policy-as-Code adoption is the "validation gap"—where security teams write OPA policies that check syntax correctly but crash production environments because they cannot test the rules against real software artifacts before they ship. To resolve this, platform engineering teams deploy the **JFrog AppTrust PaC Playground**.  
+This playground allows AppSec leads to load actual binaries and Software Bills of Materials (SBOMs) from their system of record and run dry-runs of newly drafted Rego policies against historical artifacts. This prevents policies from blocking legitimate releases due to missing context variables, turning continuous governance from a development blocker into a secure business enabler.
 
-### **Production-Grade Rego Policy for AI Gateway Authorization**
+### Production-Grade Rego Policy for AI Gateway Authorization
 
 The following Rego policy illustrates how an AI gateway can enforce tenant scope, RBAC, budget ceilings, approval requirements, and artifact integrity before a model-generated tool action is dispatched.
 
@@ -4018,13 +3952,13 @@ deny_reason := "approval_required" {
 
 This policy does not rely on the model to decide whether an action is safe. The model proposes; the gateway evaluates; the policy engine returns an auditable decision.
 
-## **Runtime Governance for Agentic Systems**
+## Runtime Governance for Agentic Systems
 
 Policy-as-code and release gates are necessary, but agentic systems also need runtime governance. A model can generate valid-looking actions that become unsafe only after state changes, streaming outputs, tool latency, partial commits, cost accumulation, or human-review uncertainty. Governance must therefore attach constraints directly to the agent loop.
 
 One useful pattern is **SARC-style runtime governance**, where system state, action space, reward/optimization pressure, and constraints are modeled explicitly. SARC should be treated as a reference pattern, not a single mandatory framework. The durable principle is broader: constraints must be executable, traceable, and enforced at the correct physical point in the workflow.
 
-### **Constraint Specification Model**
+### Constraint Specification Model
 
 A runtime governance constraint can be represented as:
 
@@ -4075,7 +4009,7 @@ RUNTIME GOVERNANCE LOOP
 +-------------------------------+
 ```
 
-### **The Four Runtime Enforcement Points**
+### The Four Runtime Enforcement Points
 
 | Enforcement Point | When It Runs | Best For | Example Response |
 | :---- | :---- | :---- | :---- |
@@ -4084,13 +4018,13 @@ RUNTIME GOVERNANCE LOOP
 | **Post-Action Auditor** | After an action returns, before the model or UI claims completion. | Source-of-record verification, partial commit detection, actual cost, consistency with requested action. | Mark verified, hold unknown state, reconcile, compensate, or correct user status. |
 | **Escalation Router** | Whenever a hard or reviewable constraint requires human judgment. | High-impact actions, low confidence, policy exceptions, contested outcomes, regulatory review. | Freeze workflow, package evidence, route to human review, preserve state. |
 
-### **Specification-Trace Correspondence**
+### Specification-Trace Correspondence
 
 Runtime governance should provide specification-trace correspondence: for each consequential action in the trace, an auditor should be able to identify which constraints applied, where they were evaluated, what decision they produced, and what response occurred.
 
 This is an auditability property, not a mystical proof spell. The system proves governance by preserving policy versions, decision IDs, trace IDs, state hashes, secure payload references, approval records, and action outcomes.
 
-### **Constraint Enforcement Manifest**
+### Constraint Enforcement Manifest
 
 | Constraint ID | Source | Class | Predicate | Enforcement Point | Response | Recovery Semantics |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -4100,10 +4034,10 @@ This is an auditability property, not a mystical proof spell. The system proves 
 | **C_INTEGRITY_04** | Financial / operational integrity policy. | Hard boundary. | Post-action state matches expected source-of-record predicate. | Post-Action Auditor. | Hold unknown state or block success claim. | Reconcile, compensate, forward recover, or escalate. |
 | **C_LOGGING_05** | Audit and retention policy. | Hard boundary for high-impact actions. | Required trace, policy, and action-ledger metadata were written. | Post-Action Auditor. | Freeze workflow and route to operations review. | Retry audit write if safe; otherwise hold and escalate. |
 
-## **Dual-Control "Maker-Checker" Ledger Architecture**
+## Dual-Control "Maker-Checker" Ledger Architecture
 
-When AI systems act as the "Makers" of financial or administrative changes—such as proposing loan disbursals, generating payments, or updating security parameters—traditional, single-user database writes create significant risks of fraud, compromise, or error.3 To enforce strict segregation of duties, organizations must implement the dual-authorization **Maker-Checker** pattern (Four-Eyes Principle) at the database engine layer.3  
-Under this design, a **Maker** (the automated agent or user) initiates a sensitive operation.37 Instead of executing the action immediately, the system intercepts the request, blocks its execution on business tables, and routes the proposed transaction payload to a centralized **Approval Queue**.3 A **Checker** (a different, authorized human supervisor or auditor) must manually review, sign, and commit the proposed change from the queue.3
+When AI systems act as the "Makers" of financial or administrative changes—such as proposing loan disbursals, generating payments, or updating security parameters—traditional, single-user database writes create significant risks of fraud, compromise, or error. To enforce strict segregation of duties, organizations must implement the dual-authorization **Maker-Checker** pattern (Four-Eyes Principle) at the database engine layer.  
+Under this design, a **Maker** (the automated agent or user) initiates a sensitive operation. Instead of executing the action immediately, the system intercepts the request, blocks its execution on business tables, and routes the proposed transaction payload to a centralized **Approval Queue**. A **Checker** (a different, authorized human supervisor or auditor) must manually review, sign, and commit the proposed change from the queue.
 
 ```text
 MAKER-CHECKER CONTROL FLOW
@@ -4148,7 +4082,7 @@ MAKER-CHECKER CONTROL FLOW
 [ User-facing confirmation only after verified commit ]
 ```
 
-### **Queue-Based Database Schema**
+### Queue-Based Database Schema
 
 Traditional table-level maker-checker implementations often add approval columns to every business table. That approach creates inconsistent review semantics and makes it difficult to audit pending approvals across systems. A cleaner pattern is to centralize approval requests while keeping business writes behind a verified execution worker.
 
@@ -4279,22 +4213,22 @@ CREATE INDEX idx_action_execution_ledger_request
 
 This schema is not a complete banking ledger. It is a governance queue and execution ledger pattern. Financial systems still require domain-specific accounting tables, double-entry posting rules, reconciliation, settlement controls, and regulator-specific audit procedures.
 
-### **Double-Entry Ledger, Immutability, and State Verification**
+### Double-Entry Ledger, Immutability, and State Verification
 
-When the checker approves the request, the database executes the operation within an atomic, double-entry transactional block.39 Double-entry rules require that every financial posting writes at least one debit and one credit in equal amounts, ensuring the ledger remains balanced (Sum of Debits + Sum of Credits = 0) and mathematically preventing single-entry anomalies.39  
-Once committed, transaction logs are completely immutable—historical records are never updated or deleted.39 Any corrections must be executed by posting opposing "contra" and "re-booked" entries, leaving a chronological, tamper-evident audit trail for financial regulators.39  
+When the checker approves the request, the database executes the operation within an atomic, double-entry transactional block. Double-entry rules require that every financial posting writes at least one debit and one credit in equal amounts, ensuring the ledger remains balanced (`Sum(Debits) = Sum(Credits)`, or signed sum equals zero) and mathematically preventing single-entry anomalies.  
+Once committed, transaction logs are completely immutable—historical records are never updated or deleted. Any corrections must be executed by posting opposing "contra" and "re-booked" entries, leaving a chronological, tamper-evident audit trail for financial regulators.  
 
 For high-impact operations, approval is not the same as execution. The checker approves a specific payload hash under a specific policy version. The execution worker must then re-read the approval record, verify that the payload hash still matches, confirm the approval has not expired, execute the business transaction atomically, and write an immutable execution-ledger entry. The user interface must not report completion until the post-action verifier confirms the source-of-record state.
 
-To guarantee state verification, the platform leverages configuration parameters across distinct instance types 41:
+To guarantee state verification, the platform leverages configuration parameters across distinct instance types:
 
-* **Read Instance:** Uses read-only database connections to fetch users, templates, and transaction histories.41  
-* **Write Instance:** Persists state-changing commands to the approval queue, ensuring every update is registered.41  
-* **Batch Instance:** Automatically executes background verification, audit synchronization, and log archiving routines.41
+* **Read Instance:** Uses read-only database connections to fetch users, templates, and transaction histories.  
+* **Write Instance:** Persists state-changing commands to the approval queue, ensuring every update is registered.  
+* **Batch Instance:** Automatically executes background verification, audit synchronization, and log archiving routines.
 
-This division ensures that the conversational interface remains blocked from speaking or displaying transaction confirmations to the user until the Write Instance confirms that the database commit has successfully settled in the core ledger.2
+This division ensures that the conversational interface remains blocked from speaking or displaying transaction confirmations to the user until the Write Instance confirms that the database commit has successfully settled in the core ledger.
 
-## **Governance Decision Register and Accountability Matrix**
+## Governance Decision Register and Accountability Matrix
 
 Governance architecture must define who is allowed to make which AI-system decisions, what evidence they need, where the decision is enforced, and how exceptions are reviewed. Without a decision register, governance collapses into vibes, meetings, and someone named Brad saying “seems fine” in Slack. Brad is not a control.
 
@@ -4313,13 +4247,13 @@ Governance architecture must define who is allowed to make which AI-system decis
 
 The register should be machine-readable where possible. Each decision should bind to policy version, owner, timestamp, evidence references, affected systems, and expiration/review date.
 
-## **Shadow AI Discovery and Context Ingestion Hygiene**
+## Shadow AI Discovery and Context Ingestion Hygiene
 
 Shadow AI is the use of unapproved AI tools, browser plugins, SaaS products, local agents, or automation scripts outside formal IT, security, privacy, procurement, or governance review. The risk is not that employees are curious. The risk is that sensitive prompts, proprietary code, customer records, regulated data, credentials, or internal documents move into unapproved systems with unknown retention, training, security, and contractual terms.
 
 Shadow AI discovery must itself be governed. Monitoring should be lawful, disclosed where required, proportionate, minimized, access-controlled, and reviewed through privacy and security governance. The goal is to identify risky data flows and route users toward approved tools—not to build an employee panopticon with a compliance sticker slapped on the side.
 
-### **Multi-Layered Shadow AI Discovery Stack**
+### Multi-Layered Shadow AI Discovery Stack
 
 ```text
 SHADOW AI DISCOVERY STACK
@@ -4360,7 +4294,7 @@ SHADOW AI DISCOVERY STACK
 | **Expense / Vendor Records** | Emerging AI SaaS purchases outside procurement review. | Route to vendor governance instead of punishing early adopters by default. |
 | **Support / User Reports** | Teams requesting tools or reporting gaps in approved options. | Use demand signals to improve approved golden paths. |
 
-### **Context Ingestion Hygiene and Metadata Context Manifests**
+### Context Ingestion Hygiene and Metadata Context Manifests
 
 Authorized RAG and context-ingestion pipelines must treat external documents, webpages, emails, tickets, transcripts, and uploaded files as untrusted data. Before content enters retrieval, memory, or the model-facing context window, the ingestion system should verify source, ownership, sensitivity, tenant scope, transformation history, and lifecycle state.
 
@@ -4376,28 +4310,29 @@ Authorized RAG and context-ingestion pipelines must treat external documents, we
 
 A Context Manifest should travel with every model-facing evidence object. It should include source identity, tenant, ACL, sensitivity, parser/chunking lineage, lifecycle state, freshness, and policy version. Context assembly is an access-control decision, not a formatting step.
 
-## **Regulatory Synchronization: Global Compliance Timelines**
+## Regulatory Synchronization: Global Compliance Timelines
 
 AI compliance changes over time. Governance architecture should therefore maintain a regulatory register that distinguishes current legal obligations, future effective dates, provisional political agreements, draft guidance, and organization-specific contractual commitments.
 
-The European Union Artificial Intelligence Act entered into force on August 1, 2024 and applies progressively. Organizations should track two planning views:
+The European Union Artificial Intelligence Act (**Regulation (EU) 2024/1689**) entered into force on August 1, 2024 and applies progressively. On July 8, 2026, the EU adopted the **Digital Omnibus on AI (Regulation (EU) 2026/1744)**—published in the Official Journal on July 24, 2026 and entering into force on July 27, 2026—which formally amended the AI Act's high-risk compliance deadlines and targeted transparency provisions to account for harmonized standard delivery timelines.
 
-1. **Current-law baseline:** obligations and dates in the adopted AI Act and official EU implementation guidance.
-2. **Provisional Omnibus planning track:** as of June 2026, EU institutions had reached a provisional agreement on targeted Digital Omnibus changes, including revised timelines for certain high-risk AI obligations. Until formal adoption and publication are complete, organizations should treat these changes as planning assumptions, not as a substitute for legal review.
+Organizations operating in or serving EU markets should maintain a consolidated regulatory register reflecting both the original Regulation (EU) 2024/1689 milestones already in effect and the amended deadlines enacted by Regulation (EU) 2026/1744:
 
-### **EU AI Act Timeline Planning Matrix**
+### EU AI Act Consolidated Timeline Matrix (Status as of December 2026)
 
-| Date | Status | Provision / Topic | Governance Action |
+| Date | Legal Status (Dec 2026) | Provision / Topic | Governance Action |
 | :---- | :---- | :---- | :---- |
-| **August 1, 2024** | In force. | EU AI Act enters into force. | Establish AI system inventory, governance owner, regulatory register, and risk-classification workflow. |
-| **February 2, 2025** | Current-law baseline. | AI literacy duties and prohibited AI practices begin applying. | Train relevant personnel; block prohibited practices in policy-as-code and procurement gates. |
-| **August 2, 2025** | Current-law baseline. | GPAI and AI governance obligations begin applying under the phased timeline. | Maintain model/provider inventory, documentation, vendor evidence, and governance process. |
-| **August 2, 2026** | Current-law baseline for broad applicability, subject to exceptions and any formally adopted amendments. | General application date for many AI Act obligations. Article 50 transparency obligations are especially relevant to user-facing AI interactions. | Implement user disclosures, AI interaction labeling, incident and evidence records, and deployer controls for applicable systems. |
-| **December 2, 2026** | Provisional Omnibus planning track. | Reported deadline for certain synthetic-content transparency / watermarking-related obligations and new prohibitions under the provisional agreement. | Track final legal text; evaluate watermarking, labeling, output provenance, and prohibited-content controls. Do not hardcode C2PA as the only acceptable mechanism. |
-| **December 2, 2027** | Provisional Omnibus planning track. | Reported delayed deadline for many standalone Annex III high-risk AI system obligations. | Continue readiness work: risk management, human oversight, logging, monitoring, post-market controls, and deployer obligations. |
-| **August 2, 2028** | Provisional Omnibus planning track. | Reported delayed deadline for product-regulated Annex I high-risk AI systems. | Coordinate with product regulatory, conformity assessment, technical documentation, and safety teams. |
+| **August 1, 2024** | In effect (Regulation (EU) 2024/1689). | EU AI Act entered into force. | Maintain AI system inventory, governance owner, regulatory register, and risk-classification workflow. |
+| **February 2, 2025** | In effect (applicable). | AI literacy duties (Article 4) and prohibited AI practices (Article 5) took effect. | Sustain personnel literacy programs; enforce prohibited-practice blocks in policy-as-code and procurement gates. |
+| **August 2, 2025** | In effect (applicable). | General-purpose AI (GPAI) model obligations and core EU governance structures took effect. | Maintain model/provider inventory, technical documentation, vendor evidence, and GPAI governance controls. |
+| **July 27, 2026** | In effect (Regulation (EU) 2026/1744). | Digital Omnibus on AI entered into force, formally deferring high-risk AI application dates and amending select transparency/prohibition provisions. | Align internal compliance schedules, sandbox tracks, and procurement checklists to the amended statutory text. |
+| **August 2, 2026** | In effect (applicable). | General application date arrived, including Article 50 user-facing AI transparency and synthetic-content disclosure obligations. | Enforce user disclosures, AI interaction labeling, incident and evidence records, and transparency controls for applicable systems. |
+| **December 2, 2026** | In effect (applicable). | Additional Article 5 prohibitions (non-consensual synthetic intimate imagery and synthetic CSAM) and the transition deadline for legacy generative AI systems (placed on the market before August 2, 2026) to meet Article 50(2) machine-readable marking took effect. | Verify prohibited-content blocks and machine-readable provenance/marking controls across both new and legacy generative deployments; do not hardcode a single vendor mechanism. |
+| **August 2, 2027** | Upcoming statutory deadline. | Member State deadline to operate at least one national AI regulatory sandbox. | Evaluate sandbox eligibility for regulated high-risk deployments and conformity-testing preparation. |
+| **December 2, 2027** | Upcoming statutory deadline (amended by Reg. (EU) 2026/1744; deferred 16 months from original Aug 2, 2026 baseline). | Standalone Annex III high-risk AI system obligations become applicable (biometrics, critical infrastructure, education, employment, essential services, law enforcement, migration). | Complete risk management, human oversight, logging, monitoring, post-market controls, and Article 26 deployer readiness. |
+| **August 2, 2028** | Upcoming statutory deadline (amended by Reg. (EU) 2026/1744; deferred from original Aug 2, 2027 baseline). | Product-integrated Annex I high-risk AI system obligations become applicable (safety components in regulated products such as medical devices, machinery, aviation, and vehicles). | Coordinate with product regulatory, conformity assessment, technical documentation, and notified-body safety teams. |
 
-### **Article 26: Deployer Obligations for High-Risk Systems**
+### Article: Deployer Obligations for High-Risk Systems
 
 For high-risk AI systems, deployers should prepare controls for:
 
@@ -4412,9 +4347,9 @@ For high-risk AI systems, deployers should prepare controls for:
 
 This section should be reviewed periodically. Legal deadlines, guidance, standards, and enforcement interpretations can change; the governance architecture must preserve update ownership instead of fossilizing one timeline into the system like a compliance mosquito in amber.
 
-## **The Platform Engineering "Golden Path" to AI Governance**
+## The Platform Engineering "Golden Path" to AI Governance
 
-The goal of a modern platform engineering team is to balance developer velocity with enterprise governance by architecting a **Golden Path**—an opinionated, well-documented, and supported way of building and deploying software.6 Positioned as a standardized self-service route, the Golden Path makes the secure, compliant choice the easiest choice for developers, integrating compliance checks directly into the environment.4
+The goal of a modern platform engineering team is to balance developer velocity with enterprise governance by architecting a **Golden Path**—an opinionated, well-documented, and supported way of building and deploying software. Positioned as a standardized self-service route, the Golden Path makes the secure, compliant choice the easiest choice for developers, integrating compliance checks directly into the environment.
 
 ```text
 AI GOVERNANCE GOLDEN PATH
@@ -4472,30 +4407,30 @@ AI GOVERNANCE GOLDEN PATH
 +-------------------------------+
 ```
 
-### **The Four Qualities of a Golden Path**
+### The Four Qualities of a Golden Path
 
-To foster innovation while maintaining structural control, every Golden Path must satisfy four core architectural properties 65:
+To foster innovation while maintaining structural control, every Golden Path must satisfy four core architectural properties:
 
 * **Optional by exception, not by bypass:** Engineering teams may request an alternative approved path when a custom scenario requires it. Mandatory security, privacy, regulatory, and high-impact governance controls remain enforceable regardless of path. Exceptions should be logged, time-bounded, owned, and reviewed.
-* **Transparent:** The underlying technologies, security scanners, and container configurations are transparently visible, giving developers the opportunity to learn how the background automation operates.65  
-* **Extensible:** The templates are highly modular, allowing teams to add new capabilities, plugins, or evaluation libraries without rewriting the pipeline core.65  
-* **Customizable:** The configurations can be adjusted based on the team's existing experience and the business risk of the target application.65
+* **Transparent:** The underlying technologies, security scanners, and container configurations are transparently visible, giving developers the opportunity to learn how the background automation operates.  
+* **Extensible:** The templates are highly modular, allowing teams to add new capabilities, plugins, or evaluation libraries without rewriting the pipeline core.  
+* **Customizable:** The configurations can be adjusted based on the team's existing experience and the business risk of the target application.
 
-### **The Four Pillars of Platform Control**
+### The Four Pillars of Platform Control
 
-A mature, autonomous platform manages compliance across four distinct, AI-driven control mechanisms 4:
+A mature, autonomous platform manages compliance across four distinct, AI-driven control mechanisms:
 
-1. **Golden Paths:** Self-tuning, automated roadmaps that generate compliant infrastructure and service templates from natural language intents.4  
-2. **Guardrails:** Programmatic checks (such as OPA and Kyverno) that prevent non-compliant deployments from reaching production.4  
-3. **Safety Nets:** Automated drift remediation systems that continuously scan live environments against desired states, deploying security patches and cleaning up "zombie infrastructure" using embedded time-to-live policies to reduce cloud waste.4  
-4. **Manual Review Workflows:** Strategic points of human friction where agents generate comprehensive risk reports, check cost forecasts, and present reviewers with simple risk scores and go/no-go recommendations, ensuring accountability where judgment is required.4
+1. **Golden Paths:** Self-tuning, automated roadmaps that generate compliant infrastructure and service templates from natural language intents.  
+2. **Guardrails:** Programmatic checks (such as OPA and Kyverno) that prevent non-compliant deployments from reaching production.  
+3. **Safety Nets:** Automated drift remediation systems that continuously scan live environments against desired states, deploying security patches and cleaning up "zombie infrastructure" using embedded time-to-live policies to reduce cloud waste.  
+4. **Manual Review Workflows:** Strategic points of human friction where agents generate comprehensive risk reports, check cost forecasts, and present reviewers with simple risk scores and go/no-go recommendations, ensuring accountability where judgment is required.
 
-### **FinOps and Security Inner-Loop Integrations**
+### FinOps and Security Inner-Loop Integrations
 
-By shifting governance to "Step Zero" of the developer workflow, the Golden Path prevents compliance failures before resources are ever provisioned.6 OPA-driven security guardrails evaluate Terraform plans to detect contextual privilege escalation paths and verify container signatures.20  
-Simultaneously, FinOps guardrails analyze infrastructure changes to output real-time cost impact predictions and enforce resource-tagging policies before merging pull requests, eliminating post-deployment billing surprises and keeping the organization's cloud footprint secure, lean, and auditable.35
+By shifting governance to "Step Zero" of the developer workflow, the Golden Path prevents compliance failures before resources are ever provisioned. OPA-driven security guardrails evaluate Terraform plans to detect contextual privilege escalation paths and verify container signatures.  
+Simultaneously, FinOps guardrails analyze infrastructure changes to output real-time cost impact predictions and enforce resource-tagging policies before merging pull requests, eliminating post-deployment billing surprises and keeping the organization's cloud footprint secure, lean, and auditable.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AD defines the governance control layer for the canon: policy ownership, accountability, risk classification, approval workflows, audit obligations, procurement gates, regulatory synchronization, and lifecycle governance. It consumes operational evidence from upstream systems and sends enforceable decisions back into gateways, registries, release gates, and runtime monitors.
 
@@ -4525,105 +4460,47 @@ AI-ENG-AD defines the governance control layer for the canon: policy ownership, 
 | **AI-ENG-AC — AI Operations** | Incident records, runbooks, containment actions, postmortems, corrective actions. | Defines incident reporting, severity governance, accountability, and closure requirements. | Incident workflow, corrective-action tracking, incident-to-eval loop. |
 | **AI-ENG-AJ — Reference Architectures** | Blueprint patterns, gateways, registries, sandboxes, audit stores. | Converts governance decisions into default implementation architecture. | Golden paths, platform templates, reference deployments. |
 
-## **Durable Principles of AI Governance Architecture**
+## Durable Principles of AI Governance Architecture
 
 To future-proof the enterprise and maintain compliant operations, AI systems architects must adhere to five durable design principles:
 
-### **I. Governance Must Live Outside the Model's Cognitive Path**
+### I. Governance Must Live Outside the Model's Cognitive Path
 
-Relying on system prompts, inline instructions, or model self-policing to enforce safety boundaries, cost limits, or structural compliance is a critical vulnerability.1 Language models are probabilistic generators whose attention is easily diluted by long contexts, complex reasoning steps, or adversarial prompts.1 True governance must be programmatically enforced outside the model's cognitive path using a centralized, budget-aware API gateway and isolated runtime verification monitors.1
+Relying on system prompts, inline instructions, or model self-policing to enforce safety boundaries, cost limits, or structural compliance is a critical vulnerability. Language models are probabilistic generators whose attention is easily diluted by long contexts, complex reasoning steps, or adversarial prompts. True governance must be programmatically enforced outside the model's cognitive path using a centralized, budget-aware API gateway and isolated runtime verification monitors.
 
-### **II. Context Ingestion is an Access-Control Gate**
+### II. Context Ingestion is an Access-Control Gate
 
-No document, database row, memory, or semantic cache entry must enter the model-facing context window unless the system has verified its origin, tenant scope, and user-level permissions.1 Enforcing security filters in application code is an anti-pattern prone to race conditions and logic bugs.1 SaaS platforms must isolate multi-tenant data directly at the database engine layer using Row-Level Security (RLS) policies and partition vector indexes per customer.1
+No document, database row, memory, or semantic cache entry must enter the model-facing context window unless the system has verified its origin, tenant scope, and user-level permissions. Enforcing security filters in application code is an anti-pattern prone to race conditions and logic bugs. SaaS platforms must isolate multi-tenant data directly at the database engine layer using Row-Level Security (RLS) policies and partition vector indexes per customer.
 
-### **III. Spoken and Generated Claims Must Never Outrun Database Realities**
+### III. Spoken and Generated Claims Must Never Outrun Database Realities
 
-Dialogue orchestrators and conversational interfaces must never vocalize or display a completion confirmation (e.g., stating "Your transfer of $500 is complete") until the underlying API mutation has successfully committed and been verified by a Post-Action Auditor.2 All high-impact, state-changing operations must utilize the Saga distributed transaction pattern to coordinate compensatable, pivot, and retriable steps, ensuring eventual consistency across services before outputs are rendered on the viewport.2
+Dialogue orchestrators and conversational interfaces must never vocalize or display a completion confirmation (e.g., stating "Your transfer of `$500` is complete") until the underlying API mutation has successfully committed and been verified by a Post-Action Auditor. All high-impact, state-changing operations must utilize the Saga distributed transaction pattern to coordinate compensatable, pivot, and retriable steps, ensuring eventual consistency across services before outputs are rendered on the viewport.
 
-### **IV. Every Consequential Action Requires a Verifiable Evidence Trail**
+### IV. Every Consequential Action Requires a Verifiable Evidence Trail
 
 Every automated transaction, policy override, user correction, and human review decision must leave behind a tamper-evident evidence trail. That trail should bind the prompt version, model route, policy decision, source/evidence identifiers, tool payload hash, approval record, pre/post state hashes, and secure payload references where raw evidence is required.
 
 Governance evidence should be sufficient to audit and replay decisions without dumping raw prompts, context chunks, tool arguments, credentials, or sensitive user data into ordinary logs. Raw evidence belongs in controlled storage with access controls, retention limits, and access auditing.
 
-### **V. Security Controls Must Retain Rigor Under Degradation**
+### V. Security Controls Must Retain Rigor Under Degradation
 
-When backend services degrade, model providers timeout, or rate limits are hit, the platform must degrade gracefully along explicit quality, cost, and latency dimensions while keeping its security boundaries strict.5 A system must never fail-open, bypass permission checks, or disable tenant filters to maintain service availability.1 If compliance or safety floors cannot be satisfied by available fallback paths, the architecture must fail-closed, secure the active state, and escalate the transaction to human review queues.1
+When backend services degrade, model providers timeout, or rate limits are hit, the platform must degrade gracefully along explicit quality, cost, and latency dimensions while keeping its security boundaries strict. A system must never fail-open, bypass permission checks, or disable tenant filters to maintain service availability. If compliance or safety floors cannot be satisfied by available fallback paths, the architecture must fail-closed, secure the active state, and escalate the transaction to human review queues.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-2. [KNOWLEDGE] - AI Engineering - Volume 9. Z-AB Observability, Evaluation, and Verification  
-3. Maker-Checker implementation guide for secure FinTech systems, accessed June 12, 2026, [https://opcitotechnologies.medium.com/makermaker-checker-implementation-guide-for-secure-fintech-systems-eabe13ff7029](https://opcitotechnologies.medium.com/makermaker-checker-implementation-guide-for-secure-fintech-systems-eabe13ff7029)  
-4. The autonomous enterprise and the four pillars of platform control: 2026 forecast | CNCF, accessed June 12, 2026, [https://www.cncf.io/blog/2026/01/23/the-autonomous-enterprise-and-the-four-pillars-of-platform-control-2026-forecast/](https://www.cncf.io/blog/2026/01/23/the-autonomous-enterprise-and-the-four-pillars-of-platform-control-2026-forecast/)  
-5. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-6. Architecting Trust: The Blueprint for a "Golden Standard" Software Supply Chain - Harness, accessed June 12, 2026, [https://www.harness.io/blog/architecting-trust-the-blueprint-for-a-golden-standard-software-supply-chain](https://www.harness.io/blog/architecting-trust-the-blueprint-for-a-golden-standard-software-supply-chain)  
-7. How to map AI governance controls to NIST AI RMF functions - Prediction Guard, accessed June 12, 2026, [https://predictionguard.com/blog/how-to-map-ai-governance-controls-to-nist-ai-rmf-functions](https://predictionguard.com/blog/how-to-map-ai-governance-controls-to-nist-ai-rmf-functions)  
-8. ISO 42001 Statement of Applicability Explained - ISMS.online, accessed June 12, 2026, [https://www.isms.online/iso-42001/statement-of-applicability/](https://www.isms.online/iso-42001/statement-of-applicability/)  
-9. ISO 42001 Statement Of Applicability (SoA) | Detailed Guide - Cyberzoni.com, accessed June 12, 2026, [https://cyberzoni.com/iso-42001-soa/](https://cyberzoni.com/iso-42001-soa/)  
-10. ISO 42001 Annex A Controls Explained - ISMS.online, accessed June 12, 2026, [https://www.isms.online/iso-42001/annex-a-controls/](https://www.isms.online/iso-42001/annex-a-controls/)  
-11. Understanding the NIST AI RMF (AI Risk Management Framework) - Dastra.eu, accessed June 12, 2026, [https://www.dastra.eu/en/blog/understanding-the-nist-ai-risk-management-framework/59940](https://www.dastra.eu/en/blog/understanding-the-nist-ai-risk-management-framework/59940)  
-12. AI RMF Core - AIRC - NIST AI Resource Center, accessed June 12, 2026, [https://airc.nist.gov/airmf-resources/airmf/5-sec-core/](https://airc.nist.gov/airmf-resources/airmf/5-sec-core/)  
-13. NIST AI RMF: Govern, Map, Measure, Manage as a Process | BA Copilot, accessed June 12, 2026, [https://ba-copilot.com/nist-ai-rmf](https://ba-copilot.com/nist-ai-rmf)  
-14. ISO 42001 Annex A Controls List: A.5, A.6, A.7, A.8 (38 Controls) | Mindset Cyber, accessed June 12, 2026, [https://mindsetcyber.com.au/iso-42001-controls-list/](https://mindsetcyber.com.au/iso-42001-controls-list/)  
-15. ISO 42001 Annex Control Objectives And Controls | Gabriel Consultant Limited, accessed June 12, 2026, [https://gabriel.hk/iso-42001-annex-control-objectives-and-controls/](https://gabriel.hk/iso-42001-annex-control-objectives-and-controls/)  
-16. Process Automation and Cross-System Data Integrations | Watabe Digital Insights, accessed June 12, 2026, [https://watabedigital.co.tz/insights/business-process-automation-tanzania/automation-and-system-integration/](https://watabedigital.co.tz/insights/business-process-automation-tanzania/automation-and-system-integration/)  
-17. Ready for ISO 42001? Let's Talk Next Steps | Drata Help Center, accessed June 12, 2026, [https://help.drata.com/en/articles/12591328-ready-for-iso-42001-let-s-talk-next-steps](https://help.drata.com/en/articles/12591328-ready-for-iso-42001-let-s-talk-next-steps)  
-18. Building a Least-Privilege AI Agent Gateway for Infrastructure Automation with MCP, OPA, and Ephemeral Runners - InfoQ, accessed June 12, 2026, [https://www.infoq.com/articles/building-ai-agent-gateway-mcp/](https://www.infoq.com/articles/building-ai-agent-gateway-mcp/)  
-19. What Is Policy-As-Code? Benefits & Best Practices - Apiiro, accessed June 12, 2026, [https://apiiro.com/glossary/policy-as-code-2/](https://apiiro.com/glossary/policy-as-code-2/)  
-20. Policy as code: The platform engineer's guide to automated governance and compliance, accessed June 12, 2026, [https://platformengineering.org/blog/policy-as-code](https://platformengineering.org/blog/policy-as-code)  
-21. Open Policy Agent (OPA), accessed June 12, 2026, [https://openpolicyagent.org/docs](https://openpolicyagent.org/docs)  
-22. Principled Evolution (GOPAL & AICertify) - Open Policy Agent, accessed June 12, 2026, [https://openpolicyagent.org/ecosystem/entry/principled-evolution](https://openpolicyagent.org/ecosystem/entry/principled-evolution)  
-23. How to Validate Policy-as-Code Without Breaking Builds (Even When AI Writes the Code), accessed June 12, 2026, [https://jfrog.com/blog/how-to-validate-policy-as-code/](https://jfrog.com/blog/how-to-validate-policy-as-code/)  
-24. What is Open Policy Agent (OPA)? Best Practices + Applications - Wiz, accessed June 12, 2026, [https://www.wiz.io/academy/application-security/open-policy-agent-opa](https://www.wiz.io/academy/application-security/open-policy-agent-opa)  
-25. What is Policy-as-Code? - Sysdig, accessed June 12, 2026, [https://www.sysdig.com/learn-cloud-native/what-is-policy-as-code](https://www.sysdig.com/learn-cloud-native/what-is-policy-as-code)  
-26. SARC: A Governance-by-Architecture Framework for Agentic AI Systems - arXiv, accessed June 12, 2026, [https://arxiv.org/pdf/2605.07728](https://arxiv.org/pdf/2605.07728)  
-27. SARC: A Governance-by-Architecture Framework for Agentic AI Systems Compiling Regulatory Obligations into Runtime Constraints - arXiv, accessed June 12, 2026, [https://arxiv.org/html/2605.07728v1](https://arxiv.org/html/2605.07728v1)  
-28. SARC: A Governance-by-Architecture Framework for Agentic AI, accessed June 12, 2026, [https://www.aimodels.fyi/papers/arxiv/sarc-governance-by-architecture-framework-agentic-ai](https://www.aimodels.fyi/papers/arxiv/sarc-governance-by-architecture-framework-agentic-ai)  
-29. Gaston Besanson's research works - ResearchGate, accessed June 12, 2026, [https://www.researchgate.net/scientific-contributions/Gaston-Besanson-2340161255](https://www.researchgate.net/scientific-contributions/Gaston-Besanson-2340161255)  
-30. Outsider Oversight: Designing a Third Party Audit Ecosystem for AI Governance | Request PDF - ResearchGate, accessed June 12, 2026, [https://www.researchgate.net/publication/362295642_Outsider_Oversight_Designing_a_Third_Party_Audit_Ecosystem_for_AI_Governance](https://www.researchgate.net/publication/362295642_Outsider_Oversight_Designing_a_Third_Party_Audit_Ecosystem_for_AI_Governance)  
-31. (PDF) SARC: A Governance-by-Architecture Framework for Agentic, accessed June 12, 2026, [https://www.researchgate.net/publication/404712995_SARC_A_Governance-by-Architecture_Framework_for_Agentic_AI_Systems](https://www.researchgate.net/publication/404712995_SARC_A_Governance-by-Architecture_Framework_for_Agentic_AI_Systems)  
-32. Article 26: Obligations of Deployers of High-Risk AI Systems | EU Artificial Intelligence Act, accessed June 12, 2026, [https://artificialintelligenceact.eu/article/26/](https://artificialintelligenceact.eu/article/26/)  
-33. The CISO's Guide to EU AI Act Compliance - Cequence AI, accessed June 12, 2026, [https://www.cequence.ai/eu-ai-act.html](https://www.cequence.ai/eu-ai-act.html)  
-34. AI Data Privacy vs SaaS: What Changes For Enterprise IT In 2026 - CloudNuro.ai, accessed June 12, 2026, [https://www.cloudnuro.ai/blog/ai-data-privacy-vs-saas-what-changes-for-enterprise-it-in-2026](https://www.cloudnuro.ai/blog/ai-data-privacy-vs-saas-what-changes-for-enterprise-it-in-2026)  
-35. How AI Is Becoming the Governance Layer Inside Your CI/CD Pipeline - Medium, accessed June 12, 2026, [https://medium.com/@mrigank.online/how-ai-is-becoming-the-governance-layer-inside-your-ci-cd-pipeline-ce485bb96a21](https://medium.com/@mrigank.online/how-ai-is-becoming-the-governance-layer-inside-your-ci-cd-pipeline-ce485bb96a21)  
-36. Immutable Payment Audit Trails: Storage, Discovery, and Audits - Chequedb, accessed June 12, 2026, [https://chequedb.com/resources/blog/immutable-audit-trails-101-what-financial-compliance-actually-requires](https://chequedb.com/resources/blog/immutable-audit-trails-101-what-financial-compliance-actually-requires)  
-37. Maker-checker spec: discussion, approach, design - Mifos X - MifosForge, accessed June 12, 2026, [https://mifosforge.jira.com/wiki/pages/viewpage.action?pageId=27164690&navigatingVersions=true](https://mifosforge.jira.com/wiki/pages/viewpage.action?pageId=27164690&navigatingVersions=true)  
-38. Maker-Checker Pattern: Dual-Control System Implementation - Opcito, accessed June 12, 2026, [https://www.opcito.com/blogs/maker-checker-implementation-guide-for-secure-fintech-systems](https://www.opcito.com/blogs/maker-checker-implementation-guide-for-secure-fintech-systems)  
-39. Core Banking ERP Part 2 – Data Model, Ledger & Core Products - ClefinCode, accessed June 12, 2026, [https://clefincode.com/blog/global-digital-vibes/en/core-banking-erp-part-2-data-model-ledger-core-products](https://clefincode.com/blog/global-digital-vibes/en/core-banking-erp-part-2-data-model-ledger-core-products)  
-40. Double Entry Accounting in a Relational Database | by Robert Chanphakeo | Medium, accessed June 12, 2026, [https://medium.com/@RobertKhou/double-entry-accounting-in-a-relational-database-2b7838a5d7f8](https://medium.com/@RobertKhou/double-entry-accounting-in-a-relational-database-2b7838a5d7f8)  
-41. Fineract Platform Documentation, accessed June 12, 2026, [https://fineract.apache.org/docs/current/](https://fineract.apache.org/docs/current/)  
-42. AI Contracting: Practical Legal Guidance for Growing Businesses - Koley Jessen, accessed June 12, 2026, [https://www.koleyjessen.com/insights/publications/ai-contracting-practical-legal-guidance-for-growing-businesses](https://www.koleyjessen.com/insights/publications/ai-contracting-practical-legal-guidance-for-growing-businesses)  
-43. AI Vendor Risk Management: Assessing Third Party AI Suppliers - ISMS.online, accessed June 12, 2026, [https://www.isms.online/iso-42001/ai-vendor-risk/](https://www.isms.online/iso-42001/ai-vendor-risk/)  
-44. AI Contract Clauses That Reduce Vendor, Data, and Liability Risk, accessed June 12, 2026, [https://hernanhuwyler.wordpress.com/2026/03/12/ai-procurement-controls/](https://hernanhuwyler.wordpress.com/2026/03/12/ai-procurement-controls/)  
-45. Enterprise AI Vendor RFP: 40 Questions to Ask (2026) - Worqlo, accessed June 12, 2026, [https://worqlo.com/blog/enterprise-ai-vendor-rfp-questions/](https://worqlo.com/blog/enterprise-ai-vendor-rfp-questions/)  
-46. AI Clauses In Contracts: The Practical Guide For 2025 - Tascon – Legal, accessed June 12, 2026, [https://tasconlegal.com/ai-clauses-in-contracts-the-practical-guide-for-2025/](https://tasconlegal.com/ai-clauses-in-contracts-the-practical-guide-for-2025/)  
-47. Vendor Agreement Review: The 6 Clauses That Decide the Risk - GC AI, accessed June 12, 2026, [https://gc.ai/blog/vendor-agreement-review](https://gc.ai/blog/vendor-agreement-review)  
-48. The privacy line AI platforms are crossing with user data - Regolo.AI, accessed June 12, 2026, [https://regolo.ai/the-privacy-line-ai-platforms-are-crossing-with-user-data/](https://regolo.ai/the-privacy-line-ai-platforms-are-crossing-with-user-data/)  
-49. What Is Shadow AI? Detection, Risks and Governance in 2026 - Forcepoint, accessed June 12, 2026, [https://www.forcepoint.com/blog/insights/what-is-shadow-ai](https://www.forcepoint.com/blog/insights/what-is-shadow-ai)  
-50. What Is Shadow AI? Definition, Risks & Governance Strategies - SentinelOne, accessed June 12, 2026, [https://www.sentinelone.com/cybersecurity-101/cybersecurity/what-is-shadow-ai/](https://www.sentinelone.com/cybersecurity-101/cybersecurity/what-is-shadow-ai/)  
-51. Shadow AI explained: risks, costs, and enterprise governance - Vectra AI, accessed June 12, 2026, [https://www.vectra.ai/topics/shadow-ai](https://www.vectra.ai/topics/shadow-ai)  
-52. Shadow AI: How Unmonitored Tools Bypass Security and Enter Your Business, accessed June 12, 2026, [https://compassmsp.com/resources/articles/how-unmonitored-ai-tools-are-entering-your-business](https://compassmsp.com/resources/articles/how-unmonitored-ai-tools-are-entering-your-business)  
-53. What Is Shadow AI? Definition | Proofpoint US, accessed June 12, 2026, [https://www.proofpoint.com/us/threat-reference/shadow-ai](https://www.proofpoint.com/us/threat-reference/shadow-ai)  
-54. How to Create a Corporate AI Policy for Your Organization | Otter.ai, accessed June 12, 2026, [https://otter.ai/blog/corporate-ai-policy](https://otter.ai/blog/corporate-ai-policy)  
-55. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-56. How to Get AI Act-Ready: A 2026 Compliance Guide | Dawiso Blog, accessed June 12, 2026, [https://www.dawiso.com/blog-post/how-to-get-ai-act-ready-2026](https://www.dawiso.com/blog-post/how-to-get-ai-act-ready-2026)  
-57. EU AI Act High-Risk Deadline: Enterprise Readiness Gap - Lab Space, accessed June 12, 2026, [https://labs.cloudsecurityalliance.org/research/csa-research-note-eu-ai-act-high-risk-compliance-deadline-20/](https://labs.cloudsecurityalliance.org/research/csa-research-note-eu-ai-act-high-risk-compliance-deadline-20/)  
-58. AI Act Update: EU Resolves to Change Rules and Extend Deadlines, accessed June 12, 2026, [https://www.lw.com/en/insights/ai-act-update-eu-resolves-to-change-rules-and-extend-deadlines](https://www.lw.com/en/insights/ai-act-update-eu-resolves-to-change-rules-and-extend-deadlines)  
-59. AI Act reloaded? What the latest AI Act changes mean in practice - Stibbe, accessed June 12, 2026, [https://www.stibbe.com/publications-and-insights/ai-act-reloaded-what-the-latest-ai-act-changes-mean-in-practice](https://www.stibbe.com/publications-and-insights/ai-act-reloaded-what-the-latest-ai-act-changes-mean-in-practice)  
-60. EU AI Act Update: Timeline Relief, Targeted Simplification, and New Prohibitions, accessed June 12, 2026, [https://www.insideprivacy.com/artificial-intelligence/eu-ai-act-update-timeline-relief-targeted-simplification-and-new-prohibitions/](https://www.insideprivacy.com/artificial-intelligence/eu-ai-act-update-timeline-relief-targeted-simplification-and-new-prohibitions/)  
-61. EU AI Act enforcement starts in 75 days - affects any team building AI agents for European clients : r/artificial - Reddit, accessed June 12, 2026, [https://www.reddit.com/r/artificial/comments/1tgf0gm/eu_ai_act_enforcement_starts_in_75_days_affects/](https://www.reddit.com/r/artificial/comments/1tgf0gm/eu_ai_act_enforcement_starts_in_75_days_affects/)  
-62. The EU AI Act's Transparency Rules: A Practical Guide to Article 50, accessed June 12, 2026, [https://artificialintelligenceact.eu/transparency-rules-article-50/](https://artificialintelligenceact.eu/transparency-rules-article-50/)  
-63. EU Deepfake Rules in AI Act Will Affect More Businesses Than Usually Expected, accessed June 12, 2026, [https://www.potomaclaw.com/news-EU-Deepfake-Rules-in-AI-Act-Will-Affect-More-Businesses-Than-Usually-Expected](https://www.potomaclaw.com/news-EU-Deepfake-Rules-in-AI-Act-Will-Affect-More-Businesses-Than-Usually-Expected)  
-64. EU AI Act Compliance: Complete Deadlines Guide 2025 - Tech Jacks Solutions, accessed June 12, 2026, [https://techjacksolutions.com/ai-brief/eu-ai-act-three-deadlines-three-compliance-programs-which-on/](https://techjacksolutions.com/ai-brief/eu-ai-act-three-deadlines-three-compliance-programs-which-on/)  
-65. What is a Golden Path for software development? - Red Hat, accessed June 12, 2026, [https://www.redhat.com/en/topics/platform-engineering/golden-paths](https://www.redhat.com/en/topics/platform-engineering/golden-paths)
-
+- European Parliament and Council of the European Union (2024). *Regulation (EU) 2024/1689 of 13 June 2024 Laying Down Harmonised Rules on Artificial Intelligence (Artificial Intelligence Act)*. Official Journal of the European Union, OJ L, 2024/1689.
+- European Parliament and Council of the European Union (2026). *Regulation (EU) 2026/1744 of 8 July 2026 Amending Regulation (EU) 2024/1689 (Digital Omnibus on AI)*. Official Journal of the European Union, OJ L, 24 July 2026 (entered into force 27 July 2026).
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
+- National Institute of Standards and Technology (2024). *Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile* (NIST AI 600-1). U.S. Department of Commerce.
+- International Organization for Standardization (2023). *ISO/IEC 42001:2023 — Information Technology — Artificial Intelligence — Management System*. ISO/IEC.
+- Besanson, G. (2026). *SARC: A Governance-by-Architecture Framework for Agentic AI Systems: Compiling Regulatory Obligations into Runtime Constraints*. arXiv:2605.07728.
+- Open Policy Agent Authors (2024–2026). *Open Policy Agent (OPA) Documentation and Rego Policy Language Specification*. Cloud Native Computing Foundation (CNCF).
+- Apache Software Foundation (2024–2026). *Apache Fineract Platform Architecture and Maker-Checker Control Specification*. Apache Software Foundation.
 ---
 
 # AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 Sustainable AI architecture demands a rigorous, standardized lexicon to transition environmental metrics from abstract environmental, social, and governance (ESG) reporting into active runtime engineering variables. The following table establishes the operational definitions utilized throughout this architectural doctrine.
 
@@ -4631,29 +4508,29 @@ Sustainable AI architecture demands a rigorous, standardized lexicon to transiti
 | :---- | :---- | :---- |
 | **Sustainable AI Architecture** | The systems engineering discipline of designing, deploying, operating, and retiring artificial intelligence systems under explicit energy, carbon, water, and lifecycle hardware utilization constraints. | Treats resource depletion and environmental metrics as non-negotiable runtime boundaries alongside latency, quality, cost, and safety. |
 | **Energy-Aware Routing** | The dynamic redirection of inference requests to specific model architectures, precision tiers, or geographic nodes based on real-time hardware efficiency, context length, and grid carbon intensity. | Implemented at the API gateway layer to prevent the unnecessary execution of over-parameterized models for low-complexity tasks. |
-| **Carbon-Aware Scheduling** | The temporal or spatial shifting of non-urgent, computationally intensive workloads to align with periods of high renewable energy availability or lower ambient temperatures.1 | Applied to offline evaluations, pretraining, fine-tuning, embedding generation, and vector index rebuilds.1 |
-| **Embodied Carbon** | The cumulative greenhouse gas emissions generated during the raw material extraction, semiconductor fabrication, component assembly, logistics, and end-of-life disposal of hardware.5 | Evaluated at procurement to calculate the amortized carbon tax of physical accelerator platforms over their operational lifespans.9 |
-| **Operational Carbon** | The emissions generated directly by the electricity consumed during the active operation of computing infrastructure, including server execution and cooling overhead.5 | Managed dynamically via model optimization, workload placement, and localized green energy procurement.3 |
-| **Marginal Carbon Intensity** | The grid-level carbon emissions generated per unit of electricity by the marginal power plant online to support a sudden increment in electrical demand. | Used as the target signal for carbon-aware scheduling rather than average grid intensity, reflecting the true environmental impact of new workloads.1 |
-| **Useful Utilization** | The ratio of floating-point operations (FLOPs) executed for successful, policy-compliant user tasks relative to the total idle and active power drawn by the hardware.10 | Prevents the optimization of hardware execution rates for redundant, failing, or behaviorally non-compliant model executions.10 |
-| **Energy per Successful Task** | The total electrical energy in joules consumed across the entire execution path (retrieval, prefill, decoding, verification, and retry loops) to deliver a validated user outcome. | Replaces "joules per token" as the core efficiency metric, penalizing architectures prone to repetitive failures or excessive verbosity.13 |
-| **Lifecycle Impact** | The cradle-to-grave resource footprint of an AI system, encompassing physical server manufacturing, data center construction, water evaporation, and e-waste.5 | Forces the amortization of both embodied and operational emissions over the functional retirement window of the model and its host hardware.7 |
-| **Local Inference** | Model execution performed entirely on client-side, on-device accelerators (such as neural processing units) without relying on centralized cloud infrastructure.18 | Eliminates network transmission overhead and utilizes localized, thermal-constrained device budgets, though at the cost of execution efficiency.18 |
-| **Cloud Inference** | Model execution hosted on centralized, highly virtualized hyperscale data centers optimized for maximum hardware occupancy and resource sharing.7 | Leverages economies of scale and professional cooling design, but concentrates grid demand and water consumption in localized utility basins.17 |
-| **Greenwashing** | The practice of marketing AI systems as environmentally sustainable or "green" based on unproven, unscientific, or highly selective metrics while hiding broader infrastructure impacts.22 | Typically characterized by reporting operational offsets while ignoring embodied carbon, water stress, or underutilized accelerator fleets.17 |
+| **Carbon-Aware Scheduling** | The temporal or spatial shifting of non-urgent, computationally intensive workloads to align with periods of high renewable energy availability or lower ambient temperatures. | Applied to offline evaluations, pretraining, fine-tuning, embedding generation, and vector index rebuilds. |
+| **Embodied Carbon** | The cumulative greenhouse gas emissions generated during the raw material extraction, semiconductor fabrication, component assembly, logistics, and end-of-life disposal of hardware. | Evaluated at procurement to calculate the amortized carbon tax of physical accelerator platforms over their operational lifespans. |
+| **Operational Carbon** | The emissions generated directly by the electricity consumed during the active operation of computing infrastructure, including server execution and cooling overhead. | Managed dynamically via model optimization, workload placement, and localized green energy procurement. |
+| **Marginal Carbon Intensity** | The grid-level carbon emissions generated per unit of electricity by the marginal power plant online to support a sudden increment in electrical demand. | Used as the target signal for carbon-aware scheduling rather than average grid intensity, reflecting the true environmental impact of new workloads. |
+| **Useful Utilization** | The ratio of floating-point operations (FLOPs) executed for successful, policy-compliant user tasks relative to the total idle and active power drawn by the hardware. | Prevents the optimization of hardware execution rates for redundant, failing, or behaviorally non-compliant model executions. |
+| **Energy per Successful Task** | The total electrical energy in joules consumed across the entire execution path (retrieval, prefill, decoding, verification, and retry loops) to deliver a validated user outcome. | Replaces "joules per token" as the core efficiency metric, penalizing architectures prone to repetitive failures or excessive verbosity. |
+| **Lifecycle Impact** | The cradle-to-grave resource footprint of an AI system, encompassing physical server manufacturing, data center construction, water evaporation, and e-waste. | Forces the amortization of both embodied and operational emissions over the functional retirement window of the model and its host hardware. |
+| **Local Inference** | Model execution performed entirely on client-side, on-device accelerators (such as neural processing units) without relying on centralized cloud infrastructure. | Eliminates network transmission overhead and utilizes localized, thermal-constrained device budgets, though at the cost of execution efficiency. |
+| **Cloud Inference** | Model execution hosted on centralized, highly virtualized hyperscale data centers optimized for maximum hardware occupancy and resource sharing. | Leverages economies of scale and professional cooling design, but concentrates grid demand and water consumption in localized utility basins. |
+| **Greenwashing** | The practice of marketing AI systems as environmentally sustainable or "green" based on unproven, unscientific, or highly selective metrics while hiding broader infrastructure impacts. | Typically characterized by reporting operational offsets while ignoring embodied carbon, water stress, or underutilized accelerator fleets. |
 | **Sustainability Telemetry Plane** | The unified monitoring layer that captures, normalizes, and correlates hardware power consumption, water evaporation rates, grid intensity, and token flow. | Feeds the active gateway to dynamically adjust routing tables, scheduling queues, and auto-scaling group limits. |
 
-## **Sustainable AI Architecture Doctrine**
+## Sustainable AI Architecture Doctrine
 
-The rapid expansion of generative AI workloads has introduced a fundamental systemic challenge: the rate of digital infrastructure expansion far outpaces the physical capacity of global energy and utility grids.27 Traditional application performance monitoring focuses on a binary status model, assuming that any transaction returning an HTTP 200 payload represents a healthy system.29 In high-dimensional, non-deterministic AI systems, this perspective is an architectural failure.29 A system can report a green operational dashboard while simultaneously executing multi-megawatt training runs that yield zero downstream business value, or executing highly verbose, repetitive reasoning steps that deplete limited water reserves and overload regional electrical substations.17  
-The governing doctrine of sustainable AI architecture asserts that sustainability is a first-class engineering constraint, co-equal with latency, quality, cost, security, and governance.29 A system that achieves optimal task accuracy at the cost of unconstrained compute consumption, excessive context bloat, and unchecked hardware degradation is a poorly designed architecture. Historically, model selection has been treated as a prestige marker, where teams deploy the largest available frontier models to solve basic classification, data transformation, or informational lookup tasks.32 Sustainable architecture rejects this paradigm. The correct architecture is the smallest, most efficient, sufficiently capable model and routing topology that satisfies the validated criteria of the task.  
-Maximizing efficiency requires analyzing the entire physical chain of computation. Every prompt executed on a client device initiates a physical cascade: a local processor packages the request; network switches route the packets across regional grids; a data center substation steps down high-voltage power to run specialized silicon; cooling systems evaporate water or run high-power compressors to extract heat; and global supply chains fabricate the accelerators that will eventually decay into e-waste.7 To optimize this system, architects must treat energy, carbon, and hardware degradation as hard constraints within which all software, routing, and quantization decisions must be negotiated. The greenest token is the one the system did not need to generate.
+The rapid expansion of generative AI workloads has introduced a fundamental systemic challenge: the rate of digital infrastructure expansion far outpaces the physical capacity of global energy and utility grids. Traditional application performance monitoring focuses on a binary status model, assuming that any transaction returning an HTTP 200 payload represents a healthy system. In high-dimensional, non-deterministic AI systems, this perspective is an architectural failure. A system can report a green operational dashboard while simultaneously executing multi-megawatt training runs that yield zero downstream business value, or executing highly verbose, repetitive reasoning steps that deplete limited water reserves and overload regional electrical substations.  
+The governing doctrine of sustainable AI architecture asserts that sustainability is a first-class engineering constraint, co-equal with latency, quality, cost, security, and governance. A system that achieves optimal task accuracy at the cost of unconstrained compute consumption, excessive context bloat, and unchecked hardware degradation is a poorly designed architecture. Historically, model selection has been treated as a prestige marker, where teams deploy the largest available frontier models to solve basic classification, data transformation, or informational lookup tasks. Sustainable architecture rejects this paradigm. The correct architecture is the smallest, most efficient, sufficiently capable model and routing topology that satisfies the validated criteria of the task.  
+Maximizing efficiency requires analyzing the entire physical chain of computation. Every prompt executed on a client device initiates a physical cascade: a local processor packages the request; network switches route the packets across regional grids; a data center substation steps down high-voltage power to run specialized silicon; cooling systems evaporate water or run high-power compressors to extract heat; and global supply chains fabricate the accelerators that will eventually decay into e-waste. To optimize this system, architects must treat energy, carbon, and hardware degradation as hard constraints within which all software, routing, and quantization decisions must be negotiated. The greenest token is the one the system did not need to generate.
 
-## **The Macroeconomic Resource Challenge**
+## The Macroeconomic Resource Challenge
 
 The expansion of generative AI workloads has transformed data centers from passive, predictable consumers of commodity electricity into volatile, resource-dense industrial nodes. To contextually frame this shift, the physical parameters of data center energy demand, grid integration, water consumption, and thermal dissipation must be quantified.
 
-### **Global and Regional Grid Projections**
+### Global and Regional Grid Projections
 
 Global data-center electricity demand is rising quickly, but projections vary by scope, methodology, hardware assumptions, utilization assumptions, and whether cryptocurrency or broader digital infrastructure is included. Sustainable AI architecture should therefore avoid treating a single forecast as destiny. The correct planning posture is to maintain a baseline, a near-term estimate, a 2030 base case, and high/sensitivity cases.
 
@@ -4669,12 +4546,12 @@ In the United States, Europe, China, Ireland, Singapore, Northern Virginia, Fran
 
 The architectural conclusion is straightforward: sustainable AI cannot depend on vague global averages. It must make deployment decisions using region-specific electricity, water, cooling, carbon, and capacity constraints.
 
-### **Power Density and Dynamic Grid Interconnection**
+### Power Density and Dynamic Grid Interconnection
 
-The physical characteristics of AI compute clusters impose severe stresses on grid infrastructure. Traditional server racks operate at predictable power densities of 5 kW to 15 kW. By contrast, advanced AI server racks packed with modern accelerator blocks feature power densities that increased 11-fold between 2020 and 2025, with an additional fourfold increase projected by 2027.30 A single advanced server rack can have a peak power demand equivalent to that of 65 average households.30  
-Furthermore, AI workloads exhibit extreme load variability. While traditional enterprise workloads present smooth, diurnal load profiles, AI data centers experience repeated swings of server load exceeding 50% of rated capacity within a single second.30 These rapid step-changes inject significant frequency instability into the local transmission grid. To mitigate the risk of voltage sag or grid collapse, operators are forced to either overbuild dedicated onsite gas-fired backup generation by 30% to 70% relative to average demand, or contract with private producers to install multiple, highly inefficient natural gas reciprocating engines directly at the data center boundary.28
+The physical characteristics of AI compute clusters impose severe stresses on grid infrastructure. Traditional server racks operate at predictable power densities of 5 kW to 15 kW. By contrast, advanced AI server racks packed with modern accelerator blocks feature power densities that increased roughly 11-fold between 2020 and 2025, with rack densities continuing to climb sharply through 2027. A single advanced server rack can have a peak power demand equivalent to that of 65 average households.  
+Furthermore, AI workloads exhibit extreme load variability. While traditional enterprise workloads present smooth, diurnal load profiles, AI data centers experience repeated swings of server load exceeding 50% of rated capacity within a single second. These rapid step-changes inject significant frequency instability into the local transmission grid. To mitigate the risk of voltage sag or grid collapse, operators are forced to either overbuild dedicated onsite gas-fired backup generation by 30% to 70% relative to average demand, or contract with private producers to install multiple, highly inefficient natural gas reciprocating engines directly at the data center boundary.
 
-### **Hydrological and Thermal Footprints**
+### Hydrological and Thermal Footprints
 
 AI infrastructure has a water and thermal footprint as well as an electricity footprint. Water use varies sharply by region, cooling design, facility efficiency, weather, time of day, and electricity-generation mix. A single universal “water per prompt” number is therefore misleading. Published GPT-3-style estimates suggest roughly one 500 ml bottle of water for about 10 to 50 medium-length responses, depending on when and where inference is served. That figure should be treated as an order-of-magnitude estimate, not a universal constant.
 
@@ -4700,11 +4577,11 @@ The practical engineering rule is that water and thermal metrics must be attache
 
 Sustainable AI architecture should therefore report water estimates with scope, region, method, and confidence level. “Water per response” is useful only when it is tied to a specific model class, facility type, electricity mix, cooling design, request size, and measurement method.
 
-## **Energy, Carbon, and Water Cost Model**
+## Energy, Carbon, and Water Cost Model
 
 Sustainable AI requires unit-explicit accounting. Energy, carbon, water, and embodied hardware impact should be modeled as related but distinct quantities. A useful model must separate measured energy from allocated estimates, operational emissions from embodied emissions, and successful work from failed or reworked computation.
 
-### **Unit-Explicit Operational Energy**
+### Unit-Explicit Operational Energy
 
 For a workload executed over time window `T`, the system energy is:
 
@@ -4732,7 +4609,7 @@ Where:
 
 For most production systems, not every component is directly measured per request. The architecture should label each value as measured, estimated, allocated, or vendor-reported.
 
-### **Operational Carbon**
+### Operational Carbon
 
 Operational carbon is calculated by multiplying electricity consumption by grid carbon intensity:
 
@@ -4745,7 +4622,7 @@ CO2e_operational_kg =
 
 For scheduling and workload-shifting decisions, marginal carbon intensity is usually the more appropriate control signal when available. Average grid intensity may be useful for reporting but can understate or misrepresent the impact of new incremental load.
 
-### **Embodied Carbon Allocation**
+### Embodied Carbon Allocation
 
 Embodied carbon should not be added wholesale to every request. It must be allocated across the hardware’s useful life according to a declared allocation method:
 
@@ -4768,7 +4645,7 @@ Possible allocation bases include:
 
 Allocation method must be documented. Otherwise embodied-carbon accounting becomes spreadsheet alchemy with a leaf icon.
 
-### **Verified-Task Efficiency**
+### Verified-Task Efficiency
 
 A successful AI task is not merely a completed model call. It is an accepted, policy-compliant, verified outcome. Instead of dividing by a binary success variable and creating infinite dashboard values, the system tracks verified work and waste separately.
 
@@ -4782,6 +4659,10 @@ CO2e_per_verified_task_kg =
   (CO2e_operational_accepted_kg + CO2e_embodied_allocated_kg)
   / count(verified_successful_tasks)
 ```
+
+This formulation aligns directly with the Green Software Foundation's **Software Carbon Intensity (SCI)** standard (**ISO/IEC 21031:2024**), `SCI = ((E * I) + M) / R`, where `E` is energy consumed, `I` is location-based marginal carbon intensity, `M` is allocated embodied emissions, and the functional unit `R` is a verified successful task rather than raw requests or tokens.
+
+For unit-level order-of-magnitude validation, consider an 8-GPU H100 serving node drawing `8.0 kW` of total IT power in a facility with `PUE = 1.15` (`9.2 kW = 9,200 J/s` total facility load). Sustaining an average throughput of `4` completed requests per second under continuous batching yields `9,200 / 4 = 2,300 J` (`0.64 Wh`) per request. Real-world inference energy typically spans roughly `0.1 Wh` to `3+ Wh` per query depending on active parameter count, prompt/output length, quantization, and batch occupancy—making unit-explicit measurement far more reliable than generic single-number averages.
 
 Failed or rejected work is tracked as waste:
 
@@ -4801,7 +4682,7 @@ Waste_ratio =
 
 This makes brittle systems visible. A tiny model that fails repeatedly, triggers retries, or requires human cleanup may be less sustainable than a larger model that solves the task correctly once.
 
-### **Water Accounting**
+### Water Accounting
 
 Water use should be modeled as direct facility water plus indirect electricity water plus allocated supply-chain water where available:
 
@@ -4832,7 +4713,7 @@ Where:
 
 Because water estimates vary dramatically by region and cooling design, water metrics must include location, measurement method, and confidence level.
 
-### **Metric Families**
+### Metric Families
 
 | Metric | Formula / Method | Scope | Optimization Target |
 | :---- | :---- | :---- | :---- |
@@ -4847,7 +4728,7 @@ Because water estimates vary dramatically by region and cooling design, water me
 | **Embodied Carbon per Accelerator-Hour** | Lifecycle hardware footprint allocated across useful operating hours. | Hardware lifecycle accounting. | Extend useful life and maximize useful utilization. |
 
 
-## **Model Sizing Matrix**
+## Model Sizing Matrix
 
 Model size is an architectural decision, not a prestige marker. The correct route is the smallest sufficiently capable execution path that satisfies quality, safety, latency, privacy, and governance constraints. The following matrix is indicative rather than universal: energy use varies by hardware, batching, context length, output length, quantization, cache state, compiler backend, and utilization.
 
@@ -4865,7 +4746,7 @@ Model size is an architectural decision, not a prestige marker. The correct rout
 The matrix should be implemented as a routing policy, not a static spreadsheet shrine. Each route must be validated on production-like traffic and periodically reviewed as models, hardware, costs, and environmental conditions change.
 
 
-## **Energy-Aware Routing Policy**
+## Energy-Aware Routing Policy
 
 A static, single-model API gateway is an architectural anti-pattern for sustainable AI. The routing layer should match each request to the least resource-intensive path that still satisfies quality, safety, privacy, latency, and governance requirements. Sustainability never overrides hard safety or access-control boundaries; it chooses among safe and valid execution paths.
 
@@ -4906,7 +4787,7 @@ ENERGY-AWARE ROUTING FLOW
 [ Log Routing Decision According to Retention Policy ]
 ```
 
-### **Route Modes**
+### Route Modes
 
 | Route Mode | Use When | Sustainability Benefit | Guardrail |
 | :---- | :---- | :---- | :---- |
@@ -4922,7 +4803,7 @@ ENERGY-AWARE ROUTING FLOW
 
 Routing decisions should record route ID, model/profile, task class, policy version, estimated energy/carbon/water method, and verification outcome according to retention and audit policy. Do not retain sustainability telemetry forever by default; eternal logs become their own zombie workload.
 
-## **Efficient Inference Playbook**
+## Efficient Inference Playbook
 
 Efficient inference is achieved by combining architecture, compiler, memory, routing, cache, context, and output controls. No optimization is universally safe. Each must be evaluated against task quality, policy compliance, data isolation, and downstream failure rate.
 
@@ -4943,69 +4824,79 @@ Efficient inference is achieved by combining architecture, compiler, memory, rou
 
 The efficiency objective is not maximum tokens per second. It is minimum resource use per verified, policy-compliant task.
 
-## **Context and Retrieval Efficiency Model**
+## Context and Retrieval Efficiency Model
 
-Retrieval-Augmented Generation (RAG) is a highly effective pattern for grounding model responses, but naive implementations can lead to significant resource waste. Sending large, unranked document chunks into a prompt to answer a question that requires only a single sentence is a primary source of context inflation and energy waste.42
+Retrieval-Augmented Generation (RAG) is a highly effective pattern for grounding model responses, but naive implementations can lead to significant resource waste. Sending large, unranked document chunks into a prompt to answer a question that requires only a single sentence is a primary source of context inflation and energy waste.
 
-### **The Context Bloat Cascade**
+### The Context Bloat Cascade
 
-When a system retrieves ten documents of 400 tokens each to answer a query, it forces the model to process 4,000 context tokens.42 If the actual answer is buried in a single sentence in the sixth document, several systemic failures occur:
+When a system retrieves ten documents of 400 tokens each to answer a query, it forces the model to process 4,000 context tokens. If the actual answer is buried in a single sentence in the sixth document, several systemic failures occur:
 
-* **Prefill Energy Penalty:** The model pays a major computational tax to execute self-attention over the entire 4,000-token input.41  
-* **Decoding Memory Pressure:** The size of the KV cache increases linearly with context length, restricting batch size on the accelerator and driving down hardware efficiency.13  
-* **Attention Degradation:** Language models demonstrate "lost in the middle" phenomena, where they reliably process information at the absolute beginning and end of the prompt but fail to track facts buried in the center of a long context window.42  
-* **Financial Waste:** The enterprise pays per input token, meaning that over-retrieval results in direct financial inflation on every single execution.42
+* **Prefill Energy Penalty:** The model pays a major computational tax to execute self-attention over the entire 4,000-token input.  
+* **Decoding Memory Pressure:** The size of the KV cache increases linearly with context length, restricting batch size on the accelerator and driving down hardware efficiency.  
+* **Attention Degradation:** Language models demonstrate "lost in the middle" phenomena, where they reliably process information at the absolute beginning and end of the prompt but fail to track facts buried in the center of a long context window.  
+* **Financial Waste:** The enterprise pays per input token, meaning that over-retrieval results in direct financial inflation on every single execution.
 
-### **Retrieval and Context Metrics**
+### Retrieval and Context Metrics
 
 To enforce efficiency across retrieval architectures, teams must integrate five core metrics into their observability pipelines:
 
-#### **Retrieved-Token Usefulness Ratio (R_useful)**
+#### Retrieved-Token Usefulness Ratio (R_useful)
 
 Measures the fraction of retrieved and prompt-inserted tokens that actually contribute to the validated output response, defined as:
 
-R_useful = Tokens in Context Containing Gold Facts / Total Retrieved Tokens in Prompt
+```text
+R_useful = Tokens_in_Context_Containing_Gold_Facts / Total_Retrieved_Tokens_in_Prompt
+```
 
-Low usefulness ratios (less than 0.1) indicate poorly sized document chunks or the absence of semantic rerankers.42
+Low usefulness ratios (less than 0.1) indicate poorly sized document chunks or the absence of semantic rerankers.
 
-#### **Duplicate Context Ratio (R_dup)**
+#### Duplicate Context Ratio (R_dup)
 
 Quantifies the volume of redundant semantic information present within the retrieved context set:
 
-R_dup = Redundant Sentences or Duplicate Semantic Chunks / Total Sentences in Context Set
+```text
+R_dup = Redundant_Sentences_or_Duplicate_Chunks / Total_Sentences_in_Context_Set
+```
 
-High redundancy indicates a lack of deduplication filters or clustering steps in the retrieval pipeline.38
+High redundancy indicates a lack of deduplication filters or clustering steps in the retrieval pipeline.
 
-#### **Stale Context Ratio (R_stale)**
+#### Stale Context Ratio (R_stale)
 
 Tracks the portion of the retrieved document set that has been updated or deprecated in the source system of record but remains active in the vector database index:
 
-R_stale = Stale or Deprecated Chunks Retrieved / Total Retrieved Chunks
+```text
+R_stale = Stale_or_Deprecated_Chunks_Retrieved / Total_Retrieved_Chunks
+```
 
-This metric measures index maintenance efficiency, identifying systemic energy waste in continuous indexing pipelines.26
+This metric measures index maintenance efficiency, identifying systemic energy waste in continuous indexing pipelines.
 
-#### **Grounding Gain per Token (G_token)**
+#### Grounding Gain per Token (G_token)
 
 Calculates the marginal improvement in output correctness (measured by automated factual consistency scores) per additional token of context inserted into the prompt:
 
-G_token = (Accuracy_grounded - Accuracy_zero_shot) / Context Tokens
+```text
+G_token = (Accuracy_grounded - Accuracy_zero_shot) / Context_Tokens
+```
 
 This curve helps identify the point of diminishing returns, where adding more context documents fails to improve output quality while continuing to inflate energy consumption.
 
-#### **Context Tokens per Successful Answer (C_task_tokens)**
+#### Context Tokens per Successful Answer (C_task_tokens)
 
 The absolute number of prompt context tokens processed to deliver a verified, policy-compliant user response:
 
-C_task_tokens = Total Context Tokens processed in Run / S_task
+```text
+C_task_tokens = Total_Context_Tokens_Across_Window / count(verified_successful_tasks)
+```
 
-## **Hardware Utilization Model**
+## Hardware Utilization Model
 
-Maximizing the energy efficiency of an AI deployment requires a deep understanding of accelerator physics. The primary source of resource waste in modern enterprise AI is not the power consumed by active computation, but the static energy wasted by underutilized, idle accelerators.10
+Maximizing the energy efficiency of an AI deployment requires a deep understanding of accelerator physics. The primary source of resource waste in modern enterprise AI is not the power consumed by active computation, but the static energy wasted by underutilized, idle accelerators.
 
-### **The Accelerator Power Curve**
+### The Accelerator Power Curve
 
-Modern AI accelerators exhibit highly non-linear power curves. An advanced GPU or TPU baseboard draws a substantial amount of power when idling—frequently 30% to 50% of its maximum thermal design power (TDP)—even when executing zero floating-point operations.10 For example, a single high-performance NVIDIA HGX H100 GPU baseboard features a typical power consumption of 5,600 W.8 While a single H100 GPU has a TDP of approximately 700 W (compared to 400 W for the previous-generation A100), it continues to draw nearly 300 W of static power while idling.9  
-Consequently, a cluster of accelerators running at 15% average utilization (which represents the baseline average for most enterprise deployments 32) consumes nearly the same baseline operational energy as a cluster running at 70% utilization, while delivering only a fraction of the useful output.10 This represents an immense waste of both operational energy and amortized embodied carbon.
+Modern AI accelerators exhibit highly non-linear power curves. An advanced GPU or TPU server draws substantial baseline power even under light or warm-idle serving conditions—frequently 20% to 45% of its maximum thermal design power (TDP) once active CUDA contexts, KV-cache allocations, and host/interconnect rails are held warm. For example, an 8-GPU NVIDIA HGX H100 baseboard has a combined GPU TDP of 5,600 W (`8 * 700 W`, compared to `400 W` per A100 SXM) inside a full server power envelope of roughly 10.2 kW; warm, lightly loaded H100 replicas commonly draw 150 W to 300 W per GPU before executing meaningful batch throughput.
+Consequently, a cluster of accelerators running at 15% average utilization (a common baseline average across over-provisioned enterprise deployments) consumes nearly the same baseline operational energy as a cluster running at 70% utilization, while delivering only a fraction of the useful output. This represents an immense waste of both operational energy and amortized embodied carbon.
 
 ```
 Instantaneous Power (Watts)  
@@ -5025,32 +4916,32 @@ Instantaneous Power (Watts)
 
 To eliminate this waste, platform teams must monitor and optimize several hardware-level telemetry points:
 
-* **Accelerator Memory and Bandwidth Utilization:** Captures the fraction of high-bandwidth memory (HBM) capacity occupied by active model weights and KV cache, and tracks the active memory bus traffic.13  
-* **Active Queue Depth and Batch Occupancy:** Monitors the number of queued execution requests awaiting processing. If queue depth is consistently zero while accelerators are kept online, the cluster is over-provisioned.32  
+* **Accelerator Memory and Bandwidth Utilization:** Captures the fraction of high-bandwidth memory (HBM) capacity occupied by active model weights and KV cache, and tracks the active memory bus traffic.  
+* **Active Queue Depth and Batch Occupancy:** Monitors the number of queued execution requests awaiting processing. If queue depth is consistently zero while accelerators are kept online, the cluster is over-provisioned.  
 * **Cold Replica Fragmentation:** The presence of warm, idle model replicas running across multiple isolated server nodes, each drawing static idle power rather than consolidating traffic onto a single node.  
 * **Accelerator Power Caps and Thermal Throttling:** Restricts the maximum allowable power draw of individual GPUs (e.g., capping an H100 at 550 W instead of 700 W). This technique achieves a substantial reduction in energy-per-token with minimal impact on latency.  
-* **Cooling Infrastructure Overhead (PUE/WUE):** The localized data center power and water consumed to dissipate heat generated by the active accelerators.15 Less-efficient enterprise data centers feature cooling overheads exceeding 30% of total energy draw, compared to less than 7% in highly optimized hyperscale facilities.34
+* **Cooling Infrastructure Overhead (PUE/WUE):** The localized data center power and water consumed to dissipate heat generated by the active accelerators. Less-efficient enterprise data centers feature cooling overheads exceeding 30% of total energy draw, compared to less than 7% in highly optimized hyperscale facilities.
 
-## **Energy-Aware Deployment Profiles**
+## Energy-Aware Deployment Profiles
 
 To operationalize sustainable architecture across diverse enterprise application scenarios, engineers must implement structured deployment profiles. These profiles define the exact configuration knobs, target architectures, and optimization strategies appropriate for specific operational tolerances.
 
 | Profile Name | Target Latency / SLO | Primary Optimization Objective | Quantization Tiers | Speculative Decoding Strategy | Scaling / Topology Rules | Approved Workload Classes |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Interactive Low-Latency** | TTFT < 100ms; Total Latency < 1s | Minimize user-perceived latency and time-to-first-token. | FP8 or INT8 with active KV Cache compression.37 | Multi-candidate draft-target speculative decoding using specialized feature heads (e.g., EAGLE).44 | Keep warm replicas with aggressive scale-up triggers; deploy to edge or local nodes if network latency exceeds 200ms.19 | Live customer support chat, real-time code-autocomplete widgets, conversational interfaces. |
-| **Batch / Offline High-Throughput** | Latency-insensitive; queue delays up to 24 hours | Maximize throughput per watt; minimize total carbon footprint.1 | Highly compressed FP4 or INT4 quantization. | Disabled or simplified draft model to save memory footprint. | Consolidate traffic into massive, high-occupancy batches; execute scale-to-zero when queues are fully depleted. | Batch document classification, offline evaluation runs, vector index regeneration, text corpus embedding. |
-| **High-Impact Governed** | Moderate Latency (1s–5s) | Prevent downstream semantic, policy, and safety failures; avoid manual human rework.37 | High-precision FP16 or FP8 to preserve reasoning capabilities. | Strict target verification; speculative decoding allowed only when draft-model alignment is verified.44 | Redundant dual-gate evaluation; warm, isolated compute pools to ensure deterministic execution. | Legal contract analysis, medical chart review, automated compliance reporting, high-stakes financial transactions. |
-| **Edge / Local Constraint** | Highly variable; sub-50ms local processing | Minimize network dependency, protect data privacy, operate within strict thermal budgets.18 | Aggressive INT4, 3-bit, or binary quantization to fit local device memory. | Local on-device draft head or disabled.18 | Scale-to-zero immediately; execute on localized NPU/GPU threads.18 | Offline mobile translation apps, localized privacy-critical data entry, smart-device voice interfaces.18 |
-| **Hybrid Dynamically Routed** | Adaptive (100ms–5s) | Balance latency, cost, and carbon footprints dynamically.2 | Variable; switches dynamically between uncompressed and quantized models. | Adaptive speculative decoding; changes candidate length based on live queue depth. | Dynamic autoscaling across local, private cloud, and public cloud endpoints.18 | Enterprise workflow platforms, variable-demand web applications, multi-tenant SaaS tools. |
+| **Interactive Low-Latency** | TTFT < 100ms; Total Latency < 1s | Minimize user-perceived latency and time-to-first-token. | FP8 or INT8 with active KV Cache compression. | Multi-candidate draft-target speculative decoding using specialized feature heads (e.g., EAGLE). | Keep warm replicas with aggressive scale-up triggers; deploy to edge or local nodes if network latency exceeds 200ms. | Live customer support chat, real-time code-autocomplete widgets, conversational interfaces. |
+| **Batch / Offline High-Throughput** | Latency-insensitive; queue delays up to 24 hours | Maximize throughput per watt; minimize total carbon footprint. | Highly compressed FP4 or INT4 quantization. | Disabled or simplified draft model to save memory footprint. | Consolidate traffic into massive, high-occupancy batches; execute scale-to-zero when queues are fully depleted. | Batch document classification, offline evaluation runs, vector index regeneration, text corpus embedding. |
+| **High-Impact Governed** | Moderate Latency (1s–5s) | Prevent downstream semantic, policy, and safety failures; avoid manual human rework. | High-precision FP16 or FP8 to preserve reasoning capabilities. | Strict target verification; speculative decoding allowed only when draft-model alignment is verified. | Redundant dual-gate evaluation; warm, isolated compute pools to ensure deterministic execution. | Legal contract analysis, medical chart review, automated compliance reporting, high-stakes financial transactions. |
+| **Edge / Local Constraint** | Highly variable; sub-50ms local processing | Minimize network dependency, protect data privacy, operate within strict thermal budgets. | Aggressive INT4, 3-bit, or binary quantization to fit local device memory. | Local on-device draft head or disabled. | Scale-to-zero immediately; execute on localized NPU/GPU threads. | Offline mobile translation apps, localized privacy-critical data entry, smart-device voice interfaces. |
+| **Hybrid Dynamically Routed** | Adaptive (100ms–5s) | Balance latency, cost, and carbon footprints dynamically. | Variable; switches dynamically between uncompressed and quantized models. | Adaptive speculative decoding; changes candidate length based on live queue depth. | Dynamic autoscaling across local, private cloud, and public cloud endpoints. | Enterprise workflow platforms, variable-demand web applications, multi-tenant SaaS tools. |
 | **Degraded Survival Mode** | Best-effort latency | Maintain minimal viable functionality under extreme capacity or budget sags. | Minimum viable 2-bit or 3-bit quantization; drop non-essential features (e.g., fallback to text-only from multimodal). | Disabled to conserve memory and minimize power spikes. | Hard limits on concurrent requests; drop queue depth limiters; enforce aggressive rate limits. | Emergency response platforms, offline recovery terminals, cost-capped utility sags. |
 
-## **Carbon-Aware Scheduling Model**
+## Carbon-Aware Scheduling Model
 
 Carbon-aware scheduling shifts flexible AI workloads to cleaner, cooler, cheaper, or less constrained execution windows. It is most useful for non-urgent jobs such as offline evaluations, batch embeddings, vector index rebuilds, document parsing, pretraining, fine-tuning, and synthetic data generation.
 
 Live user interactions, security response, critical transaction routing, and legally time-bound workflows usually cannot be delayed for environmental optimization. Sustainability is a scheduling objective only inside the envelope permitted by safety, policy, deadline, and user commitments.
 
-### **Scheduling Candidates and Exclusions**
+### Scheduling Candidates and Exclusions
 
 | Workload Type | Scheduling Treatment |
 | :---- | :---- |
@@ -5063,7 +4954,7 @@ Live user interactions, security response, critical transaction routing, and leg
 | **Security incident response** | Excluded unless delay is explicitly safe. |
 | **High-impact transaction flow** | Excluded unless workflow is already queued for human review or batch execution. |
 
-### **Scheduling Decision Flow**
+### Scheduling Decision Flow
 
 ```text
 CARBON-AWARE SCHEDULING FLOW
@@ -5105,7 +4996,7 @@ CARBON-AWARE SCHEDULING FLOW
         +--> reject or escalate if constraints conflict
 ```
 
-### **Scheduling Constraints**
+### Scheduling Constraints
 
 | Constraint | Why It Matters |
 | :---- | :---- |
@@ -5118,7 +5009,7 @@ CARBON-AWARE SCHEDULING FLOW
 | **Accelerator Availability** | Cleaner region must have compatible hardware and capacity. |
 | **Reliability Risk** | Workloads should not shift into unstable regions or overloaded queues. |
 
-### **Scheduler Outputs**
+### Scheduler Outputs
 
 | Output | Meaning |
 | :---- | :---- |
@@ -5130,7 +5021,7 @@ CARBON-AWARE SCHEDULING FLOW
 
 Carbon-aware scheduling should be evaluated by measured or estimated avoided emissions, missed-deadline rate, queue fairness, cost impact, and user/business outcome quality.
 
-## **Local vs Cloud Decision Matrix**
+## Local vs Cloud Decision Matrix
 
 The local-versus-cloud decision is not a simple sustainability contest. Local execution can reduce network dependency and preserve privacy, but may run on inefficient, underutilized, poorly measured hardware. Cloud execution can improve utilization and observability, but may concentrate electricity, water, heat, and grid stress in constrained regions. Sustainable architecture requires a full lifecycle comparison.
 
@@ -5148,7 +5039,7 @@ The local-versus-cloud decision is not a simple sustainability contest. Local ex
 
 The sustainable choice is the route with the best verified outcome per lifecycle impact under the system’s privacy, safety, latency, governance, and regional constraints.
 
-## **Sustainability Telemetry Plane**
+## Sustainability Telemetry Plane
 
 Sustainability metrics must move from annual reports into operational telemetry, but they should be modeled correctly. W3C trace context should carry correlation identifiers, not every environmental measurement. Sustainability telemetry should join traces, span attributes, resource metrics, facility metrics, grid signals, and allocation models.
 
@@ -5183,7 +5074,7 @@ SUSTAINABILITY TELEMETRY ARCHITECTURE
   routing | scheduling | autoscaling | scale-to-zero | procurement review
 ```
 
-### **Trace and Span Schema**
+### Trace and Span Schema
 
 The request trace should record identifiers and AI execution metadata:
 
@@ -5206,7 +5097,7 @@ The request trace should record identifiers and AI execution metadata:
 
 Power, grid carbon, PUE, WUE, and water stress should generally be metric streams or resource attributes correlated by time, region, hardware pool, and route. They should not be stuffed into trace headers.
 
-### **Metric Sources**
+### Metric Sources
 
 | Metric Family | Source | Typical Granularity | Notes |
 | :---- | :---- | :---- | :---- |
@@ -5218,7 +5109,7 @@ Power, grid carbon, PUE, WUE, and water stress should generally be metric stream
 | **Embodied carbon** | Vendor PCF, EPD, LCA, procurement record. | Hardware class or asset. | Must be allocated by documented method. |
 | **Outcome status** | Evaluation, policy, verification, user/task success. | Request or workflow. | Required for energy per verified task. |
 
-### **Derived Sustainability Metrics**
+### Derived Sustainability Metrics
 
 | Metric | Use |
 | :---- | :---- |
@@ -5233,7 +5124,7 @@ Power, grid carbon, PUE, WUE, and water stress should generally be metric stream
 
 Production systems should use sampling, profiling, and allocation where direct measurement is too costly. Sustainability telemetry that costs more to collect than it saves is just another tiny ceremonial bonfire.
 
-## **Lifecycle Impact Model**
+## Lifecycle Impact Model
 
 A sustainable AI strategy must account for hardware lifecycle impact, not merely operational electricity. Accelerators, high-bandwidth memory, networking, storage, cooling equipment, substations, concrete, steel, and eventual e-waste all contribute to the system footprint.
 
@@ -5246,7 +5137,7 @@ Lifecycle numbers should be labeled by evidence confidence:
 | **Independent LCA** | Lifecycle assessment by independent researchers or auditors. | Strongest external challenge to vendor assumptions. |
 | **Internal allocation estimate** | Organization’s allocation of hardware/facility footprint to workloads. | Useful for engineering decisions, not sufficient alone for external claims. |
 
-### **Amortized Embodied Carbon of Accelerators**
+### Amortized Embodied Carbon of Accelerators
 
 High-performance AI accelerators have substantial cradle-to-gate emissions from semiconductor fabrication, HBM, integrated circuits, substrates, power delivery, cooling assemblies, and assembly. NVIDIA’s published HGX H100 Product Carbon Footprint summary reports 1,312 kg CO2e cradle-to-gate for one HGX H100 GPU baseboard, with materials and components dominating the footprint.
 
@@ -5270,7 +5161,7 @@ Evidence class:
 
 These figures should not be blindly copied into all deployments. They should be used as a documented input to workload allocation, procurement comparison, and hardware refresh analysis.
 
-### **Generational Efficiency and Replacement Tradeoffs**
+### Generational Efficiency and Replacement Tradeoffs
 
 Newer hardware may reduce energy per task or embodied carbon intensity, but replacing hardware too aggressively can increase e-waste and strand embodied emissions. A hardware upgrade is sustainable only when the lifecycle benefit exceeds the lifecycle cost under expected utilization.
 
@@ -5282,7 +5173,7 @@ Newer hardware may reduce energy per task or embodied carbon intensity, but repl
 | Will utilization actually improve? | Scheduler and demand forecast, not only theoretical FLOP claims. |
 | Are cooling, water, and facility constraints improved or worsened? | Regional PUE/WUE, thermal density, water stress, and rack-level constraints. |
 
-### **Decommissioning, E-Waste, and Zombie Infrastructure**
+### Decommissioning, E-Waste, and Zombie Infrastructure
 
 Sustainable AI must manage retirement as deliberately as deployment. Idle accelerators, obsolete vector indexes, persistent debug traces, duplicated datasets, abandoned notebooks, and unused model replicas consume storage, power, cooling, administrative attention, and sometimes license cost.
 
@@ -5296,7 +5187,7 @@ Sustainable AI must manage retirement as deliberately as deployment. Idle accele
 | **Hardware retirement** | Refurbish, redeploy, resell, recycle through certified e-waste channels. |
 | **Facility expansion** | Whole-life carbon assessment covering building, substation, cooling, and backup generation. |
 
-### **Lifecycle Review Triggers**
+### Lifecycle Review Triggers
 
 | Trigger | Required Review |
 | :---- | :---- |
@@ -5309,11 +5200,11 @@ Sustainable AI must manage retirement as deliberately as deployment. Idle accele
 | **Hardware refresh proposal** | Embodied-carbon payback and e-waste plan. |
 | **Vendor footprint update** | Recalculate workload allocation and procurement score. |
 
-## **Sustainability Governance Checklist**
+## Sustainability Governance Checklist
 
 Sustainability governance should be attached to AI system inventory, procurement, release gates, and operational review. Controls should be risk-tiered. A low-volume internal assistant does not need the same evidence burden as a high-volume public model route or a dedicated accelerator fleet.
 
-### **System Inventory Integration**
+### System Inventory Integration
 
 Every AI system registration should include an environmental profile proportional to its expected scale and risk.
 
@@ -5330,7 +5221,7 @@ Every AI system registration should include an environmental profile proportiona
 | **Retention and deletion policy** | All systems with logs, traces, prompts, indexes, or eval artifacts. | Avoid zombie storage and privacy risk. |
 | **Review and retirement triggers** | All production systems. | Force lifecycle reassessment when volume, route, or hardware changes. |
 
-### **Procurement and Vendor Audit Controls**
+### Procurement and Vendor Audit Controls
 
 Vendor sustainability requirements should be tiered by volume, criticality, data sensitivity, and integration depth.
 
@@ -5345,7 +5236,7 @@ Vendor sustainability requirements should be tiered by volume, criticality, data
 | **Telemetry export APIs** | Required where sustainability claims are made from provider-hosted workloads. | Standardized export of tokens, route, region, energy estimate, and carbon estimate. | No external sustainability claims beyond documented proxy method. |
 | **Data deletion / garbage collection** | Required for all vendors handling customer data, logs, prompts, or derived artifacts. | Automated retention APIs and deletion certificates. | Contractual retention caps and periodic deletion audits. |
 
-### **Release Gate Questions**
+### Release Gate Questions
 
 Before production launch or major route change, the system owner should answer:
 
@@ -5358,36 +5249,36 @@ Before production launch or major route change, the system owner should answer:
 | Does telemetry distinguish measured, estimated, allocated, and vendor-reported values? | If no, downgrade confidence of sustainability claims. |
 | Is there a retirement trigger for routes, indexes, logs, and hardware allocations? | If no, add lifecycle policy. |
 
-## **Sustainability Theater Diagnostic**
+## Sustainability Theater Diagnostic
 
 Many enterprise Green AI programs suffer from "sustainability theater"—the practice of deploying decorative dashboards and publishing leaf-branded marketing summaries that fail to drive real environmental or architectural change. Platform teams must run this diagnostic to identify and eliminate standard theater anti-patterns.
 
-### **Diagnostic Check 1: The Green Dashboard Fallacy**
+### Diagnostic Check: The Green Dashboard Fallacy
 
-* **The Theater Pattern:** Visualizing tree-planting graphs or displaying average grid-carbon metrics on SRE dashboards, while continuing to route trivial lookup tasks to unquantized, 400B-parameter frontier models running on fossil-heavy grids.13  
+* **The Theater Pattern:** Visualizing tree-planting graphs or displaying average grid-carbon metrics on SRE dashboards, while continuing to route trivial lookup tasks to unquantized, 400B-parameter frontier models running on fossil-heavy grids.  
 * **Diagnostic Check:** Ask: *Does the telemetry dashboard programmatically change gateway routing tables, alter queue scheduling, or trigger auto-scaling scale-to-zero routines?* If the answer is no, the dashboard is theater.
 
-### **Diagnostic Check 2: The Offset Illusion**
+### Diagnostic Check: The Offset Illusion
 
-* **The Theater Pattern:** Claims of "carbon neutrality" or "zero-emissions execution" based on the purchase of annual Renewable Energy Certificates (RECs) or speculative carbon offset credits, while operating physical servers on grids dominated by coal and gas generation.1  
-* **Diagnostic Check:** Ask: *Is the workload's electrical consumption actively matched hour-by-hour with local, 24/7 carbon-free energy (CFE) on the specific grid where the computation occurs?* 3 If the matching is calculated annually or globally, the claim is ungrounded.
+* **The Theater Pattern:** Claims of "carbon neutrality" or "zero-emissions execution" based on the purchase of annual Renewable Energy Certificates (RECs) or speculative carbon offset credits, while operating physical servers on grids dominated by coal and gas generation.  
+* **Diagnostic Check:** Ask: *Is the workload's electrical consumption actively matched hour-by-hour with local, 24/7 carbon-free energy (CFE) on the specific grid where the computation occurs?* If the matching is calculated annually or globally, the claim is ungrounded.
 
-### **Diagnostic Check 3: Generative and Traditional Blurring**
+### Diagnostic Check: Generative and Traditional Blurring
 
-* **The Theater Pattern:** Publishing reports that highlight massive emissions reductions achieved by deploying AI models (e.g., claiming that AI reduced data center cooling energy by 15%), while conflating highly efficient predictive/traditional ML with highly resource-intensive generative LLMs.22  
-* **Diagnostic Check:** Ask: *Does corporate carbon reporting explicitly isolate generative AI training and inference volumes from traditional machine learning tasks?* 22
+* **The Theater Pattern:** Publishing reports that highlight massive emissions reductions achieved by deploying AI models (e.g., claiming that AI reduced data center cooling energy by 15%), while conflating highly efficient predictive/traditional ML with highly resource-intensive generative LLMs.  
+* **Diagnostic Check:** Ask: *Does corporate carbon reporting explicitly isolate generative AI training and inference volumes from traditional machine learning tasks?*
 
-### **Diagnostic Check 4: The Tiny Model Trap**
+### Diagnostic Check: The Tiny Model Trap
 
 * **The Theater Pattern:** Forcing the deployment of highly quantized, extremely small models (e.g., 1B parameters) on tasks that require complex, multi-step logical reasoning to meet "green computing" targets.  
-* **Diagnostic Check:** Ask: *What is the downstream failure rate?* If the tiny model repeatedly hallucinates, outputting syntactically invalid structured schemas or incorrect logic that forces the system to initiate multiple retry loops or forces human engineers to spend hours manually correcting errors, the tiny model is less sustainable than a larger model that solves the task correctly on the first forward pass.37
+* **Diagnostic Check:** Ask: *What is the downstream failure rate?* If the tiny model repeatedly hallucinates, outputting syntactically invalid structured schemas or incorrect logic that forces the system to initiate multiple retry loops or forces human engineers to spend hours manually correcting errors, the tiny model is less sustainable than a larger model that solves the task correctly on the first forward pass.
 
-### **Diagnostic Check 5: The Zombie Workload Swarm**
+### Diagnostic Check: The Zombie Workload Swarm
 
-* **The Theater Pattern:** Hundreds of forgotten development notebooks, under-utilized model replicas, obsolete vector indices, and redundant dataset copies sitting warm on high-cost cloud resources, while the platform team focuses on micro-optimizing prompt lengths.26  
-* **Diagnostic Check:** Ask: *Are there active, automated network and traffic sweeps to identify any server or container running with near-zero CPU or GPU utilization for over 48 hours, programmatically shutting down these "zombie" environments?* 26
+* **The Theater Pattern:** Hundreds of forgotten development notebooks, under-utilized model replicas, obsolete vector indices, and redundant dataset copies sitting warm on high-cost cloud resources, while the platform team focuses on micro-optimizing prompt lengths.  
+* **Diagnostic Check:** Ask: *Are there active, automated network and traffic sweeps to identify any server or container running with near-zero CPU or GPU utilization for over 48 hours, programmatically shutting down these "zombie" environments?*
 
-## **Sustainable AI Decision Record Template**
+## Sustainable AI Decision Record Template
 
 Every major model selection, regional deployment, hardware procurement, or routing configuration should be documented using a Sustainable AI Architecture Decision Record. The goal is to make sustainability tradeoffs explicit before production deployment.
 
@@ -5512,7 +5403,7 @@ Mark each metric as included, excluded, or unknown.
 - Date:
 ```
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AE defines sustainability as an architectural constraint across model selection, serving, routing, scheduling, telemetry, procurement, and lifecycle management. It consumes runtime, governance, evaluation, and operations evidence from surrounding canon layers and returns sustainability controls back into routing, procurement, and lifecycle review.
 
@@ -5537,64 +5428,17 @@ AI-ENG-AE defines sustainability as an architectural constraint across model sel
 
 The core handoff principle is that sustainability cannot live in a separate reporting layer. It must be wired into the same routes, gates, inventories, evaluations, runbooks, and procurement controls that govern production AI behavior.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Carbon-Aware Scheduling of AI Data Center Workloads Using Environmental and Energy Grid Forecasts - ESS Open Archive, accessed June 14, 2026, [https://essopenarchive.org/doi/pdf/10.22541/essoar.177248651.16591616](https://essopenarchive.org/doi/pdf/10.22541/essoar.177248651.16591616)  
-2. Carbon-Aware AI Workload Scheduling With Renewable Energy Sources - Scribd, accessed June 14, 2026, [https://www.scribd.com/document/1007342445/Carbon-Aware-AI-Workload-Scheduling-With-Renewable-Energy-Sources](https://www.scribd.com/document/1007342445/Carbon-Aware-AI-Workload-Scheduling-With-Renewable-Energy-Sources)  
-3. Google data centers shift their computations to cleaner times and locations - Electricity Maps, accessed June 14, 2026, [https://www.electricitymaps.com/resources/case-studies/google-data-centers-shift-their-computations-to-cleaner-times-and-locations](https://www.electricitymaps.com/resources/case-studies/google-data-centers-shift-their-computations-to-cleaner-times-and-locations)  
-4. Carbon-Aware Compute–Power Scheduling for AI Data Centers with Microgrid Prosumer Operations - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2605.03751v1](https://arxiv.org/html/2605.03751v1)  
-5. Embodied carbon vs. operational carbon | One Click LCA, accessed June 14, 2026, [https://oneclicklca.com/en-us/resources/articles/embodied-carbon-vs-operational-carbon](https://oneclicklca.com/en-us/resources/articles/embodied-carbon-vs-operational-carbon)  
-6. Embodied Carbon and Its Role in Product Development - Ecochain, accessed June 14, 2026, [https://ecochain.com/blog/embodied-carbon/](https://ecochain.com/blog/embodied-carbon/)  
-7. Understanding embodied and operational carbon in data centers: ESG considerations, accessed June 14, 2026, [https://www.gresb.com/understanding-embodied-and-operational-carbon-in-data-centers-esg-considerations/](https://www.gresb.com/understanding-embodied-and-operational-carbon-in-data-centers-esg-considerations/)  
-8. Product Carbon Footprint (PCF) Summary for NVIDIA HGX H100, accessed June 14, 2026, [https://images.nvidia.com/aem-dam/Solutions/documents/HGX-H100-PCF-Summary.pdf](https://images.nvidia.com/aem-dam/Solutions/documents/HGX-H100-PCF-Summary.pdf)  
-9. Carbon Emissions of NVIDIA A100 and H100 GPUs with 100% Renewable Energy, accessed June 14, 2026, [https://massedcompute.com/faq-answers/?question=What%20are%20the%20estimated%20carbon%20emissions%20of%20NVIDIA%27s%20A100%20and%20H100%20GPUs%20in%20a%20data%20center%20with%20a%20100%%20renewable%20energy%20source?](https://massedcompute.com/faq-answers/?question=What%2520are%2520the%2520estimated%2520carbon%2520emissions%2520of%2520NVIDIA%2527s%2520A100%2520and%2520H100%2520GPUs%2520in%2520a%2520data%2520center%2520with%2520a%2520100%25%2520renewable%2520energy%2520source?)  
-10. Life-Cycle Emissions of AI Hardware: A Cradle-To-Grave Approach and Generational Trends - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2502.01671v1](https://arxiv.org/html/2502.01671v1)  
-11. Ironwood TPUs deliver 3.7x carbon efficiency gains | Google Cloud Blog, accessed June 14, 2026, [https://cloud.google.com/blog/topics/systems/ironwood-tpus-deliver-37x-carbon-efficiency-gains](https://cloud.google.com/blog/topics/systems/ironwood-tpus-deliver-37x-carbon-efficiency-gains)  
-12. FinOps in GCCs: Managing AI & Cloud Spend with Intelligence - Polestar Analytics, accessed June 14, 2026, [https://www.polestaranalytics.com/blog/how-finops-in-gccs-is-transforming-finance-operations-with-ai-and-automation](https://www.polestaranalytics.com/blog/how-finops-in-gccs-is-transforming-finance-operations-with-ai-and-automation)  
-13. Where Do the Joules Go? Diagnosing Inference Energy Consumption - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2601.22076v1](https://arxiv.org/html/2601.22076v1)  
-14. Babbling Suppression: Making LLMs Greener One Token at a Time - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2604.06755v1](https://arxiv.org/html/2604.06755v1)  
-15. How much heat does an AI data centre produce, and where are they located? - Al Jazeera, accessed June 14, 2026, [https://www.aljazeera.com/news/2026/6/11/how-much-heat-does-an-ai-data-centre-produce-and-where-are-they-located](https://www.aljazeera.com/news/2026/6/11/how-much-heat-does-an-ai-data-centre-produce-and-where-are-they-located)  
-16. Whole Life Carbon Assessment vs. Embodied Carbon: Key Differences Explained - Cerclos, accessed June 14, 2026, [https://cerclos.com/whole-life-carbon-assessment-vs-embodied-carbon-key-differences-explained/](https://cerclos.com/whole-life-carbon-assessment-vs-embodied-carbon-key-differences-explained/)  
-17. Majority of US’s new AI datacenters to be built on drought-hit land, accessed June 14, 2026, [https://www.theguardian.com/us-news/2026/jun/08/datacenter-ai-drought-water](https://www.theguardian.com/us-news/2026/jun/08/datacenter-ai-drought-water)  
-18. [2508.12590] Energy-Efficient Wireless LLM Inference via Uncertainty and Importance-Aware Speculative Decoding - arXiv, accessed June 14, 2026, [https://arxiv.org/abs/2508.12590](https://arxiv.org/abs/2508.12590)  
-19. Local AI vs Cloud AI in 2026: When to Run Models on Your Own Hardware | MindStudio, accessed June 14, 2026, [https://www.mindstudio.ai/blog/local-ai-vs-cloud-ai-2026](https://www.mindstudio.ai/blog/local-ai-vs-cloud-ai-2026)  
-20. Data Drain: The Land and Water Impacts of the AI Boom - Lincoln Institute of Land Policy, accessed June 14, 2026, [https://www.lincolninst.edu/publications/land-lines-magazine/articles/land-water-impacts-data-centers/](https://www.lincolninst.edu/publications/land-lines-magazine/articles/land-water-impacts-data-centers/)  
-21. Global energy demands within the AI regulatory landscape | Brookings, accessed June 14, 2026, [https://www.brookings.edu/articles/global-energy-demands-within-the-ai-regulatory-landscape/](https://www.brookings.edu/articles/global-energy-demands-within-the-ai-regulatory-landscape/)  
-22. Big Tech Accused of AI 'Greenwashing' - Resilience.org, accessed June 14, 2026, [https://www.resilience.org/stories/2026-02-19/big-tech-accused-of-ai-greenwashing/](https://www.resilience.org/stories/2026-02-19/big-tech-accused-of-ai-greenwashing/)  
-23. The Great Green AI Hoax Machine | TechPolicy.Press, accessed June 14, 2026, [https://www.techpolicy.press/the-great-green-ai-hoax-machine/](https://www.techpolicy.press/the-great-green-ai-hoax-machine/)  
-24. Report exposes Big Tech's AI climate hoax: 74% of industry's claims about AI's climate benefits are unproven - Stand.earth, accessed June 14, 2026, [https://stand.earth/press-releases/report-exposes-big-techs-ai-climate-hoax-74-of-industrys-claims-about-ais-climate-benefits-are-unproven/](https://stand.earth/press-releases/report-exposes-big-techs-ai-climate-hoax-74-of-industrys-claims-about-ais-climate-benefits-are-unproven/)  
-25. Report exposes Big Tech's AI climate hoax: 74% of industry's claims about AI's climate benefits are unproven - Green Web Foundation, accessed June 14, 2026, [https://www.thegreenwebfoundation.org/news/report-exposes-big-techs-ai-climate-hoax-74-of-industrys-claims-about-ais-climate-benefits-are-unproven/](https://www.thegreenwebfoundation.org/news/report-exposes-big-techs-ai-climate-hoax-74-of-industrys-claims-about-ais-climate-benefits-are-unproven/)  
-26. Zombie Workloads: The Walking Dead of Your Cloud Bill | by FinOps Universe | Medium, accessed June 14, 2026, [https://finopsuniverse.medium.com/zombie-workloads-the-walking-dead-of-your-cloud-bill-585756ce44da](https://finopsuniverse.medium.com/zombie-workloads-the-walking-dead-of-your-cloud-bill-585756ce44da)  
-27. Gartner: Data Centres Electricity Consumption Up 26% in 2026, accessed June 14, 2026, [https://energydigital.com/news/gartner-data-centres-electricity-consumption-up-26-in-2026](https://energydigital.com/news/gartner-data-centres-electricity-consumption-up-26-in-2026)  
-28. AI, Data Centers, and the U.S. Electric Grid: A Watershed Moment, accessed June 14, 2026, [https://www.belfercenter.org/research-analysis/ai-data-centers-us-electric-grid](https://www.belfercenter.org/research-analysis/ai-data-centers-us-electric-grid)  
-29. ai-eng-ad-governance-architecture.md  
-30. Executive summary – Key Questions on Energy and AI – Analysis - IEA, accessed June 14, 2026, [https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary](https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary)  
-31. AI's secret water crisis: How data centres are draining freshwater reserves across the world, accessed June 14, 2026, [https://timesofindia.indiatimes.com/science/ais-secret-water-crisis-how-data-centres-are-draining-freshwater-reserves-across-the-world/articleshow/131590203.cms](https://timesofindia.indiatimes.com/science/ais-secret-water-crisis-how-data-centres-are-draining-freshwater-reserves-across-the-world/articleshow/131590203.cms)  
-32. AI Cost Optimization 2026: GPU, LLM & Infrastructure Spend Guide | Opslyft, accessed June 14, 2026, [https://www.opslyft.com/guides/ai-cost-optimization](https://www.opslyft.com/guides/ai-cost-optimization)  
-33. The AI Boom Has a Water Bill, accessed June 14, 2026, [https://medium.com/activated-thinker/the-ai-boom-has-a-water-bill-a77fae04505a](https://medium.com/activated-thinker/the-ai-boom-has-a-water-bill-a77fae04505a)  
-34. AI Energy Consumption Statistics - AIMultiple, accessed June 14, 2026, [https://aimultiple.com/ai-energy-consumption](https://aimultiple.com/ai-energy-consumption)  
-35. TPUs improved carbon-efficiency of AI workloads by 3x | Google Cloud Blog, accessed June 14, 2026, [https://cloud.google.com/blog/topics/sustainability/tpus-improved-carbon-efficiency-of-ai-workloads-by-3x](https://cloud.google.com/blog/topics/sustainability/tpus-improved-carbon-efficiency-of-ai-workloads-by-3x)  
-36. Towards Green AI: Decoding the Energy of LLM Inference in Software Development - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2602.05712v1](https://arxiv.org/html/2602.05712v1)  
-37. Tokens per Joule: How to Quantify and Reduce the Energy Footprint of Clinical LLM Inference - John Snow Labs, accessed June 14, 2026, [https://www.johnsnowlabs.com/tokens-per-joule-how-to-quantify-and-reduce-the-energy-footprint-of-clinical-llm-inference/](https://www.johnsnowlabs.com/tokens-per-joule-how-to-quantify-and-reduce-the-energy-footprint-of-clinical-llm-inference/)  
-38. How to Build Context Compression - OneUptime, accessed June 14, 2026, [https://oneuptime.com/blog/post/2026-01-30-context-compression/view](https://oneuptime.com/blog/post/2026-01-30-context-compression/view)  
-39. Carbon-Aware Model Training: Scheduling GPU Workloads Around Electricity Carbon Intensity - DEV Community, accessed June 14, 2026, [https://dev.to/nilofer_tweets/carbon-aware-model-training-scheduling-gpu-workloads-around-electricity-carbon-intensity-b4b](https://dev.to/nilofer_tweets/carbon-aware-model-training-scheduling-gpu-workloads-around-electricity-carbon-intensity-b4b)  
-40. (PDF) Towards Green AI: Decoding the Energy of LLM Inference in Software Development, accessed June 14, 2026, [https://www.researchgate.net/publication/400506146_Towards_Green_AI_Decoding_the_Energy_of_LLM_Inference_in_Software_Development](https://www.researchgate.net/publication/400506146_Towards_Green_AI_Decoding_the_Energy_of_LLM_Inference_in_Software_Development)  
-41. LLM Inference Energy Use - Emergent Mind, accessed June 14, 2026, [https://www.emergentmind.com/topics/llm-inference-energy-consumption](https://www.emergentmind.com/topics/llm-inference-energy-consumption)  
-42. Context Compression Before the LLM: Cutting Tokens Without Cutting Recall - DEV Community, accessed June 14, 2026, [https://dev.to/gabrielanhaia/context-compression-before-the-llm-cutting-tokens-without-cutting-recall-9hh](https://dev.to/gabrielanhaia/context-compression-before-the-llm-cutting-tokens-without-cutting-recall-9hh)  
-43. Characterizing LLM Inference Energy-Performance Tradeoffs across Workloads and GPU Scaling - Shashikant Ilager, accessed June 14, 2026, [https://shashikantilager.com/assets/pdf/publications/LLM_charecterization_ccgrid_2026.pdf](https://shashikantilager.com/assets/pdf/publications/LLM_charecterization_ccgrid_2026.pdf)  
-44. An Introduction to Speculative Decoding for Reducing Latency in AI Inference | NVIDIA Technical Blog, accessed June 14, 2026, [https://developer.nvidia.com/blog/an-introduction-to-speculative-decoding-for-reducing-latency-in-ai-inference/](https://developer.nvidia.com/blog/an-introduction-to-speculative-decoding-for-reducing-latency-in-ai-inference/)  
-45. Babbling Suppression: Making LLMs Greener One Token at a Time - arXiv, accessed June 14, 2026, [https://arxiv.org/pdf/2604.06755](https://arxiv.org/pdf/2604.06755)  
-46. TokenPowerBench: Benchmarking the Power Consumption of LLM Inference - AAAI Publications, accessed June 14, 2026, [https://ojs.aaai.org/index.php/AAAI/article/view/40535/44496](https://ojs.aaai.org/index.php/AAAI/article/view/40535/44496)  
-47. Should I Use Cloud or Local AI Models for My Project? - Zen van Riel, accessed June 14, 2026, [https://zenvanriel.com/ai-engineer-blog/should-i-use-cloud-or-local-ai-models-complete-guide/](https://zenvanriel.com/ai-engineer-blog/should-i-use-cloud-or-local-ai-models-complete-guide/)  
-48. NVIDIA HGX B200 Reduces Embodied Carbon Emissions Intensity | NVIDIA Technical Blog, accessed June 14, 2026, [https://developer.nvidia.com/blog/nvidia-hgx-b200-reduces-embodied-carbon-emissions-intensity/](https://developer.nvidia.com/blog/nvidia-hgx-b200-reduces-embodied-carbon-emissions-intensity/)  
-49. Context Compression Techniques (2026) - SurePrompts, accessed June 14, 2026, [https://sureprompts.com/blog/context-compression-techniques](https://sureprompts.com/blog/context-compression-techniques)  
-50. Context compression finally works in production: new research cuts LLM input 16x without the accuracy hit | VentureBeat, accessed June 14, 2026, [https://venturebeat.com/data/context-compression-finally-works-in-production-new-research-cuts-llm-input-16x-without-the-accuracy-hit](https://venturebeat.com/data/context-compression-finally-works-in-production-new-research-cuts-llm-input-16x-without-the-accuracy-hit)  
-51. GreenOps & FinOps – WisdomAI: Why zombie data is the hidden cost of cloud, accessed June 14, 2026, [https://www.computerweekly.com/blog/CW-Developer-Network/GreenOps-FinOps-WisdomAI-Why-zombie-data-is-the-hidden-cost-of-cloud](https://www.computerweekly.com/blog/CW-Developer-Network/GreenOps-FinOps-WisdomAI-Why-zombie-data-is-the-hidden-cost-of-cloud)  
-52. Appendix A. - Greenpeace, accessed June 14, 2026, [https://www.greenpeace.org/static/planet4-eastasia-stateless/2025/04/c97a710a-energy_consumption_of_ai_appendix.pdf](https://www.greenpeace.org/static/planet4-eastasia-stateless/2025/04/c97a710a-energy_consumption_of_ai_appendix.pdf)  
-53. How Shadow AI Creates Zombie Infrastructure - Netscout, accessed June 14, 2026, [https://www.netscout.com/blog/how-shadow-ai-creates-zombie-infrastructure](https://www.netscout.com/blog/how-shadow-ai-creates-zombie-infrastructure)  
-54. Claims that AI can help fix climate dismissed as greenwashing - The Guardian, accessed June 14, 2026, [https://www.theguardian.com/technology/2026/feb/17/tech-companies-traditional-ai-generative-climate-breakdown-report](https://www.theguardian.com/technology/2026/feb/17/tech-companies-traditional-ai-generative-climate-breakdown-report)  
-55. Datacenter & AI water use is overblown, accessed June 14, 2026, [https://www.reddit.com/r/artificial/comments/1u4128s/datacenter_ai_water_use_is_overblown/](https://www.reddit.com/r/artificial/comments/1u4128s/datacenter_ai_water_use_is_overblown/)
-
+- International Energy Agency (IEA) (2025). *Energy and AI: World Energy Outlook Special Report*. International Energy Agency, April 2025.
+- International Organization for Standardization / Green Software Foundation (2024). *ISO/IEC 21031:2024 — Information Technology — Software Carbon Intensity (SCI) Specification*. ISO/IEC.
+- Li, P., Yang, J., Islam, M. A., & Ren, S. (2025). "Making AI Less 'Thirsty': Uncovering and Addressing the Secret Water Footprint of AI Models." *Communications of the ACM* (originally arXiv:2304.03271).
+- Schneider, I., Xu, H., Benecke, S., Patterson, D., Huang, K., Ranganathan, P., & Elsworth, C. (2025). *Life-Cycle Emissions of AI Hardware: A Cradle-To-Grave Approach and Generational Trends*. arXiv:2502.01671.
+- Chung, J.-W., Wu, R., Ma, J. J., & Chowdhury, M. (2026). *Where Do the Joules Go? Diagnosing Inference Energy Consumption*. arXiv:2601.22076.
+- NVIDIA Corporation (2024). *Product Carbon Footprint (PCF) Summary: NVIDIA HGX H100 GPU Baseboard*. NVIDIA Corporate Sustainability.
+- Harvard Kennedy School Belfer Center for Science and International Affairs (2025). *AI, Data Centers, and the U.S. Electric Grid: A Watershed Moment*. Harvard University.
+- Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2024). "Lost in the Middle: How Language Models Use Long Contexts." *Transactions of the Association for Computational Linguistics (TACL)*, 12, 157–173.
+- Patterson, D., Gonzalez, J., Le, Q., Liang, C., Munguia, L.-M., Rothchild, D., So, D., Texier, M., & Dean, J. (2021). *Carbon Emissions and Large Neural Network Training*. arXiv:2104.10350.
 ---
 
 ## Attribution and License
@@ -5604,13 +5448,13 @@ This knowledge pack is part of **Stunspot’s Guide to AI Systems** — *The AI 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
-License: https://creativecommons.org/licenses/by/4.0/
-Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
-Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+License: https://creativecommons.org/licenses/by/4.0/  
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md  
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md  
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
-Support the work: https://www.patreon.com/StunspotPrompting
+Support the work: https://www.patreon.com/StunspotPrompting  
 Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Licensed under **CC BY 4.0** unless otherwise stated.  

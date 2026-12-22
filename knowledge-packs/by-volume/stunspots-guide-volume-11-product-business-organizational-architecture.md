@@ -1,61 +1,61 @@
-# [KNOWLEDGE] - AI Engineering - Volume 11. AF-AH Product, Business, and Organizational Architecture
+# Stunspot’s Guide to AI Systems — Volume 11: Product, Business, and Organizational Architecture (AF–AH)
 
-[Volume 11. AF-AH Product, Business, and Organizational Architecture]
-  - [AI-ENG-AF — AI Product Architecture - Use-Case Selection, Workflow Fit & Value Design](#ai-eng-af--ai-product-architecture---use-case-selection-workflow-fit--value-design)
-  - [AI-ENG-AG — Adoption Systems - Training, Feedback Loops & Change Management](#ai-eng-ag--adoption-systems---training-feedback-loops--change-management)
-  - [AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture](#ai-eng-ah--build-buy-open-source--vendor-strategy---doctrinal-knowledge-base-for-strategic-dependency-architecture)
+**Contents — Volume 11 (AF–AH)**
+
+- [AI-ENG-AF — AI Product Architecture - Use-Case Selection, Workflow Fit & Value Design](#ai-eng-af--ai-product-architecture---use-case-selection-workflow-fit--value-design)
+- [AI-ENG-AG — Adoption Systems - Training, Feedback Loops & Change Management](#ai-eng-ag--adoption-systems---training-feedback-loops--change-management)
+- [AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture](#ai-eng-ah--build-buy-open-source--vendor-strategy---doctrinal-knowledge-base-for-strategic-dependency-architecture)
 
 ---
 
-
 # AI-ENG-AF — AI Product Architecture - Use-Case Selection, Workflow Fit & Value Design
 
-## **1. Doctrinal Foundations and the AI-Shaped Hole Fallacy**
+## 1. Doctrinal Foundations and the AI-Shaped Hole Fallacy
 
 AI product architecture is the engineering and systems discipline of selecting, shaping, rejecting, and structuring artificial intelligence capabilities based on their systemic fit within human workflows. It stands as the architectural gateway before software development begins, establishing the criteria that separate high-yield cognitive automation from expensive, non-deterministic failures.  
-Traditional digital product discovery focuses on establishing customer needs, usability, technical feasibility, and business viability.1 AI product architecture, however, must navigate a fundamentally different landscape: the transition from deterministic software—where inputs map reliably to outputs and pass standard quality assurance gates—to probabilistic systems that operate with varying degrees of accuracy and exhibit behavioral drift over time.2 In a traditional software release, shipping a feature allows the team to confirm its status as functional or broken; in an AI-driven architecture, a deployed agent may function correctly in only a portion of execution paths, necessitating continuous validation, feedback loops, and runtime governance to sustain business value.2  
-This probabilistic nature gives rise to the **AI-Shaped Hole Fallacy**. This fallacy is the systemic mistake of assuming that because an AI model *can* be integrated into a specific process, the workflow possesses a genuine, valuable, and structurally viable AI-shaped problem. It manifests when product teams start their discovery cycles with the mandate to deploy a specific model class rather than isolating a high-intensity workflow bottleneck, user friction point, or data processing constraint.4  
-As Matt Clifford observes, "There is no AI-shaped hole in most organizations".5 While modern frontier models can routinely outperform human experts on theoretical tests and clinical evaluations, the utility of this raw intelligence is constrained by human institutions, entrenched rules, regulatory compliance frameworks, and strict permission barriers.5 Adding unconstrained, probabilistic reasoning into tightly coupled, highly regulated systems introduces high latency, cost, and verification burdens that frequently outweigh the marginal cognitive utility of the model.5  
-To diagnose this fallacy early, product architects must dissect the proposed use case against deterministic alternatives, evaluating whether the core bottleneck is a lack of cognitive reasoning or simply a failure of traditional workflow design, database schema, or information architecture.4
+Traditional digital product discovery focuses on establishing customer needs, usability, technical feasibility, and business viability. AI product architecture, however, must navigate a fundamentally different landscape: the transition from deterministic software—where inputs map reliably to outputs and pass standard quality assurance gates—to probabilistic systems that operate with varying degrees of accuracy and exhibit behavioral drift over time. In a traditional software release, shipping a feature allows the team to confirm its status as functional or broken; in an AI-driven architecture, a deployed agent may function correctly in only a portion of execution paths, necessitating continuous validation, feedback loops, and runtime governance to sustain business value.  
+This probabilistic nature gives rise to the **AI-Shaped Hole Fallacy**. This fallacy is the systemic mistake of assuming that because an AI model *can* be integrated into a specific process, the workflow possesses a genuine, valuable, and structurally viable AI-shaped problem. It manifests when product teams start their discovery cycles with the mandate to deploy a specific model class rather than isolating a high-intensity workflow bottleneck, user friction point, or data processing constraint.  
+As Matt Clifford observes, "There is no AI-shaped hole in most organizations". While modern frontier models can routinely outperform human experts on theoretical tests and clinical evaluations, the utility of this raw intelligence is constrained by human institutions, entrenched rules, regulatory compliance frameworks, and strict permission barriers. Adding unconstrained, probabilistic reasoning into tightly coupled, highly regulated systems introduces high latency, cost, and verification burdens that frequently outweigh the marginal cognitive utility of the model.  
+To diagnose this fallacy early, product architects must dissect the proposed use case against deterministic alternatives, evaluating whether the core bottleneck is a lack of cognitive reasoning or simply a failure of traditional workflow design, database schema, or information architecture.
 
-### **Doctrinal Governing Principle**
+### Doctrinal Governing Principle
 
 AI product architecture begins by identifying where AI belongs and where it does not. A valid AI use case must have workflow friction, data readiness, user tolerance, evaluation clarity, acceptable risk, cost-to-serve viability, and a value model strong enough to justify probabilistic behavior. The useful question is not "Can we add AI?" but "Is AI the right mechanism for this workflow, for these users, with this data, under this risk, at this cost, with measurable value and a clear definition of success?"
 
-### **AI-Shaped Hole Fallacy Diagnostic**
+### AI-Shaped Hole Fallacy Diagnostic
 
 The diagnostic tool below is designed to isolate and expose instances of the AI-Shaped Hole Fallacy during the initial product discovery phase:
 
 | Symptom | Root Cognitive Cause | Failed Automation Assumption | Deterministic Alternative | Diagnostic Probe |
 | :---- | :---- | :---- | :---- | :---- |
-| **The Chatbot Anti-Pattern** Users are presented with an open-ended conversational canvas to complete highly structured tasks, resulting in high interaction friction. | Mistaking a model's conversational interface for a natural user workflow.8 | Conversational input is universally more intuitive than structured layouts. | Structured web forms, multi-select filters, relational search syntax, and dynamic templates.8 | Does the user need to converse with their data, or do they simply need a fast, precise way to filter, sort, and display structured fields? |
-| **Probabilistic Replacement** A deterministic rules engine or database lookup is replaced by an LLM pipeline, resulting in non-deterministic compliance failures and hallucinations. | Believing that LLMs are drop-in replacements for standard relational database queries or business rules. | Generative models can serve as highly reliable truth engines for exact data retrieval. | Standard SQL queries, structured APIs, rules-based validation engines, and deterministic workflow states.4 | Can this task be represented as a finite set of Boolean conditions, or does it genuinely require semantic context and synthesis of unstructured text? 4 |
-| **Verification Debt** The system drafts an artifact in seconds, but requires minutes of manual, line-by-line human verification, resulting in zero net time savings. | Designing for output creation while ignoring the cognitive overhead and liability of output validation.9 | Synthesizing content faster automatically translates to a reduction in total task cycle time. | Structured modular builders, boilerplate components, and rules-based formatting. | Is the cost of validating the probabilistic output higher than the cost of drafting it manually from a structured template? 9 |
-| **Unattributed Cost Cascades** The pilot operates at high volume, but the unit economics erode the product's gross margins as model execution costs scale.8 | Ignoring non-deterministic agent loop costs, long context windows, and tool-calling retries during early prototyping.12 | Model call costs scale linearly and remain predictable without active optimization layers.12 | Targeted deterministic automation, local lightweight classifiers, and semantic cache layers.8 | What is the maximum cost-to-serve limit per task, and does the model's non-deterministic execution path fit within that envelope at scale? 12 |
-| **The Passive Validation Loop** The user interface fails to capture explicit corrections, allowing model drift and errors to propagate silently into downstream systems. | Treating human-in-the-loop oversight as a passive checkbox rather than an active data collection interface.9 | Human operators will actively catch and correct every subtle semantic error without explicit UI forcing functions.13 | Explicit user confirmation fields, diff rejection tracking, and validation gates.14 | Does the system capture the exact differences between the model's output and the human's final edit to retrain and evaluate future runs? 14 |
+| **The Chatbot Anti-Pattern** Users are presented with an open-ended conversational canvas to complete highly structured tasks, resulting in high interaction friction. | Mistaking a model's conversational interface for a natural user workflow. | Conversational input is universally more intuitive than structured layouts. | Structured web forms, multi-select filters, relational search syntax, and dynamic templates. | Does the user need to converse with their data, or do they simply need a fast, precise way to filter, sort, and display structured fields? |
+| **Probabilistic Replacement** A deterministic rules engine or database lookup is replaced by an LLM pipeline, resulting in non-deterministic compliance failures and hallucinations. | Believing that LLMs are drop-in replacements for standard relational database queries or business rules. | Generative models can serve as highly reliable truth engines for exact data retrieval. | Standard SQL queries, structured APIs, rules-based validation engines, and deterministic workflow states. | Can this task be represented as a finite set of Boolean conditions, or does it genuinely require semantic context and synthesis of unstructured text? |
+| **Verification Debt** The system drafts an artifact in seconds, but requires minutes of manual, line-by-line human verification, resulting in zero net time savings. | Designing for output creation while ignoring the cognitive overhead and liability of output validation. | Synthesizing content faster automatically translates to a reduction in total task cycle time. | Structured modular builders, boilerplate components, and rules-based formatting. | Is the cost of validating the probabilistic output higher than the cost of drafting it manually from a structured template? |
+| **Unattributed Cost Cascades** The pilot operates at high volume, but the unit economics erode the product's gross margins as model execution costs scale. | Ignoring non-deterministic agent loop costs, long context windows, and tool-calling retries during early prototyping. | Model call costs scale linearly and remain predictable without active optimization layers. | Targeted deterministic automation, local lightweight classifiers, and semantic cache layers. | What is the maximum cost-to-serve limit per task, and does the model's non-deterministic execution path fit within that envelope at scale? |
+| **The Passive Validation Loop** The user interface fails to capture explicit corrections, allowing model drift and errors to propagate silently into downstream systems. | Treating human-in-the-loop oversight as a passive checkbox rather than an active data collection interface. | Human operators will actively catch and correct every subtle semantic error without explicit UI forcing functions. | Explicit user confirmation fields, diff rejection tracking, and validation gates. | Does the system capture the exact differences between the model's output and the human's final edit to retrain and evaluate future runs? |
 
-## **2. Conceptual Glossary of AI Product Architecture**
+## 2. Conceptual Glossary of AI Product Architecture
 
 Understanding AI product architecture requires a standardized, high-dimensional vocabulary that bridges the gap between machine learning capabilities, interface design, and SaaS financial economics.
 
 | Term | Doctrinal Definition | Systemic Implication |
 | :---- | :---- | :---- |
 | **AI Product Architecture** | The systemic discipline of selecting, shaping, rejecting, and designing AI capabilities based on workflow fit, user tolerance, data readiness, evaluation clarity, risk level, cost-to-serve, and measurable business value. | Acts as the architectural gateway and control gate before any technical implementation, code construction, or model selection begins. |
-| **AI-Shaped Hole Fallacy** | The erroneous assumption that because AI can be integrated into a workflow, the workflow has a genuine need for probabilistic reasoning, leading to features that add cognitive overhead, cost, and verification debt without resolving structural bottlenecks.5 | Causes high-investment product failures by substituting conversational interfaces or generative models where deterministic logic is superior.4 |
-| **Automation** | An operational strategy where an AI system executes a complete task or sequence of tasks within a workflow without requiring real-time human intervention or validation prior to execution.9 | Appropriate only where inputs are bounded, outcomes are highly verifiable, and the cost of occasional execution failure is low.9 |
-| **Augmentation** | An operational strategy where the AI system assists a human operator by drafting, summarizing, reviewing, or suggesting content, while the human retains full agency, execution authority, and legal accountability.9 | Preserves the human's interpretive space and cognitive engagement, making it highly suitable for nuanced, contextual, and high-consequence tasks.9 |
-| **Delegation** | The structured transfer of bounded subtasks from a human to an AI system under strict execution constraints, where the system performs the work but must present its outputs for human validation.16 | Minimizes human cognitive fatigue while maintaining clear accountability, acting as a middle-tier posture between automation and augmentation.17 |
-| **Decision Support** | An interaction paradigm where the AI system structures evidence, maps trade-offs, highlights risks, and ranks options, leaving the final selection and execution of authority entirely to the human operator.13 | Mitigates automation bias by preventing the system from proposing a single "correct" answer, forcing active human cognitive processing.13 |
-| **Workflow Fit** | The measure of how cleanly an AI capability integrates into the existing sequence of actions, data models, and user interfaces of an enterprise process, without introducing disruptive friction or validation bottlenecks.4 | Determines user adoption; high model accuracy cannot overcome a poor workflow fit that demands frequent context-switching or manual copy-pasting.4 |
-| **User Tolerance** | The maximum threshold of latency, uncertainty, error rates, and manual review overhead that a specific user class is willing to accept in exchange for the utility provided by an AI system.19 | Governs the choice of product surface; low-tolerance environments require invisible backend AI or autocomplete, while high-tolerance environments permit chat. |
-| **Data Readiness** | The state of structural, legal, and operational fitness of an organization's data assets, determined by whether the required information is accessible, governed, permissioned, clean, and representative of the target use case.21 | Evaluated on a use-case-specific basis; general-purpose data preparation is insufficient to support targeted model reasoning.22 |
-| **Evaluation Clarity** | The ability to establish objective, measurable success criteria, baseline performance thresholds, and systematic evaluation rubrics for a probabilistic system prior to writing production code.2 | Ensures the system is testable; if success cannot be programmatically or systematically evaluated, the product cannot be safely scaled.2 |
-| **Cost-to-Serve** | The comprehensive financial and infrastructure cost required to deliver a single completed AI task or transaction, spanning token consumption, retrieval overhead, hosting, API calls, logging, and human verification costs.8 | Directly impacts gross margins; high-token reasoning models must be reserved for high-value transactions to prevent margin erosion.8 |
-| **Value Design** | The strategic framework that aligns AI capabilities with concrete business outcomes, such as cycle-time reduction, accuracy improvements, and margin protection, rather than relying on qualitative engagement metrics.3 | Rejects the labor-replacement fantasy, focusing instead on throughput enhancement, error mitigation, and specialized knowledge democratization.23 |
-| **No-AI Decision** | The deliberate architectural determination that a deterministic software mechanism, workflow redesign, or interface improvement is more reliable, cost-effective, and safe than deploying a probabilistic model.4 | Handled as a positive, successful product outcome that conserves engineering capital and avoids technical debt.4 |
-| **Product Surface** | The specific user interface or API gateway through which the AI's capabilities are exposed to and controlled by the user, ranging from open-ended chat inputs to contextual inline suggestions and invisible backend ranking models.14 | Shapes user trust and interaction style; selected dynamically based on risk, latency requirements, and user tolerance metrics.14 |
+| **AI-Shaped Hole Fallacy** | The erroneous assumption that because AI can be integrated into a workflow, the workflow has a genuine need for probabilistic reasoning, leading to features that add cognitive overhead, cost, and verification debt without resolving structural bottlenecks. | Causes high-investment product failures by substituting conversational interfaces or generative models where deterministic logic is superior. |
+| **Automation** | An operational strategy where an AI system executes a complete task or sequence of tasks within a workflow without requiring real-time human intervention or validation prior to execution. | Appropriate only where inputs are bounded, outcomes are highly verifiable, and the cost of occasional execution failure is low. |
+| **Augmentation** | An operational strategy where the AI system assists a human operator by drafting, summarizing, reviewing, or suggesting content, while the human retains full agency, execution authority, and legal accountability. | Preserves the human's interpretive space and cognitive engagement, making it highly suitable for nuanced, contextual, and high-consequence tasks. |
+| **Delegation** | The structured transfer of bounded subtasks from a human to an AI system under strict execution constraints, where the system performs the work but must present its outputs for human validation. | Minimizes human cognitive fatigue while maintaining clear accountability, acting as a middle-tier posture between automation and augmentation. |
+| **Decision Support** | An interaction paradigm where the AI system structures evidence, maps trade-offs, highlights risks, and ranks options, leaving the final selection and execution of authority entirely to the human operator. | Mitigates automation bias by preventing the system from proposing a single "correct" answer, forcing active human cognitive processing. |
+| **Workflow Fit** | The measure of how cleanly an AI capability integrates into the existing sequence of actions, data models, and user interfaces of an enterprise process, without introducing disruptive friction or validation bottlenecks. | Determines user adoption; high model accuracy cannot overcome a poor workflow fit that demands frequent context-switching or manual copy-pasting. |
+| **User Tolerance** | The maximum threshold of latency, uncertainty, error rates, and manual review overhead that a specific user class is willing to accept in exchange for the utility provided by an AI system. | Governs the choice of product surface; low-tolerance environments require invisible backend AI or autocomplete, while high-tolerance environments permit chat. |
+| **Data Readiness** | The state of structural, legal, and operational fitness of an organization's data assets, determined by whether the required information is accessible, governed, permissioned, clean, and representative of the target use case. | Evaluated on a use-case-specific basis; general-purpose data preparation is insufficient to support targeted model reasoning. |
+| **Evaluation Clarity** | The ability to establish objective, measurable success criteria, baseline performance thresholds, and systematic evaluation rubrics for a probabilistic system prior to writing production code. | Ensures the system is testable; if success cannot be programmatically or systematically evaluated, the product cannot be safely scaled. |
+| **Cost-to-Serve** | The comprehensive financial and infrastructure cost required to deliver a single completed AI task or transaction, spanning token consumption, retrieval overhead, hosting, API calls, logging, and human verification costs. | Directly impacts gross margins; high-token reasoning models must be reserved for high-value transactions to prevent margin erosion. |
+| **Value Design** | The strategic framework that aligns AI capabilities with concrete business outcomes, such as cycle-time reduction, accuracy improvements, and margin protection, rather than relying on qualitative engagement metrics. | Rejects the labor-replacement fantasy, focusing instead on throughput enhancement, error mitigation, and specialized knowledge democratization. |
+| **No-AI Decision** | The deliberate architectural determination that a deterministic software mechanism, workflow redesign, or interface improvement is more reliable, cost-effective, and safe than deploying a probabilistic model. | Handled as a positive, successful product outcome that conserves engineering capital and avoids technical debt. |
+| **Product Surface** | The specific user interface or API gateway through which the AI's capabilities are exposed to and controlled by the user, ranging from open-ended chat inputs to contextual inline suggestions and invisible backend ranking models. | Shapes user trust and interaction style; selected dynamically based on risk, latency requirements, and user tolerance metrics. |
 
-## **3. The Use-Case Selection Framework**
+## 3. The Use-Case Selection Framework
 
 Selecting viable AI use cases is not a search for technical feasibility alone. The fact that a frontier model can perform a task in a demo does not mean the workflow is ready for probabilistic automation, the data is usable, the users will tolerate the interaction, or the economics survive production scale.
 
@@ -126,7 +126,7 @@ USE-CASE SELECTION FLOW
 [ Production Design Candidate ]
 ```
 
-### **Use-Case Gate Dimensions**
+### Use-Case Gate Dimensions
 
 | Dimension | Core Question | Passing Evidence |
 | :---- | :---- | :---- |
@@ -143,13 +143,13 @@ USE-CASE SELECTION FLOW
 
 Scoring is a structured decision aid, not a mathematical oracle. A high score does not override a fatal flaw. A low score does not always kill an idea; it may route the opportunity to workflow redesign, data readiness, or discovery experimentation.
 
-## **4. The Automation versus Augmentation Matrix**
+## 4. The Automation versus Augmentation Matrix
 
 AI product architecture must decide how much authority the system receives. The key design question is not whether the model is “smart enough,” but where human judgment, machine execution, verification, and accountability belong in the workflow.
 
 Automation and augmentation are not opposites. A system can automate information retrieval while preserving human decision authority. It can automate drafting while requiring human approval. It can automate execution only where inputs are bounded, errors are reversible, and verification is reliable.
 
-### **Human-AI Allocation Principles**
+### Human-AI Allocation Principles
 
 | Principle | Meaning |
 | :---- | :---- |
@@ -160,7 +160,7 @@ Automation and augmentation are not opposites. A system can automate information
 | **Preserve human situational awareness.** | Highly automated systems need handoff, explanation, rehearsal, and fallback controls. |
 | **Design against overtrust and undertrust.** | Interfaces should calibrate confidence, show evidence, capture corrections, and avoid fluent-but-false authority. |
 
-### **Automation vs. Augmentation Matrix**
+### Automation vs. Augmentation Matrix
 
 | Product Posture | System Authority | Best-Fit Task Type | Validation Cost | Failure Consequence | Product Surface | Required Controls |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -171,7 +171,7 @@ Automation and augmentation are not opposites. A system can automate information
 | **Automation** | System acts without real-time human approval. | High-volume, low-risk, reversible, easily verified workflows. | Low. | Low. | Invisible backend route, automated queue, rules-bound agent. | Hard policy gates, source-of-record verification, monitoring, circuit breakers. |
 | **Blocked / Human-Only** | System may assist with evidence but cannot decide or execute. | Irreversible, safety-critical, legally sensitive, or existential-risk workflows. | High or uncertain. | Extreme. | Manual workflow with optional evidence support. | Multi-human approval, deterministic controls, complete audit trail, model action disabled. |
 
-### **Design Controls by Cognitive Stage**
+### Design Controls by Cognitive Stage
 
 | Cognitive Stage | Safe AI Role | Unsafe Anti-Pattern |
 | :---- | :---- | :---- |
@@ -182,15 +182,15 @@ Automation and augmentation are not opposites. A system can automate information
 
 The correct posture is selected by risk, reversibility, validation cost, user tolerance, and workflow value—not by model capability alone.
 
-## **5. Workflow Fit Mapping and Task Decomposition**
+## 5. Workflow Fit Mapping and Task Decomposition
 
-AI systems fail when they are treated as magic overlays on top of un-optimized, unchanged operational processes.4 True product value is unlocked when the workflow itself is systematically decomposed, decisions are isolated, and touchpoints are re-engineered around the capabilities and limitations of probabilistic models.4
+AI systems fail when they are treated as magic overlays on top of un-optimized, unchanged operational processes. True product value is unlocked when the workflow itself is systematically decomposed, decisions are isolated, and touchpoints are re-engineered around the capabilities and limitations of probabilistic models.
 
-### **Task Decomposition Mechanics**
+### Task Decomposition Mechanics
 
-Product architects must operate on the fundamental truth that **the model is not the unit of work**.4 Workflows must be decomposed into granular, discrete tasks (e.g., intake, triage, retrieval, synthesis, verification, write-back).4 This allows the architect to isolate the exact bottlenecks where cognitive variability, semantic ambiguity, or unstructured data processing create systemic delays.4 Instead of attempting to automate an entire role, the system targets only the highly specific sub-problems that decompose into independent, evaluable tasks.17
+Product architects must operate on the fundamental truth that **the model is not the unit of work**. Workflows must be decomposed into granular, discrete tasks (e.g., intake, triage, retrieval, synthesis, verification, write-back). This allows the architect to isolate the exact bottlenecks where cognitive variability, semantic ambiguity, or unstructured data processing create systemic delays. Instead of attempting to automate an entire role, the system targets only the highly specific sub-problems that decompose into independent, evaluable tasks.
 
-### **Workflow Fit Map**
+### Workflow Fit Map
 
 The operational map below illustrates how AI should be inserted into a high-volume, unstructured document intake and compliance workflow. The model is not the workflow. The workflow is decomposed into stages, and each stage receives the lowest-risk mechanism that can satisfy its task.
 
@@ -245,7 +245,7 @@ WORKFLOW FIT MAP: DOCUMENT INTAKE AND COMPLIANCE REVIEW
 +--------------------------------------------------------------+
 ```
 
-### **Workflow-Fit Rules**
+### Workflow-Fit Rules
 
 | Workflow Stage | AI Belongs When | AI Does Not Belong When |
 | :---- | :---- | :---- |
@@ -257,22 +257,22 @@ WORKFLOW FIT MAP: DOCUMENT INTAKE AND COMPLIANCE REVIEW
 
 Use route classes rather than vendor names in architecture diagrams. Model catalogs change. Workflow responsibilities do not.
 
-### **High-Yield versus Low-Yield AI Insertion Points**
+### High-Yield versus Low-Yield AI Insertion Points
 
 When mapping workflows, architects must systematically identify where AI belongs and where it must be aggressively kept out:
 
 | High-Yield AI Insertion Points | Systemic Value Generated | Low-Yield / Prohibited AI Insertion Points | Structural Hazard / Failed Fit |
 | :---- | :---- | :---- | :---- |
-| **Messy Language Intake** Converting unstructured, multi-format PDFs, emails, and support tickets into validated JSON schemas.4 | Eliminates manual data-entry delays and reduces transcription errors.4 | **Deterministic Math Calculations** Using an LLM to sum line items, calculate tax rates, or process financial statements. | Models are statistically prone to calculation errors; math must always be routed to deterministic code. |
-| **Evidence Synthesis** Condensing multi-source policy documents or technical manuals into summaries grounded by direct citations.9 | Reduces manual lookup times, accelerating research and policy verification phases.9 | **Direct Compliance Decisions** Allowing a model to autonomously approve or deny claims, execute legal transactions, or lock user accounts. | High liability, potential for silent failures, and complete loss of human oversight.9 |
-| **Triage & Intent Routing** Classifying ambiguous customer requests and routing them to specialized queues based on semantic intent.4 | Automatically routes tasks to the correct expert queues while filtering out noise.4 | **High-Volume Low-Margin SEO Text** Programmatically generating massive volumes of content to flood search indexes. | Incurs massive API bills while degrading search quality and eroding long-term user trust.8 |
-| **Synthesized Review Packages** Highlighting missing data, legal risks, or policy violations in draft documents before execution.4 | Minimizes critical compliance errors and ensures consistent policy adherence across departments.4 | **Direct Database Lookups** Forcing users to query exact record fields (e.g., "what is customer X's phone number") via a conversational chat canvas. | Chat increases latency and cost; a simple relational filter UI is faster, cheaper, and exact.5 |
+| **Messy Language Intake** Converting unstructured, multi-format PDFs, emails, and support tickets into validated JSON schemas. | Eliminates manual data-entry delays and reduces transcription errors. | **Deterministic Math Calculations** Using an LLM to sum line items, calculate tax rates, or process financial statements. | Models are statistically prone to calculation errors; math must always be routed to deterministic code. |
+| **Evidence Synthesis** Condensing multi-source policy documents or technical manuals into summaries grounded by direct citations. | Reduces manual lookup times, accelerating research and policy verification phases. | **Direct Compliance Decisions** Allowing a model to autonomously approve or deny claims, execute legal transactions, or lock user accounts. | High liability, potential for silent failures, and complete loss of human oversight. |
+| **Triage & Intent Routing** Classifying ambiguous customer requests and routing them to specialized queues based on semantic intent. | Automatically routes tasks to the correct expert queues while filtering out noise. | **High-Volume Low-Margin SEO Text** Programmatically generating massive volumes of content to flood search indexes. | Incurs massive API bills while degrading search quality and eroding long-term user trust. |
+| **Synthesized Review Packages** Highlighting missing data, legal risks, or policy violations in draft documents before execution. | Minimizes critical compliance errors and ensures consistent policy adherence across departments. | **Direct Database Lookups** Forcing users to query exact record fields (e.g., "what is customer X's phone number") via a conversational chat canvas. | Chat increases latency and cost; a simple relational filter UI is faster, cheaper, and exact. |
 
-## **6. AI Use-Case Feasibility Scorecard**
+## 6. AI Use-Case Feasibility Scorecard
 
 Before approving a candidate AI use case for technical design, product leaders and system architects should evaluate it using a structured feasibility scorecard. The scorecard is not a funding slot machine. It is a shared decision artifact that exposes assumptions, fatal flaws, and required readiness work.
 
-### **Scoring Method**
+### Scoring Method
 
 Each dimension is scored from 1 to 5.
 
@@ -284,7 +284,7 @@ Each dimension is scored from 1 to 5.
 | **4** | Strong candidate; bounded pilot likely justified. |
 | **5** | Production-design candidate with clear evidence. |
 
-### **Feasibility Scorecard Rubric**
+### Feasibility Scorecard Rubric
 
 | # | Dimension | Low Readiness: 1–2 | Medium Readiness: 3 | High Readiness: 4–5 |
 | :---- | :---- | :---- | :---- | :---- |
@@ -301,7 +301,7 @@ Each dimension is scored from 1 to 5.
 | **11** | **Governance Burden** | Regulated/high-impact use with weak lineage, audit, or policy controls. | Governance path exists but requires additional review or tooling. | Compliance, audit, access control, and review obligations are understood and supportable. |
 | **12** | **Strategic Value** | Novelty feature, no moat, easy to copy, weak business connection. | Improves workflow but depends heavily on generic third-party capability. | Builds durable advantage through proprietary workflow, data, distribution, or feedback loop. |
 
-### **Decision Bands**
+### Decision Bands
 
 | Average Score / Condition | Decision |
 | :---- | :---- |
@@ -311,7 +311,7 @@ Each dimension is scored from 1 to 5.
 | **3.5–4.2** | Bounded prototype or pilot. |
 | **Above 4.2 with no fatal flaws** | Production architecture design candidate. |
 
-### **Architectural Kill-Switches: Fatal Flaws**
+### Architectural Kill-Switches: Fatal Flaws
 
 | Fatal Flaw | Hazard | Required Product Response |
 | :---- | :---- | :---- |
@@ -324,7 +324,7 @@ Each dimension is scored from 1 to 5.
 | **User review burden exceeds value** | AI shifts work rather than reducing it. | Redesign product surface or reject use case. |
 | **No operational owner** | Drift, failures, and incidents become orphaned. | Assign owner, runbook, telemetry, and review cadence before pilot. |
 
-## **7. The User Tolerance Model**
+## 7. The User Tolerance Model
 
 User tolerance defines how much latency, uncertainty, correction work, review burden, and workflow interruption a user will accept in exchange for AI assistance. Product fit depends on the user’s task context, consequence of error, existing workflow habits, and perceived control.
 
@@ -338,7 +338,7 @@ USER TOLERANCE =
 + workflow interruption tolerance
 ```
 
-### **Tolerance Dimensions**
+### Tolerance Dimensions
 
 | Dimension | Low Tolerance Looks Like | High Tolerance Looks Like | Product Implication |
 | :---- | :---- | :---- | :---- |
@@ -349,7 +349,7 @@ USER TOLERANCE =
 | **Consequence of Error** | Errors create legal, financial, safety, privacy, or trust damage. | Errors are low-impact and reversible. | Increase evidence, approval, and human authority as consequence rises. |
 | **Workflow Interruption** | User cannot leave primary task surface. | User can work in a dedicated review cockpit. | Inline UI for low interruption; separate cockpit for high-review workflows. |
 
-### **Product Surface Matrix**
+### Product Surface Matrix
 
 | User / Context | Tolerance Profile | Recommended Product Surface | Required Controls |
 | :---- | :---- | :---- | :---- |
@@ -361,7 +361,7 @@ USER TOLERANCE =
 | **Operations Manager** | Low latency tolerance for triage; low manual review tolerance for benign events. | Background router, queue manager, escalation dashboard. | Confidence thresholds, exception queue, monitoring, rollback route. |
 | **Voice User** | Very low conversational latency tolerance; low tolerance for awkward pauses. | Streaming voice interface or hybrid voice/text surface. | Barge-in handling, confirmation for high-impact actions, transcript review. |
 
-### **Voice Latency as a Special Case**
+### Voice Latency as a Special Case
 
 Realtime voice has unusually strict interaction constraints. Users experience long pauses as conversational failure. However, voice speed must not outrun safety, confirmation, or audit needs.
 
@@ -373,11 +373,11 @@ Realtime voice has unusually strict interaction constraints. Users experience lo
 
 The product surface should be selected by user tolerance and consequence, not by fascination with the most conversational interface.
 
-## **8. The Evaluation Clarity Checklist**
+## 8. The Evaluation Clarity Checklist
 
 A probabilistic feature is not product-ready until the team can define what success means, how failure will be detected, and what happens when confidence drops. “It feels smarter” is not an evaluation architecture. It is a horoscope with a GPU bill.
 
-### **Evaluation Readiness Checklist**
+### Evaluation Readiness Checklist
 
 | # | Readiness Item | Required Artifact | Risk-Tier Notes |
 | :---- | :---- | :---- | :---- |
@@ -392,7 +392,7 @@ A probabilistic feature is not product-ready until the team can define what succ
 | **9** | **Production monitoring planned** | Live drift metrics, user correction trends, cost, latency, incident triggers. | Monitoring must connect to owner and runbook. |
 | **10** | **Business outcome mapped** | KPI tied to cycle time, throughput, error reduction, revenue, retention, or risk reduction. | Vanity engagement metrics are insufficient. |
 
-### **Metric Families by Task Type**
+### Metric Families by Task Type
 
 | Task Type | Useful Metrics | Weak or Insufficient Metrics Alone |
 | :---- | :---- | :---- |
@@ -404,7 +404,7 @@ A probabilistic feature is not product-ready until the team can define what succ
 | **Decision Support** | Evidence completeness, risk identification, calibration, human decision quality. | Persuasiveness or fluency. |
 | **Business Outcome** | Cycle-time reduction, rework reduction, throughput, margin, support deflection, risk reduction. | Session count or novelty engagement. |
 
-### **Evaluation Gate Outcomes**
+### Evaluation Gate Outcomes
 
 | Evaluation Result | Product Decision |
 | :---- | :---- |
@@ -417,13 +417,13 @@ A probabilistic feature is not product-ready until the team can define what succ
 
 Evaluation clarity is a prerequisite to product architecture. If the team cannot say what good means, it is not ready to build.
 
-## **9. The Data Readiness Model**
+## 9. The Data Readiness Model
 
 AI product readiness is use-case-specific. An organization can have excellent analytics data and still be unready for a specific AI workflow if the needed sources are inaccessible, stale, unpermissioned, unrepresentative, or impossible to evaluate.
 
 Data readiness must be assessed before model selection. Poor data readiness does not merely reduce accuracy; it creates hallucination, leakage, evaluation failure, user distrust, and product abandonment.
 
-### **Core Dimensions of Data Readiness**
+### Core Dimensions of Data Readiness
 
 | Dimension | Product Question | Required Evidence |
 | :---- | :---- | :---- |
@@ -438,7 +438,7 @@ Data readiness must be assessed before model selection. Poor data readiness does
 | **Retention and Deletion** | Can data be retained, archived, or deleted according to policy? | Retention schedule, deletion workflow, secure evidence references. |
 | **Operational Ownership** | Who owns fixes when data breaks? | Data owner, SLA, escalation path, incident workflow. |
 
-### **Data Readiness Maturity Model**
+### Data Readiness Maturity Model
 
 | Level | Readiness State | Characteristics | Allowed Product Use | Required Next Step |
 | :---- | :---- | :---- | :---- | :---- |
@@ -449,7 +449,7 @@ Data readiness must be assessed before model selection. Poor data readiness does
 | **Level 4** | **Production Ready** | Data is governed, permissioned, versioned, monitored, and evaluable. | Production AI workflow within approved risk tier. | Continuous quality, drift, freshness, and access monitoring. |
 | **Level 5** | **Adaptive / Governed at Scale** | Data lifecycle, evals, access controls, telemetry, and feedback loops are automated. | Scaled production and agentic workflows where otherwise appropriate. | Periodic governance and product-value review. |
 
-### **Data Readiness Kill-Switches**
+### Data Readiness Kill-Switches
 
 | Kill-Switch | Product Decision |
 | :---- | :---- |
@@ -460,7 +460,7 @@ Data readiness must be assessed before model selection. Poor data readiness does
 | No evaluation examples exist. | Build seed evaluation set before pilot. |
 | Data is stale and freshness cannot be detected. | Restrict to low-risk or non-current workflows until fixed. |
 
-## **10. The Risk-to-Product Surface Map**
+## 10. The Risk-to-Product Surface Map
 
 Risk must shape the product surface. The same model behavior may be acceptable as a private draft, dangerous as a recommended decision, and unacceptable as an autonomous action. Product architecture should map risk tier to autonomy, interface, evidence, review, and execution authority.
 
@@ -472,7 +472,7 @@ Risk must shape the product surface. The same model behavior may be acceptable a
 | **High** | Legal, financial, privacy, safety, or compliance exposure. | Decision support only; no autonomous execution. | Evidence cockpit, risk register, exception checklist. | Line-level grounding, source-of-record verification, audit trail. | Human decision required; override reason captured. |
 | **Extreme** | Physical harm, insolvency, irreversible transaction, regulated enforcement action, or systemwide security risk. | AI may organize evidence only; action authority blocked. | Manual control surface with optional evidence support. | Complete evidence package, deterministic checks, multi-party review. | Multi-human authorization or manual-only execution. |
 
-### **Surface Design Rules**
+### Surface Design Rules
 
 | Rule | Meaning |
 | :---- | :---- |
@@ -483,11 +483,11 @@ Risk must shape the product surface. The same model behavior may be acceptable a
 | **The UI must communicate system role.** | Users should know whether AI is suggesting, drafting, reviewing, deciding, or acting. |
 | **Trust repair must be designed.** | Corrections, appeals, overrides, and audit trails are product features, not support leftovers. |
 
-## **11. The ROI and Value Design Model**
+## 11. The ROI and Value Design Model
 
 AI value is not created by generating outputs. It is created when the product improves a measurable workflow outcome after accounting for serving cost, verification cost, failure cost, adoption cost, and value capture. Time saved is not automatically money saved. A feature can reduce drafting time while increasing review burden, liability, support load, or infrastructure cost.
 
-### **Risk-Adjusted Value Formula**
+### Risk-Adjusted Value Formula
 
 ```text
 V_net =
@@ -510,7 +510,7 @@ Where:
 | **C_adoption** | Cost to change behavior. | Training, workflow redesign, documentation, incentives, migration. |
 | **C_operational_change** | Cost to operate the new system over time. | Runbooks, monitoring, drift review, vendor management, governance, incident response. |
 
-### **Baseline-Delta Model**
+### Baseline-Delta Model
 
 Product teams should calculate value as a delta from the current workflow:
 
@@ -523,7 +523,7 @@ Product teams should calculate value as a delta from the current workflow:
 | Current throughput | AI-assisted throughput | Did capacity increase without quality collapse? |
 | Current risk exposure | AI residual risk exposure | Did the system reduce or increase downside? |
 
-### **Value Capture Modes**
+### Value Capture Modes
 
 | Value Mode | Valid When | Common Trap |
 | :---- | :---- | :---- |
@@ -535,7 +535,7 @@ Product teams should calculate value as a delta from the current workflow:
 | **Risk Reduction** | System improves compliance, auditability, or detection. | Audit trail exists but decision quality does not improve. |
 | **Revenue Expansion** | AI unlocks a differentiated paid feature. | Feature is easy to copy or too costly to serve. |
 
-### **ROI Gate**
+### ROI Gate
 
 | Condition | Product Decision |
 | :---- | :---- |
@@ -545,13 +545,13 @@ Product teams should calculate value as a delta from the current workflow:
 | AI improves local metric but worsens downstream workflow. | Redesign workflow architecture. |
 | Value is measurable, captured, and robust under sensitivity analysis. | Proceed to production design. |
 
-## **12. The Cost-to-Serve Model**
+## 12. The Cost-to-Serve Model
 
 The long-term viability of an AI product is governed by unit economics. Aggregate cloud spend is too blunt. Product architecture needs cost per tenant, request, task, verified task, route, and customer segment.
 
 Static model rate cards should not be embedded as durable doctrine. Provider pricing changes, discounts vary, context tiers differ, cached-token pricing may apply, batch modes may reduce cost, and enterprise agreements can override public rates. Canon should preserve the cost model and rate-card snapshot method, not fossilize one month’s vendor catalog.
 
-### **Cost Allocation Formulas**
+### Cost Allocation Formulas
 
 ```text
 Cost_per_tenant =
@@ -585,7 +585,7 @@ Cost_waste_ratio =
   / total_ai_workflow_cost
 ```
 
-### **Cost Components**
+### Cost Components
 
 | Component | Examples | Product Question |
 | :---- | :---- | :---- |
@@ -599,7 +599,7 @@ Cost_waste_ratio =
 | **Retries and failures** | Repair loops, rejected outputs, failed tool calls. | Is poor reliability creating hidden COGS? |
 | **Infrastructure** | Hosted model pools, GPUs, queues, storage, networking. | Is capacity right-sized and utilized? |
 
-### **Rate-Card Snapshot Template**
+### Rate-Card Snapshot Template
 
 Use this table when evaluating a specific product decision. It should be dated and treated as a snapshot.
 
@@ -620,7 +620,7 @@ Use this table when evaluating a specific product decision. It should be dated a
 | **Enterprise discount assumption** |  |
 | **Notes / caveats** |  |
 
-### **Cost-to-Serve Gate**
+### Cost-to-Serve Gate
 
 | Cost Finding | Product Decision |
 | :---- | :---- |
@@ -632,7 +632,7 @@ Use this table when evaluating a specific product decision. It should be dated a
 
 Cost-to-serve must be evaluated at the workflow level. A cheap model call can still produce an expensive product if it causes retries, review burden, bad routing, or user abandonment.
 
-## **13. AI Product Pattern Taxonomy**
+## 13. AI Product Pattern Taxonomy
 
 AI product patterns combine product surface, autonomy level, evaluation method, risk controls, and cost profile. A pattern is not just a UI shape. It defines what the system is allowed to do and how users verify, correct, trust, or reject its behavior.
 
@@ -651,28 +651,28 @@ AI product patterns combine product surface, autonomy level, evaluation method, 
 
 Product patterns should be selected after use-case scoring, risk mapping, and user tolerance analysis. The same model can power multiple patterns, but each pattern grants different authority and requires different controls.
 
-## **14. The No-AI Decision Framework**
+## 14. The No-AI Decision Framework
 
-The defining characteristic of an expert-level AI product architect is the ability to confidently identify when a proposed feature must *not* use artificial intelligence. Rejecting AI in favor of deterministic, robust alternatives is a marker of architectural success, preventing major infrastructure expenses, operational risk, and long-term maintenance burdens.4
+The defining characteristic of an expert-level AI product architect is the ability to confidently identify when a proposed feature must *not* use artificial intelligence. Rejecting AI in favor of deterministic, robust alternatives is a marker of architectural success, preventing major infrastructure expenses, operational risk, and long-term maintenance burdens.
 
-### **Deterministic & Relational Triggers**
+### Deterministic & Relational Triggers
 
 A proposed product capability must be routed to traditional software engineering development queues (fully bypassing machine learning pipelines) if it matches any of the triggers detailed below:
 
 | Deterministic Trigger Type | Specific Core Criteria | Optimal Software Alternative | Architectural Justification |
 | :---- | :---- | :---- | :---- |
-| **Exactness Requirements** | Task outputs require absolute mathematical accuracy or adhere to strict compliance rules. | Relational SQL database lookups, transactional rules engines, standard arithmetic calculators.4 | Probabilistic systems operate with statistical variance; they cannot guarantee exact calculations or deterministic logic. |
-| **High Validation Costs** | Verifying if a model output is correct is so cognitively demanding that it matches or exceeds the cost of manual work.9 | Standard templates, structured boilerplate builders, and relational database validation fields. | "Verification Debt" erodes the product's entire value proposition, leading to user fatigue and system abandonment.9 |
-| **Low Data Readiness** | The required training, fine-tuning, or RAG context data is absent, un-structured, or legally unpermissioned.21 | Clean web form design, structured API metadata capture, and manual data-entry validation flows.22 | AI cannot synthesize data out of thin air; clean structures must exist before deploying cognitive capabilities.22 |
-| **Ultra-Low Latency Needs** | Task execution times must remain strictly sub-50ms (e.g., search indexing, standard data table sorting).20 | Standard indexing algorithms, relational search indexing, and client-side JavaScript filters.5 | Large model inference, network routing, and retrieval runs require massive compute budgets that cannot fit within sub-50ms constraints.20 |
-| **Friction Out of System** | Process delays are driven by bad organizational incentives, slow human approvals, or outdated software APIs.4 | System process re-engineering, REST API pipeline construction, and user incentive redesigns.4 | Inserting a model on top of a structurally broken process adds complexity without fixing the underlying system constraints.4 |
-| **Unviable Gross Margins** | The long-context token, hosting, and retrieval compute costs represent > 30% of the task's transaction value.8 | Traditional, lightweight programming scripts, localized regex parsers, and static templates.8 | Unit economic viability is the backbone of sustainable product growth; unviable features must be built deterministically.8 |
+| **Exactness Requirements** | Task outputs require absolute mathematical accuracy or adhere to strict compliance rules. | Relational SQL database lookups, transactional rules engines, standard arithmetic calculators. | Probabilistic systems operate with statistical variance; they cannot guarantee exact calculations or deterministic logic. |
+| **High Validation Costs** | Verifying if a model output is correct is so cognitively demanding that it matches or exceeds the cost of manual work. | Standard templates, structured boilerplate builders, and relational database validation fields. | "Verification Debt" erodes the product's entire value proposition, leading to user fatigue and system abandonment. |
+| **Low Data Readiness** | The required training, fine-tuning, or RAG context data is absent, un-structured, or legally unpermissioned. | Clean web form design, structured API metadata capture, and manual data-entry validation flows. | AI cannot synthesize data out of thin air; clean structures must exist before deploying cognitive capabilities. |
+| **Ultra-Low Latency Needs** | Task execution times must remain strictly sub-50ms (e.g., search indexing, standard data table sorting). | Standard indexing algorithms, relational search indexing, and client-side JavaScript filters. | Large model inference, network routing, and retrieval runs require massive compute budgets that cannot fit within sub-50ms constraints. |
+| **Friction Out of System** | Process delays are driven by bad organizational incentives, slow human approvals, or outdated software APIs. | System process re-engineering, REST API pipeline construction, and user incentive redesigns. | Inserting a model on top of a structurally broken process adds complexity without fixing the underlying system constraints. |
+| **Unviable Gross Margins** | The long-context token, hosting, and retrieval compute costs represent > 30% of the task's transaction value. | Traditional, lightweight programming scripts, localized regex parsers, and static templates. | Unit economic viability is the backbone of sustainable product growth; unviable features must be built deterministically. |
 
-## **15. Product Discovery and Experiment Design Model**
+## 15. Product Discovery and Experiment Design Model
 
 Before scaling production AI, product teams should run discovery experiments that validate workflow pain, user tolerance, data readiness, evaluation clarity, adoption behavior, and cost-to-serve. AI experiments must test the product system, not merely the model demo.
 
-### **Concierge vs. Wizard of Oz**
+### Concierge vs. Wizard of Oz
 
 | Experiment | User Knows What? | Best For | Cannot Prove | Governance Constraint |
 | :---- | :---- | :---- | :---- | :---- |
@@ -684,7 +684,7 @@ Before scaling production AI, product teams should run discovery experiments tha
 
 Wizard of Oz experimentation is not a license to deceive users in high-impact contexts. The higher the consequence, the more explicit the disclosure, consent, and review controls must be.
 
-### **Discovery Experiment Taxonomy**
+### Discovery Experiment Taxonomy
 
 | Experiment Type | What It Proves | Key Metrics | Best Exit Decision |
 | :---- | :---- | :---- | :---- |
@@ -696,7 +696,7 @@ Wizard of Oz experimentation is not a license to deceive users in high-impact co
 | **Offline Model Eval** | Whether candidate models/routes meet task thresholds. | Precision, recall, groundedness, schema validity, cost, latency. | Select route or reject model approach. |
 | **Internal Pilot** | Whether workflow, operations, and adoption survive real use. | Task delta, quality delta, cost-to-serve, incident rate, user retention. | Proceed, redesign, or stop. |
 
-### **Experiment Design Rules**
+### Experiment Design Rules
 
 | Rule | Meaning |
 | :---- | :---- |
@@ -707,11 +707,11 @@ Wizard of Oz experimentation is not a license to deceive users in high-impact co
 | **Protect users from high-impact simulation.** | Do not simulate autonomous authority in contexts where users could be harmed or misled. |
 | **Define stop conditions.** | Experiments should be able to kill bad ideas cleanly. |
 
-## **16. The Adoption and Change Model**
+## 16. The Adoption and Change Model
 
 AI product success is not defined at launch. It is defined when users integrate the system into durable work habits without overtrusting, ignoring, bypassing, or being cognitively dulled by it. Adoption is a behavioral architecture problem.
 
-### **Adoption States and Interventions**
+### Adoption States and Interventions
 
 | User State | Observable Signals | Product Risk | Product Intervention | Change Management Response |
 | :---- | :---- | :---- | :---- | :---- |
@@ -723,7 +723,7 @@ AI product success is not defined at launch. It is defined when users integrate 
 | **Correction Fatigue** | Users spend too much time editing or auditing outputs. | Abandonment or rubber-stamping. | Reduce scope, improve evals, show diffs, route only high-confidence cases. | Reassess value model and staffing assumptions. |
 | **Status Threat** | Users fear replacement, deskilling, or surveillance. | Resistance and sabotage. | Make AI role explicit: assistive, bounded, accountable. | Communicate role changes, incentives, and career path. |
 
-### **Adoption Metrics**
+### Adoption Metrics
 
 | Metric | What It Shows |
 | :---- | :---- |
@@ -737,7 +737,7 @@ AI product success is not defined at launch. It is defined when users integrate 
 | **Support / Complaint Rate** | Whether the product creates confusion or harm. |
 | **Skill Retention Signal** | Whether users can still perform core tasks without AI when needed. |
 
-### **Change Model Requirements**
+### Change Model Requirements
 
 | Requirement | Purpose |
 | :---- | :---- |
@@ -751,13 +751,13 @@ AI product success is not defined at launch. It is defined when users integrate 
 
 Adoption is not “users clicked the sparkle button.” Adoption is sustained, safe, value-producing integration into real work.
 
-## **17. Cross-Canon Handoff Map**
+## 17. Cross-Canon Handoff Map
 
 AI-ENG-AF opens the Product, Business, and Organizational Architecture volume. It acts as the product gate before implementation: selecting use cases, rejecting bad fits, mapping workflows, defining value, choosing product surfaces, and determining whether AI belongs at all.
 
-AF consumes technical constraints from earlier canon layers and hands product decisions forward into business model, adoption, and enterprise transformation architecture.
+AF consumes technical constraints from earlier canon layers and hands product decisions forward into adoption systems, sourcing strategy, contract thinking, and system design patterns.
 
-### **Upstream Canon Inputs**
+### Upstream Canon Inputs
 
 | Canon Report | What AF Consumes | Product Architecture Use |
 | :---- | :---- | :---- |
@@ -782,96 +782,64 @@ AF consumes technical constraints from earlier canon layers and hands product de
 | **AI-ENG-AD — Governance Architecture** | Policy, audit, procurement, accountability, risk classification. | Defines compliance burden, approval path, and product authority limits. |
 | **AI-ENG-AE — Sustainable AI** | Energy, carbon, routing, lifecycle, and cost of compute. | Adds sustainability and resource efficiency to product fit and value design. |
 
-### **Forward Handoff to Volume 11**
+### Forward Handoff to Volumes 11 and 12
 
 | Target Report | AF Concept Handed Forward | Downstream Use |
 | :---- | :---- | :---- |
-| **AI-ENG-AG — Business Model, Pricing & Packaging Design** | Cost-to-serve, value model, use-case score, route class, margin risk. | Pricing tiers, usage limits, packaging, COGS controls, expansion strategy. |
-| **AI-ENG-AH — Organizational Adoption, Training & Change** | User tolerance, adoption hazards, automation posture, workflow disruption. | Training, incentive design, role redesign, change management, skill retention. |
-| **AI-ENG-AI — Enterprise Transformation Reference Architecture** | Workflow fit maps, product pattern, integration constraints, no-AI decisions. | Enterprise rollout patterns, system integration, API architecture, governance pathways. |
-| **AI-ENG-AJ — Reference Architectures** | Approved product patterns and decision gates. | Reusable implementation blueprints and golden paths. |
+| **AI-ENG-AG — Adoption Systems: Training, Feedback Loops & Change Management** | User tolerance, adoption hazards, automation posture, workflow disruption, correction-capture requirements. | Training, champion networks, incentive design, role redesign, change management, and skill retention. |
+| **AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy** | Cost-to-serve, value model, use-case score, route class, margin risk, data readiness, and integration depth. | Build/buy/open-weight/hybrid sourcing, vendor evaluation, TCO modeling, and exit planning. |
+| **AI-ENG-AI — Contract Thinking: Deterministic Edges Around Probabilistic Cores** | Workflow fit maps, authority tiers, evaluation clarity, product surfaces, and no-AI boundaries. | Executable prompt, schema, tool, permission, cost, evaluation, and user-expectation contracts. |
+| **AI-ENG-AJ — AI System Design Patterns: Reference Architectures & Failure-Aware Blueprints** | Approved product patterns, risk-to-surface mappings, and decision gates. | Reusable failure-aware system blueprints and golden paths. |
 
-### **Core Handoff Rule**
+### Core Handoff Rule
 
 AF must happen before implementation. If the product architecture gate cannot identify workflow pain, AI suitability, data readiness, evaluation clarity, risk posture, user tolerance, cost-to-serve, and measurable value, the correct engineering action is not “try a better model.”
 
 The correct action is to stop, redesign, run discovery, or choose No-AI.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Complete Guide to Product Discovery: Methods, Frameworks, - IdeaPlan, accessed June 14, 2026, [https://www.ideaplan.io/guides/the-complete-guide-to-product-discovery](https://www.ideaplan.io/guides/the-complete-guide-to-product-discovery)  
-2. What Is AI Product Management? | Galileo, accessed June 14, 2026, [https://galileo.ai/blog/ai-product-management-guide](https://galileo.ai/blog/ai-product-management-guide)  
-3. AI Product Management Roadmap & Frameworks: Step-by-Step Guide - Voltage Control, accessed June 14, 2026, [https://voltagecontrol.com/articles/ai-product-management-roadmap-frameworks-step-by-step-guide/](https://voltagecontrol.com/articles/ai-product-management-roadmap-frameworks-step-by-step-guide/)  
-4. Workflow Redesign and Human-AI Collaboration - Umbrex, accessed June 14, 2026, [https://umbrex.com/resources/chief-ai-officer-playbook/workflow-redesign-and-human-ai-collaboration/](https://umbrex.com/resources/chief-ai-officer-playbook/workflow-redesign-and-human-ai-collaboration/)  
-5. Technology Will Make the Pace of Change Even Faster - Articles - Advisor Perspectives, accessed June 14, 2026, [https://www.advisorperspectives.com/articles/2024/12/30/technology-will-make-the-pace-of-change-even-faster](https://www.advisorperspectives.com/articles/2024/12/30/technology-will-make-the-pace-of-change-even-faster)  
-6. Thinks 1499 – Rajesh Jain, accessed June 14, 2026, [https://rajeshjain.com/2025/02/07/thinks-1499/](https://rajeshjain.com/2025/02/07/thinks-1499/)  
-7. Austrian economics and AI scaling - Marginal REVOLUTION, accessed June 14, 2026, [https://marginalrevolution.com/marginalrevolution/2024/11/austrian-economics-and-ai-scaling.html](https://marginalrevolution.com/marginalrevolution/2024/11/austrian-economics-and-ai-scaling.html)  
-8. Kubernetes FinOps: SaaS Unit Economics | HostingX, accessed June 14, 2026, [https://hostingx.co.il/articles/kubernetes-finops-unit-economics](https://hostingx.co.il/articles/kubernetes-finops-unit-economics)  
-9. Structuring Human-AI Productive Interdependence by Strategic Level of Automation Selection for Qualitative Inquiry - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2605.27634v1](https://arxiv.org/html/2605.27634v1)  
-10. Structuring Human-AI Productive Interdependence by Strategic Level of Automation Selection for Qualitative Inquiry - arXiv, accessed June 14, 2026, [https://arxiv.org/pdf/2605.27634](https://arxiv.org/pdf/2605.27634)  
-11. Cost-to-Serve in AI: The Most Overlooked Metric for Sustainable Margins - Mavvrik: AI, accessed June 14, 2026, [https://www.mavvrik.ai/blog/cost-to-serve-in-ai/](https://www.mavvrik.ai/blog/cost-to-serve-in-ai/)  
-12. What Is AI Agent Observability? Why Cost Is The Signal You're Missing - CloudZero, accessed June 14, 2026, [https://www.cloudzero.com/blog/ai-agent-observability/](https://www.cloudzero.com/blog/ai-agent-observability/)  
-13. Human–AI Collaboration Across Decision Support, Autonomous ..., accessed June 14, 2026, [https://www.mdpi.com/2071-1050/18/11/5313](https://www.mdpi.com/2071-1050/18/11/5313)  
-14. Wizard of Oz | The Real Startup Book - Kromatic, accessed June 14, 2026, [https://kromatic.com/real-startup-book/4-evaluative-product-experiments/wizard-of-oz/](https://kromatic.com/real-startup-book/4-evaluative-product-experiments/wizard-of-oz/)  
-15. LLM Training Data Lineage: Provenance, Tracking & Compliance - Atlan, accessed June 14, 2026, [https://atlan.com/know/training-data-lineage-for-llms/](https://atlan.com/know/training-data-lineage-for-llms/)  
-16. The Impact of AI Execution Autonomy on User Task Performance and Intervention Behavior in Digital Workflows - RPubs, accessed June 14, 2026, [https://rpubs.com/Ladan/ai-execution-autonomy](https://rpubs.com/Ladan/ai-execution-autonomy)  
-17. Toward Human-AI Complementarity Across Diverse Tasks - arXiv, accessed June 14, 2026, [https://arxiv.org/html/2605.04070v1](https://arxiv.org/html/2605.04070v1)  
-18. A Model for Types and Levels of Human Interaction with Automation - SlideServe, accessed June 14, 2026, [https://www.slideserve.com/hila/a-model-for-types-and-levels-of-human-interaction-with-automation](https://www.slideserve.com/hila/a-model-for-types-and-levels-of-human-interaction-with-automation)  
-19. [論文評述] Edge Intelligence Optimization for Large Language Model, accessed June 14, 2026, [https://www.themoonlight.io/tw/review/edge-intelligence-optimization-for-large-language-model-inference-with-batching-and-quantization](https://www.themoonlight.io/tw/review/edge-intelligence-optimization-for-large-language-model-inference-with-batching-and-quantization)  
-20. The enterprise voice AI split: Why architecture — not model quality — defines your compliance posture | VentureBeat, accessed June 14, 2026, [https://venturebeat.com/security/the-enterprise-voice-ai-split-why-architecture-not-model-quality-defines](https://venturebeat.com/security/the-enterprise-voice-ai-split-why-architecture-not-model-quality-defines)  
-21. An Introduction to AI-Ready Data - Alexander Thamm [at], accessed June 14, 2026, [https://www.alexanderthamm.com/en/blog/ai-ready-data/](https://www.alexanderthamm.com/en/blog/ai-ready-data/)  
-22. Data Readiness Assessment for AI: Checklist, Framework, and Scoring, accessed June 14, 2026, [https://agility-at-scale.com/ai/data/data-readiness-assessment-for-ai/](https://agility-at-scale.com/ai/data/data-readiness-assessment-for-ai/)  
-23. Product Frameworks: AI - Productboard, accessed June 14, 2026, [https://www.productboard.com/wp-content/uploads/2024/01/AI-Product-Framework-Guide.pdf](https://www.productboard.com/wp-content/uploads/2024/01/AI-Product-Framework-Guide.pdf)  
-24. The AI-shaped hole in personal finance – Z-Connect by Zerodha, accessed June 14, 2026, [https://zerodha.com/z-connect/subtext/the-ai-shaped-hole-in-personal-finance](https://zerodha.com/z-connect/subtext/the-ai-shaped-hole-in-personal-finance)  
-25. Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy - arXiv, accessed June 14, 2026, [https://arxiv.org/pdf/2002.04087](https://arxiv.org/pdf/2002.04087)  
-26. Designing Human-Automation Interaction: a new level of Automation Taxonomy - HFES Europe, accessed June 14, 2026, [https://www.hfes-europe.org/wp-content/uploads/2014/06/Save.pdf](https://www.hfes-europe.org/wp-content/uploads/2014/06/Save.pdf)  
-27. Chapter: 6 Human-AI Team Interaction - National Academies of Sciences, Engineering, and Medicine, accessed June 14, 2026, [https://www.nationalacademies.org/read/26355/chapter/8](https://www.nationalacademies.org/read/26355/chapter/8)  
-28. Preparing Data for AI and Machine Learning: A Production-Ready Playbook - instinctools, accessed June 14, 2026, [https://www.instinctools.com/blog/preparing-data-for-ml-ai/](https://www.instinctools.com/blog/preparing-data-for-ml-ai/)  
-29. LLM API Pricing Comparison In 2026: Every Major Model, Ranked By Cost - CloudZero, accessed June 14, 2026, [https://www.cloudzero.com/blog/llm-api-pricing-comparison/](https://www.cloudzero.com/blog/llm-api-pricing-comparison/)  
-30. Page 97 – Marketing, Entrepreneurship, India. Updated daily. - Rajesh Jain, accessed June 14, 2026, [https://rajeshjain.com/page/97/?source=user_profile---------0-](https://rajeshjain.com/page/97/?source=user_profile---------0-)  
-31. The Top AI Models And Trends Shaping SaaS in 2026 - CloudZero, accessed June 14, 2026, [https://www.cloudzero.com/blog/top-ai-models/](https://www.cloudzero.com/blog/top-ai-models/)  
-32. How SaaS Companies Can Profitably Price AI Agents - CloudZero, accessed June 14, 2026, [https://www.cloudzero.com/blog/ai-agent-pricing-models/](https://www.cloudzero.com/blog/ai-agent-pricing-models/)  
-33. AI Product Discovery Frameworks Overview - Productboard, accessed June 14, 2026, [https://www.productboard.com/blog/ai-product-discovery-frameworks/](https://www.productboard.com/blog/ai-product-discovery-frameworks/)  
-34. Concierge vs. Wizard of Oz Experiments - Learning Loop, accessed June 14, 2026, [https://learningloop.io/blog/concierge-vs-wizard-of-oz](https://learningloop.io/blog/concierge-vs-wizard-of-oz)  
-35. Two MVPs every product manager should know, and how to tell them apart, accessed June 14, 2026, [https://www.mindtheproduct.com/wizard-of-oz-vs-concierge-testing-behind-the-curtain-or-behind-the-desk/](https://www.mindtheproduct.com/wizard-of-oz-vs-concierge-testing-behind-the-curtain-or-behind-the-desk/)  
-36. Wizard of Oz Experiment: Definition, How It Works, Examples, Tools, Pros and Cons, accessed June 14, 2026, [https://learningloop.io/plays/wizard-of-oz](https://learningloop.io/plays/wizard-of-oz)  
-37. Can LLM Agents Simulate Customers to Evaluate Agentic-AI-based Shopping Assistants?, accessed June 14, 2026, [https://arxiv.org/html/2509.21501v1](https://arxiv.org/html/2509.21501v1)  
-38. Modeling the Dynamic Agency in Human-AI Collaboration - DRS Digital Library, accessed June 14, 2026, [https://dl.designresearchsociety.org/cgi/viewcontent.cgi?article=1608&context=iasdr](https://dl.designresearchsociety.org/cgi/viewcontent.cgi?article=1608&context=iasdr)
-
+- Parasuraman, R., Sheridan, T. B., & Wickens, C. D. (2000). "A Model for Types and Levels of Human Interaction with Automation." *IEEE Transactions on Systems, Man, and Cybernetics — Part A: Systems and Humans*, 30(3), 286–297.
+- Shneiderman, B. (2022). *Human-Centered AI*. Oxford University Press (building on "Human-Centered Artificial Intelligence: Reliable, Safe & Trustworthy," *International Journal of Human-Computer Interaction*, 2020, 36(6), 495–504).
+- National Academies of Sciences, Engineering, and Medicine (2022). *Human-AI Teaming: State-of-the-Art and Research Needs*. The National Academies Press.
+- Cagan, M. (2018). *Inspired: How to Create Tech Products Customers Love* (2nd ed.). Wiley.
+- Ries, E. (2011). *The Lean Startup: How Today's Entrepreneurs Use Continuous Innovation to Create Radically Successful Businesses*. Crown Business.
+- FinOps Foundation (2025–2026). *FinOps for AI: Unit Economics, Cost Attribution, and Tools & Services Guidance*. The Linux Foundation.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 # AI-ENG-AG — Adoption Systems - Training, Feedback Loops & Change Management
 
-## **The Sociotechnical Architecture of Enterprise AI Adoption**
+## The Sociotechnical Architecture of Enterprise AI Adoption
 
-AI adoption systems represent the structural, organizational, and psychological transmission layer that converts a valid artificial intelligence product into a durable, safe, and value-producing human workflow. Within high-dimensional enterprise product architectures, a foundational doctrine governs this transition: AI adoption is not achieved by access. It is achieved by trained, incentivized, supported, feedback-connected humans using AI inside redesigned workflows with clear boundaries, visible value, trusted escalation paths, and correction loops that improve the system over time.1 Consequently, the primary query for an enterprise program owner is not whether users have been provisioned license access, but rather whether those users possess the structural support and behavioral telemetry required to know when to use the AI system, when to refuse it, how to verify its outputs, how to correct its failures, and how the organization systematically rewards safe, useful adoption rather than blind, complacent usage.  
-To establish this architecture, organizations must transition from a pure technology deployment mindset toward sociotechnical and job design frameworks.2 Job design acts as the structural enabler of technology adoption by shaping how tasks, autonomy, and feedback are allocated across human and machine actors.4 When integrating intelligent technologies, work design parameters must be intentionally configured to prevent technology from standardizing human labor into highly specialized, deskilled micro-tasks, which systematically erodes cognitive motivation and professional agency.4 Instead, system designers should leverage AI to enhance skill variety—the degree to which a job requires a diverse range of cognitive activities, such as drafting, synthesis, ideation, troubleshooting, and iterative refinement.4 High skill variety creates repeated, high-value use cases for generative models, which naturally increases the frequency and depth of tool integration.4
+AI adoption systems represent the structural, organizational, and psychological transmission layer that converts a valid artificial intelligence product into a durable, safe, and value-producing human workflow. Within high-dimensional enterprise product architectures, a foundational doctrine governs this transition: AI adoption is not achieved by access. It is achieved by trained, incentivized, supported, feedback-connected humans using AI inside redesigned workflows with clear boundaries, visible value, trusted escalation paths, and correction loops that improve the system over time. Consequently, the primary query for an enterprise program owner is not whether users have been provisioned license access, but rather whether those users possess the structural support and behavioral telemetry required to know when to use the AI system, when to refuse it, how to verify its outputs, how to correct its failures, and how the organization systematically rewards safe, useful adoption rather than blind, complacent usage.  
+To establish this architecture, organizations must transition from a pure technology deployment mindset toward sociotechnical and job design frameworks. Job design acts as the structural enabler of technology adoption by shaping how tasks, autonomy, and feedback are allocated across human and machine actors. When integrating intelligent technologies, work design parameters must be intentionally configured to prevent technology from standardizing human labor into highly specialized, deskilled micro-tasks, which systematically erodes cognitive motivation and professional agency. Instead, system designers should leverage AI to enhance skill variety—the degree to which a job requires a diverse range of cognitive activities, such as drafting, synthesis, ideation, troubleshooting, and iterative refinement. High skill variety creates repeated, high-value use cases for generative models, which naturally increases the frequency and depth of tool integration.
 
-### **Parker & Grote Work Design Parameters in AI Workflows**
+### Parker & Grote Work Design Parameters in AI Workflows
 
 | Work Design Parameter | Legacy Technology Pattern | Generative AI Risk State | Optimized AI Adoption State |
 | :---- | :---- | :---- | :---- |
-| **Skill Variety** 4 | Low variety; highly repetitive data entry or administrative execution.4 | Hyper-specialization; human reduced to a passive, repetitive "button-clicker" verifying automated outputs.4 | High cognitive variety; human orchestrates multi-agent systems, focusing on edge-case exceptions and strategic design.4 |
-| **Task Discretion & Autonomy** 4 | Rigid execution paths dictated by deterministic legacy software rules.4 | Algorithmic management; machine-driven pacing, surveillance, and automated performance ranking.4 | Dynamic authority allocation; user maintains ultimate veto rights, choosing when and how to delegate tasks to AI.5 |
-| **Feedback Loop Integration** 4 | Delayed performance metrics or manual supervisory reviews.4 | Algorithmic feedback loops optimized for surveillance and punitive enforcement.4 | Bidirectional, real-time feedback; telemetry tracks edit distance to improve RAG accuracy and reward human insight.9 |
-| **Task Significance** 4 | Human executes isolated micro-tasks with limited visibility into systemic outcomes.4 | Demoralization; human feels their intellectual contributions are trivialized by automated generators.5 | Outcome-based significance; human is accountable for context calibration, ethical alignment, and ultimate output quality.3 |
+| **Skill Variety** | Low variety; highly repetitive data entry or administrative execution. | Hyper-specialization; human reduced to a passive, repetitive "button-clicker" verifying automated outputs. | High cognitive variety; human orchestrates multi-agent systems, focusing on edge-case exceptions and strategic design. |
+| **Task Discretion & Autonomy** | Rigid execution paths dictated by deterministic legacy software rules. | Algorithmic management; machine-driven pacing, surveillance, and automated performance ranking. | Dynamic authority allocation; user maintains ultimate veto rights, choosing when and how to delegate tasks to AI. |
+| **Feedback Loop Integration** | Delayed performance metrics or manual supervisory reviews. | Algorithmic feedback loops optimized for surveillance and punitive enforcement. | Bidirectional, real-time feedback; telemetry tracks edit distance to improve RAG accuracy and reward human insight. |
+| **Task Significance** | Human executes isolated micro-tasks with limited visibility into systemic outcomes. | Demoralization; human feels their intellectual contributions are trivialized by automated generators. | Outcome-based significance; human is accountable for context calibration, ethical alignment, and ultimate output quality. |
 
-To guide the enterprise toward a mature adoption state, the organization must assess its progress against the four stages of the MIT Center for Information Systems Research (CISR) AI Maturity Model.12 Moving through these stages requires deliberate investments in both technical capabilities and human enablement systems:
+To guide the enterprise toward a mature adoption state, the organization must assess its progress against the four stages of the MIT Center for Information Systems Research (CISR) AI Maturity Model. Moving through these stages requires deliberate investments in both technical capabilities and human enablement systems:
 
-### **MIT CISR AI Maturity Model Progression**
+### MIT CISR AI Maturity Model Progression
 
 To guide enterprise adoption, organizations can assess progress against the MIT CISR Enterprise AI Maturity Model. The model describes four broad stages: **Experiment and Prepare**, **Build Pilots and Capabilities**, **Develop AI Ways of Working**, and **Become AI Future Ready**. These stages should not be treated as a software deployment ladder alone. Each stage requires both technical capability and human adoption capability.
 
 | Maturity Stage | Behavioral Characteristics | Adoption System Capability | Technical Capability | Change Management Intervention |
 | :---- | :---- | :---- | :---- | :---- |
-| **Stage 1: Experiment and Prepare** | Isolated experimentation; inconsistent prompt sharing; uneven literacy; unclear boundaries. | Basic AI literacy, acceptable-use policy, early role-specific examples. | Sandboxes, limited data access, initial model/tool exploration. | Establish steering group, define safe-use rules, identify priority workflows, and create baseline training. |
-| **Stage 2: Build Pilots and Capabilities** | Bounded pilots; emerging champions; early workflow redesign; growing demand for support. | Champion network, pilot playbooks, feedback capture, initial support channel. | Approved tools, basic RAG or workflow integrations, early evals and telemetry. | Run structured pilots, protect learning time, define success metrics, and capture corrections. |
-| **Stage 3: Develop AI Ways of Working** | AI becomes embedded in daily workflows; roles and review habits change; teams learn when not to use AI. | Role-specific training, manager coaching, review rituals, adoption telemetry, escalation paths. | Production routes, policy gates, operational monitoring, evaluation loops. | Redesign jobs and incentives around verified outcomes, not raw AI usage. |
-| **Stage 4: Become AI Future Ready** | Organization continuously updates workflows, roles, governance, and platforms as AI capability changes. | Adaptive learning system, mature change network, skill-preservation practices, institutional feedback loops. | Governed platform, reusable patterns, lifecycle management, cross-system telemetry. | Tie AI adoption to strategy, workforce planning, governance, and continuous improvement. |
+| **Stage: Experiment and Prepare** | Isolated experimentation; inconsistent prompt sharing; uneven literacy; unclear boundaries. | Basic AI literacy, acceptable-use policy, early role-specific examples. | Sandboxes, limited data access, initial model/tool exploration. | Establish steering group, define safe-use rules, identify priority workflows, and create baseline training. |
+| **Stage: Build Pilots and Capabilities** | Bounded pilots; emerging champions; early workflow redesign; growing demand for support. | Champion network, pilot playbooks, feedback capture, initial support channel. | Approved tools, basic RAG or workflow integrations, early evals and telemetry. | Run structured pilots, protect learning time, define success metrics, and capture corrections. |
+| **Stage: Develop AI Ways of Working** | AI becomes embedded in daily workflows; roles and review habits change; teams learn when not to use AI. | Role-specific training, manager coaching, review rituals, adoption telemetry, escalation paths. | Production routes, policy gates, operational monitoring, evaluation loops. | Redesign jobs and incentives around verified outcomes, not raw AI usage. |
+| **Stage: Become AI Future Ready** | Organization continuously updates workflows, roles, governance, and platforms as AI capability changes. | Adaptive learning system, mature change network, skill-preservation practices, institutional feedback loops. | Governed platform, reusable patterns, lifecycle management, cross-system telemetry. | Tie AI adoption to strategy, workforce planning, governance, and continuous improvement. |
 
 The adoption lesson is that maturity is not measured by license count. It is measured by whether people, workflows, data, governance, training, and incentives have changed enough for AI to produce durable value.
 
-## **The Psychological Dimensions of Change: Identity, Status, and Resistance**
+## The Psychological Dimensions of Change: Identity, Status, and Resistance
 
 AI adoption is identity-relevant. Intelligent systems do not merely change tools; they change how people understand their expertise, status, autonomy, and value inside the organization. Resistance should therefore be treated as diagnostic signal, not as laziness, irrationality, or simple anti-technology sentiment.
 
@@ -887,7 +855,7 @@ Will productivity gains become relief, or just more work?
 
 A mature adoption system answers those questions structurally through role design, workflow boundaries, governance, training, incentives, and support.
 
-### **Identity-Relevant Adoption Concerns**
+### Identity-Relevant Adoption Concerns
 
 | Concern | What It Means | Adoption Risk | Product / Change Response |
 | :---- | :---- | :---- | :---- |
@@ -899,7 +867,7 @@ A mature adoption system answers those questions structurally through role desig
 | **Workload Concern** | Users experience AI as extra review, cleanup, or documentation burden. | Burnout, correction fatigue, abandonment. | Reduce output volume, improve routing, protect learning time, and measure total task time. |
 | **Ethical / Labor Concern** | Users object to data use, attribution, labor displacement, or social impact. | Organized opposition or reputational risk. | Create participatory governance, provenance rules, opt-out paths where feasible, and transparent policy. |
 
-### **Resistance Pattern Diagnostic**
+### Resistance Pattern Diagnostic
 
 | Resistance Pattern | Possible Signal | What Not To Do | Useful Intervention |
 | :---- | :---- | :---- | :---- |
@@ -911,7 +879,7 @@ A mature adoption system answers those questions structurally through role desig
 | **Public Moral Objection** | Ethical, labor, privacy, or status concerns are unresolved. | Treat objections as bad faith by default. | Create governance forums and make tradeoffs explicit. |
 | **Champion Burnout** | Early adopters are doing enablement as unpaid extra labor. | Praise them while adding more work. | Allocate time, recognition, manager support, and backfill capacity. |
 
-### **AI-Inclusive Professional Identity**
+### AI-Inclusive Professional Identity
 
 The adoption goal is not to make employees subordinate to AI. It is to help them form an AI-inclusive professional identity:
 
@@ -925,7 +893,7 @@ The adoption goal is not to make employees subordinate to AI. It is to help them
 
 Resistance is not a defect to crush. It is information about where the adoption architecture is incomplete.
 
-## **Cognitive Engineering: Skill Preservation and Cognitive Apprenticeship**
+## Cognitive Engineering: Skill Preservation and Cognitive Apprenticeship
 
 AI systems can help people work faster, but they can also change what people practice. When users repeatedly outsource reading, synthesis, drafting, debugging, judgment, or explanation, the organization may lose the very human capabilities it needs to supervise AI well.
 
@@ -939,7 +907,7 @@ Teams may mistake fluent output for retained understanding.
 
 Adoption systems must therefore preserve human learning, judgment, and explanation ability while still allowing AI to remove low-value toil.
 
-### **Skill Preservation Model**
+### Skill Preservation Model
 
 | User Class | Adoption Risk | Failure Pattern | Design Response |
 | :---- | :---- | :---- | :---- |
@@ -949,7 +917,7 @@ Adoption systems must therefore preserve human learning, judgment, and explanati
 | **Manager / Reviewer** | Treats AI output as proof of work. | Rewards volume instead of understanding or quality. | Evaluate explanation quality, correction quality, and downstream outcomes. |
 | **Team** | Normalizes machine-generated output without shared standards. | Quality appears high until unusual failures reveal weak understanding. | Maintain shared rubrics, review rituals, incident learning, and examples of known AI failure modes. |
 
-### **Desirable Difficulty UX Matrix**
+### Desirable Difficulty UX Matrix
 
 | Cognitive Risk | Interface Intervention | Purpose | Use Carefully When |
 | :---- | :---- | :---- | :---- |
@@ -960,7 +928,7 @@ Adoption systems must therefore preserve human learning, judgment, and explanati
 | **Over-Reliance in Novices** | Use apprenticeship mode: hints, examples, partial completions, and delayed full answers. | Helps users learn rather than bypassing learning. | Must be balanced against productivity needs. |
 | **Expert Skill Decay** | Schedule unassisted review, drills, or manual fallback practice. | Maintains readiness for AI failure or edge cases. | Avoid turning practice into meaningless compliance theater. |
 
-### **Cognitive Apprenticeship Pattern**
+### Cognitive Apprenticeship Pattern
 
 ```text
 novice observes -> novice attempts -> AI critiques -> human mentor reviews
@@ -971,13 +939,13 @@ AI training should not only teach prompts. It should teach users how to frame pr
 
 The adoption objective is not frictionless acceptance. It is calibrated assistance that preserves the human ability to think when the machine is unavailable, wrong, or insufficient.
 
-## **Dynamic Authority Regulation and Trust Calibration**
+## Dynamic Authority Regulation and Trust Calibration
 
 Human-AI collaboration requires explicit authority states. A user should always know whether the AI is informing, drafting, recommending, executing, waiting for approval, or blocked from action. Authority must be dynamic because risk, confidence, task type, user role, and context change during a workflow.
 
 Dynamic Authority Regulation defines how authority moves between human and machine during a task.
 
-### **Authority State Model**
+### Authority State Model
 
 | Authority State | AI Role | Human Role | Allowed Actions | Typical Trigger |
 | :---- | :---- | :---- | :---- | :---- |
@@ -988,7 +956,7 @@ Dynamic Authority Regulation defines how authority moves between human and machi
 | **AI Automation** | Acts independently inside narrow constraints. | Owns oversight and periodic audit. | Low-risk routing, filtering, deduplication, background classification. | High-volume, low-consequence, easily verified work. |
 | **Human Override / Safe Hold** | Stops, preserves state, and explains why. | Decides recovery path. | Freeze, escalate, rollback, route to manual review. | Safety, privacy, policy, uncertainty, or verification failure. |
 
-### **Authority Transition Triggers**
+### Authority Transition Triggers
 
 | Trigger | Direction of Movement |
 | :---- | :---- |
@@ -1002,7 +970,7 @@ Dynamic Authority Regulation defines how authority moves between human and machi
 | **Repeated user correction appears** | Toward lower autonomy and retraining/review. |
 | **Long passive monitoring period occurs** | Toward revalidation or human check-in. |
 
-### **Handoff Controls**
+### Handoff Controls
 
 | Control | Purpose |
 | :---- | :---- |
@@ -1015,7 +983,7 @@ Dynamic Authority Regulation defines how authority moves between human and machi
 | **State Preservation** | Workflow can pause without losing context or corrupting downstream systems. |
 | **Retention Policy** | Authority logs are retained according to risk, privacy, and audit requirements. |
 
-### **Trust Rupture and Recovery**
+### Trust Rupture and Recovery
 
 | Rupture Pattern | What Happened | Recovery Requirement |
 | :---- | :---- | :---- |
@@ -1028,55 +996,57 @@ Dynamic Authority Regulation defines how authority moves between human and machi
 
 Trust calibration is not achieved by telling users to “trust the AI.” It is achieved by making system authority visible, bounded, reversible, explainable, and correctable.
 
-## **Change Management Transmission: Champion Networks, Sprints, and Frameworks**
+## Change Management Transmission: Champion Networks, Sprints, and Frameworks
 
-Enterprise transformation programs that rely strictly on top-down executive mandates fail because employees trust peer credibility over corporate policy.13 To bridge the gap between strategic leadership and front-line execution, successful AI adoption systems deploy a coordinated, three-tier change management transmission layer 13:
+Enterprise transformation programs that rely strictly on top-down executive mandates fail because employees trust peer credibility over corporate policy. To bridge the gap between strategic leadership and front-line execution, successful AI adoption systems deploy a coordinated, three-tier change management transmission layer:
 
-```
- (5-9 Leaders, Biweekly)  
-         │  
-         ▼  (Air Cover, Budget & Strategic Mandate)  
- (6-10 Enablement/Ops, Weekly)  
-         │  
-         ▼  (Playbooks, Tools & Guardrail Templates)  
-[Champion Network] (1 Champion per 50-75 Employees)  
-         │  
+```text
+[Executive Steering Committee] (5-9 Leaders, Biweekly)
+         │
+         ▼  (Air Cover, Budget & Strategic Mandate)
+[AI Working Group] (6-10 Enablement/Ops, Weekly)
+         │
+         ▼  (Playbooks, Tools & Guardrail Templates)
+[Champion Network] (1 Champion per 50-75 Employees)
+         │
          ▼  (Hands-on Peer Training & Ground-up Use Case Discovery)
 ```
 
-At the execution layer, organizations often struggle to choose between Kotter's 8-Step Model and the Prosci ADKAR framework.2 In technical and engineering environments, Kotter’s heavy emphasis on creating a top-down sense of organizational urgency often conflicts with technical teams, who prefer evidence-based decision-making over executive mandates.2  
-Further, Kotter's extended sequential timeline can introduce bureaucratic overhead that stifles developer autonomy.2  
-In contrast, the Prosci ADKAR model focuses on the individual's skill progression, aligning naturally with iterative, sprint-level technical changes.2
+At the execution layer, organizations often struggle to choose between Kotter's 8-Step Model and the Prosci ADKAR framework. In technical and engineering environments, Kotter’s heavy emphasis on creating a top-down sense of organizational urgency often conflicts with technical teams, who prefer evidence-based decision-making over executive mandates.  
+Further, Kotter's extended sequential timeline can introduce bureaucratic overhead that stifles developer autonomy.  
+In contrast, the Prosci ADKAR model focuses on the individual's skill progression, aligning naturally with iterative, sprint-level technical changes.
 
-### **Comparative Framework Alignment for AI Adoption**
+### Comparative Framework Alignment for AI Adoption
 
 | Change Phase | Kotter 8-Step Application | Prosci ADKAR Application | Recommended Technical Synthesis |
 | :---- | :---- | :---- | :---- |
-| **Phase 1: Preparation** 1 | **Create Urgency:** Highlight the competitive threat of non-adoption.2 | **Awareness:** Build understanding of the specific strategic need for AI.1 | Execute Prosci Phase 1 (Prepare Approach); run maturity diagnostics and stakeholder power mapping.28 |
-| **Phase 2: Enablement** 1 | **Build Guiding Coalition:** Assemble key sponsors and departmental heads.13 | **Desire & Knowledge:** Foster willingness to engage; deliver targeted learning.1 | Launch the Champion Network; establish the Working Group; deliver role-specific hands-on training.13 |
-| **Phase 3: Integration** 1 | **Empower Action:** Remove obstacles; update systems and workflows.2 | **Ability:** Provide real-world coaching and structured integration opportunities.1 | Run Two-Week Champion Sprints in live, messy operational conditions to validate playbooks.13 |
-| **Phase 4: Reinforcement** 1 | **Institutionalize Change:** Embed technology into corporate culture.29 | **Reinforcement:** Implement rewards, recognition, and continuous correction loops.1 | Connect telemetry (edit distance, click tracking) to performance scorecards and digital rewards.10 |
+| **Phase: Preparation** | **Create Urgency:** Highlight the competitive threat of non-adoption. | **Awareness:** Build understanding of the specific strategic need for AI. | Execute Prosci Phase 1 (Prepare Approach); run maturity diagnostics and stakeholder power mapping. |
+| **Phase: Enablement** | **Build Guiding Coalition:** Assemble key sponsors and departmental heads. | **Desire & Knowledge:** Foster willingness to engage; deliver targeted learning. | Launch the Champion Network; establish the Working Group; deliver role-specific hands-on training. |
+| **Phase: Integration** | **Empower Action:** Remove obstacles; update systems and workflows. | **Ability:** Provide real-world coaching and structured integration opportunities. | Run Two-Week Champion Sprints in live, messy operational conditions to validate playbooks. |
+| **Phase: Reinforcement** | **Institutionalize Change:** Embed technology into corporate culture. | **Reinforcement:** Implement rewards, recognition, and continuous correction loops. | Connect telemetry (edit distance, click tracking) to performance scorecards and digital rewards. |
 
-To operationalize this transmission layer, champions execute iterative **Two-Week Champion Sprints** to discover and validate high-value use cases.13  
-During **Week 1 (Explore and Test)**, three to five champions in a specific department pick a real, repetitive manual task and execute it using the AI tool chain under live, messy operational conditions where edge cases naturally surface.13  
-During **Week 2 (Validate and Package)**, the champions refine their prompt strategies, draft a simple, highly actionable one-page guide, and present a structured recommendation to the Working Group: roll out the workflow widely, modify its parameters, or kill it.13
+To operationalize this transmission layer, champions execute iterative **Two-Week Champion Sprints** to discover and validate high-value use cases.  
+During **Week 1 (Explore and Test)**, three to five champions in a specific department pick a real, repetitive manual task and execute it using the AI tool chain under live, messy operational conditions where edge cases naturally surface.  
+During **Week 2 (Validate and Package)**, the champions refine their prompt strategies, draft a simple, highly actionable one-page guide, and present a structured recommendation to the Working Group: roll out the workflow widely, modify its parameters, or kill it.
 
+```text
 Week 1: Real-World Testing ──> Identify Friction & Edge Cases ──> Week 2: Package & Standardize ──> Deploy to Production
+```
 
-To ensure the durability of this network, the Working Group must monitor and actively remediate several enablement anti-patterns 13:
+To ensure the durability of this network, the Working Group must monitor and actively remediate several enablement anti-patterns:
 
-* **Treating Enablement as Unpaid Extra Work:** Champions already have full-time jobs; expecting them to drive change without workload adjustments leads directly to burnout.13 Organizations must explicitly allocate 10% to 20% of their contracted time to enablement and make it a formal part of their performance goals.13  
-* **The Expanded Workload Trap:** UC Berkeley research reveals that productivity gains from AI often morph into expanded workloads rather than freed-up time.13 When champions automate tasks, managers frequently dump more tasks onto their plates, collapsing the incentive to innovate.13 Leadership must step in to protect champions from this workflow inflation.13  
-* **Technical Echo Chambers:** Recruiting only technologists or enthusiasts to the champion network creates a bias bubble.13 Program owners must intentionally recruit pragmatists, skeptics, and non-technical business users to ensure the tools actually work for everyday employees.13  
-* **Unstructured Enthusiasm:** Relying on early volunteer excitement instead of putting established structures, cadences, and boundaries in place.13 Unstructured enthusiasm is unsustainable and eventually kills the program.13
+* **Treating Enablement as Unpaid Extra Work:** Champions already have full-time jobs; expecting them to drive change without workload adjustments leads directly to burnout. Organizations must explicitly allocate 10% to 20% of their contracted time to enablement and make it a formal part of their performance goals.  
+* **The Expanded Workload Trap:** UC Berkeley research reveals that productivity gains from AI often morph into expanded workloads rather than freed-up time. When champions automate tasks, managers frequently dump more tasks onto their plates, collapsing the incentive to innovate. Leadership must step in to protect champions from this workflow inflation.  
+* **Technical Echo Chambers:** Recruiting only technologists or enthusiasts to the champion network creates a bias bubble. Program owners must intentionally recruit pragmatists, skeptics, and non-technical business users to ensure the tools actually work for everyday employees.  
+* **Unstructured Enthusiasm:** Relying on early volunteer excitement instead of putting established structures, cadences, and boundaries in place. Unstructured enthusiasm is unsustainable and eventually kills the program.
 
-## **Enablement Architectures: The Workload Paradox and Training Curriculum**
+## Enablement Architectures: The Workload Paradox and Training Curriculum
 
 AI adoption often creates a workload paradox. Leaders expect productivity gains, while front-line employees experience more review, correction, training, coordination, and tool-management work. A credible adoption system must plan for this transition cost instead of pretending AI instantly creates free capacity.
 
 Published workforce research has reported a sharp gap between executive expectations and employee experience: many leaders expect AI to improve productivity, while many employees report that AI has increased workload. The architectural lesson is not “AI fails.” It is that AI produces value only when workflow redesign, training, review burden, support, and incentives are managed together.
 
-### **The Workload Paradox**
+### The Workload Paradox
 
 ```text
 Management expectation:
@@ -1100,7 +1070,7 @@ Adoption architecture:
 | **Governance Burden** | Users must learn data, privacy, IP, and policy boundaries. | Build policy into product surfaces and training examples. |
 | **Output Inflation** | Faster generation creates more artifacts than teams can validate. | Reward quality and verified outcomes, not volume. |
 
-### **Protected Time Policy**
+### Protected Time Policy
 
 Protected time is not a perk. It is adoption infrastructure. Teams cannot learn new workflows while being measured as if nothing changed.
 
@@ -1113,16 +1083,16 @@ Protected time is not a perk. It is adoption infrastructure. Teams cannot learn 
 
 Exact time allocations should be set by role, risk, workload, and rollout intensity. The principle is durable: adoption requires protected capacity.
 
-### **Doctrinal Enablement Curriculum**
+### Doctrinal Enablement Curriculum
 
 | Training Level | Core Objective | Target Audience | Curriculum Topics | Evidence of Completion |
 | :---- | :---- | :---- | :---- | :---- |
-| **Level 1: AI Literacy** | Establish basic understanding and safe boundaries. | All employees exposed to AI tools. | Probabilistic outputs, hallucination, data boundaries, privacy/IP basics, when not to use AI. | Scenario quiz, safe-use acknowledgment, basic practice task. |
-| **Level 2: Workflow Adoption** | Teach role-specific use inside real tasks. | Business units and functional teams. | Prompt/context patterns, verification, review surfaces, escalation, correction capture. | Completed workflow lab, accepted/rejected examples, manager sign-off. |
-| **Level 3: Domain Transformation** | Redesign work around AI-assisted capability. | Power users, champions, analysts, technical leads. | Workflow decomposition, eval design, feedback loops, authority states, operational metrics. | Validated use-case package, pilot results, playbook contribution. |
-| **Level 4: System Stewardship** | Govern, monitor, and improve AI-enabled workflows. | Champions, product owners, governance, operations. | Drift, incidents, runbooks, audit, telemetry, model/data limitations, change management. | Runbook drill, evaluation review, incident simulation, governance review. |
+| **Level: AI Literacy** | Establish basic understanding and safe boundaries. | All employees exposed to AI tools. | Probabilistic outputs, hallucination, data boundaries, privacy/IP basics, when not to use AI. | Scenario quiz, safe-use acknowledgment, basic practice task. |
+| **Level: Workflow Adoption** | Teach role-specific use inside real tasks. | Business units and functional teams. | Prompt/context patterns, verification, review surfaces, escalation, correction capture. | Completed workflow lab, accepted/rejected examples, manager sign-off. |
+| **Level: Domain Transformation** | Redesign work around AI-assisted capability. | Power users, champions, analysts, technical leads. | Workflow decomposition, eval design, feedback loops, authority states, operational metrics. | Validated use-case package, pilot results, playbook contribution. |
+| **Level: System Stewardship** | Govern, monitor, and improve AI-enabled workflows. | Champions, product owners, governance, operations. | Drift, incidents, runbooks, audit, telemetry, model/data limitations, change management. | Runbook drill, evaluation review, incident simulation, governance review. |
 
-### **Complementary Human Capabilities for AI Adoption**
+### Complementary Human Capabilities for AI Adoption
 
 The MIT EPOCH framing identifies human capabilities that complement AI rather than merely compete with it: empathy, presence, opinion/judgment, creativity, and hope. In enterprise adoption, these map to practical workforce capabilities.
 
@@ -1136,13 +1106,13 @@ The MIT EPOCH framing identifies human capabilities that complement AI rather th
 
 AI training should not merely increase tool usage. It should strengthen the human capabilities that make AI safe and valuable in real organizations.
 
-## **Help Desk and Support Operations: Deflection, Resolution, and Escalation Handoffs**
+## Help Desk and Support Operations: Deflection, Resolution, and Escalation Handoffs
 
 Support operations are a proving ground for AI adoption because they expose the difference between apparent automation and actual resolution. A bot can inflate deflection numbers by trapping users, hiding escalation, or forcing repeated rephrasing. That is not adoption success. That is containment theater with a headset.
 
 A mature support AI program measures resolved outcomes, customer experience, handoff quality, and repeat-contact reduction.
 
-### **Support Stack Architecture**
+### Support Stack Architecture
 
 ```text
 SUPPORT AI STACK
@@ -1164,7 +1134,7 @@ Layer 4: Knowledge and Improvement Loop
   Controls: intent review, article updates, evals, routing changes
 ```
 
-### **Deflection vs. Resolution Metrics**
+### Deflection vs. Resolution Metrics
 
 | Metric | What It Measures | Failure Mode If Used Alone |
 | :---- | :---- | :---- |
@@ -1178,17 +1148,17 @@ Layer 4: Knowledge and Improvement Loop
 | **Agent Handle-Time Delta** | Whether AI assist helps human agents. | Can hide quality decline if speed is overvalued. |
 | **Knowledge Gap Rate** | Intents where AI fails due to missing or bad content. | Should feed knowledge-base improvement. |
 
-### **Launch-Control Model**
+### Launch-Control Model
 
 | Phase | Traffic Exposure | Core Work | Exit Gate |
 | :---- | :---- | :---- | :---- |
-| **Phase 1: Knowledge and Instrumentation** | No live autonomous traffic. | Inventory intents, SOPs, knowledge articles, escalation paths, baseline CSAT and repeat contact. | Held-out evaluation passes; escalation packet format approved. |
-| **Phase 2: Shadow / Agent-Assist Pilot** | Human-visible assist only or shadow mode. | Compare AI suggestions to human actions; tune retrieval and confidence thresholds. | No material quality degradation; useful agent feedback; known failure modes documented. |
-| **Phase 3: Limited Self-Service Pilot** | Small slice of low-risk intents. | Allow autonomous resolution only for high-confidence, well-grounded cases. | Stable CSAT, low repeat contact, audited answer quality, clean escalation handoffs. |
-| **Phase 4: Controlled Ramp** | Gradual expansion by intent, not blanket traffic. | Add intents only after evidence, knowledge coverage, and handoff quality pass. | Intent-level performance remains within thresholds. |
-| **Phase 5: Continuous Improvement** | Mature operation. | Weekly failure review, knowledge updates, eval additions, routing changes. | Measured improvement in resolution, cost, and customer experience. |
+| **Phase: Knowledge and Instrumentation** | No live autonomous traffic. | Inventory intents, SOPs, knowledge articles, escalation paths, baseline CSAT and repeat contact. | Held-out evaluation passes; escalation packet format approved. |
+| **Phase: Shadow / Agent-Assist Pilot** | Human-visible assist only or shadow mode. | Compare AI suggestions to human actions; tune retrieval and confidence thresholds. | No material quality degradation; useful agent feedback; known failure modes documented. |
+| **Phase: Limited Self-Service Pilot** | Small slice of low-risk intents. | Allow autonomous resolution only for high-confidence, well-grounded cases. | Stable CSAT, low repeat contact, audited answer quality, clean escalation handoffs. |
+| **Phase: Controlled Ramp** | Gradual expansion by intent, not blanket traffic. | Add intents only after evidence, knowledge coverage, and handoff quality pass. | Intent-level performance remains within thresholds. |
+| **Phase: Continuous Improvement** | Mature operation. | Weekly failure review, knowledge updates, eval additions, routing changes. | Measured improvement in resolution, cost, and customer experience. |
 
-### **Escalation Handoff Packet**
+### Escalation Handoff Packet
 
 Every escalation from AI to human should include:
 
@@ -1203,7 +1173,7 @@ Every escalation from AI to human should include:
 | **User sentiment / urgency signal** | Helps prioritize distressed or high-risk cases. |
 | **Compliance or privacy flags** | Prevents unsafe handling. |
 
-### **Support Platform Selection Criteria**
+### Support Platform Selection Criteria
 
 Instead of embedding a brittle vendor comparison, evaluate support platforms by capability class:
 
@@ -1219,13 +1189,13 @@ Instead of embedding a brittle vendor comparison, evaluate support platforms by 
 
 Support AI success is not “fewer humans touched the ticket.” Success is fewer unresolved issues, less repetition, faster correct resolution, better agent leverage, and safer customer experience.
 
-## **Quantitative Telemetry: Feedback Loops, Corrections, and Adoption Signals**
+## Quantitative Telemetry: Feedback Loops, Corrections, and Adoption Signals
 
 Adoption systems need behavioral telemetry, but not all telemetry should become performance surveillance. The goal is to learn whether AI improves work, where users correct it, when they ignore it, where it creates burden, and how the system should improve.
 
 Telemetry should be designed around product improvement, workflow safety, and user trust.
 
-### **Adoption Telemetry Model**
+### Adoption Telemetry Model
 
 | Signal Family | Example Metrics | What It Reveals | Guardrail |
 | :---- | :---- | :---- | :---- |
@@ -1238,7 +1208,7 @@ Telemetry should be designed around product improvement, workflow safety, and us
 | **Support Load** | Help tickets, training questions, failure reports, confusion signals. | Whether adoption burden is rising. | Feed training and product redesign. |
 | **Quality Drift** | Error trends, eval degradation, correction clusters. | Whether model/data/workflow performance changes. | Connect to owner and runbook. |
 
-### **Edit Distance as One Signal**
+### Edit Distance as One Signal
 
 Edit distance can be useful for draft workflows: it compares AI-generated text with the human-approved final version. Low edit distance may indicate high usefulness, but it can also indicate rubber-stamping. High edit distance may indicate poor output, but it can also indicate active expert refinement.
 
@@ -1252,7 +1222,7 @@ Edit distance can be useful for draft workflows: it compares AI-generated text w
 
 There is no universal “optimal” edit-distance band. The expected range depends on task, role, risk, surface, and whether the AI is drafting, extracting, summarizing, or brainstorming.
 
-### **Structured Feedback Event Schema**
+### Structured Feedback Event Schema
 
 Use a structured event model rather than raw transcript dumps wherever possible.
 
@@ -1284,7 +1254,7 @@ Use a structured event model rather than raw transcript dumps wherever possible.
 }
 ```
 
-### **Feedback Routing**
+### Feedback Routing
 
 | Signal | Routed To | Action |
 | :---- | :---- | :---- |
@@ -1299,13 +1269,13 @@ Use a structured event model rather than raw transcript dumps wherever possible.
 
 Adoption telemetry should improve the system and support users. If telemetry becomes a punishment machine, users will route around it, corrupt it, or stop trusting the adoption program.
 
-## **Behavioral Incentives, Performance Systems, and Compensation Architectures**
+## Behavioral Incentives, Performance Systems, and Compensation Architectures
 
 AI adoption is shaped by incentives. If employees are rewarded only for raw output volume, they will generate more artifacts. If they are rewarded only for speed, they will skip verification. If they are measured by prompts submitted or licenses used, they will game usage metrics. If telemetry feels punitive, they will avoid the system or move work into shadow channels.
 
 The goal is to reward safe, useful, workflow-improving adoption—not AI activity for its own sake.
 
-### **Incentive Design Principles**
+### Incentive Design Principles
 
 | Principle | Meaning |
 | :---- | :---- |
@@ -1317,7 +1287,7 @@ The goal is to reward safe, useful, workflow-improving adoption—not AI activit
 | **Recognize shared improvement.** | Champions, reviewers, prompt maintainers, data stewards, and support staff all contribute. |
 | **Preserve fairness and appeal.** | AI-informed performance systems need transparency, bias review, and human appeal paths. |
 
-### **Adoption Incentive Scorecard**
+### Adoption Incentive Scorecard
 
 | Dimension | Good Evidence | Bad Proxy to Avoid | Reward Pattern |
 | :---- | :---- | :---- | :---- |
@@ -1329,7 +1299,7 @@ The goal is to reward safe, useful, workflow-improving adoption—not AI activit
 | **Innovation** | Validated use cases with measured value and adoption. | Novel demos with no workflow impact. | Pilot funding, team-level reward. |
 | **Manager Enablement** | Protected time, workload adjustment, support of experimentation, reduced blockers. | Mandated usage targets. | Leadership score tied to safe realized value. |
 
-### **Telemetry Use Guardrails**
+### Telemetry Use Guardrails
 
 | Guardrail | Requirement |
 | :---- | :---- |
@@ -1342,9 +1312,9 @@ The goal is to reward safe, useful, workflow-improving adoption—not AI activit
 | **Retention Limits** | Keep telemetry only as long as needed for improvement, audit, or policy. |
 | **Sensitive Data Handling** | Store raw content only when necessary, with redaction, secure references, and access controls. |
 
-### **Compensation and Pay Transparency Considerations**
+### Compensation and Pay Transparency Considerations
 
-AI-informed performance systems must be designed carefully around fairness, explainability, and equal-treatment obligations. In the EU, the Pay Transparency Directive is Directive (EU) 2023/970, with member states required to transpose it by June 7, 2026. Adoption scorecards should therefore avoid opaque or biased AI-driven compensation effects.
+AI-informed performance systems must be designed carefully around fairness, explainability, and equal-treatment obligations. In the EU, the Pay Transparency Directive—**Directive (EU) 2023/970**—reached its Member State transposition deadline on June 7, 2026. Adoption scorecards should therefore avoid opaque or biased AI-driven compensation effects.
 
 | Risk | Control |
 | :---- | :---- |
@@ -1354,15 +1324,15 @@ AI-informed performance systems must be designed carefully around fairness, expl
 | **Managers dump more work onto AI-capable employees.** | Track workload inflation and protect capacity. |
 | **Employees fear reporting AI failures.** | Reward transparent failure reporting and improvement contributions. |
 
-The mature incentive system does not ask, “Who used AI the most?” It asks, “Which teams improved verified outcomes safely, fairly, and sustainably?”.16
+The mature incentive system does not ask, “Who used AI the most?” It asks, “Which teams improved verified outcomes safely, fairly, and sustainably?”
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AG defines the adoption layer of the AI Engineering Systems Canon. It explains how valid AI products become durable human workflows through training, role design, feedback loops, support systems, trust calibration, incentives, and change management.
 
-AG consumes product, governance, UX, telemetry, review, and operations constraints from earlier reports and hands organizational adoption patterns forward to business and enterprise transformation architecture.
+AG consumes product, governance, UX, telemetry, review, and operations constraints from earlier reports and hands organizational adoption patterns forward into sourcing strategy, contract thinking, and system design patterns.
 
-### **Upstream Canon Inputs**
+### Upstream Canon Inputs
 
 | Canon Report | What AG Consumes | Adoption Use |
 | :---- | :---- | :---- |
@@ -1380,65 +1350,33 @@ AG consumes product, governance, UX, telemetry, review, and operations constrain
 | **AI-ENG-T — Boundary Defense** | Prompt injection, tenant isolation, egress, policy hierarchy. | Shapes safe-use training and shadow-AI prevention. |
 | **AI-ENG-S — Production Pathologies** | Failure modes, brittle chains, loop failures, false confidence. | Supplies adoption training examples and trust-calibration scenarios. |
 
-### **Forward Handoff to Organizational Architecture**
+### Forward Handoff to Sourcing, Contracts, and Design Patterns
 
 | Target Report | AG Concept Handed Forward | Downstream Use |
 | :---- | :---- | :---- |
-| **AI-ENG-AH — Organizational Architecture and Change** | Champion networks, protected time, adoption states, resistance diagnostics, skill preservation. | Defines organizational structures, team incentives, role redesign, and training operations. |
-| **AI-ENG-AI — Enterprise Transformation Reference Architecture** | Adoption telemetry, workflow enablement, governance-aware training, support handoffs. | Integrates adoption systems into enterprise rollout, platform support, and management operating model. |
-| **AI-ENG-AJ — Reference Architectures** | Adoption playbooks, feedback loops, support stack, authority-state UX patterns. | Converts adoption doctrine into reusable rollout blueprints and golden paths. |
+| **AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy** | Adoption lock-in, retraining costs, support burden, workflow enablement needs, and feedback-ownership requirements. | Shapes build/buy/hybrid TCO, vendor support diligence, and user-transition exit plans. |
+| **AI-ENG-AI — Contract Thinking: Deterministic Edges Around Probabilistic Cores** | Dynamic authority states, disclosure expectations, correction-capture schemas, and human-override boundaries. | Converts human-AI collaboration rules into explicit interface, permission, and expectation contracts. |
+| **AI-ENG-AJ — AI System Design Patterns: Reference Architectures & Failure-Aware Blueprints** | Adoption playbooks, feedback loops, support stack, and authority-state UX patterns. | Embeds calibration, escalation handoffs, and feedback capture into reusable system blueprints. |
 
-### **Core Handoff Rule**
+### Core Handoff Rule
 
 Adoption is not the final mile of AI deployment. It is part of the architecture. If users are not trained, incentivized, supported, protected from overload, connected to feedback loops, and given clear authority boundaries, the system has not actually been deployed. It has merely been installed.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. AI Adoption: Driving Change With a People-First Approach - Prosci, accessed June 14, 2026, [https://www.prosci.com/ai-change-management](https://www.prosci.com/ai-change-management)  
-2. 6 Change Management Strategies to Scale AI Adoption in Engineering Teams, accessed June 14, 2026, [https://www.augmentcode.com/guides/6-change-management-strategies-to-scale-ai-adoption-in-engineering-teams](https://www.augmentcode.com/guides/6-change-management-strategies-to-scale-ai-adoption-in-engineering-teams)  
-3. Your AI change-management plan: How to bring employees along successfully | Robert Half, accessed June 14, 2026, [https://www.roberthalf.com/us/en/insights/management-tips/ai-change-management-for-leaders](https://www.roberthalf.com/us/en/insights/management-tips/ai-change-management-for-leaders)  
-4. Work Design and Multidimensional AI Threat as - arXiv, accessed June 14, 2026, [https://arxiv.org/pdf/2602.23278](https://arxiv.org/pdf/2602.23278)  
-5. A Moderated Mediation Model of AI-Driven Identity Threats and ..., accessed June 14, 2026, [https://www.mdpi.com/2254-9625/16/4/52](https://www.mdpi.com/2254-9625/16/4/52)  
-6. When Humans Stop Thinking: Cognitive Offloading, Atrophy Risk ..., accessed June 14, 2026, [https://digitalcommons.kennesaw.edu/cgi/viewcontent.cgi?article=1005&context=cognoconproceedings](https://digitalcommons.kennesaw.edu/cgi/viewcontent.cgi?article=1005&context=cognoconproceedings)  
-7. Change Management in Agentic AI Adoption: A Practical Guide to ..., accessed June 14, 2026, [https://medium.com/aimonks/change-management-in-agentic-ai-adoption-a-practical-guide-to-the-full-journey-5143ebb60fd6](https://medium.com/aimonks/change-management-in-agentic-ai-adoption-a-practical-guide-to-the-full-journey-5143ebb60fd6)  
-8. Human–AI Handovers: A Dynamic Authority Reversal Framework for ..., accessed June 14, 2026, [https://www.preprints.org/manuscript/202603.0390](https://www.preprints.org/manuscript/202603.0390)  
-9. LLM Evaluation Metrics: The Ultimate LLM Evaluation Guide - Confident AI, accessed June 14, 2026, [https://www.confident-ai.com/blog/llm-evaluation-metrics-everything-you-need-for-llm-evaluation](https://www.confident-ai.com/blog/llm-evaluation-metrics-everything-you-need-for-llm-evaluation)  
-10. How Can Companies Incentivize AI Adoption? - Knowledge at ..., accessed June 14, 2026, [https://knowledge.wharton.upenn.edu/article/how-can-companies-incentivize-ai-adoption/](https://knowledge.wharton.upenn.edu/article/how-can-companies-incentivize-ai-adoption/)  
-11. I asked ChatGPT why reddit users hate AI, and DAMN it went all out, accessed June 14, 2026, [https://www.reddit.com/r/ChatGPT/comments/1qgg3ed/i_asked_chatgpt_why_reddit_users_hate_ai_and_damn/](https://www.reddit.com/r/ChatGPT/comments/1qgg3ed/i_asked_chatgpt_why_reddit_users_hate_ai_and_damn/)  
-12. Use these 3 MIT guides when implementing AI in your organization, accessed June 14, 2026, [https://mitsloan.mit.edu/ideas-made-to-matter/use-these-3-mit-guides-when-implementing-ai-your-organization](https://mitsloan.mit.edu/ideas-made-to-matter/use-these-3-mit-guides-when-implementing-ai-your-organization)  
-13. How to build an AI champions network that actually drives adoption ..., accessed June 14, 2026, [https://amitkoth.com/ai-champions-network-guide/](https://amitkoth.com/ai-champions-network-guide/)  
-14. Writing ClickHouse queries for new products - Handbook - PostHog, accessed June 14, 2026, [https://posthog.com/handbook/engineering/databases/clickhouse-queries-new-products](https://posthog.com/handbook/engineering/databases/clickhouse-queries-new-products)  
-15. AI Performance Reviews: Avoiding 5 Critical Pitfalls - Giftronaut, accessed June 14, 2026, [https://www.giftronaut.com/blog/ai-performance-reviews](https://www.giftronaut.com/blog/ai-performance-reviews)  
-16. AI is Changing the Face of Reward, accessed June 14, 2026, [https://www.people-performance-reward.co.uk/post/ai-is-changing-the-face-of-reward](https://www.people-performance-reward.co.uk/post/ai-is-changing-the-face-of-reward)  
-17. GENERATIVE ARTIFICIAL INTELLIGENCE: BETWEEN ENHANCEMENT AND COGNITIVE OFFLOADING - Cultura, Ciencia y Deporte, accessed June 14, 2026, [https://ccd.ucam.edu/index.php/revista/article/view/2698/1527](https://ccd.ucam.edu/index.php/revista/article/view/2698/1527)  
-18. Full article: Dilemmas of resistance: How concerns for cultural aspects of identity shape and constrain resistance among minority groups - Taylor & Francis, accessed June 14, 2026, [https://www.tandfonline.com/doi/full/10.1080/10463283.2023.2176663](https://www.tandfonline.com/doi/full/10.1080/10463283.2023.2176663)  
-19. What happens when trust in an AI system breaks? Do human–AI relationships follow recognizable trajectories? | ResearchGate, accessed June 14, 2026, [https://www.researchgate.net/post/What_happens_when_trust_in_an_AI_system_breaks_Do_human-AI_relationships_follow_recognizable_trajectories](https://www.researchgate.net/post/What_happens_when_trust_in_an_AI_system_breaks_Do_human-AI_relationships_follow_recognizable_trajectories)  
-20. Is AI dulling our minds? - Harvard Gazette, accessed June 14, 2026, [https://news.harvard.edu/gazette/story/2025/11/is-ai-dulling-our-minds/](https://news.harvard.edu/gazette/story/2025/11/is-ai-dulling-our-minds/)  
-21. Trust Calibration in Human-AI Teaming: Within-Session Dynamics, Transparency, and Performance Effects, accessed June 14, 2026, [https://repository.rit.edu/theses/12379/](https://repository.rit.edu/theses/12379/)  
-22. Adults Lose Skills to AI. Children Never Build Them. | Psychology Today, accessed June 14, 2026, [https://www.psychologytoday.com/us/blog/the-algorithmic-mind/202603/adults-lose-skills-to-ai-children-never-build-them](https://www.psychologytoday.com/us/blog/the-algorithmic-mind/202603/adults-lose-skills-to-ai-children-never-build-them)  
-23. AI Tools in Society: Impacts on Cognitive Offloading and the Future of Critical Thinking, accessed June 14, 2026, [https://www.mdpi.com/2075-4698/15/1/6](https://www.mdpi.com/2075-4698/15/1/6)  
-24. 16 Best AI-Powered Helpdesk Software on the Market Right Now - Kustomer, accessed June 14, 2026, [https://www.kustomer.com/resources/blog/ai-powered-help-desk-software/](https://www.kustomer.com/resources/blog/ai-powered-help-desk-software/)  
-25. Designing for Doubt: How to Prevent Automation Complacency in AI ..., accessed June 14, 2026, [https://www.uxmatters.com/mt/archives/2026/06/designing-for-doubt-how-to-prevent-automation-complacency-in-ai-workflows.php](https://www.uxmatters.com/mt/archives/2026/06/designing-for-doubt-how-to-prevent-automation-complacency-in-ai-workflows.php)  
-26. Calibrating AI Trust in Complementary Human-AI Collaboration - OpenReview, accessed June 14, 2026, [https://openreview.net/pdf?id=6KcewDz76A](https://openreview.net/pdf?id=6KcewDz76A)  
-27. AI Customer Support 2026: 50+ Adoption + ROI Data Points, accessed June 14, 2026, [https://www.digitalapplied.com/blog/ai-customer-support-statistics-2026-adoption-roi-data](https://www.digitalapplied.com/blog/ai-customer-support-statistics-2026-adoption-roi-data)  
-28. How to Do Change Management for M365 Copilot AI Implementation - OCM Solution, accessed June 14, 2026, [https://www.ocmsolution.com/best-change-management-for-m365-copilot-implementation/](https://www.ocmsolution.com/best-change-management-for-m365-copilot-implementation/)  
-29. Change Management – AI's Secret Weapon Part 1: Adopting AI? Seven key change management strategies to drive success - Oracle Blogs, accessed June 14, 2026, [https://blogs.oracle.com/futurestate/change-management-ais-secret-weapon-part-1](https://blogs.oracle.com/futurestate/change-management-ais-secret-weapon-part-1)  
-30. the AI support metrics that actually matter vs the ones that feel good - Reddit, accessed June 14, 2026, [https://www.reddit.com/r/CustomerSuccess/comments/1t5kdbp/the_ai_support_metrics_that_actually_matter_vs/](https://www.reddit.com/r/CustomerSuccess/comments/1t5kdbp/the_ai_support_metrics_that_actually_matter_vs/)  
-31. AI service desk: Benefits, features + top 8 tools of 2026 - Zendesk, accessed June 14, 2026, [https://www.zendesk.com/service/help-desk-software/ai-help-desk/](https://www.zendesk.com/service/help-desk-software/ai-help-desk/)  
-32. 8 Best AI Tools for IT Support Ticket Triage (2026) - Elementum AI, accessed June 14, 2026, [https://www.elementum.ai/blog/ai-tools-for-it-support-ticket-triage](https://www.elementum.ai/blog/ai-tools-for-it-support-ticket-triage)  
-33. 5 best AI help desk software solutions for 2025 : r/CustomerSuccess - Reddit, accessed June 14, 2026, [https://www.reddit.com/r/CustomerSuccess/comments/1qh1ehd/5_best_ai_help_desk_software_solutions_for_2025/](https://www.reddit.com/r/CustomerSuccess/comments/1qh1ehd/5_best_ai_help_desk_software_solutions_for_2025/)  
-34. 7 best free and open source LLM observability tools - PostHog, accessed June 14, 2026, [https://posthog.com/blog/best-open-source-llm-observability-tools](https://posthog.com/blog/best-open-source-llm-observability-tools)  
-35. How to Build Feedback Loops for LLMs | newline, accessed June 14, 2026, [https://www.newline.co/@zaoyang/how-to-build-feedback-loops-for-llms--386075af](https://www.newline.co/@zaoyang/how-to-build-feedback-loops-for-llms--386075af)  
-36. A list of metrics for evaluating LLM-generated content - Microsoft Learn, accessed June 14, 2026, [https://learn.microsoft.com/en-us/ai/playbook/technology-guidance/generative-ai/working-with-llms/evaluation/list-of-eval-metrics](https://learn.microsoft.com/en-us/ai/playbook/technology-guidance/generative-ai/working-with-llms/evaluation/list-of-eval-metrics)  
-37. How I finally got LLMs to return reliable structured data - DEV Community, accessed June 14, 2026, [https://dev.to/__c1b9e06dc90a7e0a676b/how-i-finally-got-llms-to-return-reliable-structured-data-280i](https://dev.to/__c1b9e06dc90a7e0a676b/how-i-finally-got-llms-to-return-reliable-structured-data-280i)  
-38. How JSON Schema Works for LLM Data - Latitude.so, accessed June 14, 2026, [https://latitude.so/blog/how-json-schema-works-for-llm-data](https://latitude.so/blog/how-json-schema-works-for-llm-data)  
-39. AI products - Handbook - PostHog, accessed June 14, 2026, [https://posthog.com/handbook/engineering/ai/products](https://posthog.com/handbook/engineering/ai/products)
-
+- Parker, S. K., & Grote, G. (2022). "Automation, Algorithms, and Beyond: Why Work Design Matters More Than Ever in a Digital World." *Applied Psychology*, 71(4), 1171–1204.
+- Woerner, S. L., Weill, P., & Sebastian, I. M. (2024). *The Enterprise AI Maturity Model*. MIT Center for Information Systems Research (MIT CISR), Research Briefing.
+- Loaiza, I., & Rigobon, R. (2024). *The EPOCH of AI: Human-Machine Complementarities at Work*. MIT Sloan School of Management Working Paper.
+- Kotter, J. P. (1996). *Leading Change*. Harvard Business Review Press.
+- Hiatt, J. M. (2006). *ADKAR: A Model for Change in Business, Government and Our Community*. Prosci Learning Center Publications.
+- Collins, A., Brown, J. S., & Newman, S. E. (1989). "Cognitive Apprenticeship: Teaching the Crafts of Reading, Writing, and Mathematics." In L. B. Resnick (Ed.), *Knowing, Learning, and Instruction*, Lawrence Erlbaum Associates, 453–494.
+- Lee, J. D., & See, K. A. (2004). "Trust in Automation: Designing for Appropriate Reliance." *Human Factors*, 46(1), 50–80.
+- European Parliament and Council of the European Union (2023). *Directive (EU) 2023/970 of 10 May 2023 to Strengthen the Application of the Principle of Equal Pay for Equal Work or Work of Equal Value Between Men and Women Through Pay Transparency and Enforcement Mechanisms*. Official Journal of the European Union, OJ L 132.
 ---
 
 # AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture
 
-## **Conceptual Glossary of AI Sourcing Architecture**
+## Conceptual Glossary of AI Sourcing Architecture
 
 To establish a mathematically precise and legally rigorous foundation for enterprise technology acquisition, the vocabulary of artificial intelligence sourcing must be strictly standardized:
 
@@ -1447,22 +1385,22 @@ To establish a mathematically precise and legally rigorous foundation for enterp
 * **Buy**: The commercial acquisition of fully integrated, vendor-hosted applications where the software vendor defines the user interface, workflow engine, orchestration logic, and underlying model endpoints.  
 * **Managed API**: A consumption-based cloud endpoint hosted by a model provider that delivers inference outputs via standard HTTPS requests, charging fees based on token or request volume while withholding access to model weights and parameters.  
 * **Vendor Application**: A finished software-as-a-service (SaaS) product that wraps model capabilities within a specific business workflow, assuming operational control over retrieval pipelines, model routing, and output formatting.  
-* **Open Source Software (OSS)**: Code distributed under licenses approved by the Open Source Initiative (OSI) that grant the unrestricted rights to use, study, modify, and share the software system.1  
-* **Open Weight Model**: An artificial intelligence model whose learned parameters and weights are made available for download, but whose commercial distribution, training modifications, and usage scale are governed by custom, non-OSI-compliant community agreements.3  
-* **Source-Available Model**: A machine learning model whose code and parameter architectures are visible for audit and study, but whose licensing explicitly restricts commercial application, redistribution, or competitive derivative creation.3  
+* **Open Source Software (OSS)**: Code distributed under licenses approved by the Open Source Initiative (OSI) that grant the unrestricted rights to use, study, modify, and share the software system.  
+* **Open Weight Model**: An artificial intelligence model whose learned parameters and weights are made available for download, but whose commercial distribution, training modifications, and usage scale are governed by custom, non-OSI-compliant community agreements.  
+* **Source-Available Model**: A machine learning model whose code and parameter architectures are visible for audit and study, but whose licensing explicitly restricts commercial application, redistribution, or competitive derivative creation.  
 * **Self-Hosting**: The operation of open-weight or proprietary models on infrastructure directly leased, owned, or logically isolated by the deploying organization, including virtual private clouds (VPCs) and private hardware clusters.  
 * **Local Deployment**: The execution of models on physical, non-cloud edge hardware, local workstations, or closed on-premises data centers, operating entirely decoupled from external network dependencies.  
-* **Hybrid Architecture**: An engineering pattern that partitions execution across both proprietary managed endpoints and self-hosted models, controlled by an internally owned gateway layer to balance cost, latency, and compliance constraints.5  
-* **Control Plane**: The central architectural layer that governs routing, identity and access management, policy enforcement, semantic caching, rate limiting, and audit logging across all underlying model executions.5  
-* **Execution Plane**: The runtime infrastructure where raw inference calculations are executed, whether hosted on a vendor's public cloud API, a private GPU cluster, or a localized edge device.8  
-* **Data Rights**: The contractual terms governing who owns, can access, and can use inputs (prompts), outputs (completions), vector embeddings, telemetry logs, and user feedback generated during model operations.9  
-* **Lock-In**: The structural, mathematical, and financial coupling of an application to a specific model provider's API, prompt formatting, embedding coordinate geometry, or commercial terms.11  
-* **Exit Plan**: A pre-vetted, contractually supported, and technically validated decommissioning protocol that details how an organization can transition a workload away from a vendor without service interruption, data loss, or degradation of system behavior.10  
-* **Real Total Cost of Ownership (TCO)**: The comprehensive, fully loaded financial calculation of all capital and operational expenditures associated with an AI system throughout its lifecycle, extending far beyond raw infrastructure or subscription pricing.14
+* **Hybrid Architecture**: An engineering pattern that partitions execution across both proprietary managed endpoints and self-hosted models, controlled by an internally owned gateway layer to balance cost, latency, and compliance constraints.  
+* **Control Plane**: The central architectural layer that governs routing, identity and access management, policy enforcement, semantic caching, rate limiting, and audit logging across all underlying model executions.  
+* **Execution Plane**: The runtime infrastructure where raw inference calculations are executed, whether hosted on a vendor's public cloud API, a private GPU cluster, or a localized edge device.  
+* **Data Rights**: The contractual terms governing who owns, can access, and can use inputs (prompts), outputs (completions), vector embeddings, telemetry logs, and user feedback generated during model operations.  
+* **Lock-In**: The structural, mathematical, and financial coupling of an application to a specific model provider's API, prompt formatting, embedding coordinate geometry, or commercial terms.  
+* **Exit Plan**: A pre-vetted, contractually supported, and technically validated decommissioning protocol that details how an organization can transition a workload away from a vendor without service interruption, data loss, or degradation of system behavior.  
+* **Real Total Cost of Ownership (TCO)**: The comprehensive, fully loaded financial calculation of all capital and operational expenditures associated with an AI system throughout its lifecycle, extending far beyond raw infrastructure or subscription pricing.
 
-## **AI Sourcing Strategy Doctrine**
+## AI Sourcing Strategy Doctrine
 
-The core tenet of modern enterprise system design is that sourcing decisions must not be driven by model leaderboard rankings, developer advocacy, or temporary demonstration quality. Sourcing strategy is a discipline of strategic dependency design. The primary objective is to optimize for capability, control, cost, compliance, security, portability, and long-term lifecycle viability. The modern enterprise must operate under a foundational mandate: **own the control plane; vary the execution plane**.5
+The core tenet of modern enterprise system design is that sourcing decisions must not be driven by model leaderboard rankings, developer advocacy, or temporary demonstration quality. Sourcing strategy is a discipline of strategic dependency design. The primary objective is to optimize for capability, control, cost, compliance, security, portability, and long-term lifecycle viability. The modern enterprise must operate under a foundational mandate: **own the control plane; vary the execution plane**.
 
 ```
                   ┌──────────────────────────────────────────────┐  
@@ -1485,16 +1423,16 @@ The core tenet of modern enterprise system design is that sourcing decisions mus
 ```
 
 An organization cedes strategic viability when it allows its core business logic, proprietary data representations, and user feedback systems to become trapped inside vendor-owned wrappers. The strategic value of artificial intelligence does not reside in the commodity intelligence rented from frontier foundation model providers; it resides in the proprietary data corpus, the domain-specific evaluation metrics, the workflow integration, and the accumulated user interaction loops.  
-Consequently, enterprise architects must construct an internal control plane that abstracts away provider-specific dependencies.12 By intercepting all traffic through an internally managed gateway, the enterprise can dynamically direct workloads to the cheapest, fastest, or most compliant execution environment without altering application code.12  
-Workloads must be ruthlessly classified. Generic reasoning tasks can be rented from managed APIs, provided robust data boundaries and zero-data-retention terms are contractually guaranteed.9 Conversely, core product differentiators, regulated data pipelines, and high-frequency automated workflows must utilize self-hosted open-weight models, private clouds, or hybrid routing to preserve operational autonomy, ensure cost predictability at scale, and eliminate the existential risk of vendor deprecation.16  
+Consequently, enterprise architects must construct an internal control plane that abstracts away provider-specific dependencies. By intercepting all traffic through an internally managed gateway, the enterprise can dynamically direct workloads to the cheapest, fastest, or most compliant execution environment without altering application code.  
+Workloads must be ruthlessly classified. Generic reasoning tasks can be rented from managed APIs, provided robust data boundaries and zero-data-retention terms are contractually guaranteed. Conversely, core product differentiators, regulated data pipelines, and high-frequency automated workflows must utilize self-hosted open-weight models, private clouds, or hybrid routing to preserve operational autonomy, ensure cost predictability at scale, and eliminate the existential risk of vendor deprecation.  
 This approach inherits critical constraints from surrounding engineering disciplines:
 
-* **Product-Fit Alignment**: Sourcing choices must directly map to real, validated user workflows and acceptable latency bounds, rejecting complex multi-billion parameter configurations if an optimized small local model satisfies the use case.6  
-* **Adoption Compatibility**: Vendor selections must integrate cleanly with corporate training infrastructures, ensuring model behaviors are explainable, supportable, and aligned with real feedback loops.9  
-* **Environmental Sustainability**: Sourcing decisions must calculate hardware utilization, power consumption, and carbon impact, balancing local GPU operations against the efficiency gains of centralized cloud architectures.16  
-* **Supply Chain Resilience**: Downloaded models, libraries, and containers must undergo rigorous Software Bill of Materials (SBOM) audits to verify provenance, validate cryptographic trust, and eliminate unpatched vulnerability vectors.24
+* **Product-Fit Alignment**: Sourcing choices must directly map to real, validated user workflows and acceptable latency bounds, rejecting complex multi-billion parameter configurations if an optimized small local model satisfies the use case.  
+* **Adoption Compatibility**: Vendor selections must integrate cleanly with corporate training infrastructures, ensuring model behaviors are explainable, supportable, and aligned with real feedback loops.  
+* **Environmental Sustainability**: Sourcing decisions must calculate hardware utilization, power consumption, and carbon impact, balancing local GPU operations against the efficiency gains of centralized cloud architectures.  
+* **Supply Chain Resilience**: Downloaded models, libraries, and containers must undergo rigorous Software Bill of Materials (SBOM) audits to verify provenance, validate cryptographic trust, and eliminate unpatched vulnerability vectors.
 
-## **Build, Buy, Open, and Hybrid Decision Matrix**
+## Build, Buy, Open, and Hybrid Decision Matrix
 
 AI sourcing strategy is not a binary build-versus-buy question. Enterprises must choose among finished vendor applications, managed APIs, hosted open models, self-hosted models, open-source stack assembly, in-house build, and hybrid control-plane architectures. The right answer depends on workflow differentiation, data sensitivity, latency, cost profile, internal engineering capacity, compliance exposure, portability needs, and exit risk.
 
@@ -1508,7 +1446,7 @@ AI sourcing strategy is not a binary build-versus-buy question. Enterprises must
 | **In-House Build** | Core differentiating capability; proprietary data/feedback loop; no vendor product fits. | Maximum strategic control and differentiation. | Scope creep, long timelines, high staffing cost, eval failures, maintenance burden. | Full lifecycle governance, model/data lineage, eval program, security and compliance review. | High to extreme. | Extreme. | Low for ownership; high for internal maintenance obligations. |
 | **Hybrid Architecture** | Mixed sensitivity, variable workload classes, need cost optimization and resilience. | Best balance of control, flexibility, and execution-plane diversity when done well. | Orchestration complexity, split debugging, inconsistent behavior across routes. | Owned control plane, policy-as-code, route manifests, eval-by-route, fallback tests. | Potentially optimized, but not automatically cheaper. | High. | Low if abstraction is real; high if “hybrid” is only informal provider sprawl. |
 
-### **Decision Rule**
+### Decision Rule
 
 The preferred architecture is the lowest-complexity sourcing posture that satisfies:
 
@@ -1524,7 +1462,7 @@ workflow fit
 
 Do not self-host to look sophisticated. Do not buy a vendor app that captures the core workflow. Do not use managed APIs without an exit route. The goal is controlled optionality, not ideological purity.
 
-## **AI Stack Ownership Map**
+## AI Stack Ownership Map
 
 An AI system is a layered dependency graph. Each layer should be classified by the degree of strategic control required. Not every layer must be literally owned, but every critical layer must be controlled through architecture, contract, abstraction, export rights, or operational policy.
 
@@ -1550,7 +1488,7 @@ AI STACK CONTROL MAP
 [ Compute Infrastructure / Hosting Region ]
 ```
 
-### **Control States**
+### Control States
 
 | Control State | Meaning |
 | :---- | :---- |
@@ -1561,7 +1499,7 @@ AI STACK CONTROL MAP
 | **Escrow / Export** | Enterprise requires contractual recovery, migration, or extraction rights. |
 | **Avoid** | Layer creates unacceptable lock-in, data exposure, legal, or operational risk. |
 
-### **Layer Ownership and Control Requirements**
+### Layer Ownership and Control Requirements
 
 | AI Stack Layer | Target Control State | Rationale | Minimum Control Requirement |
 | :---- | :---- | :---- | :---- |
@@ -1584,7 +1522,7 @@ AI STACK CONTROL MAP
 
 The durable rule is: own what differentiates you, control what can harm you, abstract what changes quickly, and rent what is commodity.
 
-## **Open Source, Open Weight, and License Model**
+## Open Source, Open Weight, and License Model
 
 A downloadable model is not automatically open source. AI sourcing must distinguish open-source software, open-source AI systems, permissive open-weight models, restricted open-weight models, research-only models, source-available systems, and hosted proprietary APIs.
 
@@ -1615,7 +1553,7 @@ MODEL / AI ASSET LICENSING FLOW
 [ Open Source AI Candidate ]
 ```
 
-### **License and Asset Taxonomy**
+### License and Asset Taxonomy
 
 | Asset Class | Typical Artifacts Available | Commercial Rights | Strategic Risk | Procurement Treatment |
 | :---- | :---- | :---- | :---- | :---- |
@@ -1627,7 +1565,19 @@ MODEL / AI ASSET LICENSING FLOW
 | **Source-Available System** | Code or architecture visible but rights restricted. | Limited by license. | Misclassified as open source; legal exposure. | Treat as proprietary for procurement purposes. |
 | **Hosted Proprietary API** | No weights; behavior exposed through service endpoint. | Governed by contract and terms of service. | Provider lock-in, data rights, drift, deprecation. | Contract, DPA, SLA, data-use review, exit plan. |
 
-### **Required License Review Questions**
+### Representative Model License Comparison
+
+Procurement must inspect the exact license attached to the specific model release rather than assuming a model family's license is uniform across versions or parameter sizes:
+
+| License / Family Example | OSI-Approved? | Commercial & Scale Terms | Key Obligations & Restrictions | Enterprise Risk Notes |
+| :---- | :---- | :---- | :---- | :---- |
+| **Apache 2.0** (e.g., Qwen3 family, Gemma 4, Mistral 7B/Apache releases) | Yes (for software/weights; OSAID 1.0 also requires training data info for full Open Source AI). | Unrestricted commercial use, modification, derivative creation, and redistribution; no MAU or revenue cap. | Preserve copyright/license/NOTICE files; explicit patent grant with patent-retaliation clause. | Strongest enterprise baseline for weights; still requires provenance, security, and export-control checks. |
+| **MIT License** (e.g., select open-weight checkpoints and inference libraries) | Yes (permissive OSS). | Unrestricted commercial use, modification, and redistribution; no scale caps. | Preserve copyright and permission notice; no explicit patent-grant clause. | Simple and permissive, though legal teams in patent-sensitive domains often prefer Apache 2.0's explicit patent grant. |
+| **Meta Llama Community License** (e.g., Llama 3 / Llama 4) | No (custom community license). | Free commercial use and fine-tuning unless deploying entity or affiliates exceed **700 million monthly active users (MAU)** on the release date (separate Meta license required). | Attribution ("Built with Llama"), derivative naming conventions, incorporated Acceptable Use Policy, and restrictions on using outputs to improve non-Llama models in certain versions. | Affiliate/parent MAU aggregation, M&A diligence, and AUP incorporation require explicit legal sign-off. |
+| **Google Gemma Terms vs. Gemma 4** | Earlier Gemma 1–3: No (custom terms). Gemma 4 (2026): Yes (Apache 2.0). | Commercial use permitted under both, but Gemma 1–3 imposed custom Prohibited Use Policy and redistribution flow-down terms removed in Gemma 4's move to Apache 2.0. | Verify exact version in the AI-BOM; Gemma 1–3 flow-down notices differ materially from Gemma 4's Apache 2.0 terms. | Illustrates why family-level assumptions fail: pin and verify the exact artifact release license. |
+| **Qwen Custom / Research Licenses** (select legacy or specialized Qwen checkpoints) | Mixed (most Qwen 2.5 / Qwen 3 checkpoints are Apache 2.0; select checkpoints use custom Qwen or Research terms). | Apache 2.0 checkpoints carry no scale cap; custom Qwen License checkpoints historically imposed commercial/MAU thresholds (e.g., 100M MAU) or non-commercial research limits. | Audit every individual Hugging Face / registry checkpoint's `LICENSE` file before ingestion. | Mixing an Apache 2.0 base model with a research-only adapter or checkpoint contaminates commercial rights. |
+
+### Required License Review Questions
 
 | Review Question | Why It Matters |
 | :---- | :---- |
@@ -1642,7 +1592,7 @@ MODEL / AI ASSET LICENSING FLOW
 | Are acceptable-use policies incorporated by reference? | Policy changes may alter usable scope over time. |
 | Does the license survive acquisition, affiliate use, and subcontractor deployment? | Enterprise usage rarely maps cleanly to one legal entity. |
 
-### **Procurement Rule**
+### Procurement Rule
 
 Do not ask, “Is the model open?” Ask:
 
@@ -1659,11 +1609,11 @@ With what exit path?
 
 The answer should be recorded in the AI inventory before production use.
 
-## **Managed API Evaluation Model**
+## Managed API Evaluation Model
 
 Managed APIs provide rapid access to high-capability models without operating the underlying infrastructure. They are often the correct sourcing choice for frontier reasoning, variable demand, multimodal workloads, and fast experimentation. They also introduce dependency, drift, data, availability, cost, and portability risks.
 
-### **Managed API Risk and Control Matrix**
+### Managed API Risk and Control Matrix
 
 | Evaluation Vector | Risk | Required Control | Risk-Tier Notes |
 | :---- | :---- | :---- | :---- |
@@ -1678,7 +1628,7 @@ Managed APIs provide rapid access to high-capability models without operating th
 | **Provider-Specific Behavior** | Prompts and outputs become tuned to one model’s quirks. | Multi-model evals, prompt compiler, response schemas, portability tests. | Critical workflows should run migration drills. |
 | **Security Boundary** | API keys, files, tool outputs, or PII can leak through integration paths. | Key vaulting, secret rotation, DLP, request filtering, tenant isolation. | Central gateway strongly preferred. |
 
-### **Gateway Abstraction Imperative**
+### Gateway Abstraction Imperative
 
 Application code should call an internal AI gateway rather than directly hardcoding provider SDKs and endpoints.
 
@@ -1696,7 +1646,7 @@ Application code should call an internal AI gateway rather than directly hardcod
       +--> Degraded deterministic route
 ```
 
-### **Gateway Responsibilities**
+### Gateway Responsibilities
 
 | Responsibility | Purpose |
 | :---- | :---- |
@@ -1712,7 +1662,7 @@ Application code should call an internal AI gateway rather than directly hardcod
 
 Managed APIs are rented capability. The enterprise control plane is what prevents rented capability from becoming strategic captivity.
 
-## **Vendor Application Evaluation Model**
+## Vendor Application Evaluation Model
 
 Buying a finished AI vendor application can be the right decision when the workflow is commodity, the vendor product fits the user surface, internal engineering capacity is limited, and speed-to-market matters. The risk is that the vendor may capture the workflow, user feedback, data flows, evaluation surface, and operational dependency.
 
@@ -1732,7 +1682,7 @@ VENDOR APPLICATION DEPENDENCY CHAIN
         +--> data stores
 ```
 
-### **Vendor Application Evaluation Matrix**
+### Vendor Application Evaluation Matrix
 
 | Evaluation Area | Risk Question | Required Evidence / Control |
 | :---- | :---- | :---- |
@@ -1747,7 +1697,7 @@ VENDOR APPLICATION DEPENDENCY CHAIN
 | **Operational Stability** | What happens if the vendor changes models, pricing, roadmap, or support? | SLA, deprecation notice, change notice, financial health review. |
 | **Exit Path** | Can the enterprise leave without losing data, workflow continuity, or audit evidence? | Export format, termination assistance, deletion certificate, migration plan. |
 
-### **Wrapper Risk**
+### Wrapper Risk
 
 A vendor application may be a thin workflow layer over a foundation model API. This is not automatically bad, but the buyer must understand what value the vendor actually provides.
 
@@ -1760,13 +1710,13 @@ A vendor application may be a thin workflow layer over a foundation model API. T
 | **Model Operations** | Provider changes are tested and communicated. | Silent model swaps and no version visibility. |
 | **Support** | Clear incident path and customer success process. | No meaningful escalation beyond generic support. |
 
-### **Federal Procurement Planning Note**
+### Federal Procurement Planning Note
 
 Some federal procurement environments may impose special AI disclosure, data-handling, domestic-sourcing, or use-rights requirements. Proposed GSA AI terms in 2026 illustrate the direction of travel: disclosure of AI systems used in contract performance, downstream provider visibility, data segregation, and special government-use rights may become relevant for contractors.
 
 Treat these requirements as jurisdiction- and contract-specific. Do not generalize draft federal procurement terms into universal enterprise doctrine. For government-related work, legal and contracts teams must verify the current clause status before procurement approval.
 
-### **Vendor Application Decision Rule**
+### Vendor Application Decision Rule
 
 Buy the application when:
 
@@ -1781,11 +1731,11 @@ workflow is commodity
 
 Do not buy when the vendor would own the enterprise’s strategic workflow, feedback loop, evaluation surface, or customer relationship.
 
-## **Open Model and Self-Hosting Strategy**
+## Open Model and Self-Hosting Strategy
 
 Self-hosting open-weight or proprietary models can improve data control, cost predictability, latency, and sovereign deployment posture. It also transfers operational responsibility to the enterprise. The organization becomes responsible for serving reliability, GPU capacity, memory pressure, patching, model upgrades, telemetry, security, evaluation, and incident response.
 
-### **Self-Hosting Decision Drivers**
+### Self-Hosting Decision Drivers
 
 | Driver | Self-Hosting Is Attractive When | Warning |
 | :---- | :---- | :---- |
@@ -1796,7 +1746,7 @@ Self-hosting open-weight or proprietary models can improve data control, cost pr
 | **Portability** | Organization needs model and route independence. | Quantization/runtime choices can create new lock-in. |
 | **Regulatory / Sovereign Need** | Contract or law requires controlled environment. | Governance burden usually rises, not falls. |
 
-### **VRAM and Memory Planning**
+### VRAM and Memory Planning
 
 VRAM is often the binding constraint in self-hosted inference. A simple parameter-memory heuristic is useful for early planning, but production sizing must include KV cache, batch size, context length, precision, runtime overhead, parallelism, and fragmentation.
 
@@ -1810,7 +1760,7 @@ Approximate model memory:
 <= available_accelerator_memory
 ```
 
-### **Parameter Memory Heuristic**
+### Parameter Memory Heuristic
 
 | Precision / Quantization | Approximate Weight Memory Per Billion Parameters | Notes |
 | :---- | :---- | :---- |
@@ -1819,7 +1769,7 @@ Approximate model memory:
 | **4-bit** | ~0.5 GB per 1B parameters. | Useful heuristic; actual memory varies by quantization method and runtime. |
 | **Lower than 4-bit** | Less than ~0.5 GB per 1B parameters. | Requires careful quality and compatibility testing. |
 
-### **KV Cache Scaling**
+### KV Cache Scaling
 
 The KV cache scales with:
 
@@ -1833,7 +1783,7 @@ context length
 
 Longer context windows and larger batches can exhaust VRAM even when model weights fit. Increasing context is not free. It can reduce throughput, increase memory pressure, and force smaller batch sizes. For many enterprise workflows, better retrieval, chunking, reranking, and context compression are more efficient than simply expanding the active context window.
 
-### **Common Self-Hosting Failure Modes**
+### Common Self-Hosting Failure Modes
 
 | Failure Mode | Cause | Mitigation |
 | :---- | :---- | :---- |
@@ -1846,21 +1796,21 @@ Longer context windows and larger batches can exhaust VRAM even when model weigh
 
 Self-hosting is a control strategy, not a virtue signal. It should be chosen when the organization can operate the system better than it can rent it.
 
-## **Local Deployment Readiness Model**
+## Local Deployment Readiness Model
 
 Local, on-premises, private-cloud, or edge deployment requires more than purchasing GPUs. The organization must be ready to operate hardware, serving runtimes, security controls, telemetry, model lifecycle, incident response, and user support.
 
-### **Readiness Tiers**
+### Readiness Tiers
 
 | Readiness Tier | Description | Allowed Use |
 | :---- | :---- | :---- |
-| **Tier 0: Not Ready** | No clear owner, hardware plan, security model, evals, or operations path. | No deployment. |
-| **Tier 1: Prototype Only** | Small team can run local models experimentally, but no production SLO or governance. | Offline experiments with non-sensitive or approved test data. |
-| **Tier 2: Pilot Ready** | Serving runtime, access controls, evals, telemetry, and support path exist for bounded scope. | Limited pilot with explicit rollback and human oversight. |
-| **Tier 3: Production Ready** | Capacity, reliability, security, evals, monitoring, incident response, and lifecycle management are in place. | Production deployment for approved risk tier. |
-| **Tier 4: Regulated / Sovereign Ready** | Strong isolation, audit evidence, data residency, supply-chain controls, and compliance operating model exist. | Regulated, high-sensitivity, sovereign, or air-gapped workflows where appropriate. |
+| **Tier: Not Ready** | No clear owner, hardware plan, security model, evals, or operations path. | No deployment. |
+| **Tier: Prototype Only** | Small team can run local models experimentally, but no production SLO or governance. | Offline experiments with non-sensitive or approved test data. |
+| **Tier: Pilot Ready** | Serving runtime, access controls, evals, telemetry, and support path exist for bounded scope. | Limited pilot with explicit rollback and human oversight. |
+| **Tier: Production Ready** | Capacity, reliability, security, evals, monitoring, incident response, and lifecycle management are in place. | Production deployment for approved risk tier. |
+| **Tier: Regulated / Sovereign Ready** | Strong isolation, audit evidence, data residency, supply-chain controls, and compliance operating model exist. | Regulated, high-sensitivity, sovereign, or air-gapped workflows where appropriate. |
 
-### **Readiness Assessment**
+### Readiness Assessment
 
 | Dimension | Prototype Only | Pilot Ready | Production Ready | Regulated / Sovereign Ready |
 | :---- | :---- | :---- | :---- | :---- |
@@ -1874,12 +1824,12 @@ Local, on-premises, private-cloud, or edge deployment requires more than purchas
 | **Operations** | Best effort. | Named owner and pilot runbook. | On-call path, incident response, rollback, patch cadence. | Formal operating procedures and audit trail. |
 | **Support and Training** | Expert-only usage. | Pilot support channel. | User onboarding, support desk, escalation path. | Role-based training and access gating. |
 
-### **Consumer GPU and Commodity Hardware Note**
+### Consumer GPU and Commodity Hardware Note
 
 Consumer or prosumer GPUs can be useful for prototyping, labs, edge cases, and cost-sensitive internal workflows. They may also introduce warranty, availability, driver, cooling, power, memory, and support limitations. Use them deliberately, not because the spreadsheet looked heroic before anyone added operations.
 
 
-## **Hybrid Architecture Pattern Library**
+## Hybrid Architecture Pattern Library
 
 Hybrid AI architectures combine owned control surfaces with multiple execution environments. Their purpose is not complexity for its own sake. A hybrid pattern is justified when it improves cost, privacy, reliability, latency, compliance, or capability while preserving a coherent control plane.
 
@@ -1895,15 +1845,15 @@ Hybrid AI architectures combine owned control surfaces with multiple execution e
 | **Multi-Provider Resilience Route** | Gateway routes across multiple providers based on health, cost, latency, and eval. | Availability-sensitive and provider-risk-sensitive workloads. | Provider abstraction, health checks, eval parity, fallback policy. | Lowest-common-denominator API design. | Strong if route-specific quality is validated. |
 | **Batch-Private / Interactive-Managed Split** | Offline jobs use self-hosted batch capacity; interactive tasks use managed API. | Heavy batch workloads plus variable user-facing demand. | Scheduler, workload classifier, cost/carbon telemetry. | Queue delays and inconsistent output profile. | Good if artifacts and evals are shared. |
 
-### **Hybrid Architecture Rule**
+### Hybrid Architecture Rule
 
 Hybrid systems need a single owned policy, telemetry, evaluation, and routing story. Without that, “hybrid” means vendor sprawl wearing a fake mustache.
 
-## **Vendor Selection Scorecard**
+## Vendor Selection Scorecard
 
 AI vendors should be evaluated by risk tier, not by a single universal score threshold. A low-risk internal productivity tool, a customer-facing support agent, and a regulated decision-support workflow do not require identical evidence. They do require a consistent review structure.
 
-### **Scoring Dimensions**
+### Scoring Dimensions
 
 | Dimension | Review Question | Evidence Examples |
 | :---- | :---- | :---- |
@@ -1918,7 +1868,7 @@ AI vendors should be evaluated by risk tier, not by a single universal score thr
 | **Portability and Exit** | Can the enterprise leave without losing strategic assets? | Export rights, data format, termination assistance, deletion certificate. |
 | **Financial and Strategic Viability** | Will the vendor survive and remain aligned with the buyer’s needs? | Funding/financial review, customer references, roadmap dependency assessment. |
 
-### **Risk-Tier Evidence Requirements**
+### Risk-Tier Evidence Requirements
 
 | Risk Tier | Minimum Review Posture |
 | :---- | :---- |
@@ -1927,7 +1877,7 @@ AI vendors should be evaluated by risk tier, not by a single universal score thr
 | **High** | Legal/security/governance review, data-flow diagram, subprocessor review, SLA, eval evidence, incident process. |
 | **Regulated / Critical** | Formal risk assessment, contractual controls, strong auditability, region controls, exit plan, business-continuity review. |
 
-### **Fatal Flaws**
+### Fatal Flaws
 
 | Fatal Flaw | Applies Especially To | Decision |
 | :---- | :---- | :---- |
@@ -1942,11 +1892,11 @@ AI vendors should be evaluated by risk tier, not by a single universal score thr
 
 A scorecard should support judgment, not replace it. Procurement decisions should record risk tier, accepted residual risks, required mitigations, and the named owner of the vendor relationship.
 
-## **Data Rights and Training-Use Checklist**
+## Data Rights and Training-Use Checklist
 
 AI contracts must define rights and restrictions for prompts, completions, uploaded files, embeddings, vector indexes, telemetry, user corrections, fine-tunes, adapters, logs, and derived artifacts. Marketing assurances are not enough. The controlling terms must appear in the contract, DPA, order form, enterprise settings, or incorporated policy.
 
-### **Contract Review Checklist**
+### Contract Review Checklist
 
 | Checklist Item | Required Question | Required Evidence |
 | :---- | :---- | :---- |
@@ -1964,7 +1914,7 @@ AI contracts must define rights and restrictions for prompts, completions, uploa
 | **Audit Rights** | Can the customer verify compliance with data terms? | Audit reports, certifications, contractual audit language. |
 | **Termination Export** | Can the customer export data before termination? | Export format, timeline, assistance clause. |
 
-### **Consumer and Shadow-AI Caution**
+### Consumer and Shadow-AI Caution
 
 Consumer AI tools often have different data-use, retention, training, and admin-control terms than enterprise products. Current provider policies may allow users to opt out of training or choose data-use settings, but those defaults change and vary by product tier. Enterprises should not rely on consumer settings for corporate data protection.
 
@@ -1975,7 +1925,7 @@ Consumer AI tools often have different data-use, retention, training, and admin-
 | **Enterprise contract** | Require negotiated data rights, DPA, retention, audit, and no-training language. |
 | **Vendor-embedded AI feature** | Treat as a subprocessed AI system and review data flow. |
 
-### **Data Rights Rule**
+### Data Rights Rule
 
 No production AI system should launch until the organization can answer:
 
@@ -1991,7 +1941,7 @@ Can we delete it?
 Can we prove the answers?
 ```
 
-## **AI Security Review Checklist**
+## AI Security Review Checklist
 
 AI security review must cover software supply chain, model artifacts, provider infrastructure, tenant isolation, prompt/tool boundaries, data egress, secrets, and incident response. Traditional SaaS security review is necessary but not sufficient.
 
@@ -2013,13 +1963,13 @@ AI security review must cover software supply chain, model artifacts, provider i
 
 AI security review should be performed before procurement approval, before production launch, and after material model, provider, tool, or data-flow changes.
 
-## **Integration Cost Model**
+## Integration Cost Model
 
 The purchase price of an AI dependency is only one part of integration cost. Real integration cost includes identity, permissions, data preparation, retrieval, evals, telemetry, support, governance, fallback, migration, and user enablement.
 
 Avoid universal engineering-hour estimates. Instead, estimate each cost center from system complexity, number of integrations, data volume, risk tier, and required assurance level.
 
-### **Integration Cost Centers**
+### Integration Cost Centers
 
 | Cost Center | Work Included | Estimation Drivers |
 | :---- | :---- | :---- |
@@ -2036,7 +1986,7 @@ Avoid universal engineering-hour estimates. Instead, estimate each cost center f
 | **Resilience and Fallback** | Circuit breakers, retry queues, degraded modes, alternate providers. | Criticality, SLA, provider dependence, traffic volume. |
 | **Exit and Migration** | Export tooling, reindexing, prompt migration, eval comparison, user retraining. | Lock-in dimensions, data volume, workflow coupling. |
 
-### **Reindexing and Embedding Migration Cost**
+### Reindexing and Embedding Migration Cost
 
 Changing embedding models often requires rebuilding the vector index. The cost depends on:
 
@@ -2052,7 +2002,7 @@ number of source documents
 
 The safe planning assumption is that embedding migration is a project, not a config flip.
 
-### **Integration Cost Estimate Template**
+### Integration Cost Estimate Template
 
 | Estimate Field | Value |
 | :---- | :---- |
@@ -2076,7 +2026,7 @@ The safe planning assumption is that embedding migration is a project, not a con
 
 Integration cost is where “cheap API” fantasies go to be politely mugged by reality.
 
-## **Lock-In Taxonomy**
+## Lock-In Taxonomy
 
 Lock-in is not a singular commercial concern; it is a multi-dimensional technical dependency. Enterprise architects must identify, track, and mitigate eleven distinct dimensions of lock-in.
 
@@ -2100,23 +2050,23 @@ Lock-in is not a singular commercial concern; it is a multi-dimensional technica
                                    └───────────┘
 ```
 
-1. **Model Lock-In**: Product functionality depends on the unique edge-case behaviors, formatting styles, or reasoning quirks of a specific provider's model.12  
-2. **API Lock-In**: Application code directly imports vendor-specific SDKs and endpoints, requiring a codebase refactor to swap providers.12  
-3. **Prompt Lock-In**: System prompts are highly optimized and tuned to one model architecture, producing degraded or incorrect outputs when sent to other models.12  
-4. **Embedding Lock-In (Representation Lock-In)**: Stored vector indexes are tied to the specific mathematical coordinate system and dimensionality of a single embedding model.11 Upgrading or changing the model renders the entire index obsolete overnight.11  
-5. **Data Lock-In**: Interaction history, training data, and user correction logs are stored in a vendor's proprietary cloud and cannot be easily exported.9  
-6. **Workflow Lock-In**: Internal business processes are redesigned around a vendor's custom SaaS user interface, making system migration difficult.10  
-7. **Eval Lock-In**: Performance monitoring and evaluation metrics are managed exclusively inside a vendor’s proprietary dashboard, preventing independent verification.21  
-8. **Agent & Tool Lock-In**: The orchestration platform is tied to a vendor's proprietary tool-calling schema, blocking migration to open-source agent runtimes.23  
-9. **Commercial Lock-In**: High usage-based discounts or multi-year commitments hide future pricing increases and limit bargaining leverage.10  
-10. **Compliance Lock-In**: Audit records, safety proofs, and regulatory reports reside inside a vendor's system, leaving the organization vulnerable during external compliance audits.27  
-11. **Adoption Lock-In**: Staff are trained exclusively on a vendor-specific interface, requiring retraining during system migrations.22
+1. **Model Lock-In**: Product functionality depends on the unique edge-case behaviors, formatting styles, or reasoning quirks of a specific provider's model.  
+2. **API Lock-In**: Application code directly imports vendor-specific SDKs and endpoints, requiring a codebase refactor to swap providers.  
+3. **Prompt Lock-In**: System prompts are highly optimized and tuned to one model architecture, producing degraded or incorrect outputs when sent to other models.  
+4. **Embedding Lock-In (Representation Lock-In)**: Stored vector indexes are tied to the specific mathematical coordinate system and dimensionality of a single embedding model. Upgrading or changing the model renders the entire index obsolete overnight.  
+5. **Data Lock-In**: Interaction history, training data, and user correction logs are stored in a vendor's proprietary cloud and cannot be easily exported.  
+6. **Workflow Lock-In**: Internal business processes are redesigned around a vendor's custom SaaS user interface, making system migration difficult.  
+7. **Eval Lock-In**: Performance monitoring and evaluation metrics are managed exclusively inside a vendor’s proprietary dashboard, preventing independent verification.  
+8. **Agent & Tool Lock-In**: The orchestration platform is tied to a vendor's proprietary tool-calling schema, blocking migration to open-source agent runtimes.  
+9. **Commercial Lock-In**: High usage-based discounts or multi-year commitments hide future pricing increases and limit bargaining leverage.  
+10. **Compliance Lock-In**: Audit records, safety proofs, and regulatory reports reside inside a vendor's system, leaving the organization vulnerable during external compliance audits.  
+11. **Adoption Lock-In**: Staff are trained exclusively on a vendor-specific interface, requiring retraining during system migrations.
 
-## **AI Vendor Exit Plan Template**
+## AI Vendor Exit Plan Template
 
 Every production AI dependency must have an exit plan before launch. Exit planning is not pessimism. It is dependency hygiene. Vendors change prices, models, policies, regions, roadmaps, ownership, and terms. Systems that cannot leave cannot negotiate.
 
-### **Exit Plan Summary**
+### Exit Plan Summary
 
 | Field | Required Detail |
 | :---- | :---- |
@@ -2132,7 +2082,7 @@ Every production AI dependency must have an exit plan before launch. Exit planni
 | User impact | retraining, UI change, workflow disruption. |
 | Owner | named business, technical, legal, and operational owners. |
 
-### **Exit Phases**
+### Exit Phases
 
 | Phase | Purpose | Required Actions | Acceptance Criteria |
 | :---- | :---- | :---- | :---- |
@@ -2146,7 +2096,7 @@ Every production AI dependency must have an exit plan before launch. Exit planni
 | **8. Deletion and Termination** | End dependency cleanly. | Request deletion/return, revoke access, rotate keys, obtain deletion attestation where contractually available. | Legal/procurement sign-off complete. |
 | **9. Post-Exit Review** | Improve future sourcing. | Document causes, surprises, missing clauses, migration pain, residual risks. | Lessons feed procurement and architecture standards. |
 
-### **Exit Drill Requirements**
+### Exit Drill Requirements
 
 | Dependency Criticality | Drill Cadence |
 | :---- | :---- |
@@ -2157,7 +2107,7 @@ Every production AI dependency must have an exit plan before launch. Exit planni
 
 Exit plans should define thresholds by workload. A support chatbot and a regulated transaction system do not need the same RTO, but both need to know how they leave.
 
-## **Real Total Cost of Ownership (TCO) Model**
+## Real Total Cost of Ownership (TCO) Model
 
 AI sourcing decisions must be evaluated using real total cost of ownership, not subscription price or token price alone.
 
@@ -2190,7 +2140,7 @@ Real TCO =
 | **C_lifecycle** | Upgrades, patching, hardware refresh, model migration, data retention, decommissioning. |
 | **C_exit** | Export, reindexing, prompt migration, retraining, contract termination, deletion verification. |
 
-### **TCO Worksheet**
+### TCO Worksheet
 
 | Cost Center | Year 0 / Setup | Annual Recurring | Scaling Driver | Confidence |
 | :---- | :---- | :---- | :---- | :---- |
@@ -2205,7 +2155,7 @@ Real TCO =
 | Lifecycle |  |  | hardware / model changes / retention | High / Medium / Low |
 | Exit |  |  | lock-in dimensions / data volume / migration complexity | High / Medium / Low |
 
-### **Sensitivity Variables**
+### Sensitivity Variables
 
 | Variable | Why It Matters |
 | :---- | :---- |
@@ -2220,7 +2170,7 @@ Real TCO =
 | Risk tier changes | Increases governance, eval, and audit cost. |
 | Migration frequency | Turns exit cost into recurring architecture burden. |
 
-### **TCO Comparison Template**
+### TCO Comparison Template
 
 | Decision Option | Strength | Major Cost Driver | Major Risk | Exit Burden | Best When |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -2232,7 +2182,7 @@ Real TCO =
 
 TCO should be recalculated at renewal, major model migration, workload growth, incident, regulatory change, and hardware refresh.
 
-## **Procurement Reality Model**
+## Procurement Reality Model
 
 AI procurement is a multi-disciplinary operating process. Legal, security, engineering, governance, finance, product, operations, and the business owner must review different parts of the dependency. The goal is not to slow every request equally. The goal is to route each request through the review depth appropriate to its risk.
 
@@ -2276,17 +2226,17 @@ AI PROCUREMENT FLOW
 [ Inventory + Monitoring + Renewal Review ]
 ```
 
-### **Risk-Tier Review Matrix**
+### Risk-Tier Review Matrix
 
 | Procurement Tier | Example Use | Review Requirements | Decision Options | Review Cadence |
 | :---- | :---- | :---- | :---- | :---- |
-| **Tier 1: Low Risk** | Internal productivity tool with non-sensitive data. | Lightweight security/privacy review, acceptable-use rules, vendor terms check. | Approve, approve with limits, sandbox only. | Renewal or material change. |
-| **Tier 2: Medium Risk** | Customer-facing drafting, internal RAG, workflow automation with limited data. | DPA, security evidence, data-flow review, admin controls, eval/pilot. | Approve with controls, pilot, revise. | Annual or material change. |
-| **Tier 3: High Risk** | Sensitive data, external outputs, important business decisions, automated tool use. | Legal, security, governance, eval, incident plan, exit plan, SLA, subprocessor review. | Controlled approval, limited scope, revise, reject. | Semiannual, renewal, incident, model/provider change. |
-| **Tier 4: Regulated / Critical** | High-impact, regulated, safety, employment, finance, healthcare, law, or irreversible actions. | Formal risk assessment, human oversight, audit evidence, model documentation, operational controls. | Executive/legal approval, manual-only support, reject. | Continuous or event-triggered review. |
+| **Tier: Low Risk** | Internal productivity tool with non-sensitive data. | Lightweight security/privacy review, acceptable-use rules, vendor terms check. | Approve, approve with limits, sandbox only. | Renewal or material change. |
+| **Tier: Medium Risk** | Customer-facing drafting, internal RAG, workflow automation with limited data. | DPA, security evidence, data-flow review, admin controls, eval/pilot. | Approve with controls, pilot, revise. | Annual or material change. |
+| **Tier: High Risk** | Sensitive data, external outputs, important business decisions, automated tool use. | Legal, security, governance, eval, incident plan, exit plan, SLA, subprocessor review. | Controlled approval, limited scope, revise, reject. | Semiannual, renewal, incident, model/provider change. |
+| **Tier: Regulated / Critical** | High-impact, regulated, safety, employment, finance, healthcare, law, or irreversible actions. | Formal risk assessment, human oversight, audit evidence, model documentation, operational controls. | Executive/legal approval, manual-only support, reject. | Continuous or event-triggered review. |
 | **Prohibited / Unacceptable** | Unlawful, discriminatory, non-consensual, unsafe, or policy-prohibited use. | Legal escalation and technical block. | Reject/block. | Immediate. |
 
-### **Review Workstreams**
+### Review Workstreams
 
 | Workstream | Reviews |
 | :---- | :---- |
@@ -2299,7 +2249,7 @@ AI PROCUREMENT FLOW
 | **Operations / Support** | Runbooks, owner, help desk, user support, escalation, incident handling. |
 | **Adoption / Enablement** | Training, role impact, champion needs, communication, feedback loop. |
 
-### **Mandatory Procurement Artifacts**
+### Mandatory Procurement Artifacts
 
 | Artifact | Required When |
 | :---- | :---- |
@@ -2316,7 +2266,7 @@ AI PROCUREMENT FLOW
 
 Procurement should end with an owned inventory record, not an email saying “approved.” The inventory record is what enables renewal review, incident response, audit, and exit.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AH defines sourcing architecture and strategic dependency design. It determines when to build, buy, self-host, use open-weight models, consume managed APIs, assemble open-source stacks, or route across hybrid execution planes. It connects product strategy, governance, runtime architecture, security, sustainability, telemetry, evaluation, procurement, and exit planning.
 
@@ -2343,7 +2293,7 @@ AI-ENG-AH defines sourcing architecture and strategic dependency design. It dete
 | **AI-ENG-AC — AI Operations** | Incident response, rollback, runbooks, containment. | Requires vendor incident terms, fallback routes, and exit drills. | Procurement decisions become operational dependencies. |
 | **AI-ENG-AJ — Reference Architectures** | Reusable enterprise architecture patterns. | Converts sourcing doctrine into implementation blueprints. | AH patterns become reference architecture variants. |
 
-### **Core Handoff Rule**
+### Core Handoff Rule
 
 Sourcing is architecture. A vendor contract, model license, API endpoint, embedding model, gateway, support term, or export clause can determine whether an AI system is portable, governable, profitable, safe, and durable.
 
@@ -2363,48 +2313,16 @@ How do we operate them?
 How do we leave?
 ```
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Open Source AI, accessed June 15, 2026, [https://opensource.org/ai](https://opensource.org/ai)  
-2. The Open Source AI Definition – 1.0 – Open Source Initiative, accessed June 15, 2026, [https://opensource.org/ai/open-source-ai-definition](https://opensource.org/ai/open-source-ai-definition)  
-3. The Future of Open Source in the AI Era - Blog - One Horizon, accessed June 15, 2026, [https://onehorizon.ai/blog/the-future-of-open-source-in-the-ai-era](https://onehorizon.ai/blog/the-future-of-open-source-in-the-ai-era)  
-4. Meta Llama 3 and the 700M MAU Limit: Who This License Does Not ..., accessed June 15, 2026, [https://wcr.legal/llama-3-license-700m-mau-limit/](https://wcr.legal/llama-3-license-700m-mau-limit/)  
-5. AI Gateway Architecture: A Guide for Technical Teams | MLflow, accessed June 15, 2026, [https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/](https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/)  
-6. Hybrid AI routing | Services - SLM-Works, accessed June 15, 2026, [https://slm-works.ai/services/hybrid-routing](https://slm-works.ai/services/hybrid-routing)  
-7. LLM Gateway: Architecture, Routing & Governance Guide | Axiom Studio, accessed June 15, 2026, [https://axiomstudio.ai/learn/what-is-an-llm-gateway](https://axiomstudio.ai/learn/what-is-an-llm-gateway)  
-8. Deployment - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/deployment](https://www.truefoundry.com/deployment)  
-9. Enterprise AI Procurement & Contract Negotiation: The Complete Guide (2026), accessed June 15, 2026, [https://thenegotiationexperts.com/blog/ai-complete-guide](https://thenegotiationexperts.com/blog/ai-complete-guide)  
-10. AI Vendor Agreements & Enterprise AI Transactions Explained - Altawil Law Group, accessed June 15, 2026, [https://thepathtojustice.com/ai-vendor-agreements-enterprise-ai-transactions/](https://thepathtojustice.com/ai-vendor-agreements-enterprise-ai-transactions/)  
-11. Vendor Lock-In in the Embedding Layer: A Migration Story | by Vassiliki Dalakiari | ITNEXT, accessed June 15, 2026, [https://itnext.io/vendor-lock-in-in-the-embedding-layer-a-migration-story-183ea58e3668](https://itnext.io/vendor-lock-in-in-the-embedding-layer-a-migration-story-183ea58e3668)  
-12. What Is an LLM Gateway and How Does It Work? - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/blog/llm-gateway](https://www.truefoundry.com/blog/llm-gateway)  
-13. Vector Migration Explained: 7 Reasons Moving Vector Data Is Harder Than It Looks | by Syed | Medium, accessed June 15, 2026, [https://medium.com/@syed_33931/vector-migration-explained-7-reasons-moving-vector-data-is-harder-than-it-looks-1edd66f6c439](https://medium.com/@syed_33931/vector-migration-explained-7-reasons-moving-vector-data-is-harder-than-it-looks-1edd66f6c439)  
-14. LLM Hosting Cost 2026: Self-Host vs API Pricing Guide - AI Superior, accessed June 15, 2026, [https://aisuperior.com/llm-hosting-cost/](https://aisuperior.com/llm-hosting-cost/)  
-15. Self-Hosting LLMs: Hidden Costs You're Missing - Azumo, accessed June 15, 2026, [https://azumo.com/artificial-intelligence/ai-insights/self-hosting-llms-cost](https://azumo.com/artificial-intelligence/ai-insights/self-hosting-llms-cost)  
-16. Self-Hosted LLM Guide: Costs, Architecture & Breakeven Point ..., accessed June 15, 2026, [https://alpacked.io/blog/self-hosted-llm-guide/](https://alpacked.io/blog/self-hosted-llm-guide/)  
-17. The LLM layer you're probably missing (LLM gateway pattern explained) - Redgate, accessed June 15, 2026, [https://www.red-gate.com/simple-talk/ai/the-llm-layer-youre-probably-missing-llm-gateway-pattern-explained/](https://www.red-gate.com/simple-talk/ai/the-llm-layer-youre-probably-missing-llm-gateway-pattern-explained/)  
-18. Top 5 Enterprise AI Gateways for Multi-Model Routing in 2026 - Maxim AI, accessed June 15, 2026, [https://www.getmaxim.ai/articles/top-5-enterprise-ai-gateways-for-multi-model-routing-in-2026/](https://www.getmaxim.ai/articles/top-5-enterprise-ai-gateways-for-multi-model-routing-in-2026/)  
-19. DPA for AI vendors: what to actually check before you sign ..., accessed June 15, 2026, [https://companyscope.io/topics/dpa-for-ai-vendors](https://companyscope.io/topics/dpa-for-ai-vendors)  
-20. Vector Database Pricing Models: The Hidden Cost, accessed June 15, 2026, [https://www.actian.com/blog/databases/the-hidden-cost-of-vector-database-pricing-models/](https://www.actian.com/blog/databases/the-hidden-cost-of-vector-database-pricing-models/)  
-21. LLM Gateway Architecture: 2026 Engineering Reference - Digital Applied, accessed June 15, 2026, [https://www.digitalapplied.com/blog/llm-gateway-architecture-2026-engineering-reference](https://www.digitalapplied.com/blog/llm-gateway-architecture-2026-engineering-reference)  
-22. Preparing for EU AI Act Compliance with ISO 42001 - A-LIGN, accessed June 15, 2026, [https://www.a-lign.com/articles/preparing-for-eu-ai-act-compliance](https://www.a-lign.com/articles/preparing-for-eu-ai-act-compliance)  
-23. The Full Picture of 2026 Enterprise AI Architecture: A New World of Autonomous Infrastructure Opened by Hybrid LLMs, AI Gateways, and AgentOS - note, accessed June 15, 2026, [https://note.com/betaitohuman/n/n1c9b6d466f6b?hl=en](https://note.com/betaitohuman/n/n1c9b6d466f6b?hl=en)  
-24. SOFTWARE BILL OF MATERIAL FOR AI - BSI, accessed June 15, 2026, [https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/KI/SBOM-for-AI_minimum-elements.pdf?__blob=publicationFile&v=4](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/KI/SBOM-for-AI_minimum-elements.pdf?__blob=publicationFile&v=4)  
-25. What Is an AI-BOM (AI Bill of Materials)? & How to Build It - Palo Alto ..., accessed June 15, 2026, [https://www.paloaltonetworks.com/cyberpedia/what-is-an-ai-bom](https://www.paloaltonetworks.com/cyberpedia/what-is-an-ai-bom)  
-26. What Is an LLM Gateway? The Missing Layer Between Your App and AI Models, accessed June 15, 2026, [https://openrouter.ai/blog/insights/llm-gateway/](https://openrouter.ai/blog/insights/llm-gateway/)  
-27. ISO 42001 Documentation: What's Required for Compliance? - Hicomply, accessed June 15, 2026, [https://www.hicomply.com/en-us/hub/documentation-requirements](https://www.hicomply.com/en-us/hub/documentation-requirements)  
-28. ISO 42001 Checklist (2026): 38 Controls for AI Management | Knowlee, accessed June 15, 2026, [https://www.knowlee.ai/blog/iso-42001-checklist-ai-management](https://www.knowlee.ai/blog/iso-42001-checklist-ai-management)  
-29. What Is Gemma 4's Apache 2.0 License? Why It Matters More Than the Model Itself, accessed June 15, 2026, [https://www.mindstudio.ai/blog/gemma-4-apache-2-license-commercial-use](https://www.mindstudio.ai/blog/gemma-4-apache-2-license-commercial-use)  
-30. Vector Database: Everything You Need to Know - WEKA, accessed June 15, 2026, [https://www.weka.io/learn/guide/ai-ml/vector-database/](https://www.weka.io/learn/guide/ai-ml/vector-database/)  
-31. The State of “Open” Source AI – Gabriel Toscano - Sites@Duke Express, accessed June 15, 2026, [https://sites.duke.edu/gabrieltoscano/2026/02/05/the-state-of-open-source-ai/](https://sites.duke.edu/gabrieltoscano/2026/02/05/the-state-of-open-source-ai/)  
-32. FinOps for AI: Tools & Services Considerations, accessed June 15, 2026, [https://www.finops.org/wg/finops-for-ai-tools-services-considerations/](https://www.finops.org/wg/finops-for-ai-tools-services-considerations/)  
-33. What Is the Gemma 4 Apache 2.0 License? Why It Changes ..., accessed June 15, 2026, [https://www.mindstudio.ai/blog/what-is-gemma-4-apache-2-license-commercial-ai-deployment](https://www.mindstudio.ai/blog/what-is-gemma-4-apache-2-license-commercial-ai-deployment)  
-34. GSA AI Procurement Rules Would Introduce New Disclosure and Use-Rights Requirements for Federal Contractors - Gibson Dunn, accessed June 15, 2026, [https://www.gibsondunn.com/gsa-ai-procurement-rules-would-introduce-new-disclosure-and-use-rights-requirements-for-federal-contractors/](https://www.gibsondunn.com/gsa-ai-procurement-rules-would-introduce-new-disclosure-and-use-rights-requirements-for-federal-contractors/)  
-35. "Additional Commercial Terms" must be removed from LICENSE to make Llama 3 open source #156 - GitHub, accessed June 15, 2026, [https://github.com/meta-llama/llama3/issues/156](https://github.com/meta-llama/llama3/issues/156)  
-36. meta-llama/Llama-3.3-70B-Instruct - Hugging Face, accessed June 15, 2026, [https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct](https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct)  
-37. Significant Risks in Using AI Models Governed by the Llama License - Open Source Guy, accessed June 15, 2026, [https://shujisado.org/2025/01/27/significant-risks-in-using-ai-models-governed-by-the-llama-license/](https://shujisado.org/2025/01/27/significant-risks-in-using-ai-models-governed-by-the-llama-license/)  
-38. Eight essential clauses for AI contracts: A guide for vendors and customers in Northern Ireland - A&L Goodbody, accessed June 15, 2026, [https://www.algoodbody.com/insights-publications/eight-essential-clauses-for-ai-contracts-a-guide-for-vendors-and-customers-in-northern-ireland](https://www.algoodbody.com/insights-publications/eight-essential-clauses-for-ai-contracts-a-guide-for-vendors-and-customers-in-northern-ireland)  
-39. Vector Database Challenges: What Breaks in Production - Redis, accessed June 15, 2026, [https://redis.io/blog/common-challenges-working-with-vector-databases/](https://redis.io/blog/common-challenges-working-with-vector-databases/)
-
+- Open Source Initiative (2024). *The Open Source AI Definition (OSAID) v1.0*. Open Source Initiative, October 2024.
+- Apache Software Foundation (2004). *Apache License, Version 2.0*. Apache Software Foundation.
+- Meta Platforms, Inc. (2024–2025). *Llama 3 and Llama 4 Community License Agreements and Acceptable Use Policies*. Meta AI.
+- Federal Office for Information Security (BSI) (2025). *Software Bill of Material for AI (AI-BOM): Minimum Elements*. Bundesamt fuer Sicherheit in der Informationstechnik (BSI).
+- FinOps Foundation (2025–2026). *FinOps for AI: Cloud, GPU, and Model Spend Governance*. The Linux Foundation.
+- International Organization for Standardization (2023). *ISO/IEC 42001:2023 — Information Technology — Artificial Intelligence — Management System*. ISO/IEC.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
+- European Parliament and Council of the European Union (2024). *Regulation (EU) 2024/1689 (Artificial Intelligence Act)*. Official Journal of the European Union.
 ---
 
 ## Attribution and License
@@ -2414,13 +2332,13 @@ This knowledge pack is part of **Stunspot’s Guide to AI Systems** — *The AI 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
-License: https://creativecommons.org/licenses/by/4.0/
-Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
-Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+License: https://creativecommons.org/licenses/by/4.0/  
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md  
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md  
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
-Support the work: https://www.patreon.com/StunspotPrompting
+Support the work: https://www.patreon.com/StunspotPrompting  
 Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Licensed under **CC BY 4.0** unless otherwise stated.  

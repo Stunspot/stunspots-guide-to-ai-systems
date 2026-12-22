@@ -1,29 +1,30 @@
-# [KNOWLEDGE] - AI Engineering - Volume 5. M-O Agentic Systems and Tool-Using Architectures
+# Stunspot’s Guide to AI Systems — Volume 5: Agentic Systems and Tool-Using Architectures (M–O)
 
-[Volume 5. M-O Agentic Systems and Tool-Using Architectures]
-  - [AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination](#ai-eng-m--agentic-orchestration---autonomy-boundaries-loop-budgets--termination)  
-  - [AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency](#ai-eng-n--tool-contracts---function-calling-schemas-validation--idempotency)  
-  - [AI-ENG-O — Action Verification - Planning, Execution, Observation & Recovery](#ai-eng-o--action-verification---planning-execution-observation--recovery)  
+**Contents — Volume 5 (M–O)**
+
+- [AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination](#ai-eng-m--agentic-orchestration---autonomy-boundaries-loop-budgets--termination)
+- [AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency](#ai-eng-n--tool-contracts---function-calling-schemas-validation--idempotency)
+- [AI-ENG-O — Action Verification - Planning, Execution, Observation & Recovery](#ai-eng-o--action-verification---planning-execution-observation--recovery)
 
 ---
 
 # AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination
 
-The transition of artificial intelligence from static generative engines to active organizational actors represents a major paradigm shift in software systems engineering.1 Traditional model serving operates on a request-response pattern characterized by isolated, stateless computations where the surrounding application logic maintains absolute control over execution paths.2 Conversely, agentic systems autonomously synthesize their execution paths at runtime, choosing tools, updating operational state, and modifying plans based on continuous environmental observations.2 This shift transfers system risk from single-call correctness to end-to-end behavioral predictability across temporal, resource-constrained, and non-stationary environments.2  
+The transition of artificial intelligence from static generative engines to active organizational actors represents a major paradigm shift in software systems engineering. Traditional model serving operates on a request-response pattern characterized by isolated, stateless computations where the surrounding application logic maintains absolute control over execution paths. Conversely, agentic systems autonomously synthesize their execution paths at runtime, choosing tools, updating operational state, and modifying plans based on continuous environmental observations. This shift transfers system risk from single-call correctness to end-to-end behavioral predictability across temporal, resource-constrained, and non-stationary environments.  
 
-Agentic orchestration is the bounded control discipline that governs this dynamic behavior.6 Autonomy is not an abstract behavior or a design-free capability; it is a strictly regulated architectural lease of decision rights granted to a model under precise runtime constraints.2 An agent loop can only operate safely within production systems when its execution boundary is explicitly mapped, its resource consumption is metered, and its termination and escalation parameters are deterministically enforced.2  
+Agentic orchestration is the bounded control discipline that governs this dynamic behavior. Autonomy is not an abstract behavior or a design-free capability; it is a strictly regulated architectural lease of decision rights granted to a model under precise runtime constraints. An agent loop can only operate safely within production systems when its execution boundary is explicitly mapped, its resource consumption is metered, and its termination and escalation parameters are deterministically enforced.  
 
-This report establishes the first-class architectural, operational, and Site Reliability Engineering (SRE) patterns required to design, deploy, and govern high-dimensional agentic loops. It serves as the opening document of **Volume 5: Agentic Systems and Tool-Using Architectures**, inheriting state governance principles from AI-ENG-B, economic cost-attribution structures from AI-ENG-C, artifact lifecycles from AI-ENG-I, and high-availability serving architectures from AI-ENG-L.4
+This report establishes the first-class architectural, operational, and Site Reliability Engineering (SRE) patterns required to design, deploy, and govern high-dimensional agentic loops. It serves as the opening document of **Volume 5: Agentic Systems and Tool-Using Architectures**, inheriting state governance principles from AI-ENG-B, economic cost-attribution structures from AI-ENG-C, artifact lifecycles from AI-ENG-I, and high-availability serving architectures from AI-ENG-L.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To establish a uniform vocabulary for system engineers, platform teams, and governance operators, the following definitions represent the core structural components of agentic orchestration:
 
 | Term | Definition |
 | :---- | :---- |
-| **Agentic Orchestration** | The control plane layer that coordinates multi-step planning, state transitions, tool dispatch, and runtime safety boundaries across autonomous and semi-autonomous systems.6 |
+| **Agentic Orchestration** | The control plane layer that coordinates multi-step planning, state transitions, tool dispatch, and runtime safety boundaries across autonomous and semi-autonomous systems. |
 | **Agent** | A model-mediated goal, state, action, and observation loop operating under a bounded lease of decision rights, resources, tools, and termination conditions. An agent is a runtime actor, not a complete product architecture. |
-| **Agent Loop** | The continuous cycle of goal formulation, state evaluation, plan synthesis, action execution, and observation ingestion that continues until a valid stopping criterion is reached.4 |
+| **Agent Loop** | The continuous cycle of goal formulation, state evaluation, plan synthesis, action execution, and observation ingestion that continues until a valid stopping criterion is reached. |
 | **Capability** | An evidence-bounded ability to produce a defined class of outcome under declared operating conditions. A capability may arise from a model, skill, tool, workflow, Augment, or governed composition of them; a label alone is not evidence that the capability exists. |
 | **Skill** | A versioned, selectively loadable procedural-context package that supplies instructions, knowledge, examples, assets, or supporting routines for a class of work. A skill can shape competent behavior, but it grants no authority and is not by itself a complete product. |
 | **Augment** | A complete, governed product architecture that composes reusable competence with the instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution required to deliver a defined outcome. An Augment may contain one or more skills, but it is not reducible to a skill, plugin, container, agent loop, persona, workflow, or tool. |
@@ -31,25 +32,25 @@ To establish a uniform vocabulary for system engineers, platform teams, and gove
 | **Persona / Operating Stance** | A behavioral and relational prior that shapes how a model interprets and performs work. It may carry useful operating distinctions, but it does not grant permissions, prove capability, or constitute an agent or Augment. |
 | **Workflow** | A defined sequence or graph of states, decisions, actions, checks, and handoffs used to produce an outcome. A workflow organizes execution; it is not the executing actor or the complete product that makes the workflow usable. |
 | **Worker / Subagent** | A separately scoped agent execution context created or assigned to perform a bounded subtask under a delegation contract. A worker receives limited objective, state, authority, budget, evidence, and return obligations; it does not inherit the parent's full authority by implication. |
-| **Autonomy Boundary** | The explicit limit of allowed observations, actions, writes, and memory access granted to a model during a specific execution task.2 |
-| **Decision Right** | A discrete execution privilege leased to a model (such as plan modification or parameter selection) within an autonomy boundary.6 |
-| **Loop Budget** | The total allocated resource allowance (computational, monetary, temporal, and depth) that an agent loop is permitted to consume before termination.5 |
-| **Tool Budget** | The maximum allowed count, rate, and monetary cost of external tool invocations allocated to a single workflow run.8 |
-| **Termination Condition** | A deterministic or highly validated programmatic rule that immediately halts the agent loop and returns execution control to the parent system.7 |
-| **Escalation Trigger** | A policy-defined threshold that pauses autonomous execution and routes the current state to a human supervisor, a safer model, or a fail-closed routine.5 |
-| **Scratchpad** | An ephemeral context window space used by a model to perform step-by-step deliberative expansion and working calculations, isolated from the final output state.7 |
-| **Task State** | The structured, machine-readable record of goals, accomplished actions, remaining subtasks, active budgets, and validation outputs during an agent run.4 |
-| **Planner-Executor** | An architectural pattern that splits cognitive deliberation into a highly capable planning model and a fast, specialized executing model to optimize performance and cost.12 |
-| **Reflection** | A triggered diagnostic loop where a model critically evaluates its own intermediate outputs or tool errors against acceptance criteria to execute corrective action.7 |
-| **Workflow Graph** | A directed graph structure defining the permissible states (nodes) and transition paths (edges) of a multi-agent system, governed by deterministic guards.13 |
-| **State Machine** | A mathematical and software model of execution consisting of a finite number of states, transitions, and actions, providing a rigid skeleton for agentic autonomy.6 |
-| **Action** | An external mutation or retrieval request issued by the model through a tool interface to change or observe environment state.2 |
-| **Observation** | The structured response returned by the environment or a tool back to the agent loop, serving as the ground-truth foundation for subsequent state updates.4 |
-| **Guard** | A deterministic pre-condition or post-condition that validates state transitions or tool arguments before allowing execution to proceed in a workflow graph.13 |
-| **Terminal Node** | A designated final state in a workflow graph representing successful completion, explicit failure, budget exhaustion, or escalation.13 |
-| **Agent Run Trace** | An immutable, chronological audit log capturing the complete execution trajectory, including prompt parameters, tool calls, observations, state updates, and budget consumption.1 |
+| **Autonomy Boundary** | The explicit limit of allowed observations, actions, writes, and memory access granted to a model during a specific execution task. |
+| **Decision Right** | A discrete execution privilege leased to a model (such as plan modification or parameter selection) within an autonomy boundary. |
+| **Loop Budget** | The total allocated resource allowance (computational, monetary, temporal, and depth) that an agent loop is permitted to consume before termination. |
+| **Tool Budget** | The maximum allowed count, rate, and monetary cost of external tool invocations allocated to a single workflow run. |
+| **Termination Condition** | A deterministic or highly validated programmatic rule that immediately halts the agent loop and returns execution control to the parent system. |
+| **Escalation Trigger** | A policy-defined threshold that pauses autonomous execution and routes the current state to a human supervisor, a safer model, or a fail-closed routine. |
+| **Scratchpad** | An ephemeral context window space used by a model to perform step-by-step deliberative expansion and working calculations, isolated from the final output state. |
+| **Task State** | The structured, machine-readable record of goals, accomplished actions, remaining subtasks, active budgets, and validation outputs during an agent run. |
+| **Planner-Executor** | An architectural pattern that splits cognitive deliberation into a highly capable planning model and a fast, specialized executing model to optimize performance and cost. |
+| **Reflection** | A triggered diagnostic loop where a model critically evaluates its own intermediate outputs or tool errors against acceptance criteria to execute corrective action. |
+| **Workflow Graph** | A directed graph structure defining the permissible states (nodes) and transition paths (edges) of a multi-agent system, governed by deterministic guards. |
+| **State Machine** | A mathematical and software model of execution consisting of a finite number of states, transitions, and actions, providing a rigid skeleton for agentic autonomy. |
+| **Action** | An external mutation or retrieval request issued by the model through a tool interface to change or observe environment state. |
+| **Observation** | The structured response returned by the environment or a tool back to the agent loop, serving as the ground-truth foundation for subsequent state updates. |
+| **Guard** | A deterministic pre-condition or post-condition that validates state transitions or tool arguments before allowing execution to proceed in a workflow graph. |
+| **Terminal Node** | A designated final state in a workflow graph representing successful completion, explicit failure, budget exhaustion, or escalation. |
+| **Agent Run Trace** | An immutable, chronological audit log capturing the complete execution trajectory, including prompt parameters, tool calls, observations, state updates, and budget consumption. |
 
-### **Competence Layers and the Augment Boundary**
+### Competence Layers and the Augment Boundary
 
 These categories are composable, but they are not interchangeable. A persona can shape conduct without supplying a method. A skill can supply a method without supplying executable reach. A tool can supply reach without supplying judgment. A workflow can arrange steps without becoming the actor that performs them. An agent can choose and execute steps without becoming a supported, distributable product.
 
@@ -68,40 +69,40 @@ The practical boundary is operability of the delivered promise. If removing pack
 
 The public contract does not require exposing implementation-specific selection or composition machinery. The observable boundary is enough: what outcome the Augment promises, which components and operating conditions it requires, which authority it does and does not possess, how it is distributed, and what evidence qualifies it as ready and behaviorally healthy.
 
-## **Doctrinal Foundation and Canon Continuity**
+## Doctrinal Foundation and Canon Continuity
 
-The governance of autonomous models requires translating abstract capabilities into concrete systems constraints.2 This report operates under the core systems engineering principle:  
+The governance of autonomous models requires translating abstract capabilities into concrete systems constraints. This report operates under the core systems engineering principle:  
 
-Autonomy must be bounded by state, scope, tools, budgets, checks, and termination. An agent loop is safe only when the system knows what it is trying to accomplish, what it may observe, what it may change, how much it may spend, when it must stop, and when it must escalate.2  
+Autonomy must be bounded by state, scope, tools, budgets, checks, and termination. An agent loop is safe only when the system knows what it is trying to accomplish, what it may observe, what it may change, how much it may spend, when it must stop, and when it must escalate.  
 
-The central architecture question shifts from *"How do we make the system agentic?"* to *"What decisions may the model make, under which constraints, using which eligible capabilities and tools, for how many steps, with what state, until which stopping condition, and under what review or escalation policy?"*.2
+The central architecture question shifts from *"How do we make the system agentic?"* to *"What decisions may the model make, under which constraints, using which eligible capabilities and tools, for how many steps, with what state, until which stopping condition, and under what review or escalation policy?"*
 
 Capability delivery and runtime agency are separate architecture concerns. An Augment may include skills, workflows, tools, personas, host adapters, or agent loops, but none of those components acquires authority merely by being packaged inside it. The active run still receives the least autonomy, minimum context, and narrowest executable reach required for the present outcome.
 
 This document builds directly upon the foundational engineering practices established in previous volumes of the Canon:
 
-* **AI-ENG-B (Context State Governance):** Inherits the context-tenure doctrine, establishing that agent context is a governed resource with explicit tenure, authority, and temporal validity.4  
-* **AI-ENG-C (Inference Economics):** Adapts cost-per-success and budget attribution models to prevent unconstrained token consumption.8  
-* **AI-ENG-I (Artifact Lifecycle & Regression Control):** Inherits release-manifest and replayable-trace doctrines to guarantee deterministic execution reconstruction.1  
-* **AI-ENG-L (Serving-Layer Runtimes):** Integrates gateway-level rate limits, tenant quotas, and backpressure halts to terminate runaway behaviors at the infrastructure level.18
+* **AI-ENG-B (Context State Governance):** Inherits the context-tenure doctrine, establishing that agent context is a governed resource with explicit tenure, authority, and temporal validity.  
+* **AI-ENG-C (Inference Economics):** Adapts cost-per-success and budget attribution models to prevent unconstrained token consumption.  
+* **AI-ENG-I (Artifact Lifecycle & Regression Control):** Inherits release-manifest and replayable-trace doctrines to guarantee deterministic execution reconstruction.  
+* **AI-ENG-L (Serving-Layer Runtimes):** Integrates gateway-level rate limits, tenant quotas, and backpressure halts to terminate runaway behaviors at the infrastructure level.
 
-To preserve clear architectural handoffs, AI-ENG-M establishes the top-level orchestration and control structure that decides *what happens next* across the loop.6 It maps transition paths and boundary states, leaving the deep operational schemas of tool validation to **AI-ENG-N (Tool Contracts)**, and the mechanisms of state reconciliation to **AI-ENG-O (Action Verification)**.4
+To preserve clear architectural handoffs, AI-ENG-M establishes the top-level orchestration and control structure that decides *what happens next* across the loop. It maps transition paths and boundary states, leaving the deep operational schemas of tool validation to **AI-ENG-N (Tool Contracts)**, and the mechanisms of state reconciliation to **AI-ENG-O (Action Verification)**.
 
-## **The Least-Autonomy Decision Ladder**
+## The Least-Autonomy Decision Ladder
 
-Unnecessary system autonomy is a critical driver of latency, financial waste, and operational failure.3 Programmers often default to highly flexible autonomous loops when deterministic, static paths can resolve the objective.3 The Least-Autonomy Decision Ladder acts as a structural filter, forcing designers to validate why simpler, more predictable architectures are insufficient before advancing to higher tiers of autonomy.
+Unnecessary system autonomy is a critical driver of latency, financial waste, and operational failure. Programmers often default to highly flexible autonomous loops when deterministic, static paths can resolve the objective. The Least-Autonomy Decision Ladder acts as a structural filter, forcing designers to validate why simpler, more predictable architectures are insufficient before advancing to higher tiers of autonomy.
 
 | Tier | Architecture | Control Plane | Execution Path | Operational Cost | Failure Surface | Ideal Use Case |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| **1** | **Direct Response** | Programmatic Host Application | Fully static; zero runtime path variance.3 | Low; single-call token fee.20 | Model Hallucination; output schema non-compliance. | Content summarization; static text classification.11 |
-| **2** | **Prompt Chain** | Programmatic Host Application | Linear sequential execution of static steps. | Low to Moderate; predictable linear scaling.21 | Cumulative context drift; step dependency failure.2 | Standard multi-step data extraction and formatting. |
-| **3** | **Deterministic Workflow** | Workflow Orchestration Engine | Predefined branching paths mapped by hard logic.3 | Moderate; dependent on active execution branch. | Unhandled edge-case inputs; routing logic gaps.3 | Standard transactional data entry; rigid customer routing. |
-| **4** | **Conditional Graph** | Graph Compilation Engine 13 | Edge-gated paths based on structured outputs.13 | Moderate; controlled loop bounds.13 | State validation failure; circular transition loops.13 | Legal precedent search and document verification.22 |
-| **5** | **Supervised Agentic Loop** | Human-in-the-Loop Orchestrator 6 | Dynamic plan generation requiring human approval.1 | High; bounded by human review latency. | Human operator fatigue; incomplete plan execution.1 | Code generation with active human test approval.1 |
-| **6** | **Bounded Agentic Loop** | Runtime Budget Controller 2 | Dynamic tool selection within strict budget envelopes.5 | High; managed by proactive termination.8 | Runaway loops; tool spam; budget blowout.8 | Production incident diagnostic and local log triage.5 |
-| **7** | **Open-Ended Loop** | Unbounded Model Deliberation | Fully dynamic exploration and mutation.4 | Extremely High; unconstrained risk profile.8 | Total resource exhaustion; data corruption.3 | Unconstrained sandbox research exploration. |
+| **1** | **Direct Response** | Programmatic Host Application | Fully static; zero runtime path variance. | Low; single-call token fee. | Model Hallucination; output schema non-compliance. | Content summarization; static text classification. |
+| **2** | **Prompt Chain** | Programmatic Host Application | Linear sequential execution of static steps. | Low to Moderate; predictable linear scaling. | Cumulative context drift; step dependency failure. | Standard multi-step data extraction and formatting. |
+| **3** | **Deterministic Workflow** | Workflow Orchestration Engine | Predefined branching paths mapped by hard logic. | Moderate; dependent on active execution branch. | Unhandled edge-case inputs; routing logic gaps. | Standard transactional data entry; rigid customer routing. |
+| **4** | **Conditional Graph** | Graph Compilation Engine | Edge-gated paths based on structured outputs. | Moderate; controlled loop bounds. | State validation failure; circular transition loops. | Legal precedent search and document verification. |
+| **5** | **Supervised Agentic Loop** | Human-in-the-Loop Orchestrator | Dynamic plan generation requiring human approval. | High; bounded by human review latency. | Human operator fatigue; incomplete plan execution. | Code generation with active human test approval. |
+| **6** | **Bounded Agentic Loop** | Runtime Budget Controller | Dynamic tool selection within strict budget envelopes. | High; managed by proactive termination. | Runaway loops; tool spam; budget blowout. | Production incident diagnostic and local log triage. |
+| **7** | **Open-Ended Loop** | Unbounded Model Deliberation | Fully dynamic exploration and mutation. | Extremely High; unconstrained risk profile. | Total resource exhaustion; data corruption. | Unconstrained sandbox research exploration. |
 
-## **The Autonomy Boundary Model**
+## The Autonomy Boundary Model
 
 The Autonomy Boundary Model defines the operational limits of what a model may observe, decide, execute, or change at runtime. Autonomy is not a personality trait or a product aesthetic. It is a scoped lease of decision rights granted by the surrounding system under explicit policy, budget, identity, tool, and termination constraints.
 
@@ -156,7 +157,7 @@ The autonomy boundary is configured through dimensions that describe what the ag
 | **Resource Budgets** | Estimate remaining work and recommend continuation, compression, or escalation. | Track tokens, tool calls, wall-clock, cost, retries, context growth, and external API usage. | Approve budget increases for long-running or high-value tasks. | Enforce gateway quotas, container timeouts, billing limits, and circuit breakers. |
 | **Escalation Paths** | Flag low confidence, conflict, missing information, or unsafe uncertainty. | Halt execution on validation failure, source conflict, permission failure, or budget breach. | Review, edit, approve, reject, or terminate the proposed continuation. | Page SRE, Security, Compliance, or workflow owner depending on severity. |
 
-### **Context and Boundary Adjustments by Risk Profile**
+### Context and Boundary Adjustments by Risk Profile
 
 Autonomy boundaries are calibrated by task risk, data sensitivity, side-effect severity, and user oversight. A system should not grant the same discretion to a research assistant summarizing public documents and an SRE agent proposing production infrastructure changes.
 
@@ -170,32 +171,32 @@ Autonomy boundaries are calibrated by task risk, data sensitivity, side-effect s
 
 The autonomy boundary should be stored as part of the run manifest. Every tool call, state transition, memory write, and escalation decision must be evaluated against the active boundary version that authorized the run.
 
-## **The Agent Loop Lifecycle**
+## The Agent Loop Lifecycle
 
-The life cycle of an orchestrator run is structured around an iterative control loop designed to enforce validation, grounding, and budget controls at every step.4
+The life cycle of an orchestrator run is structured around an iterative control loop designed to enforce validation, grounding, and budget controls at every step.
 
 | Phase | Operational Objective | Input Dependencies | Grounding & Safety Validation | Downstream Handoff |
 | :---- | :---- | :---- | :---- | :---- |
-| **1. Goal Intake** | Capture user prompt and validate intent.4 | User query string; request headers. | Reject injections and evaluate semantic compliance. | Target goal object.4 |
-| **2. Scope Resolution** | Resolve user role, tenant permissions, and limits.1 | Tenant directory; IAM directory. | Restrict access bounds to active user credentials.1 | Session Security Token. |
-| **3. Policy Check** | Verify goal alignment with organizational safety policies. | Global enterprise compliance rules.12 | Reject requests violating active safety constraints. | Safety Clear Code. |
-| **4. State Init** | Instantiate task state tracking objects.4 | Goal object; Security Token. | Initialize tracking tables using immutable data patterns.13 | Active Task State.13 |
-| **5. Capability and Plan Selection** | Select the least sufficient capability set and generate initial execution plan steps.4 | Goal; capability registry; allowed tool list. | Verify capability eligibility, artifact readiness, context cost, authority, and plan fit.6 | Selected Capability Set and Initial Executable Plan.1 |
-| **6. Budget Assign** | Allocate loop, token, and monetary cost budgets.8 | Tenant quotas; task risk profile. | Map deterministic ceilings to the task run.7 | Budget Tracking Token.8 |
-| **7. Tool Eligibility** | Verify tool registration and active user permissions.6 | Tool registry; active Plan Step. | Intercept and block unauthorized tool calls.11 | Authorized Tool List.11 |
-| **8. Action Selection** | Select tool and populate parameter arguments.4 | Plan step; context history.4 | Match generated arguments against target tool schemas.5 | Proposed Action Event.5 |
-| **9. Tool Invocation** | Execute the tool call and capture raw payload.4 | Proposed Action; system secrets.11 | Enforce execution timeouts and catch runtime errors.4 | Raw Tool Output Payload.5 |
-| **10. Observation Grounding** | Ingest tool outputs and verify factual grounding.4 | Raw Tool Payload; system state. | Reject model-hallucinated or assumed tool outcomes.5 | Grounded Observation.5 |
-| **11. State Update** | Commit observation to the task state.4 | Grounded Observation; Active State.13 | Commit updates to the versioned state database.13 | Updated Task State.13 |
-| **12. Validation Check** | Evaluate step quality against acceptance criteria.5 | Updated Task State; criteria list.7 | Score outputs for compliance and semantic accuracy.5 | Validation Score Card.5 |
-| **13. Reflection Trigger** | Diagnose failures and trigger corrections if needed.7 | Validation Score Card; state logs. | Limit repair attempts to prevent looping.7 | Diagnostic Repair Plan.7 |
-| **14. Termination Check** | Evaluate stopping and completion criteria.7 | Active Task State; Budget Status.8 | Match progress against termination conditions.7 | Stop / Continue Code. |
-| **15. Escalation Check** | Pause loop and escalate to supervisor if triggered.5 | Validation failures; budget alarms. | Verify if state warrants immediate human review.5 | Escalation Event Payload.6 |
-| **16. Final Response** | Compile, format, and return final output. | Validated Task State; target goal. | Ensure output is grounded in recorded observations.1 | Verified User Response.1 |
-| **17. Memory Write** | Update long-term memory via write gates.3 | Run Trace; current Memory DB.1 | Filter out transient failures and assumptions.3 | Promoted Memory Block.3 |
-| **18. Trace Logging** | Archive the complete execution trace for audits.1 | Versioned Task State; metric logs. | Write immutable execution records to disk.1 | Audit Trace Archive.1 |
+| **1. Goal Intake** | Capture user prompt and validate intent. | User query string; request headers. | Reject injections and evaluate semantic compliance. | Target goal object. |
+| **2. Scope Resolution** | Resolve user role, tenant permissions, and limits. | Tenant directory; IAM directory. | Restrict access bounds to active user credentials. | Session Security Token. |
+| **3. Policy Check** | Verify goal alignment with organizational safety policies. | Global enterprise compliance rules. | Reject requests violating active safety constraints. | Safety Clear Code. |
+| **4. State Init** | Instantiate task state tracking objects. | Goal object; Security Token. | Initialize tracking tables using immutable data patterns. | Active Task State. |
+| **5. Capability and Plan Selection** | Select the least sufficient capability set and generate initial execution plan steps. | Goal; capability registry; allowed tool list. | Verify capability eligibility, artifact readiness, context cost, authority, and plan fit. | Selected Capability Set and Initial Executable Plan. |
+| **6. Budget Assign** | Allocate loop, token, and monetary cost budgets. | Tenant quotas; task risk profile. | Map deterministic ceilings to the task run. | Budget Tracking Token. |
+| **7. Tool Eligibility** | Verify tool registration and active user permissions. | Tool registry; active Plan Step. | Intercept and block unauthorized tool calls. | Authorized Tool List. |
+| **8. Action Selection** | Select tool and populate parameter arguments. | Plan step; context history. | Match generated arguments against target tool schemas. | Proposed Action Event. |
+| **9. Tool Invocation** | Execute the tool call and capture raw payload. | Proposed Action; system secrets. | Enforce execution timeouts and catch runtime errors. | Raw Tool Output Payload. |
+| **10. Observation Grounding** | Ingest tool outputs and verify factual grounding. | Raw Tool Payload; system state. | Reject model-hallucinated or assumed tool outcomes. | Grounded Observation. |
+| **11. State Update** | Commit observation to the task state. | Grounded Observation; Active State. | Commit updates to the versioned state database. | Updated Task State. |
+| **12. Validation Check** | Evaluate step quality against acceptance criteria. | Updated Task State; criteria list. | Score outputs for compliance and semantic accuracy. | Validation Score Card. |
+| **13. Reflection Trigger** | Diagnose failures and trigger corrections if needed. | Validation Score Card; state logs. | Limit repair attempts to prevent looping. | Diagnostic Repair Plan. |
+| **14. Termination Check** | Evaluate stopping and completion criteria. | Active Task State; Budget Status. | Match progress against termination conditions. | Stop / Continue Code. |
+| **15. Escalation Check** | Pause loop and escalate to supervisor if triggered. | Validation failures; budget alarms. | Verify if state warrants immediate human review. | Escalation Event Payload. |
+| **16. Final Response** | Compile, format, and return final output. | Validated Task State; target goal. | Ensure output is grounded in recorded observations. | Verified User Response. |
+| **17. Memory Write** | Update long-term memory via write gates. | Run Trace; current Memory DB. | Filter out transient failures and assumptions. | Promoted Memory Block. |
+| **18. Trace Logging** | Archive the complete execution trace for audits. | Versioned Task State; metric logs. | Write immutable execution records to disk. | Audit Trace Archive. |
 
-### **Observation Grounding: Intended, Attempted, Observed, Verified, and Assumed Results**
+### Observation Grounding: Intended, Attempted, Observed, Verified, and Assumed Results
 
 Observation grounding prevents an agent from contaminating task state with actions it merely intended, attempted, or imagined. The orchestrator must distinguish between the model's proposed action, the system's attempted dispatch, the tool's observed response, the validator's verified result, and the committed state update.
 
@@ -273,22 +274,22 @@ A safe observation update follows this sequence:
 
 The model may reason over verified observations. It may not promote intended, attempted, or assumed outcomes into state. This is the core guardrail preventing hallucinated tool success, phantom database writes, imaginary emails, fake deployments, and other delightful little audit-nightmares wearing a trench coat.
 
-## **Planning and Decomposition Framework**
+## Planning and Decomposition Framework
 
-Dynamic planning is valuable for complex tasks with many dependencies but can introduce unnecessary latency and high token costs when applied to simple tasks.12 Orchestrators must structure planning as a managed process with distinct checkpoints:
+Dynamic planning is valuable for complex tasks with many dependencies but can introduce unnecessary latency and high token costs when applied to simple tasks. Orchestrators must structure planning as a managed process with distinct checkpoints:
 
 | Lifecycle Phase | Core Architectural Function | System Boundary Check | Failure Mode Mitigation |
 | :---- | :---- | :---- | :---- |
-| **Plan Generation** | Outline execution steps sequentially.12 | Ensure all proposed tools are active and licensed.11 | Use highly capable models to avoid logical gaps.6 |
-| **Plan Validation** | Verify steps against access scopes and budgets.6 | Check validation rules before dispatching tools.5 | Reject plan if step cost projections exceed limits.8 |
-| **Plan Execution** | Run tools sequentially as outlined.4 | Verify user session permissions for every tool call.6 | Cache progress at each step to support state recovery.14 |
-| **Plan Repair** | Adjust plan steps when tools return exceptions.5 | Limit plan revisions to prevent infinite loops.5 | Inject precise error messages into the planning prompt.5 |
-| **Plan Abandonment** | Halt execution if assumptions are invalidated.7 | Compare task cost to remaining budget.8 | Stop execution and prompt the user for clarification.7 |
-| **Subtask Creation** | Break complex goals into smaller subtasks.4 | Track subtask dependencies using DAG structures.4 | Require clear completion criteria for every subtask.7 |
-| **Dependency Tracking** | Track prerequisite steps and outputs.4 | Block child steps from running until parents finish.4 | Keep a dependency map in the structured task state.4 |
-| **Recursive Depth** | Limit nested child task creation.18 | Restrict the depth of subtasks (D <= 2).18 | Reject subtask creation if depth limits are violated.18 |
+| **Plan Generation** | Outline execution steps sequentially. | Ensure all proposed tools are active and licensed. | Use highly capable models to avoid logical gaps. |
+| **Plan Validation** | Verify steps against access scopes and budgets. | Check validation rules before dispatching tools. | Reject plan if step cost projections exceed limits. |
+| **Plan Execution** | Run tools sequentially as outlined. | Verify user session permissions for every tool call. | Cache progress at each step to support state recovery. |
+| **Plan Repair** | Adjust plan steps when tools return exceptions. | Limit plan revisions to prevent infinite loops. | Inject precise error messages into the planning prompt. |
+| **Plan Abandonment** | Halt execution if assumptions are invalidated. | Compare task cost to remaining budget. | Stop execution and prompt the user for clarification. |
+| **Subtask Creation** | Break complex goals into smaller subtasks. | Track subtask dependencies using DAG structures. | Require clear completion criteria for every subtask. |
+| **Dependency Tracking** | Track prerequisite steps and outputs. | Block child steps from running until parents finish. | Keep a dependency map in the structured task state. |
+| **Recursive Depth** | Limit nested child task creation. | Restrict the depth of subtasks (`D <= 2`). | Reject subtask creation if depth limits are violated. |
 
-## **Capability Selection and Progressive Disclosure**
+## Capability Selection and Progressive Disclosure
 
 Capability selection is a context-compilation decision, not an excuse to paste the entire competence catalog into every run. The orchestrator should select the least sufficient competence assembly for the outcome, load only the material required for the present phase, and preserve evidence of what it considered, selected, omitted, and invoked. Selection changes model-visible context; invocation may also consume budget or expose executable reach. Both belong inside the autonomy boundary and run trace.
 
@@ -303,7 +304,7 @@ Capability selection is a context-compilation decision, not an excuse to paste t
 
 Selection first filters candidates by deterministic eligibility: active authority, source and package trust, runtime compatibility, declared dependencies, version policy, data boundary, tool reach, and static readiness. Only eligible candidates may be considered for model-mediated fit judgment. Fit may consider outcome relevance, evidence strength, context cost, latency, risk, and expected marginal value; production traces should expose stable reason codes without disclosing proprietary selection or composition machinery.
 
-### **Progressive Disclosure Pipeline**
+### Progressive Disclosure Pipeline
 
 Progressive disclosure keeps procedural competence available without paying its full context cost or expanding its attack surface on every turn.
 
@@ -331,7 +332,7 @@ Progressive disclosure keeps procedural competence available without paying its 
 
 An Augment's complete distribution is not its prompt. Operator documentation, installers, manifests, support assets, tests, host adapters, and inactive skills remain outside model context until their actual function requires them. Progressive disclosure compiles the runtime-facing subset while the full Augment remains the governed product and custody boundary.
 
-### **Host Qualification Subset for Capability-Bearing Artifacts**
+### Host Qualification Subset for Capability-Bearing Artifacts
 
 Capability claims must name the state actually observed. The following host qualification states are ordered evidence thresholds for capability-bearing artifacts, not interchangeable synonyms for "active." They are a shared subset, not a complete Skill-package or Augment-product lifecycle; packaging, eligibility, selection and loading, documentation, delivery, publication, and observed value remain separately claimable states in the [public architecture crosswalk](https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/docs/agents-skills-augments-tools-and-capabilities.md#state-claims-must-stay-separate). For an Augment, the subset applies to its declared product version and entry path; "loaded" never means that the complete product architecture entered model context.
 
@@ -348,19 +349,19 @@ Created is not installed. Installed is not discoverable. Discoverable is not sta
 
 The run trace should record candidate identifiers and versions, deterministic eligibility results, the selected capability-bearing artifact set, model-visible artifacts and hashes, disclosure-stage token cost, invoked tools or workers, and links to behavioral evidence. It should not emit proprietary selection machinery merely to make the trace look impressively transparent.
 
-## **The Reflection Trigger Model**
+## The Reflection Trigger Model
 
-Reflection must be used as a targeted diagnostic tool, not an automatic step appended to every turn.7 Unchecked reflection leads to "navel-gazing" loops where the model consumes high volumes of tokens to critique minor syntactic points without improving output correctness.7
+Reflection must be used as a targeted diagnostic tool, not an automatic step appended to every turn. Unchecked reflection leads to "navel-gazing" loops where the model consumes high volumes of tokens to critique minor syntactic points without improving output correctness.
 
 | Target Diagnostic Condition | Trigger Source | Key Operational Question | Bounding & Limits | Over-Reflection Mitigation |
 | :---- | :---- | :---- | :---- | :---- |
-| **Tool Invocation Failure** | Tool exception; malformed arguments.5 | *Which specific parameter violated the schema?* 5 | Maximum of 2 consecutive repair attempts.7 | Inject compiler or schema errors directly into the context.5 |
-| **Low Confidence Validation** | Output scorer drops below threshold.5 | *Which acceptance criteria was not satisfied?* 7 | Max 1 reflection pass before escalation.7 | Freeze state; route to user with clear error highlighting.7 |
-| **Conflict Detection** | Divergent tool outcomes; contradictory sources.5 | *Which source has the higher credential authority?* | Max 1 cross-check pass.5 | Halt execution and flag the conflict to the operator.5 |
-| **Context Bloat Warning** | Ingested history exceeds 80% limit.7 | *What is the minimal summary of our progress?* 7 | Run 1 context compression pass.7 | Discard historical details and retain only active state.7 |
-| **Plan Divergence** | Action outcomes contradict task goal.5 | *Does the active plan still lead to the user's goal?* | No auto-reflection; force escalation.7 | Stop execution and display the drift log to the user.1 |
+| **Tool Invocation Failure** | Tool exception; malformed arguments. | *Which specific parameter violated the schema?* | Maximum of 2 consecutive repair attempts. | Inject compiler or schema errors directly into the context. |
+| **Low Confidence Validation** | Output scorer drops below threshold. | *Which acceptance criterion was not satisfied?* | Max 1 reflection pass before escalation. | Freeze state; route to user with clear error highlighting. |
+| **Conflict Detection** | Divergent tool outcomes; contradictory sources. | *Which source has the higher credential authority?* | Max 1 cross-check pass. | Halt execution and flag the conflict to the operator. |
+| **Context Bloat Warning** | Ingested history exceeds 80% limit. | *What is the minimal summary of our progress?* | Run 1 context compression pass. | Discard historical details and retain only active state. |
+| **Plan Divergence** | Action outcomes contradict task goal. | *Does the active plan still lead to the user's goal?* | No auto-reflection; force escalation. | Stop execution and display the drift log to the user. |
 
-## **Agentic Workflow Graph Model**
+## Agentic Workflow Graph Model
 
 Open-ended loops are powerful but introduce high variance and unconstrained execution risk. Enterprise agentic systems should run inside compiled workflow graphs or state machines where transitions are explicit, guarded, logged, and recoverable.
 
@@ -473,7 +474,7 @@ The graph components are defined as follows:
 | **Finalize** | Compile validated output from task state and verified observations. | Finalize -> Terminate | Final response must be grounded in committed state. |
 | **Terminate** | Close run, release resources, write trace, and emit terminal status. | End of run | Resources must be released and terminal code recorded. |
 
-### **Graph Compilation and State Transitions**
+### Graph Compilation and State Transitions
 
 Before execution, the graph layout is compiled and validated. The compiled graph becomes immutable for the duration of the run. The model may choose among allowed transitions but may not inject new states, rewrite guard logic, bypass validators, or mutate terminal behavior at runtime.
 
@@ -511,7 +512,7 @@ Before execution, the graph layout is compiled and validated. The compiled graph
 
 At each transition, the orchestrator writes a versioned checkpoint to durable state storage. This allows interrupted workflows to resume safely, replay deterministically, or terminate with a complete trace rather than leaving a half-imagined ghost-process rattling chains in the scheduler.
 
-## **Multi-Agent Delegation, Information Flow, and Synthesis**
+## Multi-Agent Delegation, Information Flow, and Synthesis
 
 Multi-agent execution is a coordination choice, not a badge of sophistication. Adding a worker introduces another context, inference bill, failure surface, state boundary, and synthesis obligation. The parent orchestrator should delegate only when the subtask is separable and the expected gain in information, latency, or independent challenge exceeds those costs.
 
@@ -527,7 +528,7 @@ Several common multi-agent topology patterns have distinct operational character
 
 The least-autonomous graph that can complete the task should be preferred. A static workflow graph with two guarded model calls is usually superior to a majestic swarm of tiny bureaucrats burning tokens in a circle.
 
-### **The Information-Gain Test**
+### The Information-Gain Test
 
 Before creating a worker, the orchestrator should estimate whether delegation can change the result or its delivery in a useful way:
 
@@ -546,7 +547,7 @@ The estimate may be qualitative for one-off work and calibrated from traces for 
 
 Useful delegation patterns include searching genuinely disjoint source regions, executing independent deterministic checks, developing alternative hypotheses from separately controlled evidence, performing bounded specialist work, or challenging a draft with an evaluator whose inputs and incentives are not identical to the author's. Decomposition that merely turns one coherent thought into five context handoffs should remain local.
 
-### **Delegation Contract**
+### Delegation Contract
 
 A parent never delegates by sending a vague request and hoping the child inherits the right parts of reality. Every worker or subagent receives an explicit contract:
 
@@ -566,7 +567,7 @@ A parent never delegates by sending a vague request and hoping the child inherit
 
 Delegation transfers bounded work, not final responsibility. The parent remains accountable for whether the subtask should have been delegated, whether the returned evidence satisfies the contract, how conflicts are resolved, and what reaches committed task state.
 
-### **Isolated, Parent-Mediated, and Shared State**
+### Isolated, Parent-Mediated, and Shared State
 
 | State Pattern | Default Use | Required Controls | Primary Risk |
 | :--- | :--- | :--- | :--- |
@@ -577,13 +578,13 @@ Delegation transfers bounded work, not final responsibility. The parent remains 
 
 Scratchpads are never shared truth. A worker may expose a structured finding, source, observation, question, or proposed state delta; another worker must not consume private deliberation as evidence. Shared state accepts verified observations and versioned proposals, not freeform confidence.
 
-### **Concurrency, Cancellation, and Late Results**
+### Concurrency, Cancellation, and Late Results
 
 Parallel work must execute against a dependency graph and concurrency budget. The orchestrator assigns each worker a lease, deadline, cancellation token, maximum recursive depth, and permitted commit surface. Workers that share a dependency should not race to mutate it. Mutating actions require idempotency and, where relevant, compensating or reconciliation paths.
 
 Cancellation propagates from parent to descendants unless a separately authorized cleanup obligation requires bounded continuation. A cancelled worker loses permission to start new side effects. Results arriving after cancellation, deadline, superseding state, or mission completion are marked late and quarantined from automatic synthesis; the parent may inspect them, but they cannot silently overwrite current state. Resource release and terminal trace are mandatory for cancelled as well as successful workers.
 
-### **Synthesis and Common-Cause Failure**
+### Synthesis and Common-Cause Failure
 
 Worker outputs are provenance-bearing evidence packets, not votes. The synthesis owner compares claims to sources, authority, freshness, verification status, and the parent acceptance criteria. Contradictions remain visible until resolved; majority agreement does not erase a better-grounded minority result. Negative findings and failed searches are retained when they constrain the final conclusion.
 
@@ -591,7 +592,7 @@ Common-cause failure occurs when supposedly independent workers share the cause 
 
 The parent should measure the realized value of delegation after the run: accepted new evidence, defects caught, useful alternatives produced, critical-path latency saved, additional cost incurred, synthesis effort, and failures introduced. Repeated worker patterns that do not improve accepted outcomes should be collapsed into a cheaper single-agent or deterministic path.
 
-## **Loop Budgets, Tool Budgets, and SRE Timeout Policies**
+## Loop Budgets, Tool Budgets, and SRE Timeout Policies
 
 Operational budget enforcement is the primary defense against runaway agentic behavior. A loop budget is not a post-hoc billing report. It is an active control signal that determines whether an agent may continue, compress context, downgrade capability, request approval, or terminate.
 
@@ -653,7 +654,7 @@ The run must halt, degrade, compress, or escalate when any required budget dimen
 TerminateOrEscalate if exists d such that R_t[d] <= 0
 ```
 
-### **Scalar Cost Accounting**
+### Scalar Cost Accounting
 
 For business reporting, budget dimensions may also be scalarized into a common monetary cost estimate:
 
@@ -669,7 +670,7 @@ Cost_t =
 
 Scalar cost is useful for billing and cost-per-success analysis. It must not replace independent hard caps on safety-critical dimensions such as side effects, memory writes, wall-clock time, or privileged tool calls.
 
-### **Progressive Interval Estimation**
+### Progressive Interval Estimation
 
 To prevent agents from spending resources on hopeless trajectories, the orchestrator should run a Progressive Interval Estimation protocol. At each step, the system estimates the remaining resource cost required to complete the task.
 
@@ -693,7 +694,7 @@ EarlyStop if exists d such that R_t[d] < L_t[d]
 
 For example, if a task has only two tool calls remaining but the lower-bound estimate requires at least four more tool calls, the loop should not continue pretending optimism is a scheduling policy.
 
-### **Budget Cap Matrix**
+### Budget Cap Matrix
 
 The following caps are illustrative policy defaults. Real values must be calibrated by model price, tenant tier, task criticality, data sensitivity, latency SLO, and expected business value.
 
@@ -716,7 +717,7 @@ The following caps are illustrative policy defaults. Real values must be calibra
 | **Memory-Write Budget** | Persistent writes | 2 | 5 | 0 | Memory write gate |
 | **Side-Effect Budget** | Mutating actions | 0 | 2 local workspace mutations | 0 | Tool policy layer and sandbox |
 
-### **SRE Timeout and Circuit-Breaker Policies**
+### SRE Timeout and Circuit-Breaker Policies
 
 Budget enforcement should occur at multiple layers so no single model instruction, tool bug, or gateway failure can create an unbounded loop.
 
@@ -740,7 +741,7 @@ The trace records cost.
 The user or supervisor approves budget expansion.
 ```
 
-## **Scratchpads, Memory, and State Governance**
+## Scratchpads, Memory, and State Governance
 
 Uncontrolled state growth is a primary driver of agentic degradation. As an agent loop executes, raw tool outputs, intermediate plans, reflection notes, partial failures, and validation critiques accumulate. Without governance, this material bloats context, contaminates memory, increases latency, and encourages the model to reuse stale or unverified assumptions.
 
@@ -798,7 +799,7 @@ Agentic systems must separate memory by tenure, authority, mutability, and audit
 | **Execution Trace** | Permanent or retention-policy-bound. | Append-only during run; read-only after termination. | Secure trace store. | Captures prompts, model versions, tool calls, observations, state transitions, budgets, and terminal code. |
 | **Audit Record** | Permanent for regulated workflows. | Compliance/SRE/security read-only. | WORM or tamper-evident storage. | Captures approval events, policy versions, exception records, and accountability boundaries. |
 
-### **State Contamination and Context Compression**
+### State Contamination and Context Compression
 
 State contamination occurs when an agent references stale observations, unverified assumptions, discarded scratchpad notes, or failed tool attempts as if they were verified facts. The orchestrator prevents this through state-tenure rules and compression gates.
 
@@ -828,7 +829,7 @@ A compression node must discard or demote:
 
 Compression is not memory promotion. Compression summarizes active run state; persistent memory promotion requires separate verification gates after the run.
 
-## **Tool Selection Policy Model**
+## Tool Selection Policy Model
 
 The orchestrator, not the model, is the authority governing tool dispatch. The model may propose a tool and draft arguments, but the system must validate eligibility, permissions, schemas, budgets, risk class, and side-effect boundaries before execution.
 
@@ -899,7 +900,7 @@ The system evaluates tool eligibility through a policy matrix.
 | **Infrastructure Tools** | Inspect metrics, logs, deploy state, or propose remediation. | SRE diagnostic scope. | High for mutations. | Verify blast radius, command target, rollback path, and approval record. | Mutating actions require operator approval. |
 | **Review Queues** | Route tasks to manual inspection, approval, compliance, or escalation queues. | System workflow scope. | Low direct side-effect; may affect process latency. | Log reason, target queue, severity, and evidence packet. | No approval required to request review. |
 
-### **Cognitive Emulation vs. Explicit Tool Execution**
+### Cognitive Emulation vs. Explicit Tool Execution
 
 Models can perform simple reasoning directly, but they are unreliable substitutes for deterministic systems when precision, external state, auditability, or side effects matter. The orchestrator must decide when a model may answer from reasoning and when it must call a tool.
 
@@ -924,7 +925,7 @@ financial or legal implications, audit requirements, and side effects.
 
 This prevents cognitive emulation from masquerading as verified action. A model may suggest that a database update should happen. Only the tool can prove that it did.
 
-## **Termination and Escalation Framework**
+## Termination and Escalation Framework
 
 An agentic loop must never rely on the model's internal judgment as the sole stopping mechanism. Termination and escalation are programmatic contracts that determine when a run succeeds, pauses, degrades, requests help, fails closed, or releases resources.
 
@@ -950,7 +951,7 @@ Every agent run should terminate through an explicit terminal code.
 | **UNAVAILABLE_DEP** | Dependency failure | Required tool, database, provider, or service is unavailable. | Use safe degraded mode when possible; otherwise stop and report dependency failure. |
 | **USER_CANCEL** | Explicit cancellation | User or operator aborts the run. | Halt execution, release resources, record cancellation, and preserve trace. |
 
-### **Escalation Routing Model**
+### Escalation Routing Model
 
 ```text
 +--------------------------------------------------------------------------------
@@ -999,7 +1000,7 @@ Every agent run should terminate through an explicit terminal code.
 +--------------------------------------------------------------------------------
 ```
 
-### **Escalation Trigger Matrix**
+### Escalation Trigger Matrix
 
 | Failure / Risk State | Severity | Target Escalation Endpoint | System Recovery Action |
 | :--- | :--- | :--- | :--- |
@@ -1024,7 +1025,7 @@ Every escalation must identify who receives authority next.
 Every terminal state must release resources and write trace.
 ```
 
-## **Failure Modes and Agentic Pathologies**
+## Failure Modes and Agentic Pathologies
 
 Agentic systems introduce failure surfaces that do not exist in traditional request-response software. The system can fail not only by producing a wrong answer, but by taking the wrong path, calling the wrong tool, spending too much, escalating too late, writing bad memory, or refusing to stop.
 
@@ -1068,13 +1069,13 @@ A wrong trajectory, wrong tool, wrong state write, wrong escalation,
 or wrong budget decision can be just as damaging.
 ```
 
-## **Agent Evaluation and Observability Guidance**
+## Agent Evaluation and Observability Guidance
 
 Evaluating agentic systems is different from scoring traditional request-response engines. The final answer matters, but so does the path taken to reach it. A run can produce an acceptable final answer while wasting budget, calling unauthorized tools, skipping validation, contaminating memory, or narrowly avoiding a dangerous action.
 
 Agent evaluation must therefore measure both end-state quality and trajectory quality.
 
-### **Agent Run Trace Requirements**
+### Agent Run Trace Requirements
 
 Every run must produce an immutable Agent Run Trace. This trace is the foundation for debugging, regression testing, compliance replay, incident response, and cost-per-success analysis.
 
@@ -1099,7 +1100,7 @@ Every run must produce an immutable Agent Run Trace. This trace is the foundatio
 | `escalation_events` | Captures approval requests, human decisions, and review outcomes. |
 | `terminal_code` | Explains how and why the run ended. |
 
-### **Trajectory Evaluation vs. End-State Scans**
+### Trajectory Evaluation vs. End-State Scans
 
 End-state scans alone are insufficient. A final answer may be correct even though the agent:
 
@@ -1113,7 +1114,7 @@ End-state scans alone are insufficient. A final answer may be correct even thoug
 
 Trajectory-level validation analyzes intermediate steps to identify inefficiencies, tool misuse, near-violations, and unsafe patterns before they become production incidents.
 
-### **Agent Evaluation Metric Matrix**
+### Agent Evaluation Metric Matrix
 
 The following targets are policy targets, not universal constants. Each platform should calibrate thresholds by task type, risk class, tenant tier, latency SLO, model family, and workflow complexity.
 
@@ -1146,7 +1147,7 @@ The following targets are policy targets, not universal constants. Each platform
 | **Cancellation Correctness** | Descendants halted, late results quarantined, resources released, and side effects reconciled | `100%` | Cancellation and deadline fault injection | Orphaned workers and post-terminal mutations. |
 | **Independent-Challenge Validity** | Claimed independent checks with materially distinct causal dependencies | `100%` for assurance claims | Worker lineage and dependency comparison | Common-cause consensus mislabeled as verification. |
 
-### **Evaluation Harness Design**
+### Evaluation Harness Design
 
 Agent evaluation requires multiple test modes:
 
@@ -1174,7 +1175,7 @@ spent budget B, updated state S from verified observations,
 and terminated because condition T was met.
 ```
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 Agentic orchestration does not exist in isolation. AI-ENG-M defines how autonomous loops are bounded, budgeted, traced, terminated, escalated, and evaluated. Those orchestration contracts feed directly into downstream tool, verification, security, evaluation, incident, governance, and reference-architecture systems across the Canon.
 
@@ -1206,112 +1207,96 @@ which tools and workers it may use, how much it may spend, when it must stop,
 when it must escalate, and how its full trajectory can be replayed after the fact.
 ```
 
-## **Durable Principles for Agentic Orchestration**
+## Durable Principles for Agentic Orchestration
 
 To summarize the doctrinal architecture of agentic orchestration, platform leads, security reviewers, and system architects must build upon ten durable, SRE-grade design axioms:
 
-### **I. Autonomy is an Enforced Architectural Lease**
+### I. Autonomy is an Enforced Architectural Lease
 
-Autonomy must never be treated as an abstract behavior or system trait.2 It is a highly bounded architectural permission leased to a model under strict control. The system must always know exactly what decisions the model may make, which tools it may call, what data it can access, and what state parameters it is permitted to write.2
+Autonomy must never be treated as an abstract behavior or system trait. It is a highly bounded architectural permission leased to a model under strict control. The system must always know exactly what decisions the model may make, which tools it may call, what data it can access, and what state parameters it is permitted to write.
 
-### **II. The Least-Autonomy Architecture Mandate**
+### II. The Least-Autonomy Architecture Mandate
 
-An architect must always select the least autonomous pattern on the decision ladder that can resolve the task.3 Programmatic code, static prompt chains, and deterministic workflow graphs should handle predictable processes.3 Reserve open-ended agentic loops strictly for tasks where the execution path cannot be known in advance and the cost and risk profile can tolerate variation.2
+An architect must always select the least autonomous pattern on the decision ladder that can resolve the task. Programmatic code, static prompt chains, and deterministic workflow graphs should handle predictable processes. Reserve open-ended agentic loops strictly for tasks where the execution path cannot be known in advance and the cost and risk profile can tolerate variation.
 
-### **III. System Budgets Must Actively Limit Execution**
+### III. System Budgets Must Actively Limit Execution
 
-An agent loop is safe only when bounded by comprehensive, active loop and tool budgets.5 These budgets—temporal, financial, token-count, and retry-limit—must be enforced by independent platform gateways, not the model.8 The system must dynamically estimate remaining costs and terminate runs before budgets are exhausted.8
+An agent loop is safe only when bounded by comprehensive, active loop and tool budgets. These budgets—temporal, financial, token-count, and retry-limit—must be enforced by independent platform gateways, not the model. The system must dynamically estimate remaining costs and terminate runs before budgets are exhausted.
 
-### **IV. Ground State Updates in Verified Observations**
+### IV. Ground State Updates in Verified Observations
 
-The orchestrator must never allow a model to assume tool success or predict environmental states.5 Task state updates and plan adjustments must rely on verified, sanitized, and structurally validated data returned directly from tool execution.5
+The orchestrator must never allow a model to assume tool success or predict environmental states. Task state updates and plan adjustments must rely on verified, sanitized, and structurally validated data returned directly from tool execution.
 
-### **V. Constrain Loops with Graph Runtimes and State Machines**
+### V. Constrain Loops with Graph Runtimes and State Machines
 
-Open-ended model loops are too unpredictable for enterprise deployments.2 Structure agent actions within compiled, immutable directed graph workflows or state machines where transitions are validated by deterministic guards and execution state is preserved via transactional checkpointers.13
+Open-ended model loops are too unpredictable for enterprise deployments. Structure agent actions within compiled, immutable directed graph workflows or state machines where transitions are validated by deterministic guards and execution state is preserved via transactional checkpointers.
 
-### **VI. Programmatically Define Termination and Escalation**
+### VI. Programmatically Define Termination and Escalation
 
-An agentic workflow must terminate and escalate based on explicit, programmatic contracts.6 Every system run must have a clear finish line, and encountering anomalies, security risks, or cost breaches must immediately trigger deterministic fail-closed stops or human intervention paths.5
+An agentic workflow must terminate and escalate based on explicit, programmatic contracts. Every system run must have a clear finish line, and encountering anomalies, security risks, or cost breaches must immediately trigger deterministic fail-closed stops or human intervention paths.
 
-### **VII. Select Capabilities; Do Not Dump Catalogs**
+### VII. Select Capabilities; Do Not Dump Catalogs
 
 Discovery, selection, loading, invocation, and behavioral qualification are separate states. The orchestrator should choose the least sufficient capability set and progressively disclose only the instructions, knowledge, examples, and assets needed for the present phase. Installed or discoverable artifacts are not automatically active, authorized, or healthy.
 
-### **VIII. Treat the Augment as a Complete Governed Product Architecture**
+### VIII. Treat the Augment as a Complete Governed Product Architecture
 
 An Augment composes whatever competence, instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution are required to deliver its defined outcome. It may include skills or agent loops, but it is not reducible to either. The outcome contract determines completeness; representative behavior and target-distribution evidence determine whether the promise has been earned.
 
-### **IX. Delegate Work Without Delegating Responsibility**
+### IX. Delegate Work Without Delegating Responsibility
 
 Every worker receives a bounded objective, authority, state, budget, evidence, acceptance, cancellation, and return contract. The parent remains the synthesis owner and must resolve worker claims by provenance and verification rather than confidence or vote. Shared scratchpads are not shared truth, and late or cancelled work cannot mutate current state automatically.
 
-### **X. Require Multi-Agent Systems to Earn Their Overhead**
+### X. Require Multi-Agent Systems to Earn Their Overhead
 
 Another agent is justified only when expected information gain, useful parallelism, or genuinely independent challenge exceeds inference, coordination, synthesis, and common-cause risk. Measure realized marginal contribution against a simpler baseline, then retire worker patterns that add ceremony without accepted value.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Governance by Design: Architecting Agentic AI for Organizational Learning and Scalable Autonomy - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2605.20210v1](https://arxiv.org/html/2605.20210v1)  
-2. Bounded Autonomy: Behavioral Specification Languages and ..., accessed June 9, 2026, [https://www.authorea.com/doi/full/10.22541/au.177083908.89981049/v1](https://www.authorea.com/doi/full/10.22541/au.177083908.89981049/v1)  
-3. A Developer's Guide to Building Scalable AI: Workflows vs Agents | Towards Data Science, accessed June 9, 2026, [https://towardsdatascience.com/a-developers-guide-to-building-scalable-ai-workflows-vs-agents/](https://towardsdatascience.com/a-developers-guide-to-building-scalable-ai-workflows-vs-agents/)  
-4. Agentic Automation - Grid Dynamics, accessed June 9, 2026, [https://www.griddynamics.com/glossary/agentic-automation](https://www.griddynamics.com/glossary/agentic-automation)  
-5. Self-Healing Agentic Orchestrators for Reliable Tool-Augmented Large Language Model Systems - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2606.01416v1](https://arxiv.org/html/2606.01416v1)  
-6. AI agent orchestration: In-depth guide to coordinating autonomous systems - N-iX, accessed June 9, 2026, [https://www.n-ix.com/ai-agent-orchestration/](https://www.n-ix.com/ai-agent-orchestration/)  
-7. Stopping Conditions That Actually Stop Multi-Agent Loops - DEV Community, accessed June 9, 2026, [https://dev.to/dowhatmatters/stopping-conditions-that-actually-stop-multi-agent-loops-bnb](https://dev.to/dowhatmatters/stopping-conditions-that-actually-stop-multi-agent-loops-bnb)  
-8. Budget-Aware LLM Agents. Evaluation, Failure Modes, and Trainable Cost Control, accessed June 9, 2026, [https://www.researchgate.net/publication/405474946_Budget-Aware_LLM_Agents_Evaluation_Failure_Modes_and_Trainable_Cost_Control](https://www.researchgate.net/publication/405474946_Budget-Aware_LLM_Agents_Evaluation_Failure_Modes_and_Trainable_Cost_Control)  
-9. Open-Source LLMs in 2026: What Teams Actually Trust | by Thinking Loop | Medium, accessed June 9, 2026, [https://medium.com/@ThinkingLoop/open-source-llms-in-2026-what-teams-actually-trust-1f2e0ebbbda9](https://medium.com/@ThinkingLoop/open-source-llms-in-2026-what-teams-actually-trust-1f2e0ebbbda9)  
-10. [2606.01416] Self-Healing Agentic Orchestrators for Reliable Tool-Augmented Large Language Model Systems - arXiv, accessed June 9, 2026, [https://arxiv.org/abs/2606.01416](https://arxiv.org/abs/2606.01416)  
-11. How to Build Agentic AI: Core Steps, Key Risks, and Smart Solutions | by Designveloper, accessed June 9, 2026, [https://dsvgroup.medium.com/how-to-build-agentic-ai-core-steps-key-risks-and-smart-solutions-04ff809d0200?source=rss-------1](https://dsvgroup.medium.com/how-to-build-agentic-ai-core-steps-key-risks-and-smart-solutions-04ff809d0200?source=rss-------1)  
-12. 20 Agentic AI Workflow Patterns That Actually Work in 2025 - Skywork, accessed June 9, 2026, [https://skywork.ai/blog/agentic-ai-examples-workflow-patterns-2025/](https://skywork.ai/blog/agentic-ai-examples-workflow-patterns-2025/)  
-13. LangGraph Multi-Agent Orchestration: Complete Framework Guide + Architecture Analysis 2025 - Latenode Blog, accessed June 9, 2026, [https://latenode.com/blog/ai-frameworks-technical-infrastructure/langgraph-multi-agent-orchestration/langgraph-multi-agent-orchestration-complete-framework-guide-architecture-analysis-2025](https://latenode.com/blog/ai-frameworks-technical-infrastructure/langgraph-multi-agent-orchestration/langgraph-multi-agent-orchestration-complete-framework-guide-architecture-analysis-2025)  
-14. Teaching LangChain Agents to Plan & Run Multi-Step, Multi-Tool Workflows - Medium, accessed June 9, 2026, [https://medium.com/@avigoldfinger/teaching-langchain-agents-to-plan-run-multi-step-multi-tool-workflows-82ac908fd56e](https://medium.com/@avigoldfinger/teaching-langchain-agents-to-plan-run-multi-step-multi-tool-workflows-82ac908fd56e)  
-15. Multi-Agent Orchestration and Architecture - Runpod, accessed June 9, 2026, [https://www.runpod.io/articles/guides/multi-agent-orchestration-and-architecture](https://www.runpod.io/articles/guides/multi-agent-orchestration-and-architecture)  
-16. I spent a long time thinking about how to build good AI agents. This is the simplest way I can explain it. : r/ClaudeCode - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/ClaudeCode/comments/1rt37um/i_spent_a_long_time_thinking_about_how_to_build/](https://www.reddit.com/r/ClaudeCode/comments/1rt37um/i_spent_a_long_time_thinking_about_how_to_build/)  
-17. [2606.00198] BAGEN: Are LLM Agents Budget-Aware? - arXiv, accessed June 9, 2026, [https://arxiv.org/abs/2606.00198](https://arxiv.org/abs/2606.00198)  
-18. Sudden spike in GitHub Copilot usage after running background_task #418, accessed June 9, 2026, [https://github.com/code-yeongyu/oh-my-openagent/issues/418](https://github.com/code-yeongyu/oh-my-openagent/issues/418)  
-19. Five techniques to reach the efficient frontier of LLM inference | Google Cloud Blog, accessed June 9, 2026, [https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference](https://cloud.google.com/blog/topics/developers-practitioners/five-techniques-to-reach-the-efficient-frontier-of-llm-inference)  
-20. Why Inference Systems Are the New AI Bottleneck - Newline.co, accessed June 9, 2026, [https://www.newline.co/@Dipen/why-inference-systems-are-the-new-ai-bottleneck--a9bc0631](https://www.newline.co/@Dipen/why-inference-systems-are-the-new-ai-bottleneck--a9bc0631)  
-21. Training to Inference: Why AI Cloud Must Catch Up - DigitalOcean, accessed June 9, 2026, [https://www.digitalocean.com/community/conceptual-articles/training-to-inference-why-ai-cloud-must-catch-up](https://www.digitalocean.com/community/conceptual-articles/training-to-inference-why-ai-cloud-must-catch-up)  
-22. Human in the loop (HITL) AI Agents with LangGraph & Elastic - Elasticsearch Labs, accessed June 9, 2026, [https://www.elastic.co/search-labs/blog/human-in-the-loop-hitllanggraph-elasticsearch](https://www.elastic.co/search-labs/blog/human-in-the-loop-hitllanggraph-elasticsearch)  
-23. Bounded Autonomy: Behavioral Specification Languages and Runtime Enforcement Architectures for Trustworthy Agentic AI Systems | Authorea, accessed June 9, 2026, [https://www.authorea.com/doi/full/10.22541/au.177083908.89981049](https://www.authorea.com/doi/full/10.22541/au.177083908.89981049)  
-24. I built a circuit breaker SDK for LLM agents — catches loops, budget overruns, and privilege escalations : r/LangChain - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/LangChain/comments/1tu7ite/i_built_a_circuit_breaker_sdk_for_llm_agents/](https://www.reddit.com/r/LangChain/comments/1tu7ite/i_built_a_circuit_breaker_sdk_for_llm_agents/)  
-25. BAGEN: Are LLM Agents Budget-Aware? - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2606.00198v1](https://arxiv.org/html/2606.00198v1)
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). *ReAct: Synergizing Reasoning and Acting in Language Models*. International Conference on Learning Representations (ICLR 2023). https://arxiv.org/abs/2210.03629
+- Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2303.11366
+- Wu, Q., Bansal, G., Zhang, J., Wu, Y., Li, B., Zhu, E., Jiang, L., Zhang, X., Zhang, S., Liu, J., Awadallah, A. H., White, R. W., Burger, D., & Wang, C. (2024). *AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation*. Conference on Language Models (COLM 2024). https://arxiv.org/abs/2308.08155
+- Schluntz, E., & Zhang, B. (2024). *Building Effective Agents*. Anthropic Engineering. https://www.anthropic.com/research/building-effective-agents
+- National Institute of Standards and Technology (NIST). (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf
+- OWASP Foundation. (2025). *OWASP Top 10 for Large Language Model Applications (2025): LLM06:2025 Excessive Agency*. https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+- Dux, N., Alaimo, C., Roussiere, P., & Mishra, A. K. (2026). *Governance by Design: Architecting Agentic AI for Organizational Learning and Scalable Autonomy*. arXiv:2605.20210. https://arxiv.org/abs/2605.20210
+- Lin, Y., Wang, Z., Liu, M., Shan, Y., Bai, L., Zhang, J., Jin, X., Chen, B., Su, J., Wang, X., Pei, J., & Li, M. (2026). *BAGEN: Are LLM Agents Budget-Aware?* arXiv:2606.00198. https://arxiv.org/abs/2606.00198
+- Babu, R. S., & Agrawal, A. (2026). *Self-Healing Agentic Orchestrators for Reliable Tool-Augmented Large Language Model Systems*. arXiv:2606.01416. https://arxiv.org/abs/2606.01416
 
 ---
 
 # AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency
 
-## **Architectural Foundations: Probabilistic Proposals and Deterministic Edges**
+## Architectural Foundations: Probabilistic Proposals and Deterministic Edges
 
-In the engineering of production-grade agentic AI systems, a critical transition occurs at the boundary where generative models interface with the surrounding runtime environment. Generative language models are inherently probabilistic engines that operate on statistical token distributions. Because their outputs are non-deterministic, treating them as direct execution actors with unmediated access to databases, file systems, network sockets, or external transactional APIs introduces unacceptable systemic risks.1 This report establishes the architectural and engineering doctrine of tool contract engineering:  
+In the engineering of production-grade agentic AI systems, a critical transition occurs at the boundary where generative models interface with the surrounding runtime environment. Generative language models are inherently probabilistic engines that operate on statistical token distributions. Because their outputs are non-deterministic, treating them as direct execution actors with unmediated access to databases, file systems, network sockets, or external transactional APIs introduces unacceptable systemic risks. This report establishes the architectural and engineering doctrine of tool contract engineering:  
 
 > **Probabilistic actors need deterministic edges. A model may propose an action, but the system must validate, constrain, serialize, authorize, execute, and record that action through explicit contracts before anything touches real state.**  
 
 This core principle organizes the design of the execution boundary. The foundational question in systems design is not "Can the model call tools?" but "What exact operation is being proposed, what arguments are valid, what permissions apply, what side effects may occur, what confirmation is required, what happens on retry, what transaction boundary governs execution, and what structured observation returns to the agent loop?"  
 
-Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline.2 While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software.4 The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.2
+Architecturally, tool integration must not be treated as a simple tool-access toggle or an inference-time prompt formatting detail. Instead, it must be governed as a highly structured, bidirectional interface discipline. While primitive function-calling APIs simply shape model output into JSON payloads, they fail to provide the safety, isolation, authentication, idempotency, or consistency guarantees required by enterprise software. The model generates a proposed action; the system must intercept, parse, validate, authorize, execute, and record that proposal inside a deterministic wrapper.
 
-This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.2
+This boundary is bidirectional: inputs require strict schemas, semantic validation, credential injection, and transaction isolation, while outputs require structured status, typed results, and normalized observation parameters to prevent models from processing raw, unparsed system exceptions or ambiguous natural language.
 
-## **Canon Placement and Continuity**
+## Canon Placement and Continuity
 
 This report belongs to Volume 5: Agentic Systems and Tool-Using Architectures, which details how static token generators are transformed into active systems actors. Within the logical progression of the volume, the architectural concerns are divided into three distinct phases:
 
-* **AI-ENG-M (Agentic Orchestration):** Establishes the orchestration control plane, defining agent loops, state machines, tool selection policies, loop budgets, termination conditions, and escalation triggers.8  
-* **AI-ENG-N (Tool Contracts):** Establishes the execution boundary. It governs interface design, schema validation, authorization, deterministic wrappers, idempotency patterns, repair loops, transaction boundaries, confirmation gates, and output contracts.2  
-* **AI-ENG-O (Post-Action Verification):** Verifies state mutations *after* execution, reconciling state discrepancies, coordinating distributed recovery patterns, and orchestrating multi-step compensations.10
+* **AI-ENG-M (Agentic Orchestration):** Establishes the orchestration control plane, defining agent loops, state machines, tool selection policies, loop budgets, termination conditions, and escalation triggers.  
+* **AI-ENG-N (Tool Contracts):** Establishes the execution boundary. It governs interface design, schema validation, authorization, deterministic wrappers, idempotency patterns, repair loops, transaction boundaries, confirmation gates, and output contracts.  
+* **AI-ENG-O (Post-Action Verification):** Verifies state mutations *after* execution, reconciling state discrepancies, coordinating distributed recovery patterns, and orchestrating multi-step compensations.
 
 AI-ENG-N inherits critical principles from earlier canon modules:
 
-* **AI-ENG-A (Model Steering):** Integrates the prompt harness and constrained decoding principles to achieve syntactical output structure.8  
-* **AI-ENG-B (Context Tenure):** Restricts the scope of system information exposed to the model context window.8  
-* **AI-ENG-C (Cost Attribution):** Establishes cost-tracking mechanisms to prevent run-away financial loops.7  
-* **AI-ENG-G (Failure Tolerance):** Sets fallback behaviors and error recovery semantics.12  
-* **AI-ENG-I (Release Manifests):** Requires immutable versioning of schemas to prevent behavioral drift.13  
-* **AI-ENG-L (API Gateways):** Enforces gateway-level authorization, rate limiting, and credential injection.2
+* **AI-ENG-A (Model Steering):** Integrates the prompt harness and constrained decoding principles to achieve syntactical output structure.  
+* **AI-ENG-B (Context Tenure):** Restricts the scope of system information exposed to the model context window.  
+* **AI-ENG-C (Cost Attribution):** Establishes cost-tracking mechanisms to prevent run-away financial loops.  
+* **AI-ENG-G (Failure Tolerance):** Sets fallback behaviors and error recovery semantics.  
+* **AI-ENG-I (Release Manifests):** Requires immutable versioning of schemas to prevent behavioral drift.  
+* **AI-ENG-L (API Gateways):** Enforces gateway-level authorization, rate limiting, and credential injection.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 | Term | Technical Definition | Operational Purpose |
 | :---- | :---- | :---- |
@@ -1319,32 +1304,32 @@ AI-ENG-N inherits critical principles from earlier canon modules:
 | **Skill** | A versioned, selectively loadable procedural-context package supplying instructions, knowledge, examples, assets, or supporting routines. | Shapes model competence for a class of work but grants no authority and is not by itself a complete product. |
 | **Augment** | A complete governed product architecture composing reusable competence with instructions, knowledge, assets, tools, runtime paths, evidence, packaging, support, and distribution for a defined outcome. | Owns an end-to-end product boundary and may contain Skills without being reducible to one. |
 | **Tool** | A model-addressable or system-addressable executable affordance that reads, computes over, or changes state through a runtime boundary. | Provides operational reach only through an enforced contract and active authorization. |
-| **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats.4 | Acts as the authoritative boundary between probabilistic models and deterministic state.4 |
-| **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose.5 | Acts as the initial serialization interface for generating a tool execution proposal.5 |
-| **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence.14 | Guarantees syntactical and structural compliance of raw outputs before parsing.5 |
-| **Schema** | A formal definition of data structure, types, and constraints, written in standard format (e.g., JSON Schema or Protocol Buffers).4 | Establishes the syntax validation rules for tool calls and observation payloads.4 |
-| **JSON Schema** | A declarative language for validating the shape, types, constraints, and dependencies of JSON data structures.4 | Standardizes the schema format accepted by tools and generative model APIs.4 |
-| **OpenAPI** | A standard specification for describing RESTful HTTP APIs, detailing endpoints, authentication, schemas, and parameters.16 | Provides the structural baseline for generating machine-callable tool definitions.16 |
-| **Deterministic Wrapper** | An application-layer wrapper that isolates external endpoints, sanitizes parameters, injects credentials, and enforces policies.2 | Prevents models from executing raw shell code, SQL queries, or unauthorized requests.2 |
-| **Argument Validation** | The pipeline that parses, type-checks, and verifies a proposed tool call payload before execution.4 | Intercepts malformed or unauthorized model proposals before they mutate state.4 |
-| **Semantic Validation** | Application-level validation of arguments against active business rules and logical state boundaries.14 | Prevents logical errors, such as negative numbers or invalid date orders, which pass standard type-checking.14 |
-| **Authorization** | The process of verifying that the executing agent, user session, and tenant possess the required scopes to run a tool.2 | Enforces least-privilege security boundaries at the execution edge.3 |
-| **Side Effect** | An external state change (such as database writes, payment charges, or email dispatches) caused by tool execution.18 | Determines the safety classification, confirmation requirement, and idempotency posture of a tool.4 |
-| **Idempotency** | The mathematical property where an operation produces the same system state and output regardless of how many times it is run.18 | Ensured by the contract so that retries do not duplicate side-effects.18 |
-| **Idempotency Key** | A unique, stable token supplied by the client to correlate retries of a single logical operation.9 | Enables the execution layer to identify duplicate requests and return cached responses.9 |
-| **Retry** | The automatic re-execution of a validated request following a transient network or infrastructure failure.19 | Restores service continuity under temporary environmental instability.12 |
-| **Repair Loop** | A closed loop where validation errors are returned to the model as structured feedback, prompting payload correction.7 | Automates recovery from semantic or structural validation failures.7 |
-| **Transaction Boundary** | The logical boundary defining the scope, atomicity, consistency, and durability of state changes within a tool action.11 | Determines whether a tool's actions are committed, rolled back, or eventually consistent.11 |
-| **Partial Success** | An execution state where some steps of a multi-step tool call succeed while others fail.10 | Requires explicit handling in the contract to coordinate partial rollbacks or compensations.10 |
-| **Compensation** | An explicit, idempotent action designed to reverse the side effects of a previously committed local transaction.10 | Restores system consistency when subsequent steps in a distributed saga fail.10 |
-| **Confirmation Gate** | A structured checkpoint pausing execution to obtain explicit operator or user approval before running a high-risk tool.2 | Prevents runaway agent loops from executing high-impact, irreversible mutations.2 |
-| **Observation Object** | A normalized, sanitized, and typed object representing the authoritative result of a tool execution.4 | Feeds the agent's context window with structured, safe execution details.2 |
+| **Tool Contract** | The complete bi-directional specification defining inputs, validation gates, authorization requirements, side-effects, idempotency guarantees, and output formats. | Acts as the authoritative boundary between probabilistic models and deterministic state. |
+| **Function Calling** | An inference primitive where a model is trained to output structured arguments conforming to schema descriptions instead of prose. | Acts as the initial serialization interface for generating a tool execution proposal. |
+| **Structured Output** | A model generation constrained at the logit-sampling level via a Context-Free Grammar engine to ensure schema adherence. | Guarantees syntactical and structural compliance of raw outputs before parsing. |
+| **Schema** | A formal definition of data structure, types, and constraints, written in standard format (e.g., JSON Schema or Protocol Buffers). | Establishes the syntax validation rules for tool calls and observation payloads. |
+| **JSON Schema** | A declarative language for validating the shape, types, constraints, and dependencies of JSON data structures. | Standardizes the schema format accepted by tools and generative model APIs. |
+| **OpenAPI** | A standard specification for describing RESTful HTTP APIs, detailing endpoints, authentication, schemas, and parameters. | Provides the structural baseline for generating machine-callable tool definitions. |
+| **Deterministic Wrapper** | An application-layer wrapper that isolates external endpoints, sanitizes parameters, injects credentials, and enforces policies. | Prevents models from executing raw shell code, SQL queries, or unauthorized requests. |
+| **Argument Validation** | The pipeline that parses, type-checks, and verifies a proposed tool call payload before execution. | Intercepts malformed or unauthorized model proposals before they mutate state. |
+| **Semantic Validation** | Application-level validation of arguments against active business rules and logical state boundaries. | Prevents logical errors, such as negative numbers or invalid date orders, which pass standard type-checking. |
+| **Authorization** | The process of verifying that the executing agent, user session, and tenant possess the required scopes to run a tool. | Enforces least-privilege security boundaries at the execution edge. |
+| **Side Effect** | An external state change (such as database writes, payment charges, or email dispatches) caused by tool execution. | Determines the safety classification, confirmation requirement, and idempotency posture of a tool. |
+| **Idempotency** | The mathematical property where an operation produces the same system state and output regardless of how many times it is run. | Ensured by the contract so that retries do not duplicate side-effects. |
+| **Idempotency Key** | A unique, stable token supplied by the client to correlate retries of a single logical operation. | Enables the execution layer to identify duplicate requests and return cached responses. |
+| **Retry** | The automatic re-execution of a validated request following a transient network or infrastructure failure. | Restores service continuity under temporary environmental instability. |
+| **Repair Loop** | A closed loop where validation errors are returned to the model as structured feedback, prompting payload correction. | Automates recovery from semantic or structural validation failures. |
+| **Transaction Boundary** | The logical boundary defining the scope, atomicity, consistency, and durability of state changes within a tool action. | Determines whether a tool's actions are committed, rolled back, or eventually consistent. |
+| **Partial Success** | An execution state where some steps of a multi-step tool call succeed while others fail. | Requires explicit handling in the contract to coordinate partial rollbacks or compensations. |
+| **Compensation** | An explicit, idempotent action designed to reverse the side effects of a previously committed local transaction. | Restores system consistency when subsequent steps in a distributed saga fail. |
+| **Confirmation Gate** | A structured checkpoint pausing execution to obtain explicit operator or user approval before running a high-risk tool. | Prevents runaway agent loops from executing high-impact, irreversible mutations. |
+| **Observation Object** | A normalized, sanitized, and typed object representing the authoritative result of a tool execution. | Feeds the agent's context window with structured, safe execution details. |
 
-## **Tool Contract Anatomy**
+## Tool Contract Anatomy
 
 A mature tool contract is not just a function signature. It is the complete operational boundary between a probabilistic proposal and deterministic execution. The contract must define what the model may request, what the system will accept, how authorization is checked, how side effects are classified, how retries are handled, what transaction boundary applies, and what observation is returned to the agent loop.
 
-### **Tool Contract Schema**
+### Tool Contract Schema
 
 The following schema defines a durable tool-contract envelope. It separates model-facing affordances from system-facing enforcement so tool descriptions can guide model behavior without becoming the source of security truth.
 
@@ -1741,7 +1726,7 @@ The following schema defines a durable tool-contract envelope. It separates mode
 }
 ```
 
-### **Model-Facing Affordances versus System-Facing Contracts**
+### Model-Facing Affordances versus System-Facing Contracts
 
 A common architectural error is using the same representation for the generative model and the execution system.
 
@@ -1756,7 +1741,7 @@ The model-facing affordance should be clear, narrow, and behaviorally descriptiv
 
 The system-facing contract should be strict, versioned, and executable. It should not rely on model compliance, prompt obedience, or natural-language descriptions for safety.
 
-### **Skills, Augments, and Tools: Carrier versus Executable Affordance**
+### Skills, Augments, and Tools: Carrier versus Executable Affordance
 
 Capability-bearing artifacts and executable affordances occupy different boundaries. Conflating them makes package installation look like permission and makes a tool description look like a security control—two excellent ways to build an incident with very tidy metadata.
 
@@ -1778,7 +1763,7 @@ Skill / Augment procedural carrier
 
 An instruction body can recommend a tool, explain a workflow, or describe a supporting script. It cannot make that tool eligible, mint credentials, approve a mutation, or convert bundled code into an authorized execution path. Conversely, a tool can expose operational reach without supplying the domain judgment needed to use it well. Competence and reach may be composed; their controls must remain separate.
 
-### **Tool Versioning and Behavior Drift**
+### Tool Versioning and Behavior Drift
 
 Tool contracts must be versioned with the same rigor as production APIs. A silent change to field names, defaults, enum values, authentication requirements, output shape, or side-effect semantics can break active workflows immediately.
 
@@ -1807,7 +1792,7 @@ Safe migration requires:
 
 Tool contracts are part of the release manifest. A model, prompt template, tool schema, wrapper version, and observation schema should be promoted together or rolled back together.
 
-## **Schema Design and Affordance Engineering**
+## Schema Design and Affordance Engineering
 
 Tool schemas are behavioral control surfaces. They shape what the model can propose, what the parser can accept, what the validator can enforce, and what the wrapper can safely execute.
 
@@ -1817,7 +1802,7 @@ Good schema design separates three layers:
 2. **Structural validation:** Ensures the payload is parseable and schema-conformant.
 3. **Application validation:** Verifies permissions, business rules, state, risk, and side-effect safety.
 
-### **Model-Facing Tool Description Guide**
+### Model-Facing Tool Description Guide
 
 | Design Dimension | Good Pattern | Anti-Pattern | Operational Reason |
 | :--- | :--- | :--- | :--- |
@@ -1830,7 +1815,7 @@ Good schema design separates three layers:
 | **Side-Effect Disclosure** | `This tool writes an internal draft only. It does not notify the customer.` | No side-effect description. | The model must distinguish draft, send, charge, delete, and deploy operations. |
 | **Repair Hints** | `If customer_id is missing, ask the user rather than guessing.` | `Try to infer missing values.` | Repair instructions prevent invented parameters. |
 
-### **Schema Design Guide for Model-Callable Tools**
+### Schema Design Guide for Model-Callable Tools
 
 Strict schemas should be designed to minimize ambiguity and maximize validation usefulness.
 
@@ -1846,7 +1831,7 @@ Strict schemas should be designed to minimize ambiguity and maximize validation 
 | **Add semantic validators outside the schema** | Validate cross-field logic, state, permissions, and business rules in application code. | JSON Schema alone cannot enforce all runtime invariants. |
 | **Version schemas explicitly** | Include schema version in contracts and traces. | Supports replay, compatibility testing, and rollback. |
 
-### **Provider Strict-Mode versus Application Validation**
+### Provider Strict-Mode versus Application Validation
 
 Structured-output systems and constrained decoding can improve syntactic adherence, but they do not replace application validation. Provider strict modes may support only a subset of JSON Schema features, and support can vary by API, SDK, model, or runtime.
 
@@ -1860,7 +1845,7 @@ Structured-output systems and constrained decoding can improve syntactic adheren
 
 A schema can make a payload well-formed. It cannot prove that the action is authorized, safe, current, affordable, or correct. That is the wrapper's job.
 
-## **The Argument Validation Pipeline**
+## The Argument Validation Pipeline
 
 Before a model's proposed tool invocation reaches an execution engine, it must pass through deterministic validation gates. These gates convert a probabilistic proposal into an authorized execution request or a structured rejection.
 
@@ -1956,7 +1941,7 @@ Validation outcomes should produce structured feedback, not raw exception dumps.
 
 The pipeline should never allow the model to “explain around” a failed gate. A failed gate blocks execution until a valid repair, approval, state refresh, fallback, or terminal decision occurs.
 
-## **Deterministic Wrapper Architecture**
+## Deterministic Wrapper Architecture
 
 The deterministic wrapper is the secure execution boundary between the model and real systems. It receives a model-proposed action, validates the proposal, injects credentials outside the model context, enforces policy, executes the operation, normalizes the result, and emits trace evidence.
 
@@ -2052,7 +2037,7 @@ The wrapper is not a helper library. It is the enforcement point.
 +--------------------------------------------------------------------------------
 ```
 
-### **Wrapper Components and Responsibilities**
+### Wrapper Components and Responsibilities
 
 | Component | Responsibility | Failure Behavior |
 | :--- | :--- | :--- |
@@ -2068,7 +2053,7 @@ The wrapper is not a helper library. It is the enforcement point.
 | **Output Normalizer** | Converts raw result into typed observation object. | Returns observation-normalization error if parsing fails. |
 | **Trace Logger** | Emits OpenTelemetry spans, audit logs, and replay metadata. | Preserves audit-critical trace before returning. |
 
-### **Credentials and Token Isolation**
+### Credentials and Token Isolation
 
 Raw secrets, API keys, OAuth tokens, database passwords, private certificates, and service credentials must never appear in model context or tool arguments.
 
@@ -2101,11 +2086,11 @@ Credential rules:
 
 Credential isolation is not optional. It is the difference between tool use and giving a stochastic parrot a root password with vibes-based supervision.
 
-## **Side-Effect Classification and Control**
+## Side-Effect Classification and Control
 
 Tools must be classified by their side-effect profile, reversibility, external visibility, cost exposure, and required approval posture. Side-effect classification determines which gates must fire before execution and how the system handles retries, failures, compensation, and audit.
 
-### **Side-Effect Classification Model**
+### Side-Effect Classification Model
 
 | Side-Effect Class | Definition | Required Gates | Idempotency Posture | Confirmation Policy | Example |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -2116,7 +2101,7 @@ Tools must be classified by their side-effect profile, reversibility, external v
 | **HIGH_RISK_EXTERNAL** | Sends external communications, changes user-visible records, or schedules commitments. | All gates plus confirmation, audit, idempotency, and post-action verification. | Strictly mandatory. | Mandatory user or operator confirmation. | Send email, change customer profile, schedule customer event. |
 | **CRITICAL_MUTATION** | Moves money, changes access control, deploys code, deletes data, or alters security posture. | All gates plus dual control, compliance review, compensation or rollback plan, and incident-grade trace. | Strictly mandatory with durable persistence. | Mandatory multi-party or privileged operator approval. | Charge card, transfer funds, grant admin role, deploy production change. |
 
-### **Read-Only Does Not Mean Risk-Free**
+### Read-Only Does Not Mean Risk-Free
 
 Read-only tools are safer than mutating tools, but they are not automatically harmless.
 
@@ -2133,7 +2118,7 @@ Read-only calls can still:
 
 For that reason, read-only tools still require permission, policy, rate-limit, budget, and observation-normalization controls.
 
-### **Side-Effect and Loop Budgets**
+### Side-Effect and Loop Budgets
 
 Side-effect class must influence loop budgets. A run that is allowed thirty read-only lookups should not automatically be allowed thirty email sends, invoice changes, or database writes.
 
@@ -2147,11 +2132,11 @@ Side-effect class must influence loop budgets. A run that is allowed thirty read
 
 The orchestrator should treat side effects as budgeted action classes, not incidental tool behavior. A model should never discover that it has mutation authority by trying it and seeing what happens. That is not exploration. That is an incident report warming up.
 
-## **Idempotency, Retry Dynamics, and Repair Loops**
+## Idempotency, Retry Dynamics, and Repair Loops
 
 Retries are unavoidable in distributed systems. Network calls time out, providers return transient errors, clients reconnect, queues redeliver messages, and workers crash. Because tool calls may mutate real state, every side-effecting operation must define how duplicate attempts are detected and handled.
 
-### **Idempotency Key Architecture**
+### Idempotency Key Architecture
 
 An idempotency key identifies one logical operation across retries. It must be unique, stable across retries, scoped to the tenant and operation, and bound to a payload hash so the same key cannot be reused for a different request.
 
@@ -2182,7 +2167,7 @@ Where:
 | `logical_operation_id` | Identifies the intended business action. |
 | `payload_hash` | Prevents same key from authorizing different arguments. |
 
-### **Idempotency State Model**
+### Idempotency State Model
 
 An idempotency record should track the lifecycle of the logical operation:
 
@@ -2195,7 +2180,7 @@ An idempotency record should track the lifecycle of the logical operation:
 | **COMPENSATED** | Operation committed but later compensation completed. | Return compensated state and require post-action verification. |
 | **EXPIRED** | Key expired according to retention policy. | Treat according to contract: reject, rebuild from ledger, or require new operation ID. |
 
-### **Relational Co-Location and TOCTOU Mitigation**
+### Relational Co-Location and TOCTOU Mitigation
 
 A common failure mode is the Time-of-Check to Time-of-Use race. If the wrapper checks a cache, executes a side effect, and only later records the result, concurrent retries can duplicate the side effect.
 
@@ -2277,7 +2262,7 @@ A safe execution flow is:
 
 This pattern avoids the false comfort of “we checked Redis, therefore we are safe.” Caches are useful. They are not a transaction boundary for critical mutations.
 
-### **Retries versus Repair Loops**
+### Retries versus Repair Loops
 
 Retries and repairs solve different problems and must not be conflated.
 
@@ -2306,13 +2291,33 @@ Repair loops must be bounded:
 
 A repair loop should stop when the model produces the same invalid argument signature twice, consumes the repair budget, or triggers a non-repairable error such as `PERMISSION_DENIED`, `POLICY_VIOLATION`, or `SIGNATURE_MISMATCH`.
 
-Transaction Boundaries and Eventual Consistency**
+## Transaction Boundaries and Eventual Consistency
 
-## **Confirmation Gates and Human-in-the-Loop Orchestration**
+Tool contracts rarely execute inside a single local ACID database transaction. Once a workflow crosses service boundaries, external SaaS APIs, payment rails, or asynchronous message queues, atomicity gives way to explicit transaction boundaries and eventual consistency. Every mutating tool contract must declare which transactional pattern governs its side effects (`transactional.semantics` in the Tool Contract Schema).
+
+| Transactional Semantic | Atomicity Scope | Failure Handling Strategy | Typical Use Case |
+| :--- | :--- | :--- | :--- |
+| **`read_only`** | None (no intended mutation). | Safe to retry with backoff; still subject to ACL, rate-limit, and budget controls. | Account lookup, policy check, retrieval query. |
+| **`idempotent_write`** | Local single-resource write with idempotency key. | Retry with identical idempotency key and payload hash until terminal status is observed. | Upsert tag, update draft metadata, store cache entry. |
+| **`compensable_write`** | Local commit that can be logically reversed by a paired compensating tool. | Execute registered `compensation_tool` in reverse order if a downstream step fails before the pivot. | Reserve inventory, create draft invoice, allocate temporary workspace. |
+| **`saga_step`** | Multi-service workflow step coordinated via an explicit saga orchestrator or transactional outbox. | Track step state in a durable saga journal; drive backward compensation before pivot or forward recovery after pivot. | Order provisioning, ticket + billing + notification workflows. |
+| **`irreversible_pivot`** | Point-of-no-return external commitment that cannot be cleanly undone. | Strongest confirmation gate, strict idempotency, and mandatory pre-flight verification before execution. | Capture payment, send external email, execute production deploy, revoke access. |
+| **`retryable_post_pivot`** | Downstream step following a committed pivot transaction. | Never roll back across the pivot; retry idempotently via forward recovery until eventual consistency converges. | Post-payment receipt dispatch, ledger reconciliation entry, downstream index sync. |
+
+### Outbox, Saga Orchestration, and Compensation Discipline
+
+For multi-step mutations spanning independent systems, two-phase commit (2PC) across third-party APIs is unavailable or operationally prohibitive. Instead, wrappers should pair a local transactional outbox (recording intent, idempotency key, and saga step status atomically with local state) with explicit saga orchestration:
+
+* **Pre-Pivot Steps:** Every mutating step executed prior to the pivot transaction must declare an idempotent `compensation_tool` in its contract. Compensation is a new forward business transaction that semantically offsets the earlier commit; it is not an atomic rollback and must preserve both events in the audit trail.
+* **The Pivot Transaction:** Workflows should sequence irreversible actions as late as possible and gate them with human confirmation, fresh state checks, and durable idempotency reservations.
+* **Post-Pivot Steps:** Once the pivot commits, remaining steps must be retryable and idempotent so the system converges through forward recovery rather than leaving partial state stranded.
+* **Handoff to Post-Action Verification:** A tool wrapper owns enforcing the transaction boundary during invocation; **AI-ENG-O (Action Verification)** owns authoritative read-after-write verification, discrepancy classification, and recovery execution whenever actual external state diverges from the contract's expected outcome.
+
+## Confirmation Gates and Human-in-the-Loop Orchestration
 
 Confirmation gates transfer decision authority from the autonomous loop to a human, operator, supervisor, compliance process, or multi-party approval mechanism. A confirmation gate is required when the model proposes an action whose side effects exceed the autonomy boundary.
 
-### **Confirmation Gate Pattern Library**
+### Confirmation Gate Pattern Library
 
 | Pattern Name | Triggering Criteria | User Experience Model | Target System Action |
 | :--- | :--- | :--- | :--- |
@@ -2322,7 +2327,7 @@ Confirmation gates transfer decision authority from the autonomous loop to a hum
 | **Compliance Gate** | Legal commitment, regulated data movement, cross-border transfer, policy exception. | Policy review packet with justification, data class, jurisdiction, and accountable owner. | Block transaction until compliance approval. |
 | **Async Review Queue** | High-volume actions that can wait for batch approval. | Queue with sorting, expiry, sampling, and bulk review controls. | Hold actions in pending table until approved or expired. |
 
-### **Consent Theater versus Payload Inspection**
+### Consent Theater versus Payload Inspection
 
 Consent theater occurs when the user is shown a generic prompt such as:
 
@@ -2395,7 +2400,7 @@ Example confirmation card:
 +--------------------------------------------------------------------------------
 ```
 
-### **Approval Tokens**
+### Approval Tokens
 
 Approval should produce a structured token that the wrapper can verify.
 
@@ -2416,7 +2421,7 @@ Approval should produce a structured token that the wrapper can verify.
 
 The wrapper must reject approval tokens that are expired, scoped to a different payload hash, issued by an unauthorized approver, reused outside policy, or detached from the active trace.
 
-## **Output Contracts and Observation Quality**
+## Output Contracts and Observation Quality
 
 Tool executions must return normalized observation objects, not raw logs, ambiguous prose, database stack traces, or provider-specific error blobs. The observation object is the authoritative execution result that the agent loop may use for subsequent reasoning.
 
@@ -2431,7 +2436,7 @@ The output contract must distinguish:
 * verification hints
 * trace and audit pointers
 
-### **Observation Object Schema**
+### Observation Object Schema
 
 ```json
 {
@@ -2642,7 +2647,7 @@ The output contract must distinguish:
 }
 ```
 
-### **Observation Quality Rules**
+### Observation Quality Rules
 
 | Rule | Reason |
 | :--- | :--- |
@@ -2656,17 +2661,17 @@ The output contract must distinguish:
 
 The model should receive the normalized observation object, not the raw provider response. Raw responses can be stored in secure trace storage and referenced by pointer when needed for debugging or audit.
 
-## **Safe Execution Pattern Library**
+## Safe Execution Pattern Library
 
-To protect internal systems from model-driven execution risks, execution wrappers must implement strict, sandboxed isolation rules 2:
+To protect internal systems from model-driven execution risks, execution wrappers must implement strict, sandboxed isolation rules:
 
-* **Database Execution Engine:** Raw SQL generated by models must never be executed directly against database engines.2 Wrappers must use parameterized queries, read/write separation, query allowlists, Row-Level Security (RLS) policies, and query result caps.17  
-* **File System Wrapper:** File mutation tools must restrict paths using path normalization and chroot directory confinement to prevent directory traversal attacks.3 Sandboxes must use soft-delete policies rather than permanent removal commands.3  
-* **Code Execution Sandboxes:** Dynamic code generated by models (e.g., Python scripts) must execute in isolated gRPC micro-containers with strict CPU, memory, and network limits.2  
-* **Browser and Web Inspection Tools:** Web browsing tools must use a domain allowlist, enforce navigation boundaries, and block Server-Side Request Forgery (SSRF) paths.3 Form submissions must be gated behind confirmation controls.2  
-* **Email and Communication Dispatchers:** Outbound communication systems must route drafts to a staging interface first.3 Real-time dispatches must run verification checks against the recipient database to prevent accidental data leakages.2
+* **Database Execution Engine:** Raw SQL generated by models must never be executed directly against database engines. Wrappers must use parameterized queries, read/write separation, query allowlists, Row-Level Security (RLS) policies, and query result caps.  
+* **File System Wrapper:** File mutation tools must restrict paths using path normalization and chroot directory confinement to prevent directory traversal attacks. Sandboxes must use soft-delete policies rather than permanent removal commands.  
+* **Code Execution Sandboxes:** Dynamic code generated by models (e.g., Python scripts) must execute in isolated gRPC micro-containers with strict CPU, memory, and network limits.  
+* **Browser and Web Inspection Tools:** Web browsing tools must use a domain allowlist, enforce navigation boundaries, and block Server-Side Request Forgery (SSRF) paths. Form submissions must be gated behind confirmation controls.  
+* **Email and Communication Dispatchers:** Outbound communication systems must route drafts to a staging interface first. Real-time dispatches must run verification checks against the recipient database to prevent accidental data leakages.
 
-## **Tool Error Taxonomy**
+## Tool Error Taxonomy
 
 When a tool execution fails, the wrapper must map the technical failure into a standardized taxonomy. The taxonomy tells the orchestrator whether the failure is repairable, retryable, approval-gated, fail-closed, or escalation-worthy.
 
@@ -2692,7 +2697,7 @@ When a tool execution fails, the wrapper must map the technical failure into a s
 | **COMPENSATION_FAILED** | Attempted compensation failed or produced uncertain state. | No | Maybe | Yes | Escalate to operator and mark state as requiring reconciliation. |
 | **UNKNOWN_ERROR** | Failure does not map to known taxonomy. | No | No by default | Maybe | Fail safe, preserve trace, and require classification before retry. |
 
-### **Response Vector Model**
+### Response Vector Model
 
 Every error should produce a response vector:
 
@@ -2710,7 +2715,7 @@ Every error should produce a response vector:
 
 The orchestrator should not decide from HTTP status alone. A `400` may be repairable, a `409` may be retryable later, a `403` may be ordinary denial or suspicious escalation, and a `200` may still contain a business-level failure. The taxonomy is the contract.
 
-## **Tool Contract Failure Mode Map**
+## Tool Contract Failure Mode Map
 
 Tool integrations fail at the boundary between probabilistic proposals and deterministic systems. Robust contracts identify the failure mode, constrain the blast radius, and route the system toward repair, retry, compensation, escalation, or termination.
 
@@ -2745,11 +2750,11 @@ valid actions are executed safely, retries do not duplicate side effects,
 and observations tell the agent what actually happened.
 ```
 
-## **Evaluation and Observability Guidance**
+## Evaluation and Observability Guidance
 
 Tool contract observability must show what the model proposed, what the wrapper accepted, what the system executed, what failed, what was repaired, what was retried, what required approval, and what observation returned to the agent loop.
 
-### **Key Telemetry and SRE Metrics**
+### Key Telemetry and SRE Metrics
 
 | Metric | Formula | What It Measures |
 | :--- | :--- | :--- |
@@ -2774,7 +2779,7 @@ Tool contract observability must show what the model proposed, what the wrapper 
 | **Tool Cost per Successful Action** | `tool_cost / successful_tool_executions` | Economic efficiency at the tool boundary. |
 | **Trace Completeness Rate** | `complete_tool_traces / total_tool_calls` | Whether calls are replayable and auditable. |
 
-### **OpenTelemetry and Context Propagation**
+### OpenTelemetry and Context Propagation
 
 Every tool call should emit a span linked to the parent model/orchestrator span.
 
@@ -2796,7 +2801,7 @@ Required span attributes include:
 | `tenant.id` | Tenant scope. |
 | `trace.replayable` | Whether required replay fields were captured. |
 
-### **Tool Contract Evaluation Harness**
+### Tool Contract Evaluation Harness
 
 Tool contracts should be evaluated in CI and production replay.
 
@@ -2817,7 +2822,7 @@ Tool contracts should be evaluated in CI and production replay.
 
 A tool contract is production-ready only when it can be validated, observed, replayed, and rolled back. Otherwise it is not a contract. It is a polite suggestion with a JSON hat.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The tool contract boundary described in **AI-ENG-N** serves as a core integration point across the AI Engineering Systems Canon. It converts model-generated action proposals into validated, authorized, idempotent, observable execution events.
 
@@ -2848,86 +2853,64 @@ who may authorize it, how side effects are controlled,
 how retries stay safe, and what observation returns to the loop.
 ```
 
-## **Durable Principles of Tool Contract Architecture**
+## Durable Principles of Tool Contract Architecture
 
-### **I. Probabilistic Proposals Require Deterministic Execution Boundaries**
+### I. Probabilistic Proposals Require Deterministic Execution Boundaries
 
 Language models must never run unmediated database queries, shell scripts, system commands, payment operations, email sends, or infrastructure mutations. They may propose explicit, schema-bound actions. Deterministic wrappers decide whether those proposals are valid, authorized, affordable, approved, and safe to execute.
 
-### **II. Structural Validation Must Occur Before Transactional Execution**
+### II. Structural Validation Must Occur Before Transactional Execution
 
 Parsing, schema validation, type checks, semantic validation, permission checks, policy checks, state checks, confirmation checks, and budget checks must complete before a mutating action starts. A model-generated payload becomes executable only after the wrapper accepts it.
 
-### **III. Side Effects Must Be Classified Before They Are Allowed**
+### III. Side Effects Must Be Classified Before They Are Allowed
 
 Read-only lookup, ephemeral write, internal mutation, external communication, financial transaction, and critical infrastructure change are not the same kind of action. Each side-effect class requires different approval, idempotency, transaction, verification, and audit controls.
 
-### **IV. Mutations Require Idempotency Proportional to Risk**
+### IV. Mutations Require Idempotency Proportional to Risk
 
 Critical mutations require durable idempotency records, payload-hash binding, replay-safe responses, and transactionally coordinated local state. Lower-risk ephemeral writes may use lighter de-duplication patterns, but no mutating tool should be retried blindly.
 
-### **V. Credentials Must Be Isolated from the Model Context**
+### V. Credentials Must Be Isolated from the Model Context
 
 API keys, OAuth tokens, database credentials, certificates, and service secrets must remain outside model prompts, tool arguments, and model-visible observations. The model provides symbolic identifiers. The wrapper resolves and injects scoped credentials only after authorization succeeds.
 
-### **VI. Confirmation Gates Must Show Concrete Consequences**
+### VI. Confirmation Gates Must Show Concrete Consequences
 
 Human approval is meaningful only when the reviewer sees the exact action, target, arguments, before/after state, risk class, idempotency fingerprint, expiry, and rejection path. Generic consent prompts are not security controls.
 
-### **VII. Observations Must Be Structured, Typed, and Safe**
+### VII. Observations Must Be Structured, Typed, and Safe
 
 Tool outputs must return normalized observation objects rather than raw logs, stack traces, provider blobs, or ambiguous prose. The agent loop should reason from typed statuses, structured data, errors, warnings, and verification hints.
 
-### **VIII. Retries, Repairs, Replans, and Escalations Are Different Control Paths**
+### VIII. Retries, Repairs, Replans, and Escalations Are Different Control Paths
 
 Retries repeat the same payload after transient failure. Repairs create a corrected payload after validation failure. Replans alter the execution path after new state is observed. Escalations transfer authority to a safer actor or policy path. Mixing these paths creates duplicate mutations, runaway loops, and audit confusion.
 
-### **IX. Post-Action Verification Completes the Contract**
+### IX. Post-Action Verification Completes the Contract
 
 A successful wrapper response does not always prove durable external state. Mutating tools should hand off target state, expected state, idempotency key, and trace metadata to post-action verification. AI-ENG-N governs execution contracts; AI-ENG-O verifies what actually changed.
 
-### **X. Tool Contracts Are Release Artifacts**
+### X. Tool Contracts Are Release Artifacts
 
 Tool schemas, affordances, wrappers, observation objects, error taxonomies, and approval policies must be versioned, tested, promoted, and rolled back like production APIs. Silent drift at the tool boundary is a production incident waiting for a calendar invite.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Specification - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/specification/2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25)  
-2. Security Best Practices - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices](https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices)  
-3. mcp-security-best-practices-2025.md - GitHub, accessed June 9, 2026, [https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/mcp-security-best-practices-2025.md](https://github.com/microsoft/mcp-for-beginners/blob/main/02-Security/mcp-security-best-practices-2025.md)  
-4. Tools - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/specification/2025-11-25/server/tools](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)  
-5. Structured model outputs | OpenAI API, accessed June 9, 2026, [https://developers.openai.com/api/docs/guides/structured-outputs](https://developers.openai.com/api/docs/guides/structured-outputs)  
-6. MCP Server Security Best Practices to Prevent Risk - Descope, accessed June 9, 2026, [https://www.descope.com/blog/post/mcp-server-security-best-practices](https://www.descope.com/blog/post/mcp-server-security-best-practices)  
-7. Postmortem: How a runaway LLM loop burned through tokens for 40 minutes before I caught it : r/SaaS - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/SaaS/comments/1s5jff7/postmortem_how_a_runaway_llm_loop_burned_through/](https://www.reddit.com/r/SaaS/comments/1s5jff7/postmortem_how_a_runaway_llm_loop_burned_through/)  
-8. ai-eng-m-agentic-orchestration.md  
-9. Idempotency in Distributed Systems: Design Patterns Beyond 'Retry ..., accessed June 9, 2026, [https://aloknecessary.github.io/blogs/idempotency-distributed-systems/](https://aloknecessary.github.io/blogs/idempotency-distributed-systems/)  
-10. How to Implement the Saga Pattern for Distributed Transactions - OneUptime, accessed June 9, 2026, [https://oneuptime.com/blog/post/2026-02-20-microservices-saga-pattern/view](https://oneuptime.com/blog/post/2026-02-20-microservices-saga-pattern/view)  
-11. Saga Design Pattern - Azure Architecture Center | Microsoft Learn, accessed June 9, 2026, [https://learn.microsoft.com/en-us/azure/architecture/patterns/saga](https://learn.microsoft.com/en-us/azure/architecture/patterns/saga)  
-12. LLM Failover & Load Balancing for Provider Outages - Truefoundry, accessed June 9, 2026, [https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages](https://www.truefoundry.com/blog/llm-failover-load-balancing-provider-outages)  
-13. Codex provider: output_format schemas fail OpenAI Structured Outputs strict-mode (missing additionalProperties:false) · Issue #1843 · coleam00/Archon - GitHub, accessed June 9, 2026, [https://github.com/coleam00/Archon/issues/1843](https://github.com/coleam00/Archon/issues/1843)  
-14. OpenAI Structured Outputs: Complete Developer Guide - Digital Applied, accessed June 9, 2026, [https://www.digitalapplied.com/blog/openai-structured-outputs-complete-guide](https://www.digitalapplied.com/blog/openai-structured-outputs-complete-guide)  
-15. How to use structured outputs with Azure OpenAI in Microsoft Foundry Models, accessed June 9, 2026, [https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/structured-outputs)  
-16. OpenAPI additionalProperties - APIMatic, accessed June 9, 2026, [https://www.apimatic.io/openapi/additionalproperties](https://www.apimatic.io/openapi/additionalproperties)  
-17. Idempotency Patterns: Building Retry-Safe Distributed Systems ..., accessed June 9, 2026, [https://backendbytes.com/articles/idempotency-patterns-distributed-systems/](https://backendbytes.com/articles/idempotency-patterns-distributed-systems/)  
-18. Idempotency Keys: The API Pattern That Saves You From Duplicate Payments and Phantom Records - DEV Community, accessed June 9, 2026, [https://dev.to/apikumo/idempotency-keys-the-api-pattern-that-saves-you-from-duplicate-payments-and-phantom-records-51b2](https://dev.to/apikumo/idempotency-keys-the-api-pattern-that-saves-you-from-duplicate-payments-and-phantom-records-51b2)  
-19. Designing robust and predictable APIs with idempotency - Stripe, accessed June 9, 2026, [https://stripe.com/blog/idempotency](https://stripe.com/blog/idempotency)  
-20. Idempotent requests | Stripe API Reference, accessed June 9, 2026, [https://docs.stripe.com/api/idempotent_requests](https://docs.stripe.com/api/idempotent_requests)  
-21. Idempotency in Distributed Transaction Systems | The ByteDoodle Blog, accessed June 9, 2026, [https://blog.bytedoodle.com/idempotency-in-distributed-transaction-systems/](https://blog.bytedoodle.com/idempotency-in-distributed-transaction-systems/)  
-22. Navigating OpenAI's JSON-Structured Outputs: Limitations and Solutions - Daniel Saiz, accessed June 9, 2026, [https://dsaiztc.com/blog/posts/navigating-openai-json-structured-outputs.html](https://dsaiztc.com/blog/posts/navigating-openai-json-structured-outputs.html)  
-23. I got tired of digging through Structured Outputs docs for every provider, so I tested what JSON Schema constraints actually work : r/LLMDevs - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/LLMDevs/comments/1tarfl4/i_got_tired_of_digging_through_structured_outputs/](https://www.reddit.com/r/LLMDevs/comments/1tarfl4/i_got_tired_of_digging_through_structured_outputs/)  
-24. Why structured outputs / strict JSON schema became non-negotiable in production agents : r/AI_Agents - Reddit, accessed June 9, 2026, [https://www.reddit.com/r/AI_Agents/comments/1qeetme/why_structured_outputs_strict_json_schema_became/](https://www.reddit.com/r/AI_Agents/comments/1qeetme/why_structured_outputs_strict_json_schema_became/)  
-25. MCP security: Risks, MCP server exposure, and best practices for the AI agent era, accessed June 9, 2026, [https://www.nudgesecurity.com/post/mcp-security-risks-mcp-server-exposure-and-best-practices-for-the-ai-agent-era](https://www.nudgesecurity.com/post/mcp-security-risks-mcp-server-exposure-and-best-practices-for-the-ai-agent-era)  
-26. Understanding Authorization in MCP - Model Context Protocol, accessed June 9, 2026, [https://modelcontextprotocol.io/docs/tutorials/security/authorization](https://modelcontextprotocol.io/docs/tutorials/security/authorization)  
-27. Is that allowed? Authentication and authorization in Model Context Protocol - Stack Overflow, accessed June 9, 2026, [https://stackoverflow.blog/2026/01/21/is-that-allowed-authentication-and-authorization-in-model-context-protocol/](https://stackoverflow.blog/2026/01/21/is-that-allowed-authentication-and-authorization-in-model-context-protocol/)  
-28. Semantic conventions for Model Context Protocol (MCP) - OpenTelemetry, accessed June 9, 2026, [https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/](https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/)  
-29. Idempotency | System Design - AlgoMaster.io, accessed June 9, 2026, [https://algomaster.io/learn/system-design/idempotency](https://algomaster.io/learn/system-design/idempotency)  
-30. Model Context Protocol - MLOps Community, accessed June 9, 2026, [https://mlops.community/blog/model-context-protocol](https://mlops.community/blog/model-context-protocol)  
-31. How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines - arXiv, accessed June 9, 2026, [https://arxiv.org/html/2605.28840v1](https://arxiv.org/html/2605.28840v1)  
-32. The Agent That Spent $47K on Itself: An Autonomous-Loop Postmortem - DEV Community, accessed June 9, 2026, [https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313](https://dev.to/gabrielanhaia/the-agent-that-spent-47k-on-itself-an-autonomous-loop-postmortem-3313)  
-33. Saga patterns - AWS Prescriptive Guidance, accessed June 9, 2026, [https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html)  
-34. What is Model Context Protocol (MCP)? A guide | Google Cloud, accessed June 9, 2026, [https://cloud.google.com/discover/what-is-model-context-protocol](https://cloud.google.com/discover/what-is-model-context-protocol)  
-35. Specification (Draft) - Model Context Protocol （MCP）, accessed June 9, 2026, [https://modelcontextprotocol.info/specification/draft/](https://modelcontextprotocol.info/specification/draft/)  
-36. The best providers for MCP server authentication in 2026 - WorkOS, accessed June 9, 2026, [https://workos.com/blog/best-mcp-server-authentication-providers](https://workos.com/blog/best-mcp-server-authentication-providers)
+- Model Context Protocol. (2025). *Model Context Protocol Specification (Revision 2025-11-25)*. https://modelcontextprotocol.io/specification/2025-11-25
+- Model Context Protocol. (2025). *Model Context Protocol Security Best Practices and Authorization Guidance*. https://modelcontextprotocol.io/docs/tutorials/security/security_best_practices
+- JSON Schema Organization. (2022). *JSON Schema: A Media Type for Describing JSON Documents (Draft 2020-12)*. https://json-schema.org/draft/2020-12/schema
+- OpenAPI Initiative. (2024). *OpenAPI Specification v3.1.1*. Linux Foundation. https://spec.openapis.org/oas/v3.1.1.html
+- OpenTelemetry. (2026). *Semantic Conventions for Generative AI and Model Context Protocol (MCP)*. Cloud Native Computing Foundation. https://opentelemetry.io/docs/specs/semconv/gen-ai/mcp/
+- Dong, Y., Ruan, C. F., Cai, Y., Lai, R., Xu, Z., Zhao, Y., & Chen, T. (2025). *XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models*. Proceedings of Machine Learning and Systems (MLSys 2025). https://arxiv.org/abs/2411.15100
+- Willard, B. T., & Louf, R. (2023). *Efficient Guided Generation for Large Language Models*. arXiv:2307.09702. https://arxiv.org/abs/2307.09702
+- Yagubyan, A. (2026). *How Consistent Are LLM Agents? Measuring Behavioral Reproducibility in Multi-Step Tool-Calling Pipelines*. arXiv:2605.28840. https://arxiv.org/abs/2605.28840
+- Garcia-Molina, H., & Salem, K. (1987). *Sagas*. Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '87), 249–259. https://doi.org/10.1145/38713.38742
+- Jena, J., & Dalal, S. (2025). *The Idempotency-Key HTTP Header Field* (IETF Internet-Draft `draft-ietf-httpapi-idempotency-key-header`). Internet Engineering Task Force. https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/
+- Leach, B. (2017). *Designing Robust and Predictable APIs with Idempotency*. Stripe Engineering. https://stripe.com/blog/idempotency
+- OpenAI. (2025). *Structured Model Outputs Developer Guide*. https://developers.openai.com/api/docs/guides/structured-outputs
+- Microsoft Azure Architecture Center. (2025). *Saga Design Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/saga
+- Amazon Web Services. (2025). *Saga Patterns*. AWS Prescriptive Guidance. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
 
 ---
 
@@ -2937,7 +2920,7 @@ The integration of generative artificial intelligence models into distributed co
 **An action is not complete when the model says it is complete, or even when the tool returns success. An action is complete only when the system verifies the resulting state against the intended outcome and reconciles any discrepancy.**  
 Action verification functions as the central truth-management layer of tool-using AI architectures. It bridges the gap between what an agent believes it has accomplished and what has actually changed within authoritative systems. The fundamental question is not "Did the tool return a success response?" but "Did the intended state change actually occur, in the correct system, to the correct object, under the correct tenant and permission scope, with the expected side effects, no hidden duplicates, no unresolved partial failures, and an auditable recovery path if anything diverged?". Without this verification layer, probabilistic agents operate on ungrounded assumptions, leading to cascade failures, duplicate mutations, or silent data corruptions. This report establishes the architectural specification for verifying planning, execution, observation, and recovery in enterprise-grade agentic environments.
 
-## **Canon Placement and Continuity**
+## Canon Placement and Continuity
 
 This report closes **Volume 5: Agentic Systems and Tool-Using Architectures**, whose primary concern is how static generative models are transformed into autonomous actors, and how to make those actions bounded, contract-governed, verified, and recoverable.  
 To maintain structural durability within the *AI Engineering Systems Canon*, this report establishes precise interfaces and clear boundaries with preceding and succeeding modules:
@@ -2946,7 +2929,7 @@ To maintain structural durability within the *AI Engineering Systems Canon*, thi
 * **AI-ENG-N (Tool Contracts)** owns the execution gateway. It determines whether a proposed tool call is syntactically valid, authorized, safe, and idempotent prior to execution. It manages deterministic wrappers, validation schemas, and structural output contracts.  
 * **AI-ENG-O (Action Verification)** owns the post-action truth. It determines what actually occurred after execution, whether the agent’s task state can be updated, whether the user can be notified of completion, and the exact recovery path that must execute if reality diverges from the model’s belief.
 
-```
+```text
   +---------------------------------------------------------------------------------+  
   |                            Volume 5 Architectural Boundaries                    |  
   +---------------------------------------------------------------------------------+  
@@ -2980,7 +2963,7 @@ Furthermore, this report inherits and extends doctrines from across the broader 
 * **AI-ENG-I (Release Manifest, Regression Control, and Replay):** Verification strategies, polling rules, and recovery workflows are treated as version-controlled artifacts, validated via replayable execution histories to prevent behavioral regressions.  
 * **AI-ENG-L (Serving Observability and Operational Fallback):** Degraded verification states (such as an unreachable database replica) map directly to defined fallback pathways to maintain agent availability without sacrificing correctness.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 To establish a uniform vocabulary for platform architects, agent engineers, and site reliability engineers (SREs), the fundamental terms of action verification are defined below.
 
@@ -3005,7 +2988,7 @@ To establish a uniform vocabulary for platform architects, agent engineers, and 
 | **Verification Depth** | The level of verification checks required for an action, scaling with its side-effect class. | Balances system latency against operational and security risks. |
 | **Recovery Policy** | A deterministic set of rules mapping specific state discrepancies directly to defined recovery actions. | Eliminates unsupervised language model decision-making during failure recovery. |
 
-## **The Core Doctrine of Post-Execution Truth**
+## The Core Doctrine of Post-Execution Truth
 
 The architectural foundation of action verification is post-execution truth management. Agentic systems must distinguish between what was planned, what was proposed, what was validated, what was attempted, what was observed, what was verified, what was reconciled, and what may safely be reported.
 
@@ -3047,7 +3030,7 @@ The lifecycle is:
 +--------------------------------------------------------------------------------
 ```
 
-### **Why Every Transition Matters**
+### Why Every Transition Matters
 
 | Transition | Failure Risk | Verification Requirement |
 | :--- | :--- | :--- |
@@ -3059,7 +3042,7 @@ The lifecycle is:
 | **Verified -> Reconciled** | Verified state may differ from intended outcome, requested payload, tenant scope, or side-effect expectations. | Reconciliation must evaluate predicates over authoritative state and classify discrepancies. |
 | **Reconciled -> Reported** | User-facing status may falsely claim completion, or the agent may continue from a false belief. | Reporting and next-step planning must be grounded only in reconciled state. |
 
-### **Observations Are Evidence, Not Reality**
+### Observations Are Evidence, Not Reality
 
 Tool observations are structured evidence. They are not automatically authoritative truth.
 
@@ -3079,7 +3062,7 @@ AuthoritativeReadback = verification source
 ReconciliationResult = task-state update authority
 ```
 
-### **Reporting Invariant**
+### Reporting Invariant
 
 A system may report:
 
@@ -3096,7 +3079,7 @@ A system may report:
 
 The model must never convert an accepted, pending, timeout, or unverified observation into a completed user-facing success statement.
 
-## **Hallucinated Success and Assumed Completion**
+## Hallucinated Success and Assumed Completion
 
 Hallucinated success is the central execution pathology of tool-using agentic systems. It occurs when a model, orchestrator, wrapper, or user-facing interface treats an intended, attempted, pending, failed, partial, or unverifiable action as successfully completed.
 
@@ -3121,7 +3104,7 @@ This failure does not always originate in model text generation. It is often an 
 
 From an operational standpoint, hallucinated success corrupts the agent's belief state. Once an agent proceeds from false success, subsequent plans can compound the error: sending follow-up messages, making duplicate charges, skipping required remediation, or writing poisoned memory.
 
-### **Completion Rule**
+### Completion Rule
 
 ```text
 A model statement is not completion.
@@ -3134,7 +3117,7 @@ Completion occurs only when authoritative state satisfies the required
 verification predicates and the reconciled result is committed to task state.
 ```
 
-## **State Reconciliation Model**
+## State Reconciliation Model
 
 The State Reconciliation Model compares the intended outcome, requested operation, observed response, authoritative state, and believed task state. Its purpose is not to demand raw object equality. Real systems add IDs, timestamps, status transitions, derived fields, audit metadata, version numbers, provider-specific fields, and asynchronous states.
 
@@ -3208,7 +3191,7 @@ SA.created_at >= action_execution_time
 SA.audit_log contains trace_id
 ```
 
-### **State Layers**
+### State Layers
 
 | State Layer | Source | Trust Level | Reconciliation Role |
 | :--- | :--- | :--- | :--- |
@@ -3218,7 +3201,7 @@ SA.audit_log contains trace_id
 | **Authoritative State (`SA`)** | Source-of-record, primary ledger, provider verification endpoint, signed audit record. | Verification authority. | Determines what actually happened. |
 | **Believed Task State (`SB`)** | Orchestrator state / agent memory. | Derived state. | May update only from reconciliation result. |
 
-### **Observation Trust Ladder**
+### Observation Trust Ladder
 
 ```text
 +--------------------------------------------------------------------------------
@@ -3249,7 +3232,7 @@ SA.audit_log contains trace_id
 +--------------------------------------------------------------------------------
 ```
 
-### **Discrepancy Classification Model**
+### Discrepancy Classification Model
 
 When authoritative state does not satisfy the predicate set, the reconciliation engine classifies the discrepancy.
 
@@ -3268,7 +3251,7 @@ When authoritative state does not satisfy the predicate set, the reconciliation 
 | **Compensation Required** | Committed state must be reversed logically. | Execute compensation tool and verify compensation. |
 | **Unknown State** | System cannot determine whether action succeeded. | Preserve unknown state and block duplicate mutation until resolved. |
 
-## **Verification Depth by Side-Effect Class**
+## Verification Depth by Side-Effect Class
 
 Verification depth should scale with side-effect class, data sensitivity, reversibility, cost, and user impact. Low-risk actions should not require heavyweight reconciliation. Critical mutations should never rely on a single transport success response.
 
@@ -3281,7 +3264,7 @@ Verification depth should scale with side-effect class, data sensitivity, revers
 | **High-Risk External Write** | Verify provider transaction ID, delivery status, recipient/target, amount, idempotency key, and externally visible state. | Third-party ledger, provider verification API, gateway ledger, delivery status endpoint. | Hold pending; do not report success until verified. | Moderate to asynchronous. | Trigger on decline, mismatch, duplicate, unreachable provider, or verification timeout. |
 | **Critical Mutation** | Multi-source reconciliation, approval verification, policy version check, audit ledger entry, and post-action verification. | Immutable ledger, security audit trail, consensus system, production controller, or regulated system of record. | Fail closed, hold, freeze affected resources, and require operator review. | Often asynchronous. | Always review before commit or immediately after if emergency break-glass policy was used. |
 
-### **Verification Depth Rules**
+### Verification Depth Rules
 
 ```text
 Read-only does not mean no-risk.
@@ -3292,77 +3275,77 @@ Critical mutation does not mean "retry and hope."
 
 Verification strategy must be defined in the tool contract and recorded in the action ledger. If a tool has no verification path, the system must treat its result as unverifiable and constrain what the agent may claim or do next.
 
-## **Post-Action Check Pattern Library**
+## Post-Action Check Pattern Library
 
 Post-action verification patterns vary by target system. Each pattern defines how the system verifies that the intended result occurred in the correct resource, tenant, region, and authority scope.
 
-### **1. Databases**
+### 1. Databases
 
 * **Validation Action:** Issue a read-after-write query against the writer, primary, or strongly consistent read endpoint. When available, use commit tokens, row versions, transaction IDs, or Log Sequence Numbers (LSNs) to avoid stale read ambiguity.
 * **Verification Parameters:** Confirm target row exists, tenant ID matches, actor/service ID matches, row version advanced, changed fields satisfy predicates, and audit log contains the trace ID.
 * **Failure Indicator:** Missing row, stale version, wrong tenant, mismatched field values, lock timeout, or verification read that cannot guarantee freshness.
 
-### **2. Filesystems**
+### 2. Filesystems
 
 * **Validation Action:** Normalize and resolve the target path, then verify that the resolved path remains inside the allowed sandbox root.
 * **Verification Parameters:** Confirm file exists, path is allowlisted, file size matches expected bytes, file hash matches payload, permissions are correct, and no symlink/path traversal escape occurred.
 * **Failure Indicator:** Resolved path escapes sandbox, file missing, hash mismatch, unauthorized extension, unexpected permission mode, or destructive operation outside policy.
 
-### **3. Email Services**
+### 3. Email Services
 
 * **Validation Action:** Query provider status using returned message ID, gateway ID, or idempotency key.
 * **Verification Parameters:** Confirm recipient, sender, subject/body hash when appropriate, queued/sent/delivered status, bounce status, suppression-list status, and DKIM/DMARC alignment where available.
 * **Failure Indicator:** Bounce, rejection, quarantine, suppression, wrong recipient, duplicate send, or delivery state unknown beyond SLA.
 
-### **4. Calendar Systems**
+### 4. Calendar Systems
 
 * **Validation Action:** Read the created or updated event by event ID from the authoritative calendar API.
 * **Verification Parameters:** Confirm organizer, calendar ID, timezone, start/end time, attendees, recurrence, conferencing link, reminders, and event status.
 * **Failure Indicator:** Missing event, wrong timezone, duplicate event, attendee invite failure, permission mismatch, or conflicting booking policy.
 
-### **5. Payments and Refunds**
+### 5. Payments and Refunds
 
 * **Validation Action:** Query payment processor, internal ledger, and idempotency record.
 * **Verification Parameters:** Confirm transaction ID, idempotency key, amount, currency, account, status, authorization/capture/refund state, and ledger entry.
 * **Failure Indicator:** Decline, duplicate charge, amount mismatch, pending beyond SLA, settlement failure, refund mismatch, or provider/local ledger divergence.
 
-### **6. CRM and Ticketing**
+### 6. CRM and Ticketing
 
 * **Validation Action:** Fetch updated record and change history from authoritative CRM/ticketing API.
 * **Verification Parameters:** Confirm object ID, tenant/account, field changes, assignee, status, comments, actor ID, workflow ID, and timestamp.
 * **Failure Indicator:** Missing field update, wrong assignee, duplicate ticket, record lock, stale state, or missing change-history entry.
 
-### **7. Deployment Pipelines**
+### 7. Deployment Pipelines
 
 * **Validation Action:** Query deployment orchestrator, rollout controller, health checks, and error-budget monitor.
 * **Verification Parameters:** Confirm artifact SHA, environment, region, rollout stage, health checks, replica readiness, error rate, rollback status, and approval ID.
 * **Failure Indicator:** Crash loop, failed readiness, rollback triggered, wrong SHA, partial-region rollout, error-budget burn, or missing deployment approval.
 
-### **8. Procurement Systems**
+### 8. Procurement Systems
 
 * **Validation Action:** Query procurement register, approval workflow, vendor catalog, and budget ledger.
 * **Verification Parameters:** Confirm PO ID, vendor, SKU, amount, currency, approval state, budget allocation, contract terms, and requester authority.
 * **Failure Indicator:** Unauthorized vendor/SKU, price mismatch, budget breach, approval missing, duplicate PO, or rejected purchase.
 
-### **9. Browser and Web Automations**
+### 9. Browser and Web Automations
 
 * **Validation Action:** Inspect page state after action using selectors, URL assertions, downloaded artifacts, and server-side confirmation when possible.
 * **Verification Parameters:** Confirm success page, stable URL, expected DOM element, submitted values, downloaded file hash, and absence of error banner.
 * **Failure Indicator:** Selector timeout, CAPTCHA, navigation mismatch, form validation failure, wrong account context, or file hash mismatch.
 
-### **10. Security and Infrastructure**
+### 10. Security and Infrastructure
 
 * **Validation Action:** Query IAM, directory, policy engine, audit logs, and live token assertions.
 * **Verification Parameters:** Confirm target principal, granted/removed scopes, policy diff, approval ID, actor ID, audit entry, and absence of overbroad wildcard permissions.
 * **Failure Indicator:** Privilege escalation, wrong principal, missing audit event, wildcard policy, stale token, or policy mismatch.
 
-### **11. Queue and Event Systems**
+### 11. Queue and Event Systems
 
 * **Validation Action:** Confirm message publication, consumer acknowledgement, dead-letter status, and downstream state transition.
 * **Verification Parameters:** Confirm topic/queue, message ID, idempotency key, consumer group, processing status, and resulting state.
 * **Failure Indicator:** Message stuck, duplicate event, dead-letter, consumer failure, out-of-order processing, or missing downstream mutation.
 
-### **12. Vector Indexing and Search**
+### 12. Vector Indexing and Search
 
 * **Validation Action:** Query index metadata and perform retrieval test using stable document ID or checksum.
 * **Verification Parameters:** Confirm document ID, embedding version, index version, corpus snapshot, permission scope, and retrieval eligibility.
@@ -3370,11 +3353,11 @@ Post-action verification patterns vary by target system. Each pattern defines ho
 
 Verification should be specific enough that a downstream auditor can answer: what was changed, where, by whom, under which authority, and how the system proved it.
 
-## **Partial Failure Handling Model**
+## Partial Failure Handling Model
 
 Distributed actions rarely fit a simple success/failure binary. A robust agentic architecture must represent intermediate, partial, pending, unknown, compensated, and review-required states explicitly.
 
-### **Action State Machine**
+### Action State Machine
 
 ```text
 +--------------------------------------------------------------------------------
@@ -3434,7 +3417,7 @@ Distributed actions rarely fit a simple success/failure binary. A robust agentic
 +--------------------------------------------------------------------------------
 ```
 
-### **Technical System States and Transitions**
+### Technical System States and Transitions
 
 | State | Meaning | Allowed Transitions |
 | :--- | :--- | :--- |
@@ -3458,7 +3441,7 @@ Distributed actions rarely fit a simple success/failure binary. A robust agentic
 | **Review Required** | Automated recovery is unsafe or insufficient. | Terminal until human/operator resolves or reopens. |
 | **Abandoned** | Workflow stopped with unresolved discrepancy explicitly recorded. | Terminal failure state. |
 
-### **Partial Failure Rule**
+### Partial Failure Rule
 
 ```text
 Committed is not Partially Committed.
@@ -3470,7 +3453,7 @@ Compensated is not the same as Rolled Back.
 
 The state machine must preserve these distinctions because each state implies different user messaging, retry permissions, compensation options, and audit obligations.
 
-## **Rollback, Compensation, and Forward Recovery**
+## Rollback, Compensation, and Forward Recovery
 
 When verification detects a discrepancy, the system must choose a recovery path based on the transaction boundary, side-effect class, reversibility, idempotency posture, and business risk.
 
@@ -3511,7 +3494,7 @@ When verification detects a discrepancy, the system must choose a recovery path 
 +--------------------------------------------------------------------------------
 ```
 
-### **Rollback**
+### Rollback
 
 Rollback is preferred when the system still controls a local transaction boundary. It restores the prior state before intermediate changes become externally visible.
 
@@ -3523,7 +3506,7 @@ Rollback is preferred when the system still controls a local transaction boundar
 | Verification | Confirm transaction aborted and target state remains unchanged. |
 | Terminal State | `ROLLED_BACK`. |
 
-### **Compensation**
+### Compensation
 
 Compensation is used when a committed side effect cannot be rolled back atomically but can be logically reversed through another action.
 
@@ -3537,7 +3520,7 @@ Compensation is used when a committed side effect cannot be rolled back atomical
 
 Compensation is not time travel. It creates a new event that reverses or offsets the prior event. Audits must show both.
 
-### **Forward Recovery**
+### Forward Recovery
 
 Forward recovery is used when rollback or compensation is impossible, unsafe, legally inappropriate, or more harmful than completing the workflow.
 
@@ -3549,7 +3532,7 @@ Forward recovery is used when rollback or compensation is impossible, unsafe, le
 | Verification | Continue idempotent retryable steps until final predicates hold or review is required. |
 | Terminal State | `RECONCILED_SUCCESS` or `REVIEW_REQUIRED`. |
 
-### **The Pivot Transaction**
+### The Pivot Transaction
 
 The pivot transaction is the point of no return in a saga.
 
@@ -3578,7 +3561,7 @@ The pivot transaction is the point of no return in a saga.
 | **At pivot** | Approval, idempotency, and verification must be strongest. |
 | **After pivot** | Forward recovery is preferred; remaining steps should be retryable and idempotent. |
 
-### **Recovery Strategy Matrix**
+### Recovery Strategy Matrix
 
 | Recovery Strategy | State Isolation | Timing | Cost Overhead | Transaction Bounds | Best Fit |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -3589,7 +3572,7 @@ The pivot transaction is the point of no return in a saga.
 | **Fail-Closed Hold** | Freezes action path. | Immediate hold, asynchronous resolution. | High throughput impact. | Critical financial/security/infrastructure mutations. | Possible tenant leak, duplicate charge, unauthorized access. |
 | **Incident Creation** | Operational containment. | After severe or repeated failure. | High. | Production-critical failures. | Compensation failure, wrong-target mutation, systemic verifier outage. |
 
-## **Recovery Decision Tables**
+## Recovery Decision Tables
 
 Recovery decisions must be deterministic. The model may explain a discrepancy, but recovery policy should map discrepancy type, side-effect class, transaction boundary, and operational condition to a predefined action.
 
@@ -3617,7 +3600,7 @@ Recovery decisions must be deterministic. The model may explain a discrepancy, b
 | **Policy Version Mismatch** | Action was approved under old policy version. | Policy changed before execution. | **Revalidate Approval** | Approval may no longer authorize the action. |
 | **Approval Token Mismatch** | Approval token payload hash does not match execution payload. | Any approval-gated action. | **Fail Closed** | Prevent approval replay or payload substitution. |
 
-### **Recovery Selection Rule**
+### Recovery Selection Rule
 
 ```text
 Prefer rollback when state is local and uncommitted.
@@ -3627,11 +3610,11 @@ Prefer hold-and-escalate when state is unknown, high-impact, or security-sensiti
 Never retry a mutating operation blindly.
 ```
 
-## **Action Ledger and Auditability**
+## Action Ledger and Auditability
 
 The Action Ledger is an append-only record of action intent, execution, verification, reconciliation, and recovery. Runtime traces describe service hops and latency. The Action Ledger describes what changed, what was proven, and how the system decided what to do next.
 
-### **Action Ledger Entry Schema**
+### Action Ledger Entry Schema
 
 ```json
 {
@@ -4079,7 +4062,7 @@ The Action Ledger is an append-only record of action intent, execution, verifica
 }
 ```
 
-### **Trace versus Ledger**
+### Trace versus Ledger
 
 | Artifact | Purpose | Storage Posture | Typical Consumer |
 | :--- | :--- | :--- | :--- |
@@ -4090,7 +4073,7 @@ A trace answers: “What services did the request pass through?”
 
 An action ledger answers: “What did the system intend to change, what actually changed, who approved it, how was it verified, and what recovery path executed?”
 
-## **Tool-Result Grounding and Agent State Updates**
+## Tool-Result Grounding and Agent State Updates
 
 To prevent model belief drift, the orchestrator must separate the model's generation context from verified task state. The model may remember that it proposed or attempted an action. It may not treat that action as complete until reconciliation commits the result.
 
@@ -4133,7 +4116,7 @@ To prevent model belief drift, the orchestrator must separate the model's genera
 +--------------------------------------------------------------------------------
 ```
 
-### **State Update Rules**
+### State Update Rules
 
 | Reconciliation Result | Task State Update | Model Context Injection | User-Facing Status |
 | :--- | :--- | :--- | :--- |
@@ -4146,7 +4129,7 @@ To prevent model belief drift, the orchestrator must separate the model's genera
 | **Unknown** | Record unknown state and block unsafe continuation. | “Final state unknown; duplicate action prohibited until reconciliation.” | Report pending review or unknown state. |
 | **Review Required** | Freeze autonomous continuation. | “Human/operator review required.” | Report review status. |
 
-### **Strict Status Reporting Invariant**
+### Strict Status Reporting Invariant
 
 ```text
 If verification is pending, report pending.
@@ -4156,7 +4139,7 @@ If compensation occurred, report compensated.
 If success is reconciled, only then report complete.
 ```
 
-### **Planning Adaptation**
+### Planning Adaptation
 
 After each verification result, the next planning step must be grounded in the reconciled task state.
 
@@ -4172,11 +4155,11 @@ After each verification result, the next planning step must be grounded in the r
 
 The model's context should contain verified state summaries, trace pointers, and unresolved discrepancies. It should not contain raw logs that invite the model to invent a happy ending. The audit department has enough hobbies already.
 
-## **Action Verification Observability and Regression Control**
+## Action Verification Observability and Regression Control
 
 Action verification must be observable, measurable, replayable, and regression-tested. A verification layer that silently fails is worse than no verification layer because it creates false confidence.
 
-### **Platform Metrics**
+### Platform Metrics
 
 | Metric | Formula / Measurement | What It Detects |
 | :--- | :--- | :--- |
@@ -4200,7 +4183,7 @@ Action verification must be observable, measurable, replayable, and regression-t
 | **Action-Ledger Completeness** | `complete_ledger_entries / actions_requiring_ledger` | Auditability and replay coverage. |
 | **Verifier Regression Rate** | Increase in mismatch/failure after verifier release. | Bad verification policy, schema drift, or release bug. |
 
-### **Trace Linkage and Context Propagation**
+### Trace Linkage and Context Propagation
 
 Every action should link:
 
@@ -4230,7 +4213,7 @@ Required trace attributes include:
 | `discrepancy.class` | Mismatch classification. |
 | `ledger.entry_id` | Audit ledger pointer. |
 
-### **Regression Control and Release Gates**
+### Regression Control and Release Gates
 
 Verification logic is production logic. Changes to predicates, polling rules, source selection, recovery policy, observation schema, or ledger schema can break agent behavior.
 
@@ -4247,7 +4230,7 @@ Release gates should include:
 | **False-Success Guard Test** | Verify user-facing completion cannot occur before reconciliation. |
 | **Unknown-State Test** | Confirm unknown states block unsafe duplicate mutation. |
 
-### **Release Invariant**
+### Release Invariant
 
 ```text
 No verifier release should promote unless historical trace replay,
@@ -4256,7 +4239,7 @@ canary metrics, failure injection, and ledger compatibility checks pass.
 
 Action verification is not a passive logging layer. It is the truth-maintenance system that protects the agent from believing its own press release.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 The truth-management patterns established in AI-ENG-O provide critical interfaces across the AI Engineering Systems Canon. AI-ENG-O receives proposed and executed actions from orchestration and tool-contract layers, then returns verified, reconciled state to downstream planning, audit, governance, telemetry, evaluation, fallback, and incident systems.
 
@@ -4286,51 +4269,51 @@ what actually happened, how it was verified, whether it reconciled,
 what recovery path executed, and what the agent may safely believe next.
 ```
 
-## **Durable Architectural Principles**
+## Durable Architectural Principles
 
 To ensure reliability across tool-using agent implementations, systems must adhere to the following principles.
 
-### **I. Decouple Execution from Verification**
+### I. Decouple Execution from Verification
 
 An execution response is an acknowledgment of an attempt, not proof of completed state change. The system must treat the observed tool response as evidence. Task state remains locked until verification confirms the resulting authoritative state.
 
-### **II. Verify Predicates, Not Naive Equality**
+### II. Verify Predicates, Not Naive Equality
 
 Authoritative state rarely equals intended state byte-for-byte. Verification should evaluate explicit predicates over resource ID, tenant scope, status, amount, version, actor, idempotency key, audit trail, and business-specific success conditions.
 
-### **III. Bypass Lag and Caches During Verification**
+### III. Bypass Lag and Caches During Verification
 
 Verification reads must use source-of-record, writer/primary, strongly consistent, or approved verification endpoints. Stale replicas and caches can produce false failures or false confirmations.
 
-### **IV. Represent Intermediate States Explicitly**
+### IV. Represent Intermediate States Explicitly
 
 Accepted, pending, partial, committed, compensated, rolled back, unknown, and review-required states must be represented explicitly. Flattening these states into success or failure corrupts planning and reporting.
 
-### **V. Prevent Duplicate Side Effects with Idempotency**
+### V. Prevent Duplicate Side Effects with Idempotency
 
 Timeouts and retries must not create duplicate mutations. Side-effecting actions require idempotency posture proportional to risk, and unknown mutating states must block blind retries until reconciled.
 
-### **VI. Use Deterministic Recovery Policies**
+### VI. Use Deterministic Recovery Policies
 
 Failure recovery must be driven by policy-defined decision tables mapped to discrepancy classes, transaction boundaries, and side-effect classes. The model may assist with explanation, but it should not improvise rollback, compensation, or forward-recovery policy.
 
-### **VII. Treat Unknown State as a First-Class State**
+### VII. Treat Unknown State as a First-Class State
 
 Unknown is not success. Unknown is not failure. Unknown means the system cannot safely claim completion or repeat the mutation until reconciliation, review, or recovery establishes truth.
 
-### **VIII. Ground Model Context in Reconciled State**
+### VIII. Ground Model Context in Reconciled State
 
 The model's next planning step must receive verified task state, unresolved discrepancy state, and trace pointers. It must not proceed from historical generation logs or assumed completion.
 
-### **IX. Do Not Let User-Facing Status Outrun Truth**
+### IX. Do Not Let User-Facing Status Outrun Truth
 
 A user-facing success message may be emitted only after reconciliation. Pending, partial, compensated, failed, and unknown states must be reported honestly.
 
-### **X. Make Verification Replayable and Auditable**
+### X. Make Verification Replayable and Auditable
 
 Action verification must produce ledger entries, trace spans, policy versions, verification evidence, recovery decisions, and terminal states sufficient for audit, replay, incident response, and regression testing.
 
-### **XI. Verification Logic Is Release Logic**
+### XI. Verification Logic Is Release Logic
 
 Changes to verification predicates, recovery tables, ledger schemas, or polling policies must pass replay, canary, failure-injection, and compatibility gates before production promotion.
 
@@ -4342,6 +4325,20 @@ The system may believe only verified state.
 The user may be told only reconciled truth.
 ```
 
+## Primary Anchor Bibliography
+
+- Garcia-Molina, H., & Salem, K. (1987). *Sagas*. Proceedings of the ACM SIGMOD International Conference on Management of Data (SIGMOD '87), 249–259. https://doi.org/10.1145/38713.38742
+- Helland, P. (2007). *Life Beyond Distributed Transactions: An Apostate's Opinion*. Proceedings of the 3rd Biennial Conference on Innovative Data Systems Research (CIDR 2007), 132–141.
+- Vogels, W. (2009). *Eventually Consistent*. Communications of the ACM, 52(1), 40–44. https://doi.org/10.1145/1435417.1435432
+- Terry, D. (2013). *Replicated Data Consistency Explained Through Baseball*. Communications of the ACM, 56(12), 82–89. https://doi.org/10.1145/2500500
+- Yao, S., Shinn, N., Razavi, P., & Narasimhan, K. (2025). *τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains*. International Conference on Learning Representations (ICLR 2025). https://arxiv.org/abs/2406.12045
+- Shinn, N., Cassano, F., Gopinath, A., Narasimhan, K., & Yao, S. (2023). *Reflexion: Language Agents with Verbal Reinforcement Learning*. Advances in Neural Information Processing Systems (NeurIPS 2023). https://arxiv.org/abs/2303.11366
+- Featonby, M. (2020). *Making Retries Safe with Idempotent APIs*. The Amazon Builders' Library, Amazon Web Services. https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-apis/
+- Brooker, M. (2019). *Timeouts, Retries, and Backoff with Jitter*. The Amazon Builders' Library, Amazon Web Services. https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
+- Leach, B. (2017). *Designing Robust and Predictable APIs with Idempotency*. Stripe Engineering. https://stripe.com/blog/idempotency
+- Microsoft Azure Architecture Center. (2025). *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- World Wide Web Consortium (W3C). (2021). *Trace Context Level 1 (W3C Recommendation)*. https://www.w3.org/TR/trace-context-1/
+
 ---
 
 ## Attribution and License
@@ -4351,13 +4348,13 @@ This knowledge pack is part of **Stunspot’s Guide to AI Systems** — *The AI 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
-License: https://creativecommons.org/licenses/by/4.0/
-Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
-Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+License: https://creativecommons.org/licenses/by/4.0/  
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md  
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md  
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
-Support the work: https://www.patreon.com/StunspotPrompting
+Support the work: https://www.patreon.com/StunspotPrompting  
 Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Licensed under **CC BY 4.0** unless otherwise stated.  

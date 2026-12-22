@@ -1,16 +1,16 @@
 # AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift
 
-## **Doctrinal Foundations and the Green Dashboard Fallacy**
+## Doctrinal Foundations and the Green Dashboard Fallacy
 
-In high-dimensional artificial intelligence systems, production reliability cannot be measured by traditional application performance monitoring (APM) paradigms.1 In legacy web architectures, system health is treated as a binary or scalar state defined by infrastructure metrics: a service is considered healthy when APIs return successful status codes, server workloads are balanced, database connections are active, and latency remains within acceptable thresholds.2 However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent loops, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.1
+In high-dimensional artificial intelligence systems, production reliability cannot be measured by traditional application performance monitoring (APM) paradigms. In legacy web architectures, system health is treated as a binary or scalar state defined by infrastructure metrics: a service is considered healthy when APIs return successful status codes, server workloads are balanced, database connections are active, and latency remains within acceptable thresholds. However, when these architectures are driven by probabilistic large language models (LLMs) and multi-agent loops, backend availability does not guarantee a successful, safe, or contextually coherent user transaction.
 
-An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation.1 Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions.1
+An artificial intelligence gateway can return a successful HTTP 200 payload that contains a complete structural schema failure, an unauthorized tool execution, a cross-tenant data leak, or an ungrounded factual confabulation. Conversely, a system can exhibit optimal hardware utilization and high throughput while delivering answers that silently violate safety boundaries, omit critical citations, or trap agentic loops in expensive, infinite executions.
 
-This mismatch establishes the **Green Dashboard Fallacy**: the erroneous belief that an AI system is healthy because conventional infrastructure metrics are green.1 In production AI engineering, a green infrastructure dashboard can coexist with a red behavioral and meaning-level system.1
+This mismatch establishes the **Green Dashboard Fallacy**: the erroneous belief that an AI system is healthy because conventional infrastructure metrics are green. In production AI engineering, a green infrastructure dashboard can coexist with a red behavioral and meaning-level system.
 
-Strategic telemetry is the first-class observability discipline designed to resolve this fallacy.1 It is defined as the systematic capture, correlation, protection, and interpretation of traces, spans, tokens, latency, errors, retries, retrieval events, tool calls, routing decisions, cost attribution, user trust signals, governance events, and semantic drift.1 It treats telemetry not merely as infrastructure logs, but as the primary evidence substrate required for evaluation, replay, debugging, forensic investigation, and behavioral governance.1
+Strategic telemetry is the first-class observability discipline designed to resolve this fallacy. It is defined as the systematic capture, correlation, protection, and interpretation of traces, spans, tokens, latency, errors, retries, retrieval events, tool calls, routing decisions, cost attribution, user trust signals, governance events, and semantic drift. It treats telemetry not merely as infrastructure logs, but as the primary evidence substrate required for evaluation, replay, debugging, forensic investigation, and behavioral governance.
 
-### **Artifact 1: Conceptual Glossary**
+### Artifact: Conceptual Glossary
 
 | Term | Technical Definition | Primary Operational Metric | Standard Production Target |
 | :---- | :---- | :---- | :---- |
@@ -30,11 +30,13 @@ Strategic telemetry is the first-class observability discipline designed to reso
 | **Behavioral Health** | State where outputs, citations, actions, costs, safety checks, retries, routing, and user-visible behavior remain within expected envelopes. | Behavioral Incident Rate | High-impact behavioral failures trigger containment, review, or release gates. |
 | **Green Dashboard Fallacy** | The diagnostic error of treating infrastructure health as sufficient evidence of AI-system health. | Hidden Failure Detection Rate | Behavioral and semantic checks supplement infrastructure metrics. |
 | **Trace Redaction** | Removal, masking, hashing, or reference-only storage of sensitive payloads before telemetry reaches general observability systems. | Sensitive Payload Exposure Rate | Sensitive data exposure is blocked, minimized, or isolated through controlled references. |
-| **Observability SLO** | A service objective defined over behavioral, semantic, economic, or governance metrics. | SLO Compliance by Risk Class | SLOs are calibrated per workload, risk tier, and operational route. |## **The High-Dimensional AI Trace Model**
+| **Observability SLO** | A service objective defined over behavioral, semantic, economic, or governance metrics. | SLO Compliance by Risk Class | SLOs are calibrated per workload, risk tier, and operational route. |
 
-An AI interaction must not be represented as a single, flat request-response event. It functions as an asymmetrical, stateful, multi-agent execution graph where a single user prompt can trigger parallel retrieval queries, recursive formatting repairs, multi-step tool executions, and progressive model fallbacks.1 The system must trace the entire journey as a tree of nested spans connected by parent-child relationships, preserving execution state and variables across the entire lifecycle.4
+## The High-Dimensional AI Trace Model
 
-### **Artifact 2: AI Trace Model**
+An AI interaction must not be represented as a single, flat request-response event. It functions as an asymmetrical, stateful, multi-agent execution graph where a single user prompt can trigger parallel retrieval queries, recursive formatting repairs, multi-step tool executions, and progressive model fallbacks. The system must trace the entire journey as a tree of nested spans connected by parent-child relationships, preserving execution state and variables across the entire lifecycle.
+
+### Artifact: AI Trace Model
 
 ```text
 AI TRACE MODEL
@@ -131,13 +133,13 @@ Root Span
 
 Trace examples should use opaque or hashed identifiers for tenants, users, sessions, prompts, payloads, and idempotency keys. Raw user IDs, tenant names, prompt text, credentials, and tool payloads should not be propagated as general-purpose telemetry attributes.
 
-### **Context Propagation across Distributed Transport Channels**
+### Context Propagation across Distributed Transport Channels
 
-To maintain trace continuity across model providers, tool servers, database runtimes, and client applications, the system must enforce strict context propagation standards.1 AI transactions are transport-independent, frequently traversing HTTP REST, WebSockets, stdio subprocess pipes (for local tool integrations), and message queues within a single transaction.3
+To maintain trace continuity across model providers, tool servers, database runtimes, and client applications, the system must enforce strict context propagation standards. AI transactions are transport-independent, frequently traversing HTTP REST, WebSockets, stdio subprocess pipes (for local tool integrations), and message queues within a single transaction.
 
-The system utilizes the W3C Trace Context specification as its baseline.3 The traceparent and tracestate parameters must be injected into all outgoing execution payloads.3 In environments where standard HTTP headers are unavailable—such as Model Context Protocol (MCP) servers operating over JSON-RPC stdio pipes—instrumentations must propagate context inside the JSON-RPC request parameters using the params._meta property bag.3
+The system utilizes the W3C Trace Context specification as its baseline. The `traceparent` and `tracestate` parameters must be injected into all outgoing execution payloads. In environments where standard HTTP headers are unavailable—such as Model Context Protocol (MCP) servers operating over JSON-RPC stdio pipes—instrumentations must propagate context inside the JSON-RPC request parameters using the `params._meta` property bag.
 
-For example, a compliant JSON-RPC payload propagating a W3C Trace Context and associated baggage is structured as follows 3:
+For example, a compliant JSON-RPC payload propagating a W3C Trace Context and associated baggage is structured as follows:
 
 ```json
 {
@@ -161,15 +163,15 @@ For example, a compliant JSON-RPC payload propagating a W3C Trace Context and as
 
 Baggage should be treated as a propagation surface, not a private vault with a lanyard. Do not place raw user IDs, raw tenant IDs, credentials, policy details, or sensitive authorization state in baggage. Use opaque correlation IDs or hashes, and keep high-sensitivity authorization context inside the trusted gateway or policy engine.
 
-The receiving server extracts the traceparent from the _meta block to establish parent-child relationships, ensuring that local tool execution spans are bound to the parent trace initiated by the client orchestrator.3
+The receiving server extracts the `traceparent` from the `_meta` block to establish parent-child relationships, ensuring that local tool execution spans are bound to the parent trace initiated by the client orchestrator.
 
-## **GenAI Span Taxonomy and Semantic Conventions**
+## GenAI Span Taxonomy and Semantic Conventions
 
-To decouple instrumentation from specific platforms, the platform must standardize its telemetry around the OpenTelemetry GenAI Semantic Conventions (v1.41) 3 and the OpenInference tracing specification.5
+To decouple instrumentation from specific platforms, the platform must standardize its telemetry around the OpenTelemetry GenAI Semantic Conventions (`gen_ai.*`, Development stability) and the OpenInference tracing specification.
 
-The OpenTelemetry conventions are currently in *Development* status.3 To manage transitions and protect against breaking changes in production environments, instrumentations must use the environment variable OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental.3 This configuration forces the runtime to emit the latest experimental conventions while maintaining compatibility profiles on downstream collectors.3
+The OpenTelemetry conventions are currently in *Development* status. To manage transitions and protect against breaking changes in production environments, instrumentations must use the environment variable `OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental`. This configuration forces the runtime to emit the latest experimental conventions while maintaining compatibility profiles on downstream collectors.
 
-### **Artifact 3: GenAI Span Taxonomy**
+### Artifact: GenAI Span Taxonomy
 
 OpenTelemetry GenAI semantic conventions and OpenInference conventions evolve. Production systems should pin a configured convention version, translate provider-specific fields at the collector/gateway layer, and preserve compatibility mappings during upgrades.
 
@@ -185,23 +187,25 @@ OpenTelemetry GenAI semantic conventions and OpenInference conventions evolve. P
 | `guardrail {policy.name}` | INTERNAL | policy id, policy version, decision, risk class | redaction count, refusal reason class, detector score | Do not log raw violating text unless policy allows secure evidence capture. |
 | `human_review {queue.name}` | INTERNAL | review request id, risk tier, status, reviewer role class | review duration, outcome, override reason class | Redact reviewer/user identity or store under audit controls. |
 
-### **Model Context Protocol Tracing Integration**
+### Model Context Protocol Tracing Integration
 
-The Model Context Protocol (MCP) represents a critical integration surface for agentic tooling.1 Introduced in OTel v1.39, the MCP semantic conventions dictate that instead of generating duplicate, overlapping spans, the MCP middleware must enrich the existing execute_tool span with protocol-specific metadata.3  
-When an agent invokes a tool through an MCP server, the instrumentation layer appends the following attributes to the active execute_tool span 3:
+The Model Context Protocol (MCP) represents a critical integration surface for agentic tooling. Introduced in OTel v1.39, the MCP semantic conventions dictate that instead of generating duplicate, overlapping spans, the MCP middleware must enrich the existing `execute_tool` span with protocol-specific metadata.  
+When an agent invokes a tool through an MCP server, the instrumentation layer appends the following attributes to the active `execute_tool` span:
 
-* mcp.method.name: The JSON-RPC method, e.g., tools/call.3  
-* mcp.session.id: The unique cryptographic session identifier.3  
-* mcp.protocol.version: The active protocol version string, e.g., 2025-06-18.3  
-* rpc.response.status_code: The JSON-RPC error code, e.g., -32602 (invalid params).3  
-* jsonrpc.request.id: The string representation of the request ID.3  
-* network.transport: Set to pipe for STDIO-based local servers, or tcp for HTTP/SSE remote servers.3
+* `mcp.method.name`: The JSON-RPC method, e.g., `tools/call`.  
+* `mcp.session.id`: The unique cryptographic session identifier.  
+* `mcp.protocol.version`: The active protocol version string, e.g., `2025-06-18`.  
+* `rpc.response.status_code`: The JSON-RPC error code, e.g., `-32602` (invalid params).  
+* `jsonrpc.request.id`: The string representation of the request ID.  
+* `network.transport`: Set to `pipe` for STDIO-based local servers, or `tcp` for HTTP/SSE remote servers.
 
-If a tool call returns with isError: true inside the CallToolResult object, the instrumentation must set the span's error.type attribute to tool_error and update the overall span status to Error.3
+If a tool call returns with `isError: true` inside the `CallToolResult` object, the instrumentation must set the span's `error.type` attribute to `tool_error` and update the overall span status to `Error`.
 
-## **The Multi-Plane Telemetry Map**
+## The Multi-Plane Telemetry Map
 
-To construct a comprehensive representation of an AI application's behavior, telemetry must be gathered across multiple, distinct planes. These planes are not isolated; they represent correlated dimensions of a single computational system. For example, a latency spike observed on the Infrastructure Plane is diagnostic only when correlated with a route change on the Inference Plane or a cache miss on the Retrieval Plane.1
+### Artifact: Multi-Plane Telemetry Map
+
+To construct a comprehensive representation of an AI application's behavior, telemetry must be gathered across multiple, distinct planes. These planes are not isolated; they represent correlated dimensions of a single computational system. For example, a latency spike observed on the Infrastructure Plane is diagnostic only when correlated with a route change on the Inference Plane or a cache miss on the Retrieval Plane.
 
 ```text
 TELEMETRY PLANES MAP
@@ -249,21 +253,21 @@ The table below outlines the specific attributes, metrics, and correlation keys 
 
 | Telemetry Plane | Core Attributes | Primary Metrics | Correlation Key |
 | :---- | :---- | :---- | :---- |
-| **Infrastructure** | container.id, gpu.device.id, process.pid 18 | gpu_cache_usage_perc, num_requests_waiting 19 | trace_id (W3C standard) |
-| **Inference** | gen_ai.request.model, gen_ai.provider.name 6 | gen_ai.client.token.usage, time_to_first_token 3 | span_id (Model-call level) |
-| **Retrieval** | gen_ai.data_source.id, document.id 13 | document.score, retrieval.latency 16 | document.id |
-| **Tool** | gen_ai.tool.name, mcp.session.id 3 | tool.execution_time, tool.error_rate | idempotency_key |
-| **Agent** | gen_ai.agent.id, workflow.run_id 13 | agent.run_duration, repair_loop_count | workflow.run_id |
-| **UX & Trust** | session.id, user.id 20 | citation_click_rate, user_correction_count | session.id |
-| **Governance** | maker_id, checker_id, risk_tier 2 | review_duration_seconds, override_rate | approval_requests.id 2 |
-| **Cost** | usage.cost.total, tenant_id 20 | cost_velocity_usd, unattributed_cost_ratio | tenant_id |
-| **Semantic** | embedding.model_name 16 | semantic_distance, entailment_drift_score | embedding.model_name |
+| **Infrastructure** | `container.id`, `gpu.device.id`, `process.pid` | `gpu_cache_usage_perc`, `num_requests_waiting` | `trace_id` (W3C standard) |
+| **Inference** | `gen_ai.request.model`, `gen_ai.provider.name` | `gen_ai.client.token.usage`, `time_to_first_token` | `span_id` (Model-call level) |
+| **Retrieval** | `gen_ai.data_source.id`, `document.id` | `document.score`, `retrieval.latency` | `document.id` |
+| **Tool** | `gen_ai.tool.name`, `mcp.session.id` | `tool.execution_time`, `tool.error_rate` | `idempotency_key` |
+| **Agent** | `gen_ai.agent.id`, `workflow.run_id` | `agent.run_duration`, `repair_loop_count` | `workflow.run_id` |
+| **UX & Trust** | `session.hash`, `subject.hash` | `citation_click_rate`, `user_correction_count` | `session.hash` |
+| **Governance** | `maker_hash`, `checker_hash`, `risk_tier` | `review_duration_seconds`, `override_rate` | `approval_requests.id` |
+| **Cost** | `usage.cost.total`, `tenant.hash` | `cost_velocity_usd`, `unattributed_cost_ratio` | `tenant.hash` |
+| **Semantic** | `embedding.model_name` | `semantic_distance`, `entailment_drift_score` | `embedding.model_name` |
 
-## **Token Telemetry and Inference Economics**
+## Token Telemetry and Inference Economics
 
-Tokens represent the fundamental currency and state footprint of Generative AI workloads.1 Tracking token metrics is crucial not only for financial auditing, but also for identifying systemic failure modes and performance regressions in production architectures.1
+Tokens represent the fundamental currency and state footprint of Generative AI workloads. Tracking token metrics is crucial not only for financial auditing, but also for identifying systemic failure modes and performance regressions in production architectures.
 
-### **Artifact 5: Token Telemetry Model**
+### Artifact: Token Telemetry Model
 
 The Token Telemetry Model decomposes token usage into granular components to isolate the economic characteristics of every step:
 
@@ -299,28 +303,32 @@ The table below maps specific token metrics to their operational diagnostic valu
 | `repair_loop_tokens` | Orchestrator metric | **Format Repair Loop** | Repeated schema repair consumes increasing token budget. |
 | `retry_tokens` | Gateway retry ledger | **Retry Storm** | Repeated attempts inflate spend and latency after transient errors. |
 
-### **Mathematical Modeling of Loop Token Accumulation**
+### Mathematical Modeling of Loop Token Accumulation
 
-In recursive agentic loops (such as ReAct or planning patterns), context size grows quadratically as the history of prior steps, tool execution results, and formatting exceptions accumulates over consecutive turns.1 The cumulative prompt tokens T_input consumed across an N-turn execution path is modeled by the quadratic context-accumulation equation:  
-T_input(N) = N * S + (u * N * (N + 1)) / 2 + (r * N * (N - 1)) / 2  
+In recursive agentic loops (such as ReAct or planning patterns), context size grows quadratically as the history of prior steps, tool execution results, and formatting exceptions accumulates over consecutive turns. The cumulative prompt tokens `T_input` consumed across an `N`-turn execution path is modeled by the quadratic context-accumulation equation:
+
+```text
+T_input(N) = N * S + (u * N * (N + 1)) / 2 + (r * N * (N - 1)) / 2
+```
+
 Where:
 
-* S is the fixed system prompt and tool schema definition size in tokens.1  
-* u is the average size of new incoming tokens injected per iteration (the user's follow-up inputs, formatting validation exceptions, or tool outputs).1  
-* r is the average model generation output size in tokens per turn.1
+* S is the fixed system prompt and tool schema definition size in tokens.  
+* u is the average size of new incoming tokens injected per iteration (the user's follow-up inputs, formatting validation exceptions, or tool outputs).  
+* r is the average model generation output size in tokens per turn.
 
-If an agent enters an infinite loop, this quadratic token accumulation can rapidly exhaust API budgets and trigger denial-of-wallet incidents.1 Therefore, strategic telemetry must track T_input dynamically, enabling gateways to terminate execution paths before resource limits are breached.1
+If an agent enters an infinite loop, this quadratic token accumulation can rapidly exhaust API budgets and trigger denial-of-wallet incidents. Therefore, strategic telemetry must track `T_input` dynamically, enabling gateways to terminate execution paths before resource limits are breached.
 
-## **Latency Decomposition and Performance Profiling**
+## Latency Decomposition and Performance Profiling
 
-In generative AI deployments, aggregate "inference latency" is an insufficient metric. It hides the underlying performance characteristics of the system, preventing SREs from identifying whether a slowdown is caused by network congestion, database performance, or hardware bottlenecks.22
+In generative AI deployments, aggregate "inference latency" is an insufficient metric. It hides the underlying performance characteristics of the system, preventing SREs from identifying whether a slowdown is caused by network congestion, database performance, or hardware bottlenecks.
 
-### **Prefill vs. Decode Phase Mechanics**
+### Prefill vs. Decode Phase Mechanics
 
-Large Language Model inference executes across two distinct stages with fundamentally different computing characteristics and hardware constraints 7:
+Large Language Model inference executes across two distinct stages with fundamentally different computing characteristics and hardware constraints:
 
-1. **Prefill Stage (Prompt Ingestion):** The model processes the entire prompt (including system instructions, retrieved document chunks, and chat history) in parallel, building the key-value (KV) cache.7 This stage is compute-bound, heavily utilizing the GPU's Tensor Cores.7 Prefill speed defines the Time to First Token (TTFT).7  
-2. **Decode Stage (Autoregressive Generation):** The model generates subsequent completion tokens sequentially, one by one.7 Each step executes a forward pass that reads the existing KV cache from GPU High Bandwidth Memory (HBM) to generate the next token.7 This stage is memory-bandwidth-bound, leaving GPU compute cores underutilized.7 Decode speed defines the Inter-Token Latency (ITL).7
+1. **Prefill Stage (Prompt Ingestion):** The model processes the entire prompt (including system instructions, retrieved document chunks, and chat history) in parallel, building the key-value (KV) cache. This stage is compute-bound, heavily utilizing the GPU's Tensor Cores. Prefill speed defines the Time to First Token (TTFT).  
+2. **Decode Stage (Autoregressive Generation):** The model generates subsequent completion tokens sequentially, one by one. Each step executes a forward pass that reads the existing KV cache from GPU High Bandwidth Memory (HBM) to generate the next token. This stage is memory-bandwidth-bound, leaving GPU compute cores underutilized. Decode speed defines the Inter-Token Latency (ITL).
 
 ```text
 PREFILL VS DECODE
@@ -358,43 +366,43 @@ Prompt / Context Tokens
               +--> Output Token N
 ```
 
-### **Artifact 6: Latency Decomposition Model**
+### Artifact: Latency Decomposition Model
 
 To isolate these bottlenecks, the system decomposes end-to-end transaction latency into stage-specific components:
 
 | Latency Component | Telemetry Metric Source | Bottleneck / Constraint | SRE Diagnostic Action |
 | :---- | :---- | :---- | :---- |
-| **Input Validation** | Gateway Trace | CPU-bound network proxy | Verify gateway thread pool scaling.1 |
-| **Parser / OCR** | parser.latency | CPU-bound text extraction | Monitor container memory limits.1 |
-| **Retrieval** | db.execution_time | Database index lookup | Tune HNSW indexing parameters.1 |
-| **Reranking** | reranker.latency | GPU-bound cross-encoder | Batch candidate documents for scoring. |
-| **Queue Waiting** | gen_ai.latency.time_in_queue 19 | Serving engine congestion | Scale GPU replicas or apply rate limits.19 |
-| **Prefill Phase** | vllm:time_to_first_token_seconds 19 | GPU compute (FLOPS) | Enable chunked prefill or prefix caching.7 |
-| **Decode Phase** | vllm:time_per_output_token_seconds 19 | GPU memory bandwidth | Quantize weights (e.g., W8A8 or W4A16).8 |
-| **Tool Execution** | tool.execution_time | Downstream API / Network | Enforce strict timeout thresholds.2 |
-| **Voice STT/TTS** | voice.ttfa | Audio streaming latency | Peer WebRTC transceivers closer to client.23 |
-| **Human Review** | review_duration_seconds 2 | Operator queue backlog | Route complex transactions to backup queues.2 |
+| **Input Validation** | Gateway Trace | CPU-bound network proxy | Verify gateway thread pool scaling. |
+| **Parser / OCR** | `parser.latency` | CPU-bound text extraction | Monitor container memory limits. |
+| **Retrieval** | `db.execution_time` | Database index lookup | Tune HNSW indexing parameters. |
+| **Reranking** | `reranker.latency` | GPU-bound cross-encoder | Batch candidate documents for scoring. |
+| **Queue Waiting** | `gen_ai.latency.time_in_queue` | Serving engine congestion | Scale GPU replicas or apply rate limits. |
+| **Prefill Phase** | `vllm:time_to_first_token_seconds` | GPU compute (FLOPS) | Enable chunked prefill or prefix caching. |
+| **Decode Phase** | `vllm:time_per_output_token_seconds` / `vllm:inter_token_latency_seconds` | GPU memory bandwidth | Quantize weights (e.g., W8A8 or W4A16). |
+| **Tool Execution** | `tool.execution_time` | Downstream API / Network | Enforce strict timeout thresholds. |
+| **Voice STT/TTS** | `voice.ttfa` | Audio streaming latency | Peer WebRTC transceivers closer to client. |
+| **Human Review** | `review_duration_seconds` | Operator queue backlog | Route complex transactions to backup queues. |
 
-### **SRE Profiling Workflows and Metrics Collection**
+### SRE Profiling Workflows and Metrics Collection
 
-To capture this granular data, SRE teams use a coordinated profiling stack 22:
+To capture this granular data, SRE teams use a coordinated profiling stack:
 
-* **Nsight Systems / NVTX:** Tracks kernel-level execution timelines, highlighting GPU synchronization stalls and inter-GPU communication waits.22  
-* **NCCL Debug Logs (export NCCL_DEBUG=INFO):** Traces collective communication calls across multi-GPU setups, identifying interconnect bottlenecks.22  
-* **vLLM Prometheus Metrics:** Collects serving engine performance signals on a 15-second scraping interval.19
+* **Nsight Systems / NVTX:** Tracks kernel-level execution timelines, highlighting GPU synchronization stalls and inter-GPU communication waits.  
+* **NCCL Debug Logs (`export NCCL_DEBUG=INFO`):** Traces collective communication calls across multi-GPU setups, identifying interconnect bottlenecks.  
+* **vLLM Prometheus Metrics:** Collects serving engine performance signals on a 15-second scraping interval.
 
-SREs deploy the following PromQL queries to isolate prefill bottlenecks from decode bottlenecks over rolling 5-minute windows 22:
+SREs deploy the following PromQL queries to isolate prefill bottlenecks from decode bottlenecks over rolling 5-minute windows:
 
 * **Average Prefill Duration (TTFT) per Request:**  
-  AveragePrefillTime = increase(vllm:time_to_first_token_seconds_sum[5m]) / increase(vllm:time_to_first_token_seconds_count[5m])  
+  `AveragePrefillTime = increase(vllm:time_to_first_token_seconds_sum[5m]) / increase(vllm:time_to_first_token_seconds_count[5m])`
 * **Average Inter-Token Latency (ITL) during Generation:**  
-  AverageITL = increase(vllm:inter_token_latency_seconds_sum[5m]) / increase(vllm:inter_token_latency_seconds_count[5m])
+  `AverageITL = increase(vllm:inter_token_latency_seconds_sum[5m]) / increase(vllm:inter_token_latency_seconds_count[5m])`
 
-## **AI Error Mechanics, Retries, and Routing Decisions**
+## AI Error Mechanics, Retries, and Routing Decisions
 
-In high-dimensional AI applications, standard HTTP status codes (such as 4xx and 5xx) are insufficient for diagnosing system failures. A model call can succeed transport-wise (returning HTTP 200) while failing completely at the semantic, syntactic, or safety layer.1
+In high-dimensional AI applications, standard HTTP status codes (such as 4xx and 5xx) are insufficient for diagnosing system failures. A model call can succeed transport-wise (returning HTTP 200) while failing completely at the semantic, syntactic, or safety layer.
 
-### **Artifact 7: AI Error and Retry Taxonomy**
+### Artifact: AI Error and Retry Taxonomy
 
 | Failure Classification | Operational Trigger Scenario | Telemetry Error Code (`error.type`) | Logged Context Payload | Mitigation / Fallback Playbook |
 | :---- | :---- | :---- | :---- | :---- |
@@ -409,6 +417,8 @@ In high-dimensional AI applications, standard HTTP status codes (such as 4xx and
 | **Unknown Action State** | Tool timeout or partial commit leaves state unclear. | `unknown_action_state` | Tool call ID, idempotency hash, pre/post verification status. | Hold, reconcile, compensate where possible, escalate. |
 | **No-Progress State** | Agent revises plans or retries without material state change. | `no_progress_error` | State hash, plan diff summary, loop step count. | Replan once, ask user, or halt based on policy. |
 | **Cross-Tenant Boundary Event** | Resource, retrieval result, cache, or tool request crosses tenant scope. | `tenant_scope_violation` | Tenant hash, resource hash, policy ID, boundary class. | Block, isolate affected route, create security incident. |
+
+### Artifact: Routing Decision Telemetry Schema
 
 | Field Name | Type | Value Range / Pattern | Operational Security Purpose |
 | :---- | :---- | :---- | :---- |
@@ -427,13 +437,13 @@ In high-dimensional AI applications, standard HTTP status codes (such as 4xx and
 | `user_disclosure_shown` | Boolean | true/false | Verifies UI disclosure occurred when required. |
 | `route_status` | Enum | `selected`, `blocked`, `degraded`, `failed_closed` | Records route outcome. |
 
-## **Retrieval and Tool Observability Models**
+## Retrieval and Tool Observability Models
 
-In Retrieval-Augmented Generation (RAG) and tool-driven agent environments, strategic telemetry must prove the validity of context and verify the execution of external mutations.1
+In Retrieval-Augmented Generation (RAG) and tool-driven agent environments, strategic telemetry must prove the validity of context and verify the execution of external mutations.
 
-### **Artifact 9: Retrieval Observability Model**
+### Artifact: Retrieval Observability Model
 
-To guarantee the structural integrity of RAG setups, the system logs the complete retrieval context. This model enforces the **Doctrine of "Provenance Before Relevance"**: no document chunk is admitted to the model-facing context unless the system can prove where it came from, what authority it carries, and what transformations it has undergone.1
+To guarantee the structural integrity of RAG setups, the system logs the complete retrieval context. This model enforces the **Doctrine of "Provenance Before Relevance"**: no document chunk is admitted to the model-facing context unless the system can prove where it came from, what authority it carries, and what transformations it has undergone.
 
 ```json
 {
@@ -517,11 +527,11 @@ To guarantee the structural integrity of RAG setups, the system logs the complet
 
 This artifact should prove evidence lineage without dumping raw documents into general telemetry. Auditors need source IDs, secure references, hashes, coordinates, parser/chunking versions, and verification status. They do not need your observability database cosplaying as a data breach.
 
-This schema guarantees that if an auditor inspects an answer, they can trace the exact bounding box and page number on the original document that supported the model's output.2
+This schema guarantees that if an auditor inspects an answer, they can trace the exact bounding box and page number on the original document that supported the model's output.
 
-### **Artifact 10: Tool Call Trace Model**
+### Artifact: Tool Call Trace Model
 
-Tool call telemetry must enforce strict segregation of duties and verify system states. When an agent executes a tool, the system utilizes the Saga Pattern, decomposing multi-step operations into compensatable, pivot, and retriable transactions to ensure eventual consistency across distributed services.2
+Tool call telemetry must enforce strict segregation of duties and verify system states. When an agent executes a tool, the system utilizes the Saga Pattern, decomposing multi-step operations into compensatable, pivot, and retriable transactions to ensure eventual consistency across distributed services.
 
 ```json
 {
@@ -571,31 +581,31 @@ Tool call telemetry must enforce strict segregation of duties and verify system 
 
 Tool telemetry should log hashes, statuses, authorization decisions, and secure references. It should not spray raw compensation endpoints, secrets, or high-impact payloads into general observability.
 
-This structure guarantees **Eventual Consistency Gating**: the conversational interface is blocked from speaking or displaying a completion confirmation (e.g., "Your payment has been sent") until the Post-Action Auditor verifies that the database commit successfully updated the system of record.2
+This structure guarantees **Eventual Consistency Gating**: the conversational interface is blocked from speaking or displaying a completion confirmation (e.g., "Your payment has been sent") until the Post-Action Auditor verifies that the database commit successfully updated the system of record.
 
-## **Multi-Dimensional Cost Attribution**
+## Multi-Dimensional Cost Attribution
 
-Enterprise AI systems process high volumes of distributed transactions, making it critical to attribute operational expenses precisely.1
+Enterprise AI systems process high volumes of distributed transactions, making it critical to attribute operational expenses precisely.
 
-### **Artifact 11: Cost Attribution Model**
+### Artifact: Cost Attribution Model
 
 The Cost Attribution Model associates every unit of consumed resource back to its corresponding system entity, enabling real-time cost allocation and anomaly detection:
 
 | Allocation Dimension | Primary Attribution Fields | Tracked Resource Component | Pricing Metrics Formula |
 | :---- | :---- | :---- | :---- |
-| **B2B Tenant** | tenant_id 20, tenant_tier 2 | Vector indexing, multi-tenant model calls.1 | Cost_tenant = sum(Cost_tokens + Cost_storage + Cost_review) 1 |
-| **Interactive Session** | session.id 20 | User conversation history, memory read/writes.2 | Cost_session = sum_turns(T_input * P_input + T_output * P_output) |
-| **Agent / Workflow** | gen_ai.agent.id 13, workflow.id 2 | Multi-step agent planning, self-reflection loops.1 | Cost_workflow = sum_steps(Cost_model + Cost_tools) |
-| **Parsing & OCR** | parser.name, document.id 16 | Layout analysis, PDF rasterization, OCR hosting.23 | Cost_parse = N_pages * Price_page + t_compute * Price_compute |
-| **Security Scanning** | guardrail.id | Input Prompt Shields, output ARGUS scans.1 | Cost_security = sum(Cost_classifiers + Cost_regex) |
-| **Human Governance** | approval_requests.id 2 | Centralized queue-based maker-checker reviews.2 | Cost_human = t_review_minutes * Price_operator 1 |
-| **Incident / Outage** | incident.id | Out-of-bounds runaway loops, thundering-herd retries.1 | Cost_incident = Cost_runaway_tokens + Cost_failed_retries 1 |
+| **B2B Tenant** | `tenant.hash`, `tenant_tier` | Vector indexing, multi-tenant model calls. | `Cost_tenant = sum(Cost_tokens + Cost_storage + Cost_review)` |
+| **Interactive Session** | `session.hash` | User conversation history, memory read/writes. | `Cost_session = sum_turns(T_input * P_input + T_output * P_output)` |
+| **Agent / Workflow** | `gen_ai.agent.id`, `workflow.id` | Multi-step agent planning, self-reflection loops. | `Cost_workflow = sum_steps(Cost_model + Cost_tools)` |
+| **Parsing & OCR** | `parser.name`, `document.id` | Layout analysis, PDF rasterization, OCR hosting. | `Cost_parse = N_pages * Price_page + t_compute * Price_compute` |
+| **Security Scanning** | `guardrail.id` | Input Prompt Shields, output ARGUS scans. | `Cost_security = sum(Cost_classifiers + Cost_regex)` |
+| **Human Governance** | `approval_requests.id` | Centralized queue-based maker-checker reviews. | `Cost_human = t_review_minutes * Price_operator` |
+| **Incident / Outage** | `incident.id` | Out-of-bounds runaway loops, thundering-herd retries. | `Cost_incident = Cost_runaway_tokens + Cost_failed_retries` |
 
-## **Semantic Drift and Behavioral Regression Monitoring**
+## Semantic Drift and Behavioral Regression Monitoring
 
-Language models are highly dynamic and non-deterministic.1 Over time, changes in context distributions, silent provider updates, or updates to retrieval databases can cause gradual or sudden shifts in meaning, tone, and safety compliance.1 Because these regressions are semantic and behavioral, traditional statistical tests (such as KL divergence) fail to detect them, and infrastructure dashboards remain green.1
+Language models are highly dynamic and non-deterministic. Over time, changes in context distributions, silent provider updates, or updates to retrieval databases can cause gradual or sudden shifts in meaning, tone, and safety compliance. Because these regressions are semantic and behavioral, traditional statistical tests (such as KL divergence) fail to detect them, and infrastructure dashboards remain green.
 
-### **Artifact 12: Semantic Drift Model**
+### Artifact: Semantic Drift Model
 
 To detect and isolate behavioral regressions, the system deploys a multi-layered Semantic Drift Model, using triangulation across multiple independent dimensions:
 
@@ -624,24 +634,24 @@ The table below outlines the implementation details and metrics for each validat
 | **Refusal Distribution** | Clustering/classification of refusal and safety outcomes. | `refusal_rate`, `refusal_cluster_entropy`, `policy_category_shift` | Alert when refusal behavior shifts materially for stable task mix. |
 | **User Correction Signals** | Analysis of edits, corrections, thumbs-downs, retries, and abandonments. | `user_correction_count`, `edit_distance`, `retry_after_answer_rate` | Treat as UX/behavior signal, not standalone truth label. |
 
-## **The Green Dashboard Fallacy Diagnostic**
+## The Green Dashboard Fallacy Diagnostic
 
-The Green Dashboard Fallacy is the critical diagnostic error of assuming an AI system is healthy based solely on infrastructure metrics.1 To prevent this, platform teams must monitor behavioral indicators of degradation that hide behind green infrastructure signals.1
+The Green Dashboard Fallacy is the critical diagnostic error of assuming an AI system is healthy based solely on infrastructure metrics. To prevent this, platform teams must monitor behavioral indicators of degradation that hide behind green infrastructure signals.
 
-### **Artifact 13: Green Dashboard Fallacy Diagnostic**
+### Artifact: Green Dashboard Fallacy Diagnostic
 
 This diagnostic maps silent behavioral failures to their corresponding detection signals and telemetry check locations:
 
 | Observed Behavioral Symptom | Green Infrastructure Signal | Hidden Systemic Failure | Telemetry Check Location / Correlation Key |
 | :---- | :---- | :---- | :---- |
-| **User Correction Spike** | HTTP 200 OK; latency <= 150 ms | Model is repeatedly outputting formatted but incorrect financial data.1 | user_correction_count correlated with edit_character_diff.2 |
-| **Citation Click Collapse** | CPU/GPU load normal; database active | Model is generating decorative, ungrounded citation badges post-hoc.1 | citation_click_rate drops below 15.0% over 1 hour.2 |
-| **Stale Cache Overuse** | TTFT <= 10 ms (Cache hits) 2 | System is serving outdated policy data, bypassing live databases.1 | stale_cache_served matches expired Redis TTL metadata.2 |
-| **No-Progress Agent Loops** | GPU utilization active; APIs active | Agent is stuck repeating identical tool calls with different formatting.1 | state_repetition_count (C_rep >= 2) inside the active task plan.1 |
-| **Reviewer Complacency** | Queue throughput high; no alerts | Reviewers are rubber-stamping high-risk payments without verification.2 | average_modal_approval_duration drops below 350 ms.2 |
-| **Silent Model Downgrade** | Cost drops; system remains online | Gateway proxy silently routed requests to smaller, low-quality models.2 | selected_model differs from client's requested_model.2 |
+| **User Correction Spike** | HTTP 200 OK; latency <= 150 ms | Model is repeatedly outputting formatted but incorrect financial data. | `user_correction_count` correlated with `edit_character_diff`. |
+| **Citation Click Collapse** | CPU/GPU load normal; database active | Model is generating decorative, ungrounded citation badges post-hoc. | `citation_click_rate` drops below calibrated baseline (e.g., < 15.0% over 1 hour). |
+| **Stale Cache Overuse** | TTFT <= 10 ms (Cache hits) | System is serving outdated policy data, bypassing live databases. | `stale_cache_served` matches expired cache TTL metadata. |
+| **No-Progress Agent Loops** | GPU utilization active; APIs active | Agent is stuck repeating identical tool calls with different formatting. | `state_repetition_count` (`C_rep >= 2`) inside the active task plan. |
+| **Reviewer Complacency** | Queue throughput high; no alerts | Reviewers are rubber-stamping high-risk payments without verification. | `average_modal_approval_duration` drops below calibrated review floor (e.g., < 350 ms). |
+| **Silent Model Downgrade** | Cost drops; system remains online | Gateway proxy silently routed requests to smaller, low-quality models. | `selected_model` differs from client's `requested_model`. |
 
-### **Artifact 14: AI Observability Dashboard Taxonomy**
+### Artifact: AI Observability Dashboard Taxonomy
 
 To make behavioral health visible to operators, the system organizes telemetry across six specialized, correlated dashboard views:
 
@@ -673,7 +683,7 @@ AI OBSERVABILITY DASHBOARD TAXONOMY
 +--------------------------+     +--------------------------+
 ```
 
-## **Telemetry Privacy, Redaction, and Compliance**
+## Telemetry Privacy, Redaction, and Compliance
 
 Strategic telemetry can capture prompts, retrieved documents, tool arguments, model responses, reviewer decisions, and action traces. These payloads may contain PII, PHI, payment data, credentials, secrets, proprietary code, internal policies, or regulated business records. Observability must not become the vulnerability it was designed to diagnose.
 
@@ -687,7 +697,7 @@ The default posture should be:
 * retain sensitive payloads for the shortest policy-compatible period;
 * keep audit evidence sufficient for replay without dumping raw secrets everywhere.
 
-### **Redaction and Payload Handling**
+### Redaction and Payload Handling
 
 Regex and NER filters are useful but incomplete. They can miss secrets, over-redact important evidence, or fail on unfamiliar formats. Redaction should therefore be layered:
 
@@ -700,7 +710,7 @@ Regex and NER filters are useful but incomplete. They can miss secrets, over-red
 | **Access Auditing** | Log who accessed sensitive payload references and why. |
 | **Retention Control** | Expire sensitive payloads separately from lower-risk metadata. |
 
-### **External Payload Reference-Only Tracing**
+### External Payload Reference-Only Tracing
 
 ```text
 REFERENCE-ONLY TELEMETRY FLOW
@@ -738,7 +748,7 @@ REFERENCE-ONLY TELEMETRY FLOW
 Reference-only tracing minimizes sensitive payload exposure. It does not make telemetry “PII-free” by magic wand; metadata can still be sensitive, and payload references require access control, retention policy, and audit logs.
 
 
-### **Artifact 15: Telemetry Privacy and Redaction Model**
+### Artifact: Telemetry Privacy and Redaction Model
 
 The table below defines the content capture and redaction policies enforced by the platform:
 
@@ -753,11 +763,11 @@ The table below defines the content capture and redaction policies enforced by t
 | **Trace Metadata** | Normalized numeric/string attributes, status, hashes, IDs. | Central telemetry store. | SRE/developer access depending on sensitivity. | Operational retention window. | Redaction checks before ingestion. |
 | **Human Review Data** | Review request ID, outcome, role class, redacted comments, evidence refs. | Review/audit system. | Reviewer, governance, audit roles. | Governance/audit retention policy. | Access audit and policy review. |
 
-## **Alerting and SRE SLO Design**
+## Alerting and SRE SLO Design
 
-In strategic telemetry, Service Level Objectives (SLOs) must be defined over behavioral and semantic metrics to protect user trust and operational safety.1
+In strategic telemetry, Service Level Objectives (SLOs) must be defined over behavioral and semantic metrics to protect user trust and operational safety.
 
-### **Artifact 16: Alerting and SLO Model**
+### Artifact: Alerting and SLO Model
 
 The SRE team configures and monitors the following behavioral SLOs and alerting thresholds:
 
@@ -772,7 +782,7 @@ The SRE team configures and monitors the following behavioral SLOs and alerting 
 | **Privacy / Redaction** | Sensitive payload exposure events. | No raw secrets in general telemetry. | Redaction detector catches sensitive field before storage. | Sensitive payload reaches unauthorized telemetry sink. | Quarantine trace, revoke exposed secret, investigate access. |
 | **Fallback Integrity** | Route downgrade with disclosure and quality-floor preservation. | All degradations are policy-preserving and observable. | Fallback spike or missing disclosure. | Unsafe fallback or silent downgrade on high-impact task. | Disable route, fail closed, or require user/reviewer choice. |
 
-## **Systemic Cross-Canon Handoff Map**
+## Systemic Cross-Canon Handoff Map
 
 Strategic telemetry provides the evidence substrate used across the canon. It connects behavioral health, cost, retrieval, tool execution, governance, privacy, evaluation, audit, and incident response.
 
@@ -802,16 +812,16 @@ Strategic telemetry provides the evidence substrate used across the canon. It co
 | **AI-ENG-AD** | Governance and Compliance | Policy version, review status, retention class, access logs. | Governance defines what telemetry is mandatory, restricted, or deleted. | Route telemetry exceptions to accountable owner. |
 | **AI-ENG-AJ** | Reference Architecture | Trace collector, policy-aware gateway, secure payload vault, audit store. | Reference systems should implement strategic telemetry by default. | Use metadata-first, reference-only tracing for sensitive payloads. |
 
-## **Strategic Conclusions and Architectural Recommendations**
+## Strategic Conclusions and Architectural Recommendations
 
-To transition from ad-hoc monitoring to high-assurance behavioral governance, enterprise platforms must treat telemetry as core software infrastructure.1 Based on the analyses compiled in this report, the following four strategic principles are recommended for deployment architectures:
+To transition from ad-hoc monitoring to high-assurance behavioral governance, enterprise platforms must treat telemetry as core software infrastructure. Based on the analyses compiled in this report, the following four strategic principles are recommended for deployment architectures:
 
-1. **Centralize Telemetry at the Gateway Layer:** Avoid writing custom instrumentation, rate-limiting, and error-handling logic inside individual application services.2 Centralize strategic telemetry collection within a high-performance, budget-aware runtime gateway positioned entirely outside the model's cognitive boundary.1  
-2. **Enforce Strict Gating Before Verifications:** Never allow conversational interfaces to generate verbal or text-based confirmation claims until the Post-Action Auditor verifies that the database transaction has been successfully committed in the system of record.2 Spoken or generated claims must never outrun physical reality.2  
-3. **Secure Caches against Timing Side-Channels:** Formulated semantic cache keys must be cryptographically bound to the tenant ID and user permissions.1 Serving runtimes must deploy selective prefix isolation (such as the CacheSolidarity framework) to prevent timing side-channel probes from exfiltrating private context.1  
-4. **Isolate High-Risk Content and Payloads:** Enforce a zero-trust payload logging policy.1 Strip credentials at the gateway, run ARGUS output filters to redact PII, and utilize reference-only tracing to store sensitive inputs in secure, short-TTL external storage rather than writing them to centralized, persistent trace collectors.1
+1. **Centralize Telemetry at the Gateway Layer:** Avoid writing custom instrumentation, rate-limiting, and error-handling logic inside individual application services. Centralize strategic telemetry collection within a high-performance, budget-aware runtime gateway positioned entirely outside the model's cognitive boundary.  
+2. **Enforce Strict Gating Before Verifications:** Never allow conversational interfaces to generate verbal or text-based confirmation claims until the Post-Action Auditor verifies that the database transaction has been successfully committed in the system of record. Spoken or generated claims must never outrun physical reality.  
+3. **Secure Caches against Timing Side-Channels:** Formulated semantic cache keys must be cryptographically bound to the tenant ID and user permissions. Serving runtimes must deploy selective prefix isolation (such as the CacheSolidarity framework) to prevent timing side-channel probes from exfiltrating private context.  
+4. **Isolate High-Risk Content and Payloads:** Enforce a zero-trust payload logging policy. Strip credentials at the gateway, run ARGUS output filters to redact PII, and utilize reference-only tracing to store sensitive inputs in secure, short-TTL external storage rather than writing them to centralized, persistent trace collectors.
 
-## **Durable Principles of Strategic Telemetry**
+## Durable Principles of Strategic Telemetry
 
 1. **Green Infrastructure Does Not Prove Behavioral Health**  
    HTTP 200, low latency, and normal GPU utilization can coexist with hallucinations, tenant leaks, false success, stale cache, and unsafe actions.
@@ -849,34 +859,16 @@ To transition from ad-hoc monitoring to high-assurance behavioral governance, en
 12. **Telemetry Without Action Is Decorative Plumbing**  
    Alerts must connect to runbooks, release gates, containment actions, governance review, and incident response.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. [KNOWLEDGE] - AI Engineering - Volume 7. S-V Failure, Security, and Hostile Environments  
-2. [KNOWLEDGE] - AI Engineering - Volume 8. W-Y Resilience, Degraded Modes, and Human Trust  
-3. AI Agent Observability 2026: Tracing & Monitoring Stack, accessed June 11, 2026, [https://www.digitalapplied.com/blog/ai-agent-observability-2026-tracing-monitoring-stack-guide](https://www.digitalapplied.com/blog/ai-agent-observability-2026-tracing-monitoring-stack-guide)  
-4. Tracing Concepts - Arize AX Docs, accessed June 11, 2026, [https://arize.com/docs/ax/instrument/what-are-traces](https://arize.com/docs/ax/instrument/what-are-traces)  
-5. OpenInference Specification - GitHub Pages, accessed June 11, 2026, [https://arize-ai.github.io/openinference/spec/](https://arize-ai.github.io/openinference/spec/)  
-6. How OpenTelemetry Traces LLM Calls, Agent Reasoning, and MCP Tools | Greptime, accessed June 11, 2026, [https://greptime.com/blogs/2026-05-09-opentelemetry-genai-semantic-conventions](https://greptime.com/blogs/2026-05-09-opentelemetry-genai-semantic-conventions)  
-7. Prefill and Decode: A Technical Guide to the Two Phases of Inference - WEKA, accessed June 11, 2026, [https://www.weka.io/learn/ai-ml/prefill-and-decode/](https://www.weka.io/learn/ai-ml/prefill-and-decode/)  
-8. Prefill vs Decode: LLM Inference Phases Explained - Redis, accessed June 11, 2026, [https://redis.io/blog/prefill-vs-decode/](https://redis.io/blog/prefill-vs-decode/)  
-9. Optimizing LLM Inference: Prefill vs Decode, Latency vs Throughput | by Maghonei | Medium, accessed June 11, 2026, [https://medium.com/@maghonei/optimizing-llm-inference-prefill-vs-decode-latency-vs-throughput-80dbf00fc0ba](https://medium.com/@maghonei/optimizing-llm-inference-prefill-vs-decode-latency-vs-throughput-80dbf00fc0ba)  
-10. 9 Best LLM Drift Monitoring Platforms in 2026 - Galileo AI, accessed June 11, 2026, [https://galileo.ai/blog/best-llm-output-drift-monitoring-platforms](https://galileo.ai/blog/best-llm-output-drift-monitoring-platforms)  
-11. Semantic Drift Analysis - Emergent Mind, accessed June 11, 2026, [https://www.emergentmind.com/topics/semantic-drift-analysis](https://www.emergentmind.com/topics/semantic-drift-analysis)  
-12. Translating Semantic Conventions - Phoenix - Arize AI, accessed June 11, 2026, [https://arize.com/docs/phoenix/tracing/concepts-tracing/translating-conventions](https://arize.com/docs/phoenix/tracing/concepts-tracing/translating-conventions)  
-13. Semantic Conventions for GenAI agent and framework spans - OpenTelemetry, accessed June 11, 2026, [https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)  
-14. Semantic Conventions for Generative AI Agentic Systems (gen_ai.*) · Issue #35 - GitHub, accessed June 11, 2026, [https://github.com/open-telemetry/semantic-conventions-genai/issues/35](https://github.com/open-telemetry/semantic-conventions-genai/issues/35)  
-15. Arize-ai/openinference: OpenTelemetry Instrumentation for AI Observability - GitHub, accessed June 11, 2026, [https://github.com/Arize-ai/openinference](https://github.com/Arize-ai/openinference)  
-16. Semantic Conventions | openinference - GitHub Pages, accessed June 11, 2026, [https://arize-ai.github.io/openinference/spec/semantic_conventions.html](https://arize-ai.github.io/openinference/spec/semantic_conventions.html)  
-17. Openinference Semantic Conventions - Arize AX Docs, accessed June 11, 2026, [https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions](https://arize.com/docs/ax/observe/tracing-concepts/openinference-semantic-conventions)  
-18. OTEL.md - containers/kubernetes-mcp-server - GitHub, accessed June 11, 2026, [https://github.com/containers/kubernetes-mcp-server/blob/main/docs/OTEL.md](https://github.com/containers/kubernetes-mcp-server/blob/main/docs/OTEL.md)  
-19. Observing vLLM with OpenTelemetry and Dash0, accessed June 11, 2026, [https://www.dash0.com/blog/observing-vllm-with-opentelemetry-and-dash0](https://www.dash0.com/blog/observing-vllm-with-opentelemetry-and-dash0)  
-20. genai-otel-instrument - PyPI, accessed June 11, 2026, [https://pypi.org/project/genai-otel-instrument/0.1.24/](https://pypi.org/project/genai-otel-instrument/0.1.24/)  
-21. LLM Monitoring & Drift Detection Guide | Metrics, Tools & Examples - Leanware, accessed June 11, 2026, [https://www.leanware.co/insights/llm-monitoring-drift-detection-guide](https://www.leanware.co/insights/llm-monitoring-drift-detection-guide)  
-22. LLM Inference Optimization — Prefill vs Decode | by Robi Kumar ..., accessed June 11, 2026, [https://pub.towardsai.net/llm-inference-optimization-prefill-vs-decode-6e003d48b2ca](https://pub.towardsai.net/llm-inference-optimization-prefill-vs-decode-6e003d48b2ca)  
-23. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-24. sentinel/docs/DETECTION_METHODS.md at main · LLM-Dev-Ops ..., accessed June 11, 2026, [https://github.com/LLM-Dev-Ops/sentinel/blob/main/docs/DETECTION_METHODS.md](https://github.com/LLM-Dev-Ops/sentinel/blob/main/docs/DETECTION_METHODS.md)  
-25. Monitor embedding drift for LLMs deployed from Amazon SageMaker JumpStart - AWS, accessed June 11, 2026, [https://aws.amazon.com/blogs/machine-learning/monitor-embedding-drift-for-llms-deployed-from-amazon-sagemaker-jumpstart/](https://aws.amazon.com/blogs/machine-learning/monitor-embedding-drift-for-llms-deployed-from-amazon-sagemaker-jumpstart/)
-
+- OpenTelemetry Authors (2025–2026). *OpenTelemetry Semantic Conventions for Generative AI Systems (`gen_ai.*`) and Model Context Protocol (`mcp.*`)*. Cloud Native Computing Foundation (CNCF).
+- W3C Distributed Tracing Working Group (2021). *Trace Context Level 1*. W3C Recommendation, 23 November 2021.
+- Arize AI (2024–2026). *OpenInference Tracing Specification and Semantic Conventions*. Arize AI / OpenInference Project.
+- Model Context Protocol Authors (2025). *Model Context Protocol Specification*. Anthropic / Linux Foundation AAIF.
+- Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). "Efficient Memory Management for Large Language Model Serving with PagedAttention." *Proceedings of the 29th ACM Symposium on Operating Systems Principles (SOSP '23)*.
+- Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.) (2016). *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media.
+- Garcia-Molina, H., & Salem, K. (1987). "Sagas." *Proceedings of the 1987 ACM SIGMOD International Conference on Management of Data*, 249–259.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 ## Attribution

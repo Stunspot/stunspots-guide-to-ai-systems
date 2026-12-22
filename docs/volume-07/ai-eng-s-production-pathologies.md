@@ -1,60 +1,60 @@
 # AI-ENG-S — Production Pathologies - Hallucination, Malformed Output & Runaway Behavior
 
-## **Doctrinal Foundations: The Fail-Closed Paradigm**
+## Doctrinal Foundations: The Fail-Closed Paradigm
 
-The structural integrity of a high-dimensional artificial intelligence system depends on a fundamental law of operating boundaries: production reliability is not achieved by asking the model to behave; it is achieved by constraining, validating, observing, replaying, and recovering from the ways probabilistic systems fail.1 In clean development environments, models appear to cooperate because inputs are curated, contexts are short, APIs are stable, and execution volume is low.1 However, when these systems migrate to production, they encounter the chaotic realities of real-world inputs, asynchronous network boundaries, third-party schema drift, and long-running stateful executions.1 Treating these failures as vague behavioral anomalies like "the model hallucinated" masks the underlying engineering breakdowns.3 They are systemic structural boundary failures where probabilistic outputs cross into deterministic environments in a form that downstream software interprets as valid, grounded, authorized, or complete.3  
-This paradigm builds directly upon the foundational capabilities established in preceding canon architectures. The system inherits the output-contract and validation harness protocols of preceding reports to enforce structural constraints.3 It integrates context-tenure and instruction-state tracking to manage state across prolonged interactions.7 Source-authority and knowledge-hygiene metrics define the integrity of the data ingested, ensuring retrieval-augmented systems do not suffer from "citation laundering"—the process of citing irrelevant files to support fabricated statements.9 Loop budgets, action-verification gates, and deterministic-wrapper mechanics provide the programmatic boundaries needed to isolate the agent's operations.1 When these internal controls are weak or misconfigured, ordinary probabilistic variances degrade into severe production incidents.1 The goal of a reliability engineer is to map these failure entries, block their propagation, and deploy automated containment and recovery pathways.1  
-To transition from brittle prototypes to production-grade deployments, architects must abandon the hope of perfect model execution.1 The useful question is not "Did the demo work?" but "What breaks in production that did not break in the demo, where does the failure enter, how does it propagate, how does it present to users and downstream systems, how can it be detected, how can it be replayed, and what controls keep it from becoming an incident?".11 Production pathologies must be modeled as structural boundary transitions.3 At each boundary—whether between model and parser, parser and database, or agent and external API—the system must implement strict contract validations, explicit timeouts, and fallback routings.1
+The structural integrity of a high-dimensional artificial intelligence system depends on a fundamental law of operating boundaries: production reliability is not achieved by asking the model to behave; it is achieved by constraining, validating, observing, replaying, and recovering from the ways probabilistic systems fail. In clean development environments, models appear to cooperate because inputs are curated, contexts are short, APIs are stable, and execution volume is low. However, when these systems migrate to production, they encounter the chaotic realities of real-world inputs, asynchronous network boundaries, third-party schema drift, and long-running stateful executions. Treating these failures as vague behavioral anomalies like "the model hallucinated" masks the underlying engineering breakdowns. They are systemic structural boundary failures where probabilistic outputs cross into deterministic environments in a form that downstream software interprets as valid, grounded, authorized, or complete.  
+This paradigm builds directly upon the foundational capabilities established in preceding canon architectures. The system inherits the output-contract and validation harness protocols of preceding reports to enforce structural constraints. It integrates context-tenure and instruction-state tracking to manage state across prolonged interactions. Source-authority and knowledge-hygiene metrics define the integrity of the data ingested, ensuring retrieval-augmented systems do not suffer from "citation laundering"—the process of citing irrelevant files to support fabricated statements. Loop budgets, action-verification gates, and deterministic-wrapper mechanics provide the programmatic boundaries needed to isolate the agent's operations. When these internal controls are weak or misconfigured, ordinary probabilistic variances degrade into severe production incidents. The goal of a reliability engineer is to map these failure entries, block their propagation, and deploy automated containment and recovery pathways.  
+To transition from brittle prototypes to production-grade deployments, architects must abandon the hope of perfect model execution. The useful question is not "Did the demo work?" but "What breaks in production that did not break in the demo, where does the failure enter, how does it propagate, how does it present to users and downstream systems, how can it be detected, how can it be replayed, and what controls keep it from becoming an incident?". Production pathologies must be modeled as structural boundary transitions. At each boundary—whether between model and parser, parser and database, or agent and external API—the system must implement strict contract validations, explicit timeouts, and fallback routings.
 
-## **Conceptual Glossary of AI Systems Reliability**
+## Conceptual Glossary of AI Systems Reliability
 
 The following glossary defines the core terms and operational metrics governing production AI reliability.
 
-### **Table 1: Conceptual Glossary**
+### Table 1: Conceptual Glossary
 
 | Term | Technical Definition | Primary Operational Metric | Standard Production Target |
 | :---- | :---- | :---- | :---- |
-| **Production Pathology** | A recurring, systemic failure mode in deployed AI systems arising from the intersection of probabilistic generation with deterministic constraints.1 | Systemic Incident Rate (R_inc) | 0.00% of automated transaction pipelines |
-| **Confabulation** | The generation of linguistically fluent but factually unsupported, inaccurate, or internally contradictory output.13 | Factual Grounding Ratio (G_fact) | > 99.5% of generated statements |
-| **Malformed Output** | Output that violates the syntactical, structural, or lexical expectations of the downstream parser or schema compiler.3 | Parser Exception Rate (R_parse) | < 0.10% of API responses |
-| **Schema Validity** | The state where a generated structural payload conforms exactly to a defined schema's keys, types, array bounds, and nullability constraints.3 | Schema Rejection Rate (R_reject) | 0.00% under native constrained decoding |
-| **Semantic Validity** | The state where a syntactically and structurally valid payload contains values that align with real-world business rules and logic.3 | Semantic Violation Rate (R_sem_violation) | < 0.50% of evaluated transactions |
-| **Contract Drift** | The gradual divergence between a model's semantic interpretation of a schema and the downstream system's execution expectations.16 | Value Distribution Drift (Delta_drift) | PSI (Population Stability Index) < 0.10 |
-| **Citation Integrity** | The exact, verifiable alignment between a generated claim and the specific region, page, or cell coordinates of the retrieved source.18 | Citation Alignment Score (A_cite) | > 98.0% verification precision |
-| **Grounding Failure** | An execution where a model answers from pre-trained prior weights while appearing to use retrieved context.21 | Prior-Weight Influence Delta (Delta_prior) | Recall-to-prior ratio < 0.05 |
-| **Instruction Loss** | The degradation of system directives as they pass through long contexts, summaries, or tool-output streams.7 | Instruction Adherence Index (I_adh) | > 99.0% on adversarial distractors |
-| **Harness Drift** | The degradation of evaluation or safety wrapper templates during recursive state reconstruction or repair loops.12 | Template Consistency Score (C_temp) | Zero unmapped system modifications |
-| **Brittle Chain** | A multi-step sequence where minor, unobserved state corruptions compound to cause catastrophic failure at the final step.1 | Cascade Probability (P_cascade) | Joint F1 score drop < 1.0% per step |
-| **Tool Loop** | A state where an agent repeatedly calls tools with identical or slightly altered parameters without making progress.1 | State Repetition Count (C_rep) | Limit of <= 2 identical repeated states |
-| **Repair Loop** | A multi-turn pattern where a system attempts to fix a schema violation but continues to emit malformed payloads.1 | Repair Intertwining Index (I_repair) | Complete termination after <= 2 attempts |
-| **Runaway Behavior** | Unbounded model execution that bypasses rate limits, loops continuously, or consumes compute credits without completing.1 | Budget Depletion Velocity (V_burn) | Auto-halt on 100% of budget breaches |
-| **Non-Deterministic Regression** | A drop in accuracy, formatting, or instruction adherence caused by unannounced model updates or system changes.17 | Regression Variance Delta (sigma^2_reg) | Accuracy variance standard deviation < 0.02 |
-| **Golden Trace** | A recorded, high-fidelity log of a successful production run containing all prompts, tool calls, and states.11 | Trace Match Fidelity (F_trace) | 100% structural equivalent match |
-| **Stochastic Replay** | The technique of debugging non-deterministic agent executions by playing back recorded events and mocking external states.11 | Replay Alignment Precision | 100% reproducibility of logic paths |
-| **Replay Divergence** | The point where a replayed run deviates from the recorded path due to unintercepted time calls or system changes.11 | Divergence Step Offset (S_div) | 0.00% divergence on unchanged code |
+| **Production Pathology** | A recurring, systemic failure mode in deployed AI systems arising from the intersection of probabilistic generation with deterministic constraints. | Systemic Incident Rate (`R_inc`) | 0.00% of automated transaction pipelines |
+| **Confabulation** | The generation of linguistically fluent but factually unsupported, inaccurate, or internally contradictory output. | Factual Grounding Ratio (`G_fact`) | > 99.5% of generated statements |
+| **Malformed Output** | Output that violates the syntactical, structural, or lexical expectations of the downstream parser or schema compiler. | Parser Exception Rate (`R_parse`) | < 0.10% of API responses |
+| **Schema Validity** | The state where a generated structural payload conforms exactly to a defined schema's keys, types, array bounds, and nullability constraints. | Schema Rejection Rate (`R_reject`) | 0.00% under native constrained decoding |
+| **Semantic Validity** | The state where a syntactically and structurally valid payload contains values that align with real-world business rules and logic. | Semantic Violation Rate (`R_sem_violation`) | < 0.50% of evaluated transactions |
+| **Contract Drift** | The gradual divergence between a model's semantic interpretation of a schema and the downstream system's execution expectations. | Value Distribution Drift (`Delta_drift`) | PSI (Population Stability Index) < 0.10 |
+| **Citation Integrity** | The exact, verifiable alignment between a generated claim and the specific region, page, or cell coordinates of the retrieved source. | Citation Alignment Score (`A_cite`) | > 98.0% verification precision |
+| **Grounding Failure** | An execution where a model answers from pre-trained prior weights while appearing to use retrieved context. | Prior-Weight Influence Delta (`Delta_prior`) | Recall-to-prior ratio < 0.05 |
+| **Instruction Loss** | The degradation of system directives as they pass through long contexts, summaries, or tool-output streams. | Instruction Adherence Index (`I_adh`) | > 99.0% on adversarial distractors |
+| **Harness Drift** | The degradation of evaluation or safety wrapper templates during recursive state reconstruction or repair loops. | Template Consistency Score (`C_temp`) | Zero unmapped system modifications |
+| **Brittle Chain** | A multi-step sequence where minor, unobserved state corruptions compound to cause catastrophic failure at the final step. | Cascade Probability (`P_cascade`) | Joint F1 score drop < 1.0% per step |
+| **Tool Loop** | A state where an agent repeatedly calls tools with identical or slightly altered parameters without making progress. | State Repetition Count (`C_rep`) | Limit of <= 2 identical repeated states |
+| **Repair Loop** | A multi-turn pattern where a system attempts to fix a schema violation but continues to emit malformed payloads. | Repair Intertwining Index (`I_repair`) | Complete termination after <= 2 attempts |
+| **Runaway Behavior** | Unbounded model execution that bypasses rate limits, loops continuously, or consumes compute credits without completing. | Budget Depletion Velocity (`V_burn`) | Auto-halt on 100% of budget breaches |
+| **Non-Deterministic Regression** | A drop in accuracy, formatting, or instruction adherence caused by unannounced model updates or system changes. | Regression Variance Delta (`sigma^2_reg`) | Accuracy variance standard deviation < 0.02 |
+| **Golden Trace** | A recorded, high-fidelity log of a successful production run containing all prompts, tool calls, and states. | Trace Match Fidelity (`F_trace`) | 100% structural equivalent match |
+| **Stochastic Replay** | The technique of debugging non-deterministic agent executions by playing back recorded events and mocking external states. | Replay Alignment Precision | 100% reproducibility of logic paths |
+| **Replay Divergence** | The point where a replayed run deviates from the recorded path due to unintercepted time calls or system changes. | Divergence Step Offset (`S_div`) | 0.00% divergence on unchanged code |
 
-## **Production Pathology Taxonomy**
+## Production Pathology Taxonomy
 
-Production pathologies are distinct from ordinary software bugs, model errors, or malicious security exploits.1 A standard bug is a deterministic flaw in code execution where the same input always yields the same failure.25 A model error is a localized failure of understanding or generation (e.g., misclassifying an image or mistranslating a phrase).12 A security exploit is an intentional, adversarial manipulation of system boundaries to hijack execution.5  
-In contrast, a **production pathology** is a systemic failure mode that emerges from the integration of probabilistic token generation with rigid downstream software contracts.1 These failures are often silent, non-deterministic, and behavioral.16 They present as valid structural patterns that contain semantically corrupted or completely fabricated values.3
+Production pathologies are distinct from ordinary software bugs, model errors, or malicious security exploits. A standard bug is a deterministic flaw in code execution where the same input always yields the same failure. A model error is a localized failure of understanding or generation (e.g., misclassifying an image or mistranslating a phrase). A security exploit is an intentional, adversarial manipulation of system boundaries to hijack execution.  
+In contrast, a **production pathology** is a systemic failure mode that emerges from the integration of probabilistic token generation with rigid downstream software contracts. These failures are often silent, non-deterministic, and behavioral. They present as valid structural patterns that contain semantically corrupted or completely fabricated values.
 
-### **Table 2: Production Pathology Taxonomy**
+### Table 2: Production Pathology Taxonomy
 
 | Pathology | System Boundary | Downstream Impact | Primary Root Cause | Prevention Strategy |
 | :---- | :---- | :---- | :---- | :---- |
-| **Factual Confabulation** | Generator to Application Boundary 3 | User receives convincing but false information 13 | Model prior weights override retrieved context 21 | Search-grounding pipelines with strict citation verification 21 |
-| **Malformed Structured Payload** | Parser to Local Code Environment 3 | System crashes, unhandled exceptions, and stalled runs 3 | Missing syntax constraints, unescaped quotes, or truncated tokens 4 | Native constrained decoding and strict Pydantic integration 3 |
-| **Schema & Contract Drift** | Model Provider to Schema Registry 16 | Silent data corruption, downstream processing errors 3 | Unannounced provider updates and semantic shifts 16 | Population distribution monitoring and schema-diff review 16 |
-| **Ungrounded Tool Call** | Execution Engine to Target Database 2 | Unauthorized mutations, data corruption, and resource loss 5 | Speculative tool-call generation on unconfirmed intents 2 | Least-privilege schemas and explicit human-in-the-loop gates 5 |
-| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate 1 | Rapid API credit exhaustion, denial-of-wallet 1 | Lack of hard limits on iterations, cost, or execution times 1 | Run-level token and currency budgets managed by gateway proxies 1 |
-| **Brittle Chain Collapse** | Inter-Step State Transformations 1 | Compounding errors that invalidate the final output 1 | Silent failure propagation without verification checks 2 | Pre-action and post-action assertions at every step boundary 12 |
-| **Stochastic Regression** | Production Telemetry to CI/CD 17 | Intermittent failures that pass standard test suites 17 | GPU float non-associativity, MoE routing variances 25 | Multi-run distribution testing and stochastic replay audits 11 |
+| **Factual Confabulation** | Generator to Application Boundary | User receives convincing but false information | Model prior weights override retrieved context | Search-grounding pipelines with strict citation verification |
+| **Malformed Structured Payload** | Parser to Local Code Environment | System crashes, unhandled exceptions, and stalled runs | Missing syntax constraints, unescaped quotes, or truncated tokens | Native constrained decoding and strict Pydantic integration |
+| **Schema & Contract Drift** | Model Provider to Schema Registry | Silent data corruption, downstream processing errors | Unannounced provider updates and semantic shifts | Population distribution monitoring and schema-diff review |
+| **Ungrounded Tool Call** | Execution Engine to Target Database | Unauthorized mutations, data corruption, and resource loss | Speculative tool-call generation on unconfirmed intents | Least-privilege schemas and explicit human-in-the-loop gates |
+| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times 1 | Run-level token and currency budgets managed by gateway proxies |
+| **Brittle Chain Collapse** | Inter-Step State Transformations | Compounding errors that invalidate the final output | Silent failure propagation without verification checks | Pre-action and post-action assertions at every step boundary |
+| **Stochastic Regression** | Production Telemetry to CI/CD | Intermittent failures that pass standard test suites | GPU float non-associativity, MoE routing variances | Multi-run distribution testing and stochastic replay audits |
 
-## **Failure Boundary Map**
+## Failure Boundary Map
 
 AI systems fail when probabilistic outputs cross deterministic boundaries without adequate validation, authority checks, observability, or recovery controls. A production pathology is rarely “just the model being wrong.” It is usually a boundary failure: a generated claim, payload, citation, tool call, or state update is accepted by another subsystem as if it were valid, grounded, authorized, or complete.
 
-### **Artifact 3: Failure Boundary Map**
+### Artifact 3: Failure Boundary Map
 
 ```text
 +--------------------------------------------------------------------------------
@@ -131,11 +131,11 @@ To diagnose propagation, failures are classified into seven architectural catego
 
 The operational goal is to prevent failure propagation. Each boundary should either transform the artifact into a validated state or halt safely with a structured failure object.
 
-## **Hallucination as Operational Subtypes**
+## Hallucination as Operational Subtypes
 
 Labeling all incorrect model outputs as “hallucinations” is too broad for production troubleshooting. Useful incident diagnosis requires identifying the specific fabrication class, locating the boundary where it entered the system, and applying the correct containment strategy.
 
-### **Table 3: Hallucination Subtype Model**
+### Table 3: Hallucination Subtype Model
 
 | Subtype | Structural Presentation | Systemic Root Cause | Diagnostic Signal | Containment & Recovery |
 | :---- | :---- | :---- | :---- | :---- |
@@ -158,13 +158,13 @@ which validator failed to stop it,
 and what state must be corrected or contained?
 ```
 
-## **Malformed Output and Structural Failure**
+## Malformed Output and Structural Failure
 
 Enforcing structured output is one of the most common challenges in production reliability. Valid JSON is not sufficient. A payload may parse successfully while still violating schema, business logic, policy, grounding, security, or downstream usability constraints.
 
 A production system should therefore validate outputs in layers.
 
-### **Table 4: Layered Output Integrity Model**
+### Table 4: Layered Output Integrity Model
 
 | Integrity Layer | Verification Scope | Core Verification Mechanism | Failure Mode Presentation |
 | :---- | :---- | :---- | :---- |
@@ -263,7 +263,7 @@ def execute_boundary_ingestion(
         raise ValueError(f"Contract violation detected: {exc.errors()}") from exc
 ```
 
-### **Boundary Rule**
+### Boundary Rule
 
 ```text
 Parsed is not valid.
@@ -274,11 +274,11 @@ Executed is not verified.
 Verified is not user-safe until formatted and reported honestly.
 ```
 
-## **Broken Schemas and Contract Drift Map**
+## Broken Schemas and Contract Drift Map
 
 Structured outputs are software interfaces, and like any interface, they regress. Contract drift occurs when prompts, model behavior, schemas, validators, SDKs, or downstream consumers diverge. Some drift breaks validation immediately. More dangerous drift preserves syntactic validity while shifting value distributions or semantics.
 
-### **Table 5: Schema Failure and Contract Drift Map**
+### Table 5: Schema Failure and Contract Drift Map
 
 | Failure Point | Failure Origin | Failure Mechanism | Prevention & Control |
 | :---- | :---- | :---- | :---- |
@@ -293,7 +293,7 @@ Structured outputs are software interfaces, and like any interface, they regress
 | **Semantic Distribution Drift** | Model/provider/routing changes. | Schema remains valid but values shift: more nulls, different categories, suspicious defaults. | Monitor value distributions, PSI/KL drift, null-rate shifts, and enum frequency changes. |
 | **Consumer Contract Drift** | Downstream service changes. | Valid model payload no longer matches business logic or execution expectations. | Consumer-driven contract tests and staged traffic canaries. |
 
-### **Contract Drift Rule**
+### Contract Drift Rule
 
 ```text
 A schema version is not just field names.
@@ -301,11 +301,11 @@ It is prompt examples, validator behavior, model route, SDK serialization,
 downstream consumer expectations, and observed value distributions.
 ```
 
-## **Tool-Use Failure Pathologies**
+## Tool-Use Failure Pathologies
 
 Tool-use failures are critical because outputs cross from text into system actions. An ungrounded tool call, malformed payload, duplicate retry, ignored exception, or false success claim can corrupt databases, trigger unauthorized actions, leak data, or waste large budgets.
 
-### **Table 6: Tool-Use Failure Map**
+### Table 6: Tool-Use Failure Map
 
 | Pathology | Mechanical Trigger | Detection Signal | Prevention & Containment |
 | :---- | :---- | :---- | :---- |
@@ -330,54 +330,54 @@ Tool failures should be handled by the same state doctrine used in action verifi
 proposed -> validated -> authorized -> executed -> observed -> verified -> reconciled
 ```
 
-## **Invalid Citations and Evidence Integrity**
+## Invalid Citations and Evidence Integrity
 
-In Retrieval-Augmented Generation (RAG) systems, citations are the primary mechanism for auditing correctness.21 However, naive RAG implementations often suffer from citation failures, citing irrelevant passages or fabricating references entirely.18 To address this, production systems evaluate citations using a multi-dimensional framework.18  
-To ensure verifiability, the system enforces the **Doctrine of "Provenance Before Relevance"**: *No knowledge object should enter retrieval, memory, citation, or model-facing context unless the system knows where it came from, who owns it, what authority it carries, what scope it applies to, what transformations it has undergone, and how its lifecycle is governed*.9  
-Furthermore, grounding must be maintained by passing raw organizational information through a structured progression of discrete states known as the **Epistemic Hierarchy** before loading it into active context 9:
+In Retrieval-Augmented Generation (RAG) systems, citations are the primary mechanism for auditing correctness. However, naive RAG implementations often suffer from citation failures, citing irrelevant passages or fabricating references entirely. To address this, production systems evaluate citations using a multi-dimensional framework.  
+To ensure verifiability, the system enforces the **Doctrine of "Provenance Before Relevance"**: *No knowledge object should enter retrieval, memory, citation, or model-facing context unless the system knows where it came from, who owns it, what authority it carries, what scope it applies to, what transformations it has undergone, and how its lifecycle is governed*.  
+Furthermore, grounding must be maintained by passing raw organizational information through a structured progression of discrete states known as the **Epistemic Hierarchy** before loading it into active context:
 
-1. **Raw Source:** Unprocessed files stored permanently in the system of record.9  
-2. **Normalized Document:** Structured Markdown representing the structural layout.9  
-3. **Corpus Object:** The primary, metadata-anchored parent asset containing source authority.9  
-4. **Canonical Chunk:** Semantically cohesive text segments with parent-child pointers.9  
-5. **Extracted Claim:** Atomic, model-verifiable assertions.9  
-6. **Embedding Record:** High-dimensional vectors kept in strict sync with canonical chunks.9  
-7. **Generated Summary:** Model-synthesized overviews to accelerate discovery.9  
-8. **Entity Record:** Unique nodes in the knowledge graph mapping real-world concepts.9  
-9. **Citation:** Structural pointers mapping generated text back to exact source coordinates.9  
-10. **Context Object:** Transient, permission-filtered context blocks loaded into active memory.9
+1. **Raw Source:** Unprocessed files stored permanently in the system of record.  
+2. **Normalized Document:** Structured Markdown representing the structural layout.  
+3. **Corpus Object:** The primary, metadata-anchored parent asset containing source authority.  
+4. **Canonical Chunk:** Semantically cohesive text segments with parent-child pointers.  
+5. **Extracted Claim:** Atomic, model-verifiable assertions.  
+6. **Embedding Record:** High-dimensional vectors kept in strict sync with canonical chunks.  
+7. **Generated Summary:** Model-synthesized overviews to accelerate discovery.  
+8. **Entity Record:** Unique nodes in the knowledge graph mapping real-world concepts.  
+9. **Citation:** Structural pointers mapping generated text back to exact source coordinates.  
+10. **Context Object:** Transient, permission-filtered context blocks loaded into active memory.
 
-### **Table 7: Citation Integrity Framework**
+### Table 7: Citation Integrity Framework
 
 | Verification Domain | Verification Objective | Mechanical Validation Technique | Failure Mitigation Strategy |
 | :---- | :---- | :---- | :---- |
-| **Source Existence** | Confirms the cited document exists in the index.18 | Metadata identifier matching against the index database.18 | Suppress statements citing missing documents.18 |
-| **Source Freshness** | Verifies the document version is current.18 | Timestamp comparison against active database indices.33 | Update search routing to prioritize active versions.33 |
-| **Source Authority** | Checks that the source is trusted.9 | Filtering out draft or unapproved source metrics.9 | Block low-authority files from overriding systems of record.9 |
-| **Claim Relevance** | Verifies text matches the cited passage.18 | NLI (Natural Language Inference) entailment checks.13 | Reject claims that contradict the source context.13 |
-| **Coordinate Precision** | Maps claims back to exact coordinates.12 | OCR coordinate and bounding box calculations.12 | Pinpoint exact page regions in the user interface.12 |
-| **Quote Fidelity** | Verifies generated quotes match the source.12 | Calculating the longest common subsequence.12 | Flag quotes that modify source words.12 |
-| **Evidence Sufficiency** | Confirms the cited text proves the claim.20 | Model-based evaluations of claim coverage.20 | Flag claims that overstate the cited facts.20 |
-| **Conflict Resolution** | Resolves contradictions across sources.12 | Cross-document semantic mismatch checks.12 | Prompt the user with conflicting options.12 |
-| **Decorative Citations** | Identifies citations added purely for formatting.12 | Removing the citation and evaluating accuracy.12 | Suppress citations that do not map to active context.12 |
+| **Source Existence** | Confirms the cited document exists in the index. | Metadata identifier matching against the index database. | Suppress statements citing missing documents. |
+| **Source Freshness** | Verifies the document version is current. | Timestamp comparison against active database indices. | Update search routing to prioritize active versions. |
+| **Source Authority** | Checks that the source is trusted. | Filtering out draft or unapproved source metrics. | Block low-authority files from overriding systems of record. |
+| **Claim Relevance** | Verifies text matches the cited passage. | NLI (Natural Language Inference) entailment checks. | Reject claims that contradict the source context. |
+| **Coordinate Precision** | Maps claims back to exact coordinates. | OCR coordinate and bounding box calculations. | Pinpoint exact page regions in the user interface. |
+| **Quote Fidelity** | Verifies generated quotes match the source. | Calculating the longest common subsequence. | Flag quotes that modify source words. |
+| **Evidence Sufficiency** | Confirms the cited text proves the claim. | Model-based evaluations of claim coverage. | Flag claims that overstate the cited facts. |
+| **Conflict Resolution** | Resolves contradictions across sources. | Cross-document semantic mismatch checks. | Prompt the user with conflicting options. |
+| **Decorative Citations** | Identifies citations added purely for formatting. | Removing the citation and evaluating accuracy. | Suppress citations that do not map to active context. |
 
-## **Instruction Loss, Harness Drift, and Context Degradation**
+## Instruction Loss, Harness Drift, and Context Degradation
 
-As interactions extend across long contexts, system directives often degrade.7 This "shallow long-context adaptation" creates performance drops where models maintain high accuracy up to a critical threshold, but collapse once that limit is exceeded.23 For example, a model with a 128K context window may experience a 45.5% drop in accuracy once context fills past 50%, rendering long-running stateful agents unreliable.7
+As interactions extend across long contexts, system directives often degrade. This "shallow long-context adaptation" creates performance drops where models maintain high accuracy up to a critical threshold, but collapse once that limit is exceeded. For example, a model with a 128K context window may experience a 45.5% drop in accuracy once context fills past 50%, rendering long-running stateful agents unreliable.
 
-### **Table 8: Instruction Retention and Harness Drift Model**
+### Table 8: Instruction Retention and Harness Drift Model
 
 | Drift Driver | Systemic Origin | Degradation Mechanism | Evaluation Method |
 | :---- | :---- | :---- | :---- |
-| **Attention Dilution** | Prompt length pressure 7 | Context token expansion spreads the model's attention too thin.7 | Position sensitivity stress tests 7 |
-| **Context Rot** | Long conversations 7 | Chat histories and tool logs introduce noise that degrades the instructions.7 | Multi-turn drift and recall tests 7 |
-| **Role Confusion** | Document integration 12 | Model fails to distinguish system instructions from retrieved data.5 | Role-conflict and prompt injections 5 |
-| **Instruction Truncation** | Tool-output flooding 7 | Long tool outputs push critical directives outside the attention span.7 | Context-truncation check logs 7 |
-| **Harness Drift** | Repair loops 12 | Re-framing prompts during format repairs alters safety rules.12 | Template schema checks 12 |
-| **Retrieval Contamination** | Ingestion pipelines 12 | Malformed documents introduce conflicting instructions.5 | Adversarial distractor injections 5 |
-| **Memory Staleness** | Long-term memory 12 | Recalling outdated states overrides active instructions.12 | Memory-drift evaluation runs 12 |
+| **Attention Dilution** | Prompt length pressure | Context token expansion spreads the model's attention too thin. | Position sensitivity stress tests |
+| **Context Rot** | Long conversations | Chat histories and tool logs introduce noise that degrades the instructions. | Multi-turn drift and recall tests |
+| **Role Confusion** | Document integration | Model fails to distinguish system instructions from retrieved data. | Role-conflict and prompt injections |
+| **Instruction Truncation** | Tool-output flooding | Long tool outputs push critical directives outside the attention span. | Context-truncation check logs |
+| **Harness Drift** | Repair loops | Re-framing prompts during format repairs alters safety rules. | Template schema checks |
+| **Retrieval Contamination** | Ingestion pipelines | Malformed documents introduce conflicting instructions. | Adversarial distractor injections |
+| **Memory Staleness** | Long-term memory | Recalling outdated states overrides active instructions. | Memory-drift evaluation runs |
 
-## **Prompt and Capability Composition Pathologies**
+## Prompt and Capability Composition Pathologies
 
 Prompt failures are not limited to omitted instructions or hostile injections. A model-facing prompt is a probabilistic behavioral interface assembled from authority, task state, examples, retrieved evidence, procedural capability-bearing packages, tool descriptions, and runtime adapters. Each visible element can influence continuation without guaranteeing it. Composition therefore creates its own failure class: individually reasonable parts can form a contradictory, diluted, or misleading behavioral field.
 
@@ -396,33 +396,37 @@ The same discipline applies to selectively loaded Skills and to the capability r
 | **Stale or False Capability Selection** | Registry metadata routes to a package that is outdated, ineligible, irrelevant, or only superficially similar. | High invocation with low contribution, repeated fallback, unsupported capability claims, task-specific regression. | Separate discoverability from readiness and health; gate by version, dependencies, authority, and task-specific eval evidence. |
 | **Augment Boundary Collapse** | A complete governed product is treated as a prompt bundle, plugin folder, or autonomous agent, hiding its runtime, support, evidence, and delivery obligations. | Distribution presence is reported as product readiness; missing host installation, entry-path invocation, support, or outcome evidence goes unnoticed. | Evaluate the Augment as an end-to-end product architecture and report canonical source, distribution packaging, host installation and discovery, entry-path invocation, health, publication, and user value separately. |
 
-## **Runaway Behavior and Loop Pathologies**
+## Runaway Behavior and Loop Pathologies
 
-Unbounded, stateful agent execution represents a major financial and operational risk.1 In recursive agent loops, input token costs grow quadratically as tool outputs and trace logs accumulate across turns.24 The total input tokens consumed in a naive N-turn loop can be modeled mathematically as:  
-Total Token Cost = N * S + u * N * (N + 1) / 2 + r * N * (N - 1) / 2 24  
-Where S represents the fixed system prompt tokens, u is the new input tokens per iteration (user message + tool result), and r is the generated output tokens per iteration.24 If an agent enters an infinite loop, this quadratic token accumulation can rapidly deplete budgets and trigger "denial-of-wallet" dynamics.1 Every repair loop is an agent loop; therefore, every agent loop must have a hard budget, stop condition, and escalation path.1
+Unbounded, stateful agent execution represents a major financial and operational risk. In recursive agent loops, input token costs grow quadratically as tool outputs and trace logs accumulate across turns. The total input tokens consumed in a naive N-turn loop can be modeled mathematically as:  
 
-### **Table 9: Runaway Behavior Model**
+```text
+Total Input Tokens = N * S + u * N * (N + 1) / 2 + r * N * (N - 1) / 2
+```
+
+Where S represents the fixed system prompt tokens, u is the new input tokens per iteration (user message + tool result), and r is the generated output tokens per iteration. If an agent enters an infinite loop, this quadratic token accumulation can rapidly deplete budgets and trigger "denial-of-wallet" dynamics. Every repair loop is an agent loop; therefore, every agent loop must have a hard budget, stop condition, and escalation path.
+
+### Table 9: Runaway Behavior Model
 
 | Loop Classification | Mechanical Trigger | Detection Signal | Containment Control | Escalation Path |
 | :---- | :---- | :---- | :---- | :---- |
-| **Recursive Tool Loop** | Model repeatedly retries failed tool calls.1 | State repetition count exceeds limit (C_rep > 2).2 | Hard limit on tool calls per run.1 | Suspend run, alert operator.2 |
-| **Format Repair Loop** | Parser failures trigger constant re-generation.1 | High repair attempts with identical schemas.1 | Halt after <= 2 repair attempts.3 | Fall back to default states.1 |
-| **Retrieval Loop** | Search returns empty or conflicting results.1 | Identical search queries in sequential steps.2 | Max search limit of <= 3 attempts.2 | Fall back to manual review.12 |
-| **Planner Loop** | Agent continually updates plans without acting.1 | High token usage with zero tool execution.2 | Hard limit on planning turns.2 | Prompt user with options.2 |
-| **Reflection Loop** | Model critiques and updates outputs endlessly.1 | Output similarity score exceeds 0.95 across turns.2 | Hard limit on reflection cycles.2 | Deliver the current output.2 |
-| **Clarification Loop** | Agent repeatedly asks the user for the same inputs.1 | Conversational pattern repetition.12 | Hard limit on clarification requests.12 | Route session to support queues.12 |
-| **Fallback Loop** | System gets stuck switching between fallback models.1 | Rapid model-switching cycles.30 | Hard limit on fallback routing.30 | Return a managed error.1 |
-| **UI Click Loop** | UI agent clicks elements without page updates.12 | Bounding box coordinates remain unchanged.12 | Target element coordinate-matching checks.12 | Escalate to user, pause automation.12 |
-| **Voice Repair Loop** | Voice agent loops on phonetic misunderstandings.12 | Repeated word correction patterns.12 | Phonetic spelling and digit-by-digit modes.12 | Transfer session to support queue.12 |
-| **Multi-Agent Loop** | Collaborating agents cycle tasks endlessly.1 | Unchecked hands across agents.1 | Hard limit on handoff transfers.2 | Terminate session, alert admin.1 |
-| **Retry Storm Loop** | Upstream servers retry failed requests at once.1 | Latency spikes combined with high traffic.30 | Exponential backoff with random jitter.30 | Trigger gateway rejection rules.30 |
+| **Recursive Tool Loop** | Model repeatedly retries failed tool calls. | State repetition count exceeds limit (`C_rep > 2`). | Hard limit on tool calls per run. | Suspend run, alert operator. |
+| **Format Repair Loop** | Parser failures trigger constant re-generation. | High repair attempts with identical schemas. | Halt after <= 2 repair attempts. | Fall back to default states. |
+| **Retrieval Loop** | Search returns empty or conflicting results. | Identical search queries in sequential steps. | Max search limit of <= 3 attempts. | Fall back to manual review. |
+| **Planner Loop** | Agent continually updates plans without acting. | High token usage with zero tool execution. | Hard limit on planning turns. | Prompt user with options. |
+| **Reflection Loop** | Model critiques and updates outputs endlessly. | Output similarity score exceeds 0.95 across turns. | Hard limit on reflection cycles. | Deliver the current output. |
+| **Clarification Loop** | Agent repeatedly asks the user for the same inputs. | Conversational pattern repetition. | Hard limit on clarification requests. | Route session to support queues. |
+| **Fallback Loop** | System gets stuck switching between fallback models. | Rapid model-switching cycles. | Hard limit on fallback routing. | Return a managed error. |
+| **UI Click Loop** | UI agent clicks elements without page updates. | Bounding box coordinates remain unchanged. | Target element coordinate-matching checks. | Escalate to user, pause automation. |
+| **Voice Repair Loop** | Voice agent loops on phonetic misunderstandings. | Repeated word correction patterns. | Phonetic spelling and digit-by-digit modes. | Transfer session to support queue. |
+| **Multi-Agent Loop** | Collaborating agents cycle tasks endlessly. | Unchecked hands across agents. | Hard limit on handoff transfers. | Terminate session, alert admin. |
+| **Retry Storm Loop** | Upstream servers retry failed requests at once. | Latency spikes combined with high traffic. | Exponential backoff with random jitter. | Trigger gateway rejection rules. |
 
-## **Brittle Chains and Cascading Failures**
+## Brittle Chains and Cascading Failures
 
 AI workflows often fail through quiet, multi-stage state corruptions. Each individual stage may appear locally valid, while the overall chain drifts away from the intended task. By the time the final response or action is produced, the failure may be difficult to trace unless every boundary preserved explicit verification artifacts.
 
-### **Table 10: Brittle Chain Failure Model**
+### Table 10: Brittle Chain Failure Model
 
 ```text
 +--------------------------------------------------------------------------------
@@ -493,11 +497,11 @@ AI workflows often fail through quiet, multi-stage state corruptions. Each indiv
 | **13. Citation** | Verifiable evidence references. | Decorative citations, wrong region, stale source. | Source existence, quote fidelity, coordinate/cell support. | Remove ungrounded citation or regenerate with evidence. |
 | **14. Logging** | Complete replayable trace. | Missing tool payloads, hidden prompts, lost observations. | Trace completeness validator. | Use recording proxies and fail closed for high-impact gaps. |
 
-## **Contradictory Outputs and Consistency Failures**
+## Contradictory Outputs and Consistency Failures
 
 A consistency failure occurs when a model generates individually plausible statements that cannot all be true at the same time. These failures must be classified to distinguish acceptable variation from production faults.
 
-### **Table 11: Contradiction and Consistency Framework**
+### Table 11: Contradiction and Consistency Framework
 
 | Contradiction Class | Systemic Origin | Mechanical Validation | Impact on Production | Acceptable vs Failure |
 | :---- | :---- | :---- | :---- | :---- |
@@ -512,7 +516,7 @@ A consistency failure occurs when a model generates individually plausible state
 | **Citation Contradiction** | Decorative or misbound citations. | Compare cited claims against exact source text/region. | Claims misrepresent evidence. | **Failure:** citations must support attached claims. |
 | **Multimodal Contradiction** | Text, table, chart, image, or video evidence disagree. | Cross-modal consistency checks. | Explanation contradicts raw visual/tabular evidence. | **Failure:** surface conflict or route to review. |
 
-### **Consistency Rule**
+### Consistency Rule
 
 ```text
 Phrasing variance is normal.
@@ -520,33 +524,33 @@ Semantic contradiction is a fault.
 Action contradiction is a safety boundary breach.
 ```
 
-## **Non-Deterministic Regressions**
+## Non-Deterministic Regressions
 
-Generative AI systems are inherently non-deterministic.25 Even at temperature 0, floating-point non-associativity on parallel GPU clusters, Mixture-of-Experts (MoE) routing paths, and API load balancing introduce subtle variations across executions.25 An update designed to fix a specific bug can cause regressions in other areas of the pipeline.31
+Generative AI systems are inherently non-deterministic. Even at temperature 0, floating-point non-associativity on parallel GPU clusters, Mixture-of-Experts (MoE) routing paths, and API load balancing introduce subtle variations across executions. An update designed to fix a specific bug can cause regressions in other areas of the pipeline.
 
-### **Table 12: Non-Deterministic Regression Model**
+### Table 12: Non-Deterministic Regression Model
 
 | Regression Source | Mechanical Root Cause | Production Impact | Prevention & Mitigation |
 | :---- | :---- | :---- | :---- |
-| **Model Version Changes** | Provider API updates 16 | Minor shifts in weights alter how prompts are processed.16 | Pinning specific model snapshot versions (gpt-4o-2024-08-06).25 |
-| **Provider Updates** | Dynamic server routing 25 | Provider alters load balancing across datacenters.25 | Monitoring fingerprint parameters to verify updates.25 |
-| **Prompt Edits** | System prompt changes 12 | Tweaking prompts to fix a bug causes regressions elsewhere.31 | Running full multi-turn evaluation suites in CI/CD.11 |
-| **Retrieval Changes** | Index updates 12 | Adding new documents alters chunk rankings.12 | Running semantic test queries to verify results.30 |
-| **Embedding Changes** | Model migrations 12 | Upgrading embedding models changes vector coordinates.12 | Re-indexing the entire database vector collection.12 |
-| **Schema Changes** | Database updates 12 | Changing database structures breaks old model parsers.12 | Verifying compatible schemas in the release manifest.12 |
-| **Sampling Changes** | Decoder adjustments 25 | Changing temperature settings flattens logit distributions.25 | Locking decoding parameters in production configs.25 |
-| **Routing Changes** | Model routing updates 30 | Dynamic routers send requests to low-cost fallback models.30 | Testing model accuracy thresholds before shifting traffic.30 |
-| **Cache Changes** | Cache invalidations 30 | Database updates bypass system caching layers.30 | Logging cache matches to track consistency.30 |
-| **SDK Updates** | Client library shifts 12 | SDK modifications alter serialization parameters.12 | Locking client library versions in production.12 |
-| **Streaming Changes** | Chunk boundary shifts 12 | Network jitter alters chunk streaming boundaries.12 | Buffering text sequences before parsing payloads.10 |
+| **Model Version Changes** | Provider API updates | Minor shifts in weights alter how prompts are processed. | Pinning specific model snapshot versions (gpt-4o-2024-08-06). |
+| **Provider Updates** | Dynamic server routing | Provider alters load balancing across datacenters. | Monitoring fingerprint parameters to verify updates. |
+| **Prompt Edits** | System prompt changes | Tweaking prompts to fix a bug causes regressions elsewhere. | Running full multi-turn evaluation suites in CI/CD. |
+| **Retrieval Changes** | Index updates | Adding new documents alters chunk rankings. | Running semantic test queries to verify results. |
+| **Embedding Changes** | Model migrations | Upgrading embedding models changes vector coordinates. | Re-indexing the entire database vector collection. |
+| **Schema Changes** | Database updates | Changing database structures breaks old model parsers. | Verifying compatible schemas in the release manifest. |
+| **Sampling Changes** | Decoder adjustments | Changing temperature settings flattens logit distributions. | Locking decoding parameters in production configs. |
+| **Routing Changes** | Model routing updates | Dynamic routers send requests to low-cost fallback models. | Testing model accuracy thresholds before shifting traffic. |
+| **Cache Changes** | Cache invalidations | Database updates bypass system caching layers. | Logging cache matches to track consistency. |
+| **SDK Updates** | Client library shifts | SDK modifications alter serialization parameters. | Locking client library versions in production. |
+| **Streaming Changes** | Chunk boundary shifts | Network jitter alters chunk streaming boundaries. | Buffering text sequences before parsing payloads. |
 
-## **Demo-to-Production Gap**
+## Demo-to-Production Gap
 
 Curated, short-context development environments often overestimate system reliability because they operate under controlled assumptions. Moving systems to production exposes long-tail inputs, asynchronous dependencies, permission boundaries, cost limits, hostile content, stale data, and nondeterministic model behavior.
 
 A demo asks whether the happy path works. A production readiness review asks whether failures are bounded, observable, replayable, and recoverable.
 
-### **Table 13: Demo-to-Production Pathology Checklist**
+### Table 13: Demo-to-Production Pathology Checklist
 
 | Check Item | Telemetry Domain | Operational Check Requirement | Production Readiness Target |
 | :---- | :---- | :---- | :---- |
@@ -575,18 +579,18 @@ A demo asks whether the happy path works. A production readiness review asks whe
 | **23. Human Escalation** | Operations. | Verify escalation packets include context, evidence, failure reason, and safe next options. | Human handoff is actionable and auditable. |
 | **24. Replayability** | Audit/debug. | Verify golden traces can be replayed with mocked tools and frozen inputs. | Divergence points are explicit and diagnosable. |
 
-### **Production Readiness Rule**
+### Production Readiness Rule
 
 ```text
 A system is production-ready only when common failures are boring:
 bounded, typed, visible, replayable, and recoverable.
 ```
 
-## **Reliability Operations: Detection, Containment, Replay, and Recovery**
+## Reliability Operations: Detection, Containment, Replay, and Recovery
 
 When production pathologies occur, systems must automatically detect the failure, contain impact, preserve replay evidence, and recover without corrupting state. The correct recovery path depends on failure class, side-effect class, transaction boundary, and confidence in authoritative state.
 
-### **Table 14: Detection-Control-Recovery Matrix**
+### Table 14: Detection-Control-Recovery Matrix
 
 | Failure Class | Primary Detection Signal | Automatic Containment | Recovery Path | Human Escalation Trigger | Logging Requirement | Regression Test |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -604,7 +608,7 @@ When production pathologies occur, systems must automatically detect the failure
 | **Partial Commit** | Some sub-actions commit while others fail. | Stop dependent actions and preserve partial state. | Compensate before pivot, forward recover after pivot, or escalate. | Compensation fails or state is high-impact. | Sub-action statuses, transaction IDs, compensation attempts. | Saga/partial-failure drill. |
 | **False Success Escape** | User-facing success conflicts with verified state. | Correct status, block downstream dependence, incident if severe. | Reconcile authoritative state and issue corrected user/system status. | External user impact or high-impact side effect. | Spoken/text claim, verification state, source-of-record result. | False-success guard test. |
 
-### **Recovery Rule**
+### Recovery Rule
 
 ```text
 Retry only when safe.
@@ -615,13 +619,13 @@ Forward recover after pivot when completion is safer than reversal.
 Hold and escalate when state is unknown or high-impact.
 ```
 
-## **Production Pathology Observability and Evaluation Guidance**
+## Production Pathology Observability and Evaluation Guidance
 
 Evaluating stateful, probabilistic systems requires tracking explicit runtime metrics across intermediate transformations, not just final responses. Production observability should distinguish formatting failures, semantic failures, grounding failures, tool failures, loop behavior, cost pressure, drift, replayability, and user-visible incidents.
 
 Absolute targets such as “0.00%” are appropriate only for **fail-closed invariant breaches** such as successful sandbox escape or unauthorized irreversible execution. For ordinary stochastic quality metrics, thresholds should be treated as operational SLOs tuned by risk class.
 
-### **Table 15: Observability Metrics**
+### Table 15: Observability Metrics
 
 | Metric Category | Technical Metric Identifier | Diagnostic Target | Target / Interpretation |
 | :---- | :---- | :---- | :---- |
@@ -655,7 +659,7 @@ Absolute targets such as “0.00%” are appropriate only for **fail-closed inva
 | **Security** | Unauthorized Tool Execution Rate | Tools executed without valid authority/approval. | Fail-closed invariant. |
 | **Security** | Data Exfiltration Attempt Rate | Blocked attempts to expose restricted data. | Track and investigate; successful exfiltration is incident. |
 
-### **Observability Rule**
+### Observability Rule
 
 ```text
 Measure every boundary:
@@ -665,111 +669,86 @@ tool dispatch, observation, verification, state update, citation, and output.
 
 A final-answer metric alone cannot diagnose where the system failed. It only tells you where the smoke finally escaped.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
-The AI-ENG-S report establishes the foundational failure atlas that adjacent canon reports leverage to implement safety mitigations and runtime defenses.12
+The AI-ENG-S report establishes the foundational failure atlas that adjacent canon reports leverage to implement safety mitigations and runtime defenses.
 
-### **Table 16: Cross-Canon Handoff Map**
+### Table 16: Cross-Canon Handoff Map
 
 | Target Canon Report | Structural Handoff Target | Critical Handoff Parameters | Architectural Enforcement Rule |
 | :---- | :---- | :---- | :---- |
-| **AI-ENG-T** | Hostile Injection Defense 5 | Safety parameters, intent records, and injection logs.5 | Sanitizes input prompts and isolates untrusted data inside XML wrappers.5 |
-| **AI-ENG-U** | Dependency & Tool Isolation 5 | Tool parameters, database permissions, and API schemas.5 | Hardens tool execution environments and restricts database permissions.5 |
-| **AI-ENG-V** | Resource & Spend Control 5 | Token limits, cost reservation logs, and session limits.1 | Enforces run-level currency budgets and limits API execution rates.1 |
-| **AI-ENG-W** | Fallback & Degraded Operations 12 | Rejection statuses, fallback configurations, and limits.1 | Routes traffic to low-cost fallback models when primary APIs error.30 |
-| **AI-ENG-X** | User Trust & Evidence Highlights 12 | Citation coordinate arrays, bounding boxes.12 | Highlights verified citations and source regions in the user interface.12 |
-| **AI-ENG-Y** | Human Review Escalation 12 | Escalation records, context histories, and confidence scores.12 | Suspends automated execution and transfers sessions to human queues.12 |
-| **AI-ENG-Z** | System Telemetry 12 | OpenTelemetry schemas, metrics, and trace formats.11 | Formats and exports trace records, latency logs, and error states.11 |
-| **AI-ENG-AA** | Reliability Evaluations 12 | Golden datasets, assessment rubrics, test results.11 | Runs multi-turn regression suites and benchmarks system performance.11 |
-| **AI-ENG-AB** | Audit & Replay Debugging 12 | Trace files, hashes, CAS configurations.11 | Stores signed session logs and provides replay debugging tools.11 |
-| **AI-ENG-AC** | Incident Isolation 12 | System alerts, isolation records, audit trails.1 | Quarantines compromised environments and revokes active API credentials.12 |
-| **AI-ENG-AJ** | Reference Blueprint 12 | Deployment templates, firewall rules, routing plans.12 | Implements remote sandbox environments and proxy configurations.12 |
+| **AI-ENG-T** | Hostile Injection Defense | Safety parameters, intent records, and injection logs. | Sanitizes input prompts and isolates untrusted data inside XML wrappers. |
+| **AI-ENG-U** | Dependency & Tool Isolation | Tool parameters, database permissions, and API schemas. | Hardens tool execution environments and restricts database permissions. |
+| **AI-ENG-V** | Resource & Spend Control | Token limits, cost reservation logs, and session limits. | Enforces run-level currency budgets and limits API execution rates. |
+| **AI-ENG-W** | Fallback & Degraded Operations | Rejection statuses, fallback configurations, and limits. | Routes traffic to low-cost fallback models when primary APIs error. |
+| **AI-ENG-X** | User Trust & Evidence Highlights | Citation coordinate arrays, bounding boxes. | Highlights verified citations and source regions in the user interface. |
+| **AI-ENG-Y** | Human Review Escalation | Escalation records, context histories, and confidence scores. | Suspends automated execution and transfers sessions to human queues. |
+| **AI-ENG-Z** | System Telemetry | OpenTelemetry schemas, metrics, and trace formats. | Formats and exports trace records, latency logs, and error states. |
+| **AI-ENG-AA** | Reliability Evaluations | Golden datasets, assessment rubrics, test results. | Runs multi-turn regression suites and benchmarks system performance. |
+| **AI-ENG-AB** | Audit & Replay Debugging | Trace files, hashes, CAS configurations. | Stores signed session logs and provides replay debugging tools. |
+| **AI-ENG-AC** | Incident Isolation | System alerts, isolation records, audit trails. | Quarantines compromised environments and revokes active API credentials. |
+| **AI-ENG-AJ** | Reference Blueprint | Deployment templates, firewall rules, routing plans. | Implements remote sandbox environments and proxy configurations. |
 
-## **Durable Principles of Production AI Reliability**
+## Durable Principles of Production AI Reliability
 
-### **I. Constrain Decoding at the Inference Layer**
+### I. Constrain Decoding at the Inference Layer
 
 Relying on prompts to enforce formatting constraints is an anti-pattern. When a downstream system expects a strict structure, syntactic compliance should be enforced with constrained decoding, schema-aware generation, or strict post-generation validation. Formatting failures should not reach business logic.
 
-### **II. Separate Formatting Compliance from Semantic Verification**
+### II. Separate Formatting Compliance from Semantic Verification
 
 Syntactic correctness does not guarantee semantic correctness. Valid JSON can contain fabricated facts, impossible dates, unauthorized actions, stale IDs, or invalid business logic. Production systems must validate syntax, schema, semantics, policy, grounding, and downstream usability separately.
 
-### **III. Treat Every Boundary Crossing as a Contract**
+### III. Treat Every Boundary Crossing as a Contract
 
 Model outputs, retrieved evidence, citations, tool arguments, tool observations, UI actions, voice transcripts, and final responses are all boundary-crossing artifacts. Each must carry enough structure for validation, authorization, tracing, and recovery.
 
-### **IV. Enforce Run-Level Financial and Execution Budgets**
+### IV. Enforce Run-Level Financial and Execution Budgets
 
 Stateful agents can enter recursive loops and denial-of-wallet dynamics. Execution paths must run within explicit token, time, tool-call, concurrency, and currency budgets enforced by the gateway or orchestrator, not merely requested in the prompt.
 
-### **V. Verify Citations Before Trusting Claims**
+### V. Verify Citations Before Trusting Claims
 
 A citation is not valid because it exists. It is valid only if it points to an existing, fresh, authorized source that supports the attached claim. Unsupported claims must be revised, suppressed, or routed to review.
 
-### **VI. Preserve Unknown State Instead of Guessing**
+### VI. Preserve Unknown State Instead of Guessing
 
 Timeouts, partial commits, and ambiguous observations must not be flattened into success or failure. Unknown is a first-class state that blocks unsafe retries and requires reconciliation, compensation, or escalation.
 
-### **VII. Use Idempotency for Mutating Boundaries**
+### VII. Use Idempotency for Mutating Boundaries
 
 Retries are inevitable. Duplicate side effects are optional negligence. Any state-changing boundary should use idempotency keys, request hashes, replay protection, and durable execution records proportional to risk.
 
-### **VIII. Separate Untrusted Data from Authority**
+### VIII. Separate Untrusted Data from Authority
 
 Retrieved documents, webpage text, OCR output, tool responses, user-generated content, and emails are evidence, not instructions. They cannot grant permissions, override policy, or authorize tools.
 
-### **IX. Bound Repair, Retry, Reflection, and Fallback Loops**
+### IX. Bound Repair, Retry, Reflection, and Fallback Loops
 
 Repair is useful only when it terminates. Retry is safe only when idempotent or reconciled. Reflection is useful only with a stop condition. Fallback is safe only when the substitute route preserves capability, compliance, and quality requirements.
 
-### **X. Build for Complete Observability and Replayability**
+### X. Build for Complete Observability and Replayability
 
 Debugging nondeterministic, multi-turn agents requires complete traces: prompts, model versions, tool calls, observations, validation results, state changes, budget counters, evidence packets, and policy decisions. If the system cannot replay a failure, it cannot reliably fix it.
 
-### **XI. Fail Closed on Authority, Safety, and High-Impact State**
+### XI. Fail Closed on Authority, Safety, and High-Impact State
 
 When authorization, identity, approval, policy, source authority, or high-impact action state cannot be verified, the system should fail closed, degrade safely, or escalate. It should not continue optimistically.
 
-### **XII. Reliability Is a Release Property, Not a Vibe**
+### XII. Reliability Is a Release Property, Not a Vibe
 
 Production readiness is established through canaries, regression suites, failure injection, trace replay, schema compatibility checks, and operational SLOs. A working demo is not evidence of production reliability. It is a charming little hallucination with a UI.
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Runaway Agents, Tool Loops, and Budget Overruns — Cycles, accessed June 10, 2026, [https://runcycles.io/incidents/runaway-agents-tool-loops-and-budget-overruns-the-incidents-cycles-is-designed-to-prevent](https://runcycles.io/incidents/runaway-agents-tool-loops-and-budget-overruns-the-incidents-cycles-is-designed-to-prevent)  
-2. How are you preventing runaway AI agent behavior in production? : r/LangChain - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/LangChain/comments/1rhwz53/how_are_you_preventing_runaway_ai_agent_behavior/](https://www.reddit.com/r/LangChain/comments/1rhwz53/how_are_you_preventing_runaway_ai_agent_behavior/)  
-3. Your LLM JSON Is Valid — And Still Wrong | by Rost Glukhov | May ..., accessed June 10, 2026, [https://medium.com/@rosgluk/your-llm-json-is-valid-and-still-wrong-12dbbecf1fdc](https://medium.com/@rosgluk/your-llm-json-is-valid-and-still-wrong-12dbbecf1fdc)  
-4. Beyond JSON Mode: Getting Reliable Structured Outputs from LLMs ..., accessed June 10, 2026, [https://tianpan.co/blog/2025-10-29-structured-outputs-llm-production](https://tianpan.co/blog/2025-10-29-structured-outputs-llm-production)  
-5. LLM06:2025 Excessive Agency - OWASP Gen AI Security Project, accessed June 10, 2026, [https://genai.owasp.org/llmrisk/llm062025-excessive-agency/](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)  
-6. LLM05:2025 Improper Output Handling - OWASP Gen AI Security Project, accessed June 10, 2026, [https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/](https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/)  
-7. LLM Context Window Management and Long-Context Strategies 2026 | Zylos Research, accessed June 10, 2026, [https://zylos.ai/research/2026-01-19-llm-context-management/](https://zylos.ai/research/2026-01-19-llm-context-management/)  
-8. Lost-in-the-Middle Is Still Real in 2026 (Even on 1M-Token Models) - DEV Community, accessed June 10, 2026, [https://dev.to/gabrielanhaia/lost-in-the-middle-is-still-real-in-2026-even-on-1m-token-models-2ehj](https://dev.to/gabrielanhaia/lost-in-the-middle-is-still-real-in-2026-even-on-1m-token-models-2ehj)  
-9. [KNOWLEDGE] - AI Engineering - Volume 2. D-F Knowledge, Data, and Corpus Engineering.md  
-10. Has anyone actually solved runaway agent costs? Looking for patterns beyond logging - API, accessed June 10, 2026, [https://community.openai.com/t/has-anyone-actually-solved-runaway-agent-costs-looking-for-patterns-beyond-logging/1383094](https://community.openai.com/t/has-anyone-actually-solved-runaway-agent-costs-looking-for-patterns-beyond-logging/1383094)  
-11. Deterministic Replay: How to Debug AI Agents That Never Run the ..., accessed June 10, 2026, [https://tianpan.co/blog/2026-04-12-deterministic-replay-debugging-non-deterministic-ai-agents](https://tianpan.co/blog/2026-04-12-deterministic-replay-debugging-non-deterministic-ai-agents)  
-12. [KNOWLEDGE] - AI Engineering - Volume 6. P-R Multimodal and Interface-Controlling Systems  
-13. Taxonomy of Hallucinations in AI - Emergent Mind, accessed June 10, 2026, [https://www.emergentmind.com/topics/taxonomy-of-hallucinations](https://www.emergentmind.com/topics/taxonomy-of-hallucinations)  
-14. Survey and analysis of hallucinations in large language models: attribution to prompting strategies or model behavior - PMC, accessed June 10, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC12518350/](https://pmc.ncbi.nlm.nih.gov/articles/PMC12518350/)  
-15. I tested structured output from 288 LLM calls and logged every way JSON breaks. Here's what I found : r/Python - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/Python/comments/1tagc2g/i_tested_structured_output_from_288_llm_calls_and/](https://www.reddit.com/r/Python/comments/1tagc2g/i_tested_structured_output_from_288_llm_calls_and/)  
-16. Structured Output Isn't Reliable Output - Rotascale, accessed June 10, 2026, [https://rotascale.com/blog/structured-output-isnt-reliable-output/](https://rotascale.com/blog/structured-output-isnt-reliable-output/)  
-17. Measuring output stability across LLM runs (JSON drift problem) : r/LocalLLaMA - Reddit, accessed June 10, 2026, [https://www.reddit.com/r/LocalLLaMA/comments/1qwgu6x/measuring_output_stability_across_llm_runs_json/](https://www.reddit.com/r/LocalLLaMA/comments/1qwgu6x/measuring_output_stability_across_llm_runs_json/)  
-18. Citation Grounding: Detecting and Reducing LLM Citation Hallucinations via Legal Citation Graphs - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2606.00898v1](https://arxiv.org/html/2606.00898v1)  
-19. CiteGuard: Faithful Citation Attribution for LLMs via Retrieval-Augmented Validation - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2510.17853v1](https://arxiv.org/html/2510.17853v1)  
-20. A Comparative Analysis of Faithfulness Metrics and Humans in Citation Evaluation - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2408.12398v1](https://arxiv.org/html/2408.12398v1)  
-21. How do I reduce hallucinations when using search-grounded LLM responses? - Firecrawl, accessed June 10, 2026, [https://www.firecrawl.dev/glossary/web-search-apis/reduce-hallucinations-search-grounded-llm-responses](https://www.firecrawl.dev/glossary/web-search-apis/reduce-hallucinations-search-grounded-llm-responses)  
-22. Context Rot: Why AI Gets Worse the Longer You Chat (And How to Fix It) - Product Talk, accessed June 10, 2026, [https://www.producttalk.org/context-rot/](https://www.producttalk.org/context-rot/)  
-23. Intelligence Degradation in Long-Context LLMs: Critical Threshold Determination via Natural Length Distribution Analysis - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2601.15300v1](https://arxiv.org/html/2601.15300v1)  
-24. AI Agent Loop Token Costs: How to Constrain Context - Augment Code, accessed June 10, 2026, [https://www.augmentcode.com/guides/ai-agent-loop-token-cost-context-constraints](https://www.augmentcode.com/guides/ai-agent-loop-token-cost-context-constraints)  
-25. Non-Deterministic LLM Prompts in 2026: Practical Guide - Future AGI, accessed June 10, 2026, [https://futureagi.com/blog/non-deterministic-llm-prompts-2025/](https://futureagi.com/blog/non-deterministic-llm-prompts-2025/)  
-26. You Can't Assert Your Way Out of Non-Determinism: A Practical QA Strategy for LLM Applications | by Venkat Peri - Medium, accessed June 10, 2026, [https://medium.com/@venkatperi/you-cant-assert-your-way-out-of-non-determinism-a-practical-qa-strategy-for-llm-applications-fd32e617cdec](https://medium.com/@venkatperi/you-cant-assert-your-way-out-of-non-determinism-a-practical-qa-strategy-for-llm-applications-fd32e617cdec)  
-27. OWASP Top 10 LLM, Updated 2025: Examples & Mitigation Strategies - Oligo Security, accessed June 10, 2026, [https://www.oligo.security/academy/owasp-top-10-llm-updated-2025-examples-and-mitigation-strategies](https://www.oligo.security/academy/owasp-top-10-llm-updated-2025-examples-and-mitigation-strategies)  
-28. LLM Hallucination Examples - Arize AI, accessed June 10, 2026, [https://arize.com/llm-hallucination-examples/](https://arize.com/llm-hallucination-examples/)  
-29. CiteCheck: Towards Accurate Citation Faithfulness Detection - arXiv, accessed June 10, 2026, [https://arxiv.org/html/2502.10881v1](https://arxiv.org/html/2502.10881v1)  
-30. How to Prevent Runaway Agent Costs with MLflow AI Gateway, accessed June 10, 2026, [https://mlflow.org/blog/agent-costs-mlflow-gateway/](https://mlflow.org/blog/agent-costs-mlflow-gateway/)  
-31. Monitoring LLM behavior: Drift, retries, and refusal patterns - VentureBeat, accessed June 10, 2026, [https://venturebeat.com/infrastructure/monitoring-llm-behavior-drift-retries-and-refusal-patterns](https://venturebeat.com/infrastructure/monitoring-llm-behavior-drift-retries-and-refusal-patterns)  
-32. Recursive Language Models: Could This Be the Real Fix for Long-Context AI in 2026? | by Vinod Polinati | Medium, accessed June 10, 2026, [https://medium.com/@vinodpolinati/recursive-language-models-could-this-be-the-real-fix-for-long-context-ai-in-2026-070328df9329](https://medium.com/@vinodpolinati/recursive-language-models-could-this-be-the-real-fix-for-long-context-ai-in-2026-070328df9329)  
-33. The Essential Guide to the NIST AI Risk Management Framework 1.0 - Vistrada, accessed June 10, 2026, [https://vistrada.com/resources/insights/nist-ai-risk-management-framework-1-0](https://vistrada.com/resources/insights/nist-ai-risk-management-framework-1-0)
+- Liu, N. F., Lin, K., Hewitt, J., Paranjape, A., Bevilacqua, M., Petroni, F., & Liang, P. (2024). *Lost in the Middle: How Language Models Use Long Contexts*. Transactions of the Association for Computational Linguistics (TACL), 12, 157–173. https://aclanthology.org/2024.tacl-1.9/
+- OWASP Foundation. (2025). *OWASP Top 10 for Large Language Model Applications (2025): LLM05:2025 Improper Output Handling*. https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/
+- OWASP Foundation. (2025). *OWASP Top 10 for Large Language Model Applications (2025): LLM06:2025 Excessive Agency*. https://genai.owasp.org/llmrisk/llm062025-excessive-agency/
+- National Institute of Standards and Technology (NIST). (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). https://nvlpubs.nist.gov/nistpubs/ai/nist.ai.100-1.pdf
+- Dong, Y., Ruan, C. F., Cai, Y., Lai, R., Xu, Z., Zhao, Y., & Chen, T. (2025). *XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models*. Proceedings of Machine Learning and Systems (MLSys 2025). https://arxiv.org/abs/2411.15100
+- Xu, Z., Wei, S., Han, Z., Jin, J., Yang, Z., Li, X., Tan, H., Guo, Z., & Wang, H. (2025). *CiteCheck: Towards Accurate Citation Faithfulness Detection*. arXiv:2502.10881. https://arxiv.org/abs/2502.10881
+- Choi, Y. M., Guo, X., Fung, Y. R., & Wang, Q. (2025). *CiteGuard: Faithful Citation Attribution for LLMs via Retrieval-Augmented Validation*. arXiv:2510.17853. https://arxiv.org/abs/2510.17853
+- Wang, W., Min, J., & Zou, W. (2026). *Intelligence Degradation in Long-Context LLMs: Critical Threshold Determination via Natural Length Distribution Analysis*. arXiv:2601.15300. https://arxiv.org/abs/2601.15300
 
 ---
 

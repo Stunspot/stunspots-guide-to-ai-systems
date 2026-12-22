@@ -190,9 +190,12 @@ Read:
 └── docs/
     ├── index.md
     ├── canon-map.md
+    ├── agents-skills-augments-tools-and-capabilities.md
+    ├── worked-example-promptcraft.md
     ├── worked-example-refund-agent.md
     ├── knowledge-packs.md
     ├── how-to-use-this-canon.md
+    ├── CITATION.cff
     ├── _config.yml
     ├── _layouts/
     │   └── default.html

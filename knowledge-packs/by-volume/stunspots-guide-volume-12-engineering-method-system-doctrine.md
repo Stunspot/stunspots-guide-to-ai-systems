@@ -1,41 +1,42 @@
-# [KNOWLEDGE] - AI Engineering - Volume 12. AI-AK - Engineering Method and System Doctrine
+# Stunspot’s Guide to AI Systems — Volume 12: Engineering Method and System Doctrine (AI–AK)
 
-[Volume 12. AI-AK - Engineering Method and System Doctrine]
-  - [AI-ENG-AI — Contract Thinking - Deterministic Edges Around Probabilistic Cores](#ai-eng-ai--contract-thinking---deterministic-edges-around-probabilistic-cores)
-  - [AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints](#ai-eng-aj--ai-system-design-patterns---reference-architectures--failure-aware-blueprints)
-  - [AI-ENG-AK — The AI Engineering Mindset - Probabilistic Systems, Human Judgment & Iterative Control](#ai-eng-ak--the-ai-engineering-mindset---probabilistic-systems-human-judgment--iterative-control)
+**Contents — Volume 12 (AI–AK)**
+
+- [AI-ENG-AI — Contract Thinking - Deterministic Edges Around Probabilistic Cores](#ai-eng-ai--contract-thinking---deterministic-edges-around-probabilistic-cores)
+- [AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints](#ai-eng-aj--ai-system-design-patterns---reference-architectures--failure-aware-blueprints)
+- [AI-ENG-AK — The AI Engineering Mindset - Probabilistic Systems, Human Judgment & Iterative Control](#ai-eng-ak--the-ai-engineering-mindset---probabilistic-systems-human-judgment--iterative-control)
 
 ---
 
 # AI-ENG-AI — Contract Thinking - Deterministic Edges Around Probabilistic Cores
 
-## **Doctrinal Introduction & The Contract Thinking Doctrine**
+## Doctrinal Introduction & The Contract Thinking Doctrine
 
 In high-dimensional artificial intelligence engineering, the primary challenge is not the elimination of model non-determinism, but rather the containment of that non-determinism within safe, verifiable boundaries. This paradigm, formulated as probabilistic containment architecture, recognizes that the cognitive flexibility of large language models is highly valuable during internal inference, but presents severe risks when allowed to interface directly with stateful, authoritative, or public-facing systems. Good systems design does not attempt to force the entire model into absolute predictability; instead, it establishes a rigid, deterministic envelope around the model's probabilistic core. The model may execute complex synthesis, logical deduction, and creative planning within this bounded space, but every boundary crossing—or seam—must conform to a strict, typed, and enforceable contract.  
-This methodology generalizes Bertrand Meyer’s Design by Contract (DbC) framework, originally formulated in 1986 to improve traditional software reliability.1 Meyer identified correctness—the ability of software to perform its exact tasks as defined by its specification—as the supreme quality of software, supplemented by robustness, efficiency, extendibility, reusability, and compatibility.3 While defensive programming suggests adding redundant checks everywhere, it leads to code complexity—the primary obstacle to software quality.2 DbC advocates an "offensive programming" posture: establish clear preconditions, postconditions, and invariants, and "fail hard" immediately when assertions are violated, simplifying debugging and ensuring correctness.1  
-Applying the Liskov Substitution Principle to AI contract boundaries establishes clear constraints on function execution 4:
+This methodology generalizes Bertrand Meyer’s Design by Contract (DbC) framework, originally formulated in 1986 to improve traditional software reliability. Meyer identified correctness—the ability of software to perform its exact tasks as defined by its specification—as the supreme quality of software, supplemented by robustness, efficiency, extendibility, reusability, and compatibility. While defensive programming suggests adding redundant checks everywhere, it leads to code complexity—the primary obstacle to software quality. DbC advocates an "offensive programming" posture: establish clear preconditions, postconditions, and invariants, and "fail hard" immediately when assertions are violated, simplifying debugging and ensuring correctness.  
+Applying the Liskov Substitution Principle to AI contract boundaries establishes clear constraints on function execution:
 
-* **Preconditions cannot be strengthened:** An implementation must not accept a narrower range of input than the interface specification dictates.4  
-* **Postconditions cannot be weakened:** An implementation must not return a wider, more ambiguous range of output than the specification guarantees.4  
-* **Invariants cannot be weakened:** An implementation must maintain core system state within specified tolerances throughout execution.4
+* **Preconditions cannot be strengthened:** An implementation must not accept a narrower range of input than the interface specification dictates.  
+* **Postconditions cannot be weakened:** An implementation must not return a wider, more ambiguous range of output than the specification guarantees.  
+* **Invariants cannot be weakened:** An implementation must maintain core system state within specified tolerances throughout execution.
 
 In AI engineering, the model is inherently probabilistic. We cannot make the model itself fully deterministic. The useful question is: *Can we make every boundary around the model explicit, enforceable, observable, testable, and safe to breach-handle?* Inside the box, the model operates with probabilistic freedom; at the edges, it must sign deterministic paperwork.  
 To establish this discipline, systems architects must maintain clean distinctions across multiple operational dimensions:
 
-* **Flexibility versus Authority:** The generative core is permitted to reason, draft, and propose, but it holds zero administrative authority. Any execution of state changes, data mutation, or outbound communication must be mediated by a deterministic runtime that validates permissions and rules before execution.5  
-* **Schema Validity versus Truth:** A model output conforming perfectly to a JSON schema is structurally valid, but syntactic correctness does not imply factual accuracy. Structuring constraints ensure format compliance; separate semantic and factual verifications are required to confirm truth.7  
-* **Prompt Instruction versus Enforceable Boundary:** Instructions embedded within prompts (e.g., "never reveal system keys") are instructions, not security controls.6 Actual boundaries must be enforced by isolated software filters, input-scrubbing routines, and policy-as-code sidecars that are completely outside the model's context window.  
-* **Model Capability versus System Permission:** A model’s computational ability to generate a tool invocation, generate SQL, or draft a financial transaction must never be confused with systemic authorization to perform that action.5  
-* **Generated Action versus Authorized Action:** Actions drafted by the model are treated as unauthenticated proposals. They are only translated into physical side effects after passing through a deterministic authorization engine (such as Open Policy Agent or Cedar).6  
-* **Grounding versus Citation-Shaped Decoration:** The presence of inline footnotes and citation links in a generated output often serves as a persuasive UX element rather than factual proof.8 Rigid grounding contracts must programmatically verify that claims are supported by retrieved sources, with proper temporal and logical qualifiers.7  
-* **Memory versus Surveillance:** Persistent agentic memory must not become an unconstrained data sink. It requires strict tenant isolation, local pseudonymization, automatic retention rules, and user-controlled deletion paths to prevent liability and privacy leakage.9  
-* **Eval Score versus Release Contract:** An eval is a formal release gate, not a subjective vibe check.14  
-* **Logs versus Compliance Evidence:** Raw diagnostic logs track errors; immutable, cryptographically signed events serve as compliance evidence.11  
-* **User Trust versus User Expectation Contract:** UX must cultivate calibrated trust, ensuring users rely on the system when correct and override it when it fails.17  
-* **Vendor Route versus Model-Route Contract:** Gateway abstraction maintains system stability across changing provider deployments.20  
-* **Fallback versus Contract Downgrade:** Fault tolerance must preserve safety properties even when dropping back to less capable local models.20
+* **Flexibility versus Authority:** The generative core is permitted to reason, draft, and propose, but it holds zero administrative authority. Any execution of state changes, data mutation, or outbound communication must be mediated by a deterministic runtime that validates permissions and rules before execution.  
+* **Schema Validity versus Truth:** A model output conforming perfectly to a JSON schema is structurally valid, but syntactic correctness does not imply factual accuracy. Structuring constraints ensure format compliance; separate semantic and factual verifications are required to confirm truth.  
+* **Prompt Instruction versus Enforceable Boundary:** Instructions embedded within prompts (e.g., "never reveal system keys") are instructions, not security controls. Actual boundaries must be enforced by isolated software filters, input-scrubbing routines, and policy-as-code sidecars that are completely outside the model's context window.  
+* **Model Capability versus System Permission:** A model’s computational ability to generate a tool invocation, generate SQL, or draft a financial transaction must never be confused with systemic authorization to perform that action.  
+* **Generated Action versus Authorized Action:** Actions drafted by the model are treated as unauthenticated proposals. They are only translated into physical side effects after passing through a deterministic authorization engine (such as Open Policy Agent or Cedar).  
+* **Grounding versus Citation-Shaped Decoration:** The presence of inline footnotes and citation links in a generated output often serves as a persuasive UX element rather than factual proof. Rigid grounding contracts must programmatically verify that claims are supported by retrieved sources, with proper temporal and logical qualifiers.  
+* **Memory versus Surveillance:** Persistent agentic memory must not become an unconstrained data sink. It requires strict tenant isolation, local pseudonymization, automatic retention rules, and user-controlled deletion paths to prevent liability and privacy leakage.  
+* **Eval Score versus Release Contract:** An eval is a formal release gate, not a subjective vibe check.  
+* **Logs versus Compliance Evidence:** Raw diagnostic logs track errors; immutable, cryptographically signed events serve as compliance evidence.  
+* **User Trust versus User Expectation Contract:** UX must cultivate calibrated trust, ensuring users rely on the system when correct and override it when it fails.  
+* **Vendor Route versus Model-Route Contract:** Gateway abstraction maintains system stability across changing provider deployments.  
+* **Fallback versus Contract Downgrade:** Fault tolerance must preserve safety properties even when dropping back to less capable local models.
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 The following standardized terms form the core vocabulary of the contract thinking doctrine and are defined for uniform engineering application:
 
@@ -46,23 +47,23 @@ The following standardized terms form the core vocabulary of the contract thinki
 | **Deterministic Edge** | The rigid, software-enforced boundary surrounding a probabilistic core that validates inputs, filters outputs, enforces budgets, checks permissions, and handles failures. |
 | **Contract Surface** | Any distinct architectural seam where model outputs or inputs interface with structured systems, human users, external APIs, or storage. |
 | **Contract Stack** | The layered hierarchy of active agreements (from user expectations to deployment manifests) that must remain aligned to prevent silent system failures. |
-| **Schema Contract** | A programmatically enforced definition of output structure, typing, and constraints, typically implemented via constrained decoding at the token level.22 |
+| **Schema Contract** | A programmatically enforced definition of output structure, typing, and constraints, typically implemented via constrained decoding at the token level. |
 | **Prompt Artifact** | A versioned model-facing behavioral interface—language, examples, structure, and context frames—whose effects remain probabilistic and must be evaluated on its target runtime. |
 | **Prompt Contract** | An executable deployment agreement that binds a prompt artifact to its assembly rules, runtime adapter, model route, schemas, enforcement points, evaluation gate, and rollback target. |
-| **Retrieval Contract** | An agreement governing context injection, specifying source authority, permission filtering, freshness tolerances, and citation requirements.14 |
-| **Tool Contract** | A highly specific API interface that maps natural language intents to deterministic code execution, enforcing schema validation, auth, and idempotency.5 |
-| **Permission Contract** | A zero-trust authorization boundary that separates model-generated proposals from system-level action execution based on the underlying user's identity.6 |
-| **Resource Contract** | A set of hard runtime constraints governing execution envelopes, including token budgets, call limits, latency ceilings, and cost budgets.16 |
-| **Memory Contract** | Rules governing long-term writable state, defining write validation, retention periods, read scoping, and on-device privacy mapping.12 |
-| **Model Route Contract** | The operational envelope defining which task classes and risk tiers are mapped to specific models, providers, and fallbacks.21 |
+| **Retrieval Contract** | An agreement governing context injection, specifying source authority, permission filtering, freshness tolerances, and citation requirements. |
+| **Tool Contract** | A highly specific API interface that maps natural language intents to deterministic code execution, enforcing schema validation, auth, and idempotency. |
+| **Permission Contract** | A zero-trust authorization boundary that separates model-generated proposals from system-level action execution based on the underlying user's identity. |
+| **Resource Contract** | A set of hard runtime constraints governing execution envelopes, including token budgets, call limits, latency ceilings, and cost budgets. |
+| **Memory Contract** | Rules governing long-term writable state, defining write validation, retention periods, read scoping, and on-device privacy mapping. |
+| **Model Route Contract** | The operational envelope defining which task classes and risk tiers are mapped to specific models, providers, and fallbacks. |
 | **Eval Contract** | The quantifiable release gate specifying the performance benchmarks, regression thresholds, and behavioral tests a configuration must pass to ship. |
 | **Deployment Contract** | A cryptographically signed or version-pinned bundle containing prompts, schemas, routing policies, and verification artifacts. |
-| **Observability Contract** | The schema defining tracing spans, telemetry events, redacted logs, and compliance evidence emitted during system execution.16 |
-| **User Expectation Contract** | The user interface patterns and disclosure frameworks that align human trust with actual system competence, preventing automation bias.17 |
+| **Observability Contract** | The schema defining tracing spans, telemetry events, redacted logs, and compliance evidence emitted during system execution. |
+| **User Expectation Contract** | The user interface patterns and disclosure frameworks that align human trust with actual system competence, preventing automation bias. |
 | **Breach Behavior** | The deterministic error-handling pipeline executed immediately when any contract boundary is violated at runtime. |
 | **Contract Drift** | A progressive misalignment between layered contracts (e.g., a product promise exceeding model capability) that leads to silent, systemic failure. |
 
-## **The Contract Stack Model & Drift Diagnostic**
+## The Contract Stack Model & Drift Diagnostic
 
 AI systems fail when contract layers silently diverge. A product promise may imply current policy compliance, while retrieval pulls stale documents. A schema may require citations, while the citation verifier only checks that a field exists. A UI may show an action as complete, while the downstream transaction failed. Contract thinking prevents these failures by aligning every layer from user expectation to deployment evidence.
 
@@ -92,7 +93,7 @@ CONTRACT STACK
 
 Each layer must be supported by the layers beneath it. The user interface must not promise a capability the product workflow cannot verify. The prompt must not request evidence the retrieval system cannot supply. The model route must not be assigned to a task class it has not passed. The tool contract must not execute an action the permission contract has not authorized.
 
-### **Contract Drift Diagnostic**
+### Contract Drift Diagnostic
 
 | Drift Pattern | Detection Signal | Safe Runtime Response | Structural Owner | Preventive Practice |
 | :---- | :---- | :---- | :---- | :---- |
@@ -109,7 +110,7 @@ Each layer must be supported by the layers beneath it. The user interface must n
 | **Cost vs. Loop Design** | Spend spike from retries, tool loops, long context, or agent recursion. | Terminate loop, return partial result, alert owner. | Platform / FinOps Owner | Hard budgets, retry caps, loop limits, task-level cost telemetry. |
 | **Observability vs. Evidence** | Logs exist but cannot prove what happened for audit or incident review. | Preserve scoped evidence package; open evidence-quality issue. | Observability / Compliance Owner | Separate telemetry schema from audit-evidence schema. |
 
-### **Drift Response Rule**
+### Drift Response Rule
 
 When drift is detected, the system should prefer:
 
@@ -124,7 +125,7 @@ open review when drift repeats
 
 It should not silently “repair” contract drift in ways that hide misalignment. A patched-looking response can be worse than a clean refusal.
 
-## **Contract Surface Inventory**
+## Contract Surface Inventory
 
 A contract surface is any seam where probabilistic behavior touches structured systems, users, tools, memory, retrieval, policy, deployment, or evidence. Every surface needs an owner, enforcer, validation method, breach behavior, and evidence boundary.
 
@@ -150,9 +151,9 @@ A contract surface is any seam where probabilistic behavior touches structured s
 
 The inventory should be maintained as a registry, not as prose buried in a design doc. If a surface has no owner, it has no contract.
 
-## **Prompt Artifact and Prompt Contract Specification**
+## Prompt Artifact and Prompt Contract Specification
 
-A prompt is not decorative prose, but neither is it production code. It is a **versioned model-facing behavioral artifact** whose wording, examples, ordering, and form can change the probability of useful behavior without making that behavior deterministic. Research has found consequential format sensitivity in some models and tasks, while later work shows that rigid evaluation methods can overstate it.31,32 The engineering response is disciplined evaluation—not pretending natural language has acquired software semantics.
+A prompt is not decorative prose, but neither is it production code. It is a **versioned model-facing behavioral artifact** whose wording, examples, ordering, and form can change the probability of useful behavior without making that behavior deterministic. Research has found consequential format sensitivity in some models and tasks, while later work shows that rigid evaluation methods can overstate it. The engineering response is disciplined evaluation—not pretending natural language has acquired software semantics.
 
 Production systems therefore use a two-layer model:
 
@@ -163,9 +164,9 @@ Production systems therefore use a two-layer model:
 
 The distinction is categorical. YAML can deterministically identify which prompt was assembled, which variables were admitted, which route received it, and which eval gate approved it. YAML cannot make the model's interpretation of the prompt deterministic. The contract governs **custody and execution around the artifact**; the artifact shapes **behavior inside the probabilistic core**.
 
-Official provider documentation publishes model-specific prompting and migration guidance, confirming that prompt behavior is runtime-dependent rather than a write-once universal configuration.33,34,35 A canonical semantic source should therefore remain distinct from runtime adapters. Each adapter records its parent, target model and API, changed passages or assembly rules, reason for change, evaluation evidence, and compatibility status.
+Official provider documentation publishes model-specific prompting and migration guidance, confirming that prompt behavior is runtime-dependent rather than a write-once universal configuration. A canonical semantic source should therefore remain distinct from runtime adapters. Each adapter records its parent, target model and API, changed passages or assembly rules, reason for change, evaluation evidence, and compatibility status.
 
-### **Prompt Artifact Requirements**
+### Prompt Artifact Requirements
 
 | Requirement | Purpose |
 | :---- | :---- |
@@ -177,7 +178,7 @@ Official provider documentation publishes model-specific prompting and migration
 | **Behavioral evaluation** | Tests success, failure, sparse input, conflicting evidence, missing capability, authority boundaries, and apparent completion. |
 | **Known limits** | Records model/task conditions where the intended behavior is unproven or unreliable. |
 
-### **Prompt Contract Requirements**
+### Prompt Contract Requirements
 
 | Requirement | Deterministic Responsibility |
 | :---- | :---- |
@@ -272,7 +273,7 @@ Behavioral constraints may still include explicit negative invariants, especiall
 
 The context contract remains separate. It determines what state enters the model, from where, under whose authority, and with what provenance. Context isolation must be enforced by the runtime so data cannot leak across principals or tasks; XML labels and prose reminders may aid interpretation but are not isolation controls.
 
-## **Schema Contract Model & Multi-Layer Validation**
+## Schema Contract Model & Multi-Layer Validation
 
 Schemas turn model output into typed artifacts that software can inspect. A schema contract proves structure, not truth. A perfectly valid JSON object can still contain false claims, unsupported citations, unsafe recommendations, or unauthorized actions.
 
@@ -314,7 +315,7 @@ SCHEMA VALIDATION STACK
 [ Accepted Artifact or Breach Behavior ]
 ```
 
-### **Validation Layers**
+### Validation Layers
 
 | Layer | What It Proves | What It Does Not Prove | Enforcement Point | Breach Behavior |
 | :---- | :---- | :---- | :---- | :---- |
@@ -325,7 +326,7 @@ SCHEMA VALIDATION STACK
 | **Policy Validation** | Output is allowed under safety, privacy, tenant, and compliance policy. | Output is useful or complete. | Policy engine / gateway. | Block or redact. |
 | **Action Validation** | Proposed side effect satisfies preconditions, authorization, and postconditions. | User expectation is calibrated. | Tool execution harness. | Deny, compensate, rollback, or escalate. |
 
-### **Schema Contract Requirements**
+### Schema Contract Requirements
 
 | Requirement | Purpose |
 | :---- | :---- |
@@ -339,7 +340,7 @@ SCHEMA VALIDATION STACK
 | **Evidence fields** | Links claims to source IDs or verification references. |
 | **Breach behavior** | Defines reject, repair, clarify, or escalate. |
 
-### **Important Rule**
+### Important Rule
 
 Do not treat schema adherence as success.
 
@@ -353,7 +354,7 @@ completed action ≠ user understood the result
 
 Each equality must be earned by a separate contract.
 
-## **Retrieval Contract Model & RAG Grounding Verification**
+## Retrieval Contract Model & RAG Grounding Verification
 
 Retrieval determines what reality enters the model. The retrieval contract defines which sources may be used, who may access them, how fresh they must be, how conflicts are handled, and what level of evidence is required before the model may make a claim.
 
@@ -367,7 +368,7 @@ Stale evidence, time-bounded claim.
 Unauthorized evidence, no context injection.
 ```
 
-### **Retrieval Contract Specification**
+### Retrieval Contract Specification
 
 | Contract Element | Required Definition |
 | :---- | :---- |
@@ -383,7 +384,7 @@ Unauthorized evidence, no context injection.
 | **Grounding Verification** | How claims are checked against cited evidence. |
 | **Retrieval Telemetry** | Source IDs, rank, freshness, permission result, and verifier status. |
 
-### **Grounding Verification Checks**
+### Grounding Verification Checks
 
 | Check | Purpose |
 | :---- | :---- |
@@ -399,7 +400,7 @@ Unauthorized evidence, no context injection.
 | **Answer-Context Sensitivity** | Removing or changing evidence changes the answer appropriately. |
 | **Human Replayability** | A reviewer can verify the claim from the cited evidence without archaeology. |
 
-### **Retrieval Breach Behaviors**
+### Retrieval Breach Behaviors
 
 | Breach | Runtime Behavior |
 | :---- | :---- |
@@ -413,13 +414,13 @@ Unauthorized evidence, no context injection.
 
 A retrieval pipeline that cannot refuse unsupported claims is not grounded. It is just hallucination with footnotes.
 
-## **Tool and Action Contract Model**
+## Tool and Action Contract Model
 
 Language becomes operationally dangerous at the tool seam. A model may propose an action, but only deterministic code may authorize, execute, verify, and record that action.
 
 A tool contract defines the complete boundary between a model proposal and a real side effect.
 
-### **Tool Contract Structure**
+### Tool Contract Structure
 
 | Contract Field | Meaning |
 | :---- | :---- |
@@ -436,7 +437,7 @@ A tool contract defines the complete boundary between a model proposal and a rea
 | **evidence_policy** | What evidence is retained and for how long. |
 | **breach_behavior** | Deny, retry, compensate, escalate, or open incident. |
 
-### **Idempotency Key Doctrine**
+### Idempotency Key Doctrine
 
 An idempotency key must identify the same logical operation across retries. It should not depend on attempt-specific IDs that change when the framework retries, unless those IDs are guaranteed stable for the logical operation.
 
@@ -461,7 +462,7 @@ idempotency_key =
 | **normalized_arguments** | Ensures equivalent retries deduplicate. |
 | **authorization_context_hash** | Prevents reuse under changed permission conditions. |
 
-### **Action State Machine**
+### Action State Machine
 
 ```text
 ACTION CONTRACT STATE MACHINE
@@ -498,7 +499,7 @@ ACTION CONTRACT STATE MACHINE
 [ Completed ]
 ```
 
-### **Postcondition Verification**
+### Postcondition Verification
 
 A tool call is not complete when the API returns. It is complete when the source of record confirms the expected state.
 
@@ -512,7 +513,7 @@ A tool call is not complete when the API returns. It is complete when the source
 | **Booking / Reservation** | Reservation exists with correct time, party, price, and cancellation terms. |
 | **Permission Change** | Policy state reflects intended access and no unintended grants. |
 
-### **Tool Breach Behavior**
+### Tool Breach Behavior
 
 | Breach | Behavior |
 | :---- | :---- |
@@ -526,13 +527,13 @@ A tool call is not complete when the API returns. It is complete when the source
 
 The model proposes. The tool contract disposes.
 
-## **Permission and Security Contract Model**
+## Permission and Security Contract Model
 
 A model’s ability to generate an action is not permission to execute it. Permission must be evaluated by deterministic policy outside the model, using the authenticated subject, tenant, resource, action, arguments, environment, risk tier, and approval state.
 
 The default decision is deny.
 
-### **Permission Decision Inputs**
+### Permission Decision Inputs
 
 | Input | Meaning |
 | :---- | :---- |
@@ -547,7 +548,7 @@ The default decision is deny.
 | **approval_state** | Whether required maker-checker, human approval, or dual control exists. |
 | **policy_version** | Active policy bundle used to decide. |
 
-### **Permission Contract Outcomes**
+### Permission Contract Outcomes
 
 | Outcome | Meaning |
 | :---- | :---- |
@@ -558,7 +559,7 @@ The default decision is deny.
 | **degrade_authority** | System may draft or review but not execute. |
 | **escalate** | Route to security, compliance, or workflow owner. |
 
-### **Policy Contract Pattern**
+### Policy Contract Pattern
 
 ```json
 {
@@ -594,7 +595,7 @@ The default decision is deny.
 }
 ```
 
-### **Security Contract Controls**
+### Security Contract Controls
 
 | Control | Purpose |
 | :---- | :---- |
@@ -608,7 +609,7 @@ The default decision is deny.
 | **Policy Reason Codes** | Denials should be explainable to system owners and users where safe. |
 | **Policy Versioning** | Every decision references the active policy bundle. |
 
-### **Anti-Patterns**
+### Anti-Patterns
 
 | Anti-Pattern | Why It Fails |
 | :---- | :---- |
@@ -621,11 +622,11 @@ The default decision is deny.
 
 Security contracts must be enforced before side effects, not explained after them.
 
-## **Resource, Memory, and Model Route Contracts**
+## Resource, Memory, and Model Route Contracts
 
 Resource, memory, and model-route contracts define the runtime envelope around model behavior. They prevent runaway loops, privacy leakage, stale personalization, unsafe fallback, and provider-specific dependency drift.
 
-### **Resource Contract Model**
+### Resource Contract Model
 
 A resource contract constrains the amount of time, money, context, concurrency, and retry effort a model workflow may consume.
 
@@ -642,7 +643,7 @@ A resource contract constrains the amount of time, money, context, concurrency, 
 | **concurrency_limit** | Prevents overload and rate-limit exhaustion. | Queue or reject. |
 | **queue_deadline** | Prevents stale work. | Expire or revalidate task. |
 
-### **Resource Contract Template**
+### Resource Contract Template
 
 ```yaml
 resource_contract:
@@ -667,7 +668,7 @@ resource_contract:
     latency_timeout: "fallback_or_queue"
 ```
 
-### **Memory Contract Model**
+### Memory Contract Model
 
 Memory is writable state. It must be scoped, permissioned, reviewable, and deletable. Memory should not become a surveillance landfill or a prompt-injection persistence layer.
 
@@ -683,7 +684,7 @@ Memory is writable state. It must be scoped, permissioned, reviewable, and delet
 | **User Control** | Provides inspect, edit, disable, and delete where appropriate. |
 | **Rollback / Quarantine** | Allows poisoned or harmful memory to be removed. |
 
-### **Memory Contract Template**
+### Memory Contract Template
 
 ```yaml
 memory_contract:
@@ -719,7 +720,7 @@ memory_contract:
     conflict: "ask_user_or_disclose_conflict"
 ```
 
-### **Model Route Contract Model**
+### Model Route Contract Model
 
 A model route contract maps task classes and risk tiers to approved execution routes. Routes should be expressed as capability profiles, not as brittle vendor catalogs.
 
@@ -737,7 +738,7 @@ A model route contract maps task classes and risk tiers to approved execution ro
 | **observability** | Required telemetry emitted by route. |
 | **cost_budget** | Cost limits for route use. |
 
-### **Model Route Contract Template**
+### Model Route Contract Template
 
 ```yaml
 model_route_contract:
@@ -775,11 +776,11 @@ model_route_contract:
 
 A fallback route must preserve the safety contract. If the fallback cannot meet the same permission, privacy, grounding, or action-verification requirements, it is not a fallback. It is a contract downgrade and must reduce authority.
 
-## **Evaluation, Deployment, and Observability Contracts**
+## Evaluation, Deployment, and Observability Contracts
 
 Evaluation, deployment, and observability contracts turn AI behavior from a demo into an operated system. The eval contract decides whether a configuration may ship. The deployment contract defines exactly what shipped. The observability contract proves what happened at runtime.
 
-### **Evaluation Contract Model**
+### Evaluation Contract Model
 
 An evaluation contract defines the test suite, dataset, metrics, thresholds, owners, and release decision for a model route, prompt, schema, retrieval pipeline, tool, or full workflow.
 
@@ -796,7 +797,7 @@ An evaluation contract defines the test suite, dataset, metrics, thresholds, own
 | **failure_behavior** | Block release, allow canary, require mitigation, or rollback. |
 | **owner** | Person/team accountable for eval validity. |
 
-### **Risk-Tiered Evaluation Gates**
+### Risk-Tiered Evaluation Gates
 
 | Risk Tier | Evaluation Posture |
 | :---- | :---- |
@@ -807,7 +808,7 @@ An evaluation contract defines the test suite, dataset, metrics, thresholds, own
 
 Avoid universal thresholds like “1,000 cases” or “100% refusal” unless the workflow justifies them. Thresholds must match task consequence, data quality, and measurement confidence.
 
-### **Deployment Contract Model**
+### Deployment Contract Model
 
 A deployment contract is the signed manifest of the active AI system configuration.
 
@@ -849,7 +850,7 @@ deployment_manifest:
 
 Any change to prompt, schema, route, retrieval, memory, tool, policy, eval threshold, or resource envelope is a deployment event.
 
-### **Observability Contract Model**
+### Observability Contract Model
 
 The observability contract defines runtime telemetry. It should record enough to debug, evaluate, and govern the system without overcollecting sensitive data.
 
@@ -865,7 +866,7 @@ The observability contract defines runtime telemetry. It should record enough to
 | **user decisions** | Accept, reject, edit, approve, override, escalate. |
 | **redaction status** | Whether sensitive fields were removed or referenced securely. |
 
-### **Telemetry vs. Audit Evidence**
+### Telemetry vs. Audit Evidence
 
 | Dimension | Telemetry | Audit Evidence |
 | :---- | :---- | :---- |
@@ -877,13 +878,13 @@ The observability contract defines runtime telemetry. It should record enough to
 
 Audit evidence should not be raw logs with a fancy hat. It should be scoped, structured, minimized, and defensible.
 
-## **User Expectation & Trust Calibration Contract**
+## User Expectation & Trust Calibration Contract
 
 The user interface is a contract boundary. It tells the user what the system can do, what it cannot do, what evidence it used, what was excluded, what authority it has, and when the user must verify or decide.
 
 Trust calibration means user reliance matches system competence. Overtrust creates rubber-stamping. Undertrust creates abandonment. The contract must make the system’s role legible.
 
-### **Expectation Contract Elements**
+### Expectation Contract Elements
 
 | Element | User-Facing Question |
 | :---- | :---- |
@@ -897,7 +898,7 @@ Trust calibration means user reliance matches system competence. Overtrust creat
 | **Correction Path** | How can the user reject, edit, appeal, override, or report an issue? |
 | **Fallback State** | Is the system in degraded, reduced-fidelity, or fallback mode? |
 
-### **Trust Calibration Controls**
+### Trust Calibration Controls
 
 | Control | Purpose |
 | :---- | :---- |
@@ -912,7 +913,7 @@ Trust calibration means user reliance matches system competence. Overtrust creat
 | **Undo / Appeal / Correction Path** | Supports trust repair and contestability. |
 | **Degraded Mode Indicator** | Shows when capability or evidence has been reduced. |
 
-### **Confidence Display Rule**
+### Confidence Display Rule
 
 Raw model confidence can mislead users. Prefer concrete status labels tied to verification:
 
@@ -924,7 +925,7 @@ Raw model confidence can mislead users. Prefer concrete status labels tied to ve
 | “Low confidence” | “Missing required evidence.” |
 | “AI completed this” | “Submitted; awaiting source-of-record confirmation.” |
 
-### **Expectation Breach Examples**
+### Expectation Breach Examples
 
 | Breach | Example | Required Response |
 | :---- | :---- | :---- |
@@ -936,7 +937,7 @@ Raw model confidence can mislead users. Prefer concrete status labels tied to ve
 
 The UI should not ask users to trust the model. It should give users enough context to trust, verify, correct, or refuse the system appropriately.
 
-## **Contract Breach Playbook**
+## Contract Breach Playbook
 
 A contract breach occurs when any deterministic edge rejects, cannot verify, or cannot safely process model behavior, context, retrieval, memory, tool execution, policy, route, deployment, or user expectation.
 
@@ -971,7 +972,7 @@ CONTRACT BREACH FLOW
 [ Notify / Recover / Review ]
 ```
 
-### **Breach Response Matrix**
+### Breach Response Matrix
 
 | Breach Type | Default Response | Notes |
 | :---- | :---- | :---- |
@@ -991,7 +992,7 @@ CONTRACT BREACH FLOW
 | **Observability Breach** | Spool locally, alert owner, or block high-risk route. | Systems without evidence may be unsafe to operate. |
 | **User Expectation Breach** | Update UI state, disclose limitation, require confirmation. | Trust repair is part of breach handling. |
 
-### **Evidence Preservation Rule**
+### Evidence Preservation Rule
 
 Preserve enough evidence to investigate, prove, and repair the breach without creating an uncontrolled sensitive-data archive.
 
@@ -1007,7 +1008,7 @@ Preserve enough evidence to investigate, prove, and repair the breach without cr
 
 Raw payload capture should be reserved for incident classes and environments where policy, legal basis, access control, and retention are explicitly defined.
 
-### **Incident Escalation Triggers**
+### Incident Escalation Triggers
 
 | Trigger | Escalation |
 | :---- | :---- |
@@ -1021,11 +1022,11 @@ Raw payload capture should be reserved for incident classes and environments whe
 
 A breach is not just an error. It is a signal that a contract boundary either worked, failed, or was missing.
 
-## **Contract Review and Lifecycle Model**
+## Contract Review and Lifecycle Model
 
 Contracts are living system artifacts. They must be created, approved, tested, released, monitored, reviewed, migrated, deprecated, and retired. A contract that exists only in prose is not a contract; it is a wish with headers.
 
-### **Contract Lifecycle**
+### Contract Lifecycle
 
 | Stage | Required Activity | Output |
 | :---- | :---- | :---- |
@@ -1039,7 +1040,7 @@ Contracts are living system artifacts. They must be created, approved, tested, r
 | **8. Deprecation** | Mark old contract as no longer preferred; route traffic away. | Deprecation notice and timeline. |
 | **9. Retirement** | Disable execution and preserve required evidence. | Archived contract and retirement record. |
 
-### **Review Triggers**
+### Review Triggers
 
 | Trigger | Contracts Affected |
 | :---- | :---- |
@@ -1059,7 +1060,7 @@ Contracts are living system artifacts. They must be created, approved, tested, r
 | **User trust/adoption failure** | User expectation, workflow, prompt, evaluation. |
 | **Repeated contract breach** | Affected contract and upstream/downstream layers. |
 
-### **Contract Registry Fields**
+### Contract Registry Fields
 
 | Field | Purpose |
 | :---- | :---- |
@@ -1079,16 +1080,21 @@ Contracts are living system artifacts. They must be created, approved, tested, r
 
 Contract lifecycle management is the maintenance discipline that keeps probabilistic systems from becoming folklore.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AI defines the seam discipline that unifies the AI Engineering Systems Canon. Contract thinking turns prompts, schemas, retrieval, memory, tools, permissions, resources, model routes, evaluations, deployments, observability, vendor dependencies, and user expectations into enforceable boundaries around probabilistic cores.
 
 | Canon Report | Handoff Into AI | Contract-Thinking Integration |
 | :---- | :---- | :---- |
+| **AI-ENG-A — Model Steering** | Behavioral interfaces, performance seeds, canonical sources, and runtime adapters. | Prompt Artifact and Prompt Contract separate probabilistic behavioral steering from deterministic assembly, route binding, and release gates. |
 | **AI-ENG-B — Context Architecture** | Context windows, state, instruction hierarchy, authority. | Context Contract and Prompt Contract define what enters the model and under what priority. |
+| **AI-ENG-C — Economic Physics of Inference** | Latency, throughput, token cost, and margin laws. | Resource and Model Route Contracts encode economic ceilings at runtime. |
 | **AI-ENG-D — Corpus Engineering** | Source ownership, lineage, metadata, lifecycle. | Retrieval Contract requires source authority, provenance, and corpus lifecycle state. |
 | **AI-ENG-E — Retrieval Pipeline** | Chunking, ranking, reranking, citation, retrieval telemetry. | Retrieval and Grounding Contracts define evidence admission and claim support. |
 | **AI-ENG-F — Freshness and Conflict Detection** | Source freshness, conflict packets, source-of-record logic. | Retrieval Contract requires time scope, freshness, and conflict behavior. |
+| **AI-ENG-G — Model Selection** | Capability fit, deployment fit, and failure tolerance. | Model Route Contract binds each task and risk tier to verified route profiles. |
+| **AI-ENG-H — Model Adaptation** | Fine-tuning, LoRA/QLoRA, preference tuning, and distillation. | Eval and Deployment Contracts gate adapted weights against baseline and safety regressions. |
+| **AI-ENG-I — Regression Control** | Unified artifact manifests, canaries, rollbacks, and drift detection. | Deployment and Eval Contracts enforce behavioral release gates and rollback targets. |
 | **AI-ENG-J — Throughput Mechanics** | Latency, batching, queues, prefill/decode constraints. | Resource and Model Route Contracts define runtime envelopes and latency ceilings. |
 | **AI-ENG-K — Weight Dynamics** | Quantization, adapters, model behavior shifts. | Model Route and Eval Contracts bind model variants to tested task classes. |
 | **AI-ENG-L — Serving Architecture** | Gateways, routing, failover, deployment patterns. | Model Route and Deployment Contracts control route manifests and fallback safety. |
@@ -1114,9 +1120,10 @@ AI-ENG-AI defines the seam discipline that unifies the AI Engineering Systems Ca
 | **AI-ENG-AF — Product Architecture** | Use-case fit, workflow value, product surface. | User Expectation and Product/Workflow Contracts bind promises to capability. |
 | **AI-ENG-AG — Adoption Systems** | Training, feedback loops, incentives, change. | User Expectation and Observability Contracts feed adoption telemetry and correction loops. |
 | **AI-ENG-AH — Sourcing and Vendor Strategy** | Build/buy/open/vendor decisions, exit plans. | Vendor and Model Route Contracts prevent sourcing decisions from becoming invisible lock-in. |
-| **AI-ENG-AJ — Reference Architectures** | Reusable implementation patterns. | AI-ENG-AI supplies the contract surfaces each reference architecture must instantiate. |
+| **AI-ENG-AJ — AI System Design Patterns** | Reusable implementation patterns. | AI-ENG-AI supplies the contract surfaces each reference architecture must instantiate. |
+| **AI-ENG-AK — The AI Engineering Mindset** | Operating philosophy for probabilistic systems inside deterministic accountability. | Contract Thinking is the structural discipline operationalizing that mindset at every seam. |
 
-### **Core Canon Rule**
+### Core Canon Rule
 
 Every probabilistic capability must cross deterministic boundaries before it can affect users, systems, memory, tools, money, permissions, evidence, or production state.
 
@@ -1125,75 +1132,50 @@ Every probabilistic capability must cross deterministic boundaries before it can
 > The **system** must not be.
 
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. Design by contract - Wikipedia, accessed June 15, 2026, [https://en.wikipedia.org/wiki/Design_by_contract](https://en.wikipedia.org/wiki/Design_by_contract)  
-2. Applying 'design by contract' - Michigan Technological University, accessed June 15, 2026, [https://pages.mtu.edu/~aebnenas/teaching/spring2010/cs3141/readings/meyerPDF.pdf](https://pages.mtu.edu/~aebnenas/teaching/spring2010/cs3141/readings/meyerPDF.pdf)  
-3. Design By Contract: A Missing Link In The Quest For Quality Software, accessed June 15, 2026, [https://wstomv.win.tue.nl/edu/2ip30/references/design-by-contract/index.html](https://wstomv.win.tue.nl/edu/2ip30/references/design-by-contract/index.html)  
-4. API Security through Contract-Driven Programming | CMU Software Engineering Institute, accessed June 15, 2026, [https://www.sei.cmu.edu/blog/api-security-through-contract-driven-programming/](https://www.sei.cmu.edu/blog/api-security-through-contract-driven-programming/)  
-5. AI Agent Tool Use Best Practices for Practitioners - MLflow, accessed June 15, 2026, [https://mlflow.org/articles/ai-agent-tool-use-best-practices-for-practitioners/](https://mlflow.org/articles/ai-agent-tool-use-best-practices-for-practitioners/)  
-6. Why Open Policy Agent is the Missing Guardrail for Your AI Agents, accessed June 15, 2026, [https://codilime.com/blog/why-use-open-policy-agent-for-your-ai-agents/](https://codilime.com/blog/why-use-open-policy-agent-for-your-ai-agents/)  
-7. Groundedness detection in Azure AI Content Safety - Microsoft Learn, accessed June 15, 2026, [https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/groundedness](https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/groundedness)  
-8. RAG Grounding: 11 Tests That Expose Fake Citations | by Nexumo ..., accessed June 15, 2026, [https://medium.com/@Nexumo_/rag-grounding-11-tests-that-expose-fake-citations-30d84140831a](https://medium.com/@Nexumo_/rag-grounding-11-tests-that-expose-fake-citations-30d84140831a)  
-9. LLMs and Data Privacy: How to Protect Sensitive Information - Duality Technologies, accessed June 15, 2026, [https://dualitytech.com/blog/llm-data-privacy/](https://dualitytech.com/blog/llm-data-privacy/)  
-10. OPA Guardrails - TrueFoundry Docs, accessed June 15, 2026, [https://www.truefoundry.com/docs/ai-gateway/opa-guardrails](https://www.truefoundry.com/docs/ai-gateway/opa-guardrails)  
-11. Enforce least-privilege authorization in multi-agent AI delegation chains using Cedar on AWS - GitHub, accessed June 15, 2026, [https://github.com/aws-samples/sample-cedar-agentic-ai-authorization](https://github.com/aws-samples/sample-cedar-agentic-ai-authorization)  
-12. A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle - arXiv, accessed June 15, 2026, [https://arxiv.org/html/2604.16548v2](https://arxiv.org/html/2604.16548v2)  
-13. MemPrivacy is a privacy-preserving personalized memory management framework for edge-cloud agents. - GitHub, accessed June 15, 2026, [https://github.com/MemTensor/MemPrivacy](https://github.com/MemTensor/MemPrivacy)  
-14. RAG Evals: Retrieval Relevance, Grounding, and Citation Fidelity - Vikas Goyal, accessed June 15, 2026, [https://vikasgoyal.github.io/agentic/observe/rag-evals.html](https://vikasgoyal.github.io/agentic/observe/rag-evals.html)  
-15. RAG Testing — Validating Retrieval Accuracy, Grounding, and Context Leakage - Medium, accessed June 15, 2026, [https://medium.com/@gunashekarr11/rag-testing-validating-retrieval-accuracy-grounding-and-context-leakage-b3145e3a7b26](https://medium.com/@gunashekarr11/rag-testing-validating-retrieval-accuracy-grounding-and-context-leakage-b3145e3a7b26)  
-16. Building Idempotent Tools for Long-Running Agents | PADISO Blog, accessed June 15, 2026, [https://www.padiso.co/blog/building-idempotent-tools-for-long-running-agents/](https://www.padiso.co/blog/building-idempotent-tools-for-long-running-agents/)  
-17. Designing for Trust Calibration: Why AI Tools Need to Stop Pretending to Be Certain | by Lena C | Bootcamp | Medium, accessed June 15, 2026, [https://medium.com/design-bootcamp/designing-for-trust-calibration-why-ai-tools-need-to-stop-pretending-to-be-certain-0e7b74d285be](https://medium.com/design-bootcamp/designing-for-trust-calibration-why-ai-tools-need-to-stop-pretending-to-be-certain-0e7b74d285be)  
-18. Design Patterns For Building Trust, accessed June 15, 2026, [https://smart-interface-design-patterns.com/articles/the-trust-calibration-spectrum-in-ux/](https://smart-interface-design-patterns.com/articles/the-trust-calibration-spectrum-in-ux/)  
-19. From Trust in Automation to Trust in AI in Healthcare: A 30-Year Longitudinal Review and an Interdisciplinary Framework - PMC, accessed June 15, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC12562135/](https://pmc.ncbi.nlm.nih.gov/articles/PMC12562135/)  
-20. Best LLM Router and AI Gateway (2026) - Inworld AI, accessed June 15, 2026, [https://inworld.ai/resources/best-llm-router-ai-gateway](https://inworld.ai/resources/best-llm-router-ai-gateway)  
-21. What Is an AI Gateway? Why Your Enterprise LLM Infrastructure Needs One - LiteLLM, accessed June 15, 2026, [https://www.litellm.ai/blog/what-is-an-ai-gateway](https://www.litellm.ai/blog/what-is-an-ai-gateway)  
-22. Structured outputs with OpenAI and Pydantic - dida.do, accessed June 15, 2026, [https://dida.do/blog/structured-outputs-with-openai-and-pydantic](https://dida.do/blog/structured-outputs-with-openai-and-pydantic)  
-23. Agent Idempotency: Build Tool Calls That Are Safe to Retry | Chanl ..., accessed June 15, 2026, [https://www.channel.tel/blog/idempotent-tool-calls-agent-retry-safety](https://www.channel.tel/blog/idempotent-tool-calls-agent-retry-safety)  
-24. Explainable recommendation: when design meets trust calibration - PMC, accessed June 15, 2026, [https://pmc.ncbi.nlm.nih.gov/articles/PMC8327305/](https://pmc.ncbi.nlm.nih.gov/articles/PMC8327305/)  
-25. Memory scaling for AI agents | Databricks Blog, accessed June 15, 2026, [https://www.databricks.com/blog/memory-scaling-ai-agents](https://www.databricks.com/blog/memory-scaling-ai-agents)  
-26. Structured model outputs | OpenAI API, accessed June 15, 2026, [https://developers.openai.com/api/docs/guides/structured-outputs](https://developers.openai.com/api/docs/guides/structured-outputs)  
-27. Stop Parsing JSON by Hand: Structured LLM Outputs With Pydantic - DEV Community, accessed June 15, 2026, [https://dev.to/klement_gunndu/stop-parsing-json-by-hand-structured-llm-outputs-with-pydantic-1pg0](https://dev.to/klement_gunndu/stop-parsing-json-by-hand-structured-llm-outputs-with-pydantic-1pg0)  
-28. NeurIPS Poster SeCon-RAG: A Two-Stage Semantic Filtering and Conflict-Free Framework for Trustworthy RAG, accessed June 15, 2026, [https://neurips.cc/virtual/2025/poster/115589](https://neurips.cc/virtual/2025/poster/115589)  
-29. LLM Gateway Comparison 2025 - what I learned testing 5 options in production : r/AIQuality, accessed June 15, 2026, [https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/](https://www.reddit.com/r/AIQuality/comments/1q57lfc/llm_gateway_comparison_2025_what_i_learned/)  
-30. The Complete Guide to Using Pydantic for Validating LLM Outputs, accessed June 15, 2026, [https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/](https://machinelearningmastery.com/the-complete-guide-to-using-pydantic-for-validating-llm-outputs/)
-31. Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design, ICLR 2024, [https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf](https://proceedings.iclr.cc/paper_files/paper/2024/file/6c0e99d736da621403018ca7b32b1a4d-Paper-Conference.pdf)
-32. Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs, EMNLP 2025, [https://aclanthology.org/2025.emnlp-main.1006/](https://aclanthology.org/2025.emnlp-main.1006/)
-33. Model guidance - OpenAI API, accessed August 30, 2026, [https://developers.openai.com/api/docs/guides/latest-model](https://developers.openai.com/api/docs/guides/latest-model)
-34. Prompting best practices - Claude Platform Docs, accessed August 30, 2026, [https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices)
-35. Prompt design strategies - Gemini API, accessed August 30, 2026, [https://ai.google.dev/gemini-api/docs/prompting-strategies](https://ai.google.dev/gemini-api/docs/prompting-strategies)
-
+- Meyer, B. (1992). "Applying 'Design by Contract'." *IEEE Computer*, 25(10), 40–51.
+- Meyer, B. (1997). *Object-Oriented Software Construction* (2nd ed.). Prentice Hall.
+- Liskov, B. H., & Wing, J. M. (1994). "A Behavioral Notion of Subtyping." *ACM Transactions on Programming Languages and Systems (TOPLAS)*, 16(6), 1811–1841.
+- Sclar, M., Choi, Y., Tsvetkov, Y., & Suhr, A. (2024). "Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design." *International Conference on Learning Representations (ICLR 2024)*.
+- Hua, A., Tang, K., Gu, C., Gu, J., Wong, E., & Qin, Y. (2025). "Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating LLMs." *Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP 2025)*, 19956–19972.
+- Lin, Z., Hao, X., Fu, R., Cui, S., Chen, K., Li, C., Li, Z., & Xiong, F. (2026). "A Survey on Long-Term Memory Security in LLM Agents: Attacks, Defenses, and Governance Across the Memory Lifecycle." *Proceedings of the 2026 Conference on Empirical Methods in Natural Language Processing (EMNLP 2026)* (arXiv:2604.16548).
+- Open Policy Agent Authors (2024–2026). *Open Policy Agent (OPA) Policy-as-Code Specification*. Cloud Native Computing Foundation (CNCF).
+- Cedar Policy Language Authors (2023–2026). *Cedar Authorization Policy Language Specification*. Amazon Web Services / Open Source Cedar Project.
+- OpenAI (2025–2026). *Structured Outputs and Model Prompting Guidance*. OpenAI API Documentation.
+- Anthropic (2025–2026). *Prompting Best Practices for Claude*. Anthropic Platform Documentation.
+- Google DeepMind / Google AI (2025–2026). *Gemini API Prompt Design Strategies*. Google AI for Developers Documentation.
 ---
 
 # AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
-* **AI System Design Pattern**: A formalized, reusable template addressing a recurring coordination and execution challenge in non-deterministic computing environments. Unlike traditional software patterns that assume static control flows, an AI design pattern maps state transitions while managing the variability and latent risks of foundation model completions.1  
-* **Reference Architecture**: A highly structured blueprint defining the canonical components, data flows, integration surfaces, and interface boundaries required to instantiate a specific class of AI system.3 It details both functional blocks and the exact contracts that isolate failures and enforce deterministic behavior at probabilistic boundaries.4  
-* **Failure-Aware Blueprint**: An engineering specification that treats operational failure as a statistical certainty rather than an exceptional anomaly. It embeds detection, mitigation, containment, and recovery mechanisms directly into the system topology to ensure graceful degradation under failure states.4  
+* **AI System Design Pattern**: A formalized, reusable template addressing a recurring coordination and execution challenge in non-deterministic computing environments. Unlike traditional software patterns that assume static control flows, an AI design pattern maps state transitions while managing the variability and latent risks of foundation model completions.  
+* **Reference Architecture**: A highly structured blueprint defining the canonical components, data flows, integration surfaces, and interface boundaries required to instantiate a specific class of AI system. It details both functional blocks and the exact contracts that isolate failures and enforce deterministic behavior at probabilistic boundaries.  
+* **Failure-Aware Blueprint**: An engineering specification that treats operational failure as a statistical certainty rather than an exceptional anomaly. It embeds detection, mitigation, containment, and recovery mechanisms directly into the system topology to ensure graceful degradation under failure states.  
 * **Pattern Card**: A standardized, multi-dimensional specification document used to evaluate, select, implement, and audit a specific AI system design pattern. It operates as the definitive schema of record for an architecture, establishing boundary conditions, testing obligations, and operational controls.  
 * **No-Use Condition**: A set of technical, operational, or business constraints under which a specific AI design pattern must not be deployed. It defines the boundaries of the pattern's viability, routing architects to deterministic or non-AI alternatives when those boundaries are breached.  
-* **Anti-Pattern**: A common, superficially attractive design choice or implementation shortcut that consistently yields systemic failures, uncontrollable costs, security vulnerabilities, or operational degradation in production environments.1  
-* **Degraded Mode**: A predefined, safe, lower-capability operational state that a system autonomously or semi-autonomously downshifts into when its primary probabilistic pathways fail.4 It prioritizes structural safety, data integrity, and predictability over complete functionality.  
-* **Contract Surface Map**: A multi-dimensional cross-reference index defining which structural contracts (such as schema, permission, prompt, and tool contracts) are mandatory, conditional, or optional across a portfolio portfolio of reference architectures.  
-* **Eval-by-Pattern**: The systematic mapping of specialized, quantitative evaluation metrics (e.g., faithfulness, context precision, and tool-call validity) to specific system design patterns to validate execution safety and performance.7  
-* **Telemetry-by-Pattern**: The prescriptive specification of the exact trace elements, telemetry attributes, and state variables that must be captured and logged for a given pattern to ensure comprehensive observability, auditing, and debugging.4  
-* **Human Review Map**: A governance matrix specifying the precise interfaces, roles, and levels of authority reserved for human operators within agentic and semi-autonomous systems, calibrated against operational risk tiers.1  
-* **Security Boundary Map**: A structural specification of the isolation zones, data egress controls, credentials access parameters, and sandboxing requirements across different patterns to defend against prompt injection, privilege escalation, and data exfiltration.9  
+* **Anti-Pattern**: A common, superficially attractive design choice or implementation shortcut that consistently yields systemic failures, uncontrollable costs, security vulnerabilities, or operational degradation in production environments.  
+* **Degraded Mode**: A predefined, safe, lower-capability operational state that a system autonomously or semi-autonomously downshifts into when its primary probabilistic pathways fail. It prioritizes structural safety, data integrity, and predictability over complete functionality.  
+* **Contract Surface Map**: A multi-dimensional cross-reference index defining which structural contracts (such as schema, permission, prompt, and tool contracts) are mandatory, conditional, or optional across a portfolio of reference architectures.  
+* **Eval-by-Pattern**: The systematic mapping of specialized, quantitative evaluation metrics (e.g., faithfulness, context precision, and tool-call validity) to specific system design patterns to validate execution safety and performance.  
+* **Telemetry-by-Pattern**: The prescriptive specification of the exact trace elements, telemetry attributes, and state variables that must be captured and logged for a given pattern to ensure comprehensive observability, auditing, and debugging.  
+* **Human Review Map**: A governance matrix specifying the precise interfaces, roles, and levels of authority reserved for human operators within agentic and semi-autonomous systems, calibrated against operational risk tiers.  
+* **Security Boundary Map**: A structural specification of the isolation zones, data egress controls, credentials access parameters, and sandboxing requirements across different patterns to defend against prompt injection, privilege escalation, and data exfiltration.  
 * **Pattern Maturity**: A six-tier progression framework used to assess the readiness of an AI pattern implementation from initial local prototype (Level 0) to a highly platformized, automated golden path (Level 5).
 
-## **AI Reference Architecture Doctrine**
+## AI Reference Architecture Doctrine
 
 The foundational thesis of high-dimensional AI engineering asserts that a reference architecture is not merely an illustrative collection of boxes and arrows; it is a decision artifact. A pattern is reusable only when its boundaries, assumptions, and breach behaviors are explicit. Probabilistic cores—such as large language and vision models—must be tightly surrounded by deterministic, typed, versioned, and observable edges. Consequently, an effective reference architecture must encode its contract surfaces, evaluation gates, failure modes, anti-patterns, operating controls, degraded modes, and no-use conditions directly into the structural design.  
-Traditional systems engineering optimizes for deterministic reliability: inputs are transformed into outputs via known, verifiable code paths. In contrast, AI engineering systems govern probabilistic engines where identical inputs can yield divergent, semantic completions.1 This non-deterministic quality introduces systemic failure modes—including silent drift, tool-use parameter hallucination, cascade failures, and context attention dilution—which cannot be resolved by standard debugging paradigms.5  
-To build production-grade systems, architects must apply the principles of contract-driven architecture. Every transition point between a deterministic service and a probabilistic model must be governed by an explicit contract stack, as established in the systemic canon. This stack spans user expectations, workflows, policies, prompts, retrievals, routes, schemas, tools, evaluations, deployments, and sourcing models. A design pattern represents the repeatable composition of these contracts to resolve a specific workload class. By structuring patterns as failure-aware blueprints, engineering teams can guarantee that when a probabilistic core fails to meet a contract, the surrounding deterministic architecture isolates the failure, records the complete trajectory, triggers appropriate recovery mechanisms, and downgrades the service controlledly.4
+Traditional systems engineering optimizes for deterministic reliability: inputs are transformed into outputs via known, verifiable code paths. In contrast, AI engineering systems govern probabilistic engines where identical inputs can yield divergent, semantic completions. This non-deterministic quality introduces systemic failure modes—including silent drift, tool-use parameter hallucination, cascade failures, and context attention dilution—which cannot be resolved by standard debugging paradigms.  
+To build production-grade systems, architects must apply the principles of contract-driven architecture. Every transition point between a deterministic service and a probabilistic model must be governed by an explicit contract stack, as established in the systemic canon. This stack spans user expectations, workflows, policies, prompts, retrievals, routes, schemas, tools, evaluations, deployments, and sourcing models. A design pattern represents the repeatable composition of these contracts to resolve a specific workload class. By structuring patterns as failure-aware blueprints, engineering teams can guarantee that when a probabilistic core fails to meet a contract, the surrounding deterministic architecture isolates the failure, records the complete trajectory, triggers appropriate recovery mechanisms, and downgrades the service controlledly.
 
-## **Pattern Card Template**
+## Pattern Card Template
 
 Every reference architecture in this doctrine is documented as a Pattern Card. A Pattern Card is not a decorative summary. It is the reusable architecture record for a workload class: when to use the pattern, when not to use it, what contracts are required, how it fails, how it degrades, how it is evaluated, and who remains accountable.
 
-### **Canonical Pattern Card Schema**
+### Canonical Pattern Card Schema
 
 | Field | Required Content |
 | :---- | :---- |
@@ -1220,7 +1202,7 @@ Every reference architecture in this doctrine is documented as a Pattern Card. A
 | **Sourcing / Exit** | Portability, vendor dependency, and migration considerations. |
 | **Maturity Target** | Expected implementation maturity level for production use. |
 
-### **Pattern Card Markdown Form**
+### Pattern Card Markdown Form
 
 Each card should be written as real Markdown, not fenced pseudo-documentation. This makes the pattern searchable, linkable, diffable, and indexable.
 
@@ -1254,7 +1236,7 @@ Each card should be written as real Markdown, not fenced pseudo-documentation. T
 
 The Pattern Card is the handoff object between product architecture, engineering implementation, governance, evaluation, operations, adoption, and sourcing.
 
-## **Architecture Pattern Taxonomy**
+## Architecture Pattern Taxonomy
 
 AI system patterns should be organized by workflow archetype, authority level, state mutation, evidence burden, and user-review structure. A taxonomy is useful only if it helps teams route a real requirement to the correct architecture and reject bad fits early.
 
@@ -1295,7 +1277,7 @@ AI SYSTEM DESIGN PATTERN TAXONOMY
    └── Evaluation and Shadow-Mode Pattern
 ```
 
-### **Taxonomy by Control Property**
+### Taxonomy by Control Property
 
 | Pattern Family | Primary User Surface | Runtime Authority | Primary Risk | Core Contract Emphasis |
 | :---- | :---- | :---- | :---- | :---- |
@@ -1310,7 +1292,7 @@ AI SYSTEM DESIGN PATTERN TAXONOMY
 
 Pattern selection is not model selection. It is authority design.
 
-## **Pattern Selection Tree**
+## Pattern Selection Tree
 
 The selection tree routes a workload to the safest viable architecture pattern. It includes deterministic and no-AI paths because not every valuable workflow deserves a model-shaped hole punched through it.
 
@@ -1446,15 +1428,15 @@ Q21. Is the requirement validating candidate models/prompts/routes without affec
         +-- no  --> [ Return to Product Discovery / Pattern Not Selected ]
 ```
 
-### **Selection Rule**
+### Selection Rule
 
 If two patterns appear plausible, choose the one with less autonomy, clearer evidence, lower integration burden, and safer degraded mode. If the task can be solved cleanly without AI, that is not a failure of imagination. It is architecture doing its job.
 
-## **Reference Blueprint Set**
+## Reference Blueprint Set
 
 The reference blueprint set defines reusable AI system patterns. Each pattern is expressed as a real Markdown card so it can be searched, indexed, diffed, linked, and reused by architecture teams.
 
-### **1. Copilot / Embedded Assistant Pattern**
+### 1. Copilot / Embedded Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1480,7 +1462,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep completion interface provider-neutral. |
 | **Maturity Target** | Level 3–4 for production; Level 5 when platformized across teams. |
 
-### **2. Research Agent Pattern**
+### 2. Research Agent Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1506,7 +1488,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve outputs and source maps in open formats. |
 | **Maturity Target** | Level 3–4. |
 
-### **3. Support Assistant Pattern**
+### 3. Support Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1532,7 +1514,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve KB, intent taxonomy, ticket metadata, and correction logs. |
 | **Maturity Target** | Level 4–5. |
 
-### **4. Document Intelligence Pipeline Pattern**
+### 4. Document Intelligence Pipeline Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1558,7 +1540,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve schemas and extraction records in portable formats. |
 | **Maturity Target** | Level 4. |
 
-### **5. Workflow Automation Agent Pattern**
+### 5. Workflow Automation Agent Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1584,7 +1566,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep tool schemas and workflow state portable. |
 | **Maturity Target** | Level 4. |
 
-### **6. Coding Agent Pattern**
+### 6. Coding Agent Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1610,7 +1592,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Store patches and scripts in standard Git workflows. |
 | **Maturity Target** | Level 3–4. |
 
-### **7. Analytics Assistant Pattern**
+### 7. Analytics Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1636,7 +1618,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Use portable semantic-layer definitions and SQL artifacts. |
 | **Maturity Target** | Level 4. |
 
-### **8. Multimodal Review System Pattern**
+### 8. Multimodal Review System Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1662,7 +1644,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Store annotations in open schema with media references. |
 | **Maturity Target** | Level 3–4. |
 
-### **9. Enterprise Knowledge System Pattern**
+### 9. Enterprise Knowledge System Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1688,7 +1670,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve source documents, metadata, and index rebuild path. |
 | **Maturity Target** | Level 4. |
 
-### **10. Decision-Support Cockpit Pattern**
+### 10. Decision-Support Cockpit Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1714,7 +1696,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve case/rationale records and scenario schemas. |
 | **Maturity Target** | Level 4. |
 
-### **11. Background Classifier / Router Pattern**
+### 11. Background Classifier / Router Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1740,7 +1722,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Preserve class taxonomy and labeled examples. |
 | **Maturity Target** | Level 4–5. |
 
-### **12. Personal or Team Productivity Assistant Pattern**
+### 12. Personal or Team Productivity Assistant Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1766,7 +1748,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Export notes/memory/context indexes where appropriate. |
 | **Maturity Target** | Level 2–3, higher if enterprise-governed. |
 
-### **13. Governed Agentic Workflow Pattern**
+### 13. Governed Agentic Workflow Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1792,7 +1774,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep graph definitions, state, tools, and checkpoints portable. |
 | **Maturity Target** | Level 4. |
 
-### **14. AI Gateway / Control Plane Pattern**
+### 14. AI Gateway / Control Plane Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1818,7 +1800,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Central mechanism for provider exit and route migration. |
 | **Maturity Target** | Level 5. |
 
-### **15. Human Review and Escalation Queue Pattern**
+### 15. Human Review and Escalation Queue Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1844,7 +1826,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Keep review records exportable. |
 | **Maturity Target** | Level 4. |
 
-### **16. Evaluation and Shadow-Mode Pattern**
+### 16. Evaluation and Shadow-Mode Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1870,7 +1852,7 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 | **Sourcing / Exit** | Enables provider/model migration decisions. |
 | **Maturity Target** | Level 4–5. |
 
-### **17. Selective Capability Runtime Pattern**
+### 17. Selective Capability Runtime Pattern
 
 | Field | Specification |
 | :---- | :---- |
@@ -1898,11 +1880,11 @@ The reference blueprint set defines reusable AI system patterns. Each pattern is
 
 This runtime is not itself an Augment. A Skill is one possible procedural carrier. An Augment is the complete governed product architecture that may contain this runtime alongside interfaces, knowledge, tools, evidence, packaging, support, and delivery surfaces required for a real outcome.
 
-## **Systemic Integration and Control Surfaces**
+## Systemic Integration and Control Surfaces
 
 Patterns become production architectures only when their controls are explicit. The following matrices define required contract packs, evaluation classes, telemetry/evidence boundaries, human authority, security boundaries, and cost drivers.
 
-### **1. Pattern Control Pack Matrix**
+### 1. Pattern Control Pack Matrix
 
 | Pattern | Mandatory Control Pack |
 | :---- | :---- |
@@ -1924,7 +1906,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **Evaluation / Shadow Mode** | Eval, route, sample/data policy, candidate isolation, deployment, evidence. |
 | **Selective Capability Runtime** | Registry, eligibility, context, package, dependency, permission, tool, eval, lineage, rollback. |
 
-### **2. Eval-by-Pattern Matrix**
+### 2. Eval-by-Pattern Matrix
 
 | Pattern | Core Evaluation Classes |
 | :---- | :---- |
@@ -1946,7 +1928,7 @@ Patterns become production architectures only when their controls are explicit. 
 | **Evaluation / Shadow Mode** | Candidate delta, regression, cost/latency delta, evaluator reliability, release decision quality. |
 | **Selective Capability Runtime** | Selection precision/recall, contribution delta, context cost, conflict handling, dependency health, regression. |
 
-### **3. Telemetry and Evidence Boundary Matrix**
+### 3. Telemetry and Evidence Boundary Matrix
 
 | Pattern | Operational Telemetry | Evidence / Audit Boundary |
 | :---- | :---- | :---- |
@@ -1970,7 +1952,7 @@ Patterns become production architectures only when their controls are explicit. 
 
 Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry into an uncontrolled audit landfill.
 
-### **4. Human Authority Matrix**
+### 4. Human Authority Matrix
 
 | Pattern | Human Authority Level |
 | :---- | :---- |
@@ -1992,7 +1974,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **Evaluation / Shadow Mode** | Release owner approves production promotion. |
 | **Selective Capability Runtime** | Package owners approve artifacts; runtime policy controls exposure; users retain consequential action authority. |
 
-### **5. Security Boundary Matrix**
+### 5. Security Boundary Matrix
 
 | Pattern | Boundary Requirement |
 | :---- | :---- |
@@ -2014,7 +1996,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **Evaluation / Shadow Mode** | Candidate isolation, no side effects, mirrored-data policy. |
 | **Selective Capability Runtime** | Source and dependency provenance, instruction/data separation, sandboxed executables, scoped tool credentials, egress control. |
 
-### **6. Cost Driver and Mitigation Matrix**
+### 6. Cost Driver and Mitigation Matrix
 
 | Pattern | Primary Cost Driver | Structural Mitigation |
 | :---- | :---- | :---- |
@@ -2036,7 +2018,7 @@ Telemetry supports operation. Evidence supports proof. Do not turn raw telemetry
 | **Evaluation / Shadow Mode** | Duplicate inference and eval cost. | Sampling, offline evals, candidate gating. |
 | **Selective Capability Runtime** | Registry search, context expansion, evals, dependency and conflict maintenance. | Progressive loading, eligibility pruning, cached metadata, package retirement. |
 
-## **Degraded Mode Pattern Library**
+## Degraded Mode Pattern Library
 
 Degraded modes are safe lower-capability states. They must preserve the system’s safety contracts even when capability, provider availability, retrieval, tools, or latency degrade.
 
@@ -2062,57 +2044,57 @@ Degraded modes are safe lower-capability states. They must preserve the system�
 
 A degraded mode is not “use a weaker model and hope.” It is a controlled reduction in capability that preserves safety, authority, and evidence boundaries.
 
-## **AI Architecture Anti-Pattern Catalog**
+## AI Architecture Anti-Pattern Catalog
 
-### **Chatbox on Everything**
+### Chatbox on Everything
 
 * **Symptoms**: A single, open-ended conversational chat input area is deployed as the primary user interface, replacing structured web forms, nested menus, action tables, and application buttons.  
 * **Why Tempting**: Fast to build and deploy; simplifies UI design; shifts the burden of navigating process complexity directly to the user's phrasing.  
-* **Why It Fails**: Increases cognitive load on users, who must guess which inputs are valid; leads to high task friction; and yields highly inconsistent completions where deterministic data writes are required.1  
+* **Why It Fails**: Increases cognitive load on users, who must guess which inputs are valid; leads to high task friction; and yields highly inconsistent completions where deterministic data writes are required.  
 * **Detection Signals**: Low user engagement metrics; high frequencies of multi-turn user explanation queries; user feedback complaining about lost dashboard features.  
-* **Safer Alternatives**: Use the Copilot pattern, embedding task-specific context suggestions inline within structured user interfaces with explicit, validated operation buttons.13
+* **Safer Alternatives**: Use the Copilot pattern, embedding task-specific context suggestions inline within structured user interfaces with explicit, validated operation buttons.
 
-### **RAG-as-Database**
+### RAG-as-Database
 
 * **Symptoms**: A vector database and Retrieval-Augmented Generation (RAG) pipeline are utilized to perform precise, single-value transactional lookups (e.g., account balances, order status tracking, inventory quantities).  
 * **Why Tempting**: Avoids the engineering effort of building relational database indexes or structured REST APIs, allowing developers to query un-parsed files directly via semantic similarity.  
-* **Why It Fails**: Vector similarity models do not guarantee exact factual retrievals; models frequently miss target numbers or synthesize adjacent data fields.7  
+* **Why It Fails**: Vector similarity models do not guarantee exact factual retrievals; models frequently miss target numbers or synthesize adjacent data fields.  
 * **Detection Signals**: Numeric errors in customer responses; low context precision metrics; database retrieval mismatches.  
 * **Safer Alternatives**: Use deterministic lookup paths (SQL indices, REST endpoints) for structured data queries, and reserve RAG patterns strictly for unstructured document search.
 
-### **Agent as Intern with Admin Rights**
+### Agent as Intern with Admin Rights
 
-* **Symptoms**: An autonomous, model-driven agent is deployed to write directly to enterprise production systems of record (e.g., modifying ERPs, updating cloud server states) without sandbox boundaries or human approval gates.1  
+* **Symptoms**: An autonomous, model-driven agent is deployed to write directly to enterprise production systems of record (e.g., modifying ERPs, updating cloud server states) without sandbox boundaries or human approval gates.  
 * **Why Tempting**: Promises high automation speeds and creates the appearance of a fully automated operational process.  
-* **Why It Fails**: Non-deterministic planner behaviors, tool call hallucinations, or prompt injections can trigger unauthorized database deletions, infinite transaction loops, and data corruption.1  
+* **Why It Fails**: Non-deterministic planner behaviors, tool call hallucinations, or prompt injections can trigger unauthorized database deletions, infinite transaction loops, and data corruption.  
 * **Detection Signals**: Corrupt production databases; billing anomalies; security alerts indicating unauthorized administrative API executions.  
-* **Safer Alternatives**: Deploy the Governed Agentic Workflow pattern with sandboxed transaction runtimes and strict human verification gates.1
+* **Safer Alternatives**: Deploy the Governed Agentic Workflow pattern with sandboxed transaction runtimes and strict human verification gates.
 
-### **Demo Architecture**
+### Demo Architecture
 
-* **Symptoms**: A prototype pipeline using complex multi-agent frameworks is deployed to production with the same configurations used during local development, lacking telemetry logging, error routing, and tracing configurations.2  
+* **Symptoms**: A prototype pipeline using complex multi-agent frameworks is deployed to production with the same configurations used during local development, lacking telemetry logging, error routing, and tracing configurations.  
 * **Why Tempting**: Accelerates initial deployment schedules; minimizes system setup and platform management workloads.  
-* **Why It Fails**: Production data exposes systemic anomalies, rate-limiting failures, token budget overruns, and security exploits that local testing environments hide.2  
+* **Why It Fails**: Production data exposes systemic anomalies, rate-limiting failures, token budget overruns, and security exploits that local testing environments hide.  
 * **Detection Signals**: Uncontrollable API spend; system timeout errors; untraceable transactional failures; lack of structured logging.  
 * **Safer Alternatives**: Implement the AI Gateway pattern to manage credentials, rate-limiting parameters, and open telemetry collections across providers.
 
-### **Citation Theater**
+### Citation Theater
 
-* **Symptoms**: Generated documents feature academic-style footnotes and hyperlink annotations that point to irrelevant sources, hallucinated files, or non-existent document subsections.1  
+* **Symptoms**: Generated documents feature academic-style footnotes and hyperlink annotations that point to irrelevant sources, hallucinated files, or non-existent document subsections.  
 * **Why Tempting**: Footnotes look professional and create the appearance of factual grounding and research reliability.  
-* **Why It Fails**: Undermines system trust; users can be misled by plausible-sounding synthetic text backed by hallucinated references.1  
+* **Why It Fails**: Undermines system trust; users can be misled by plausible-sounding synthetic text backed by hallucinated references.  
 * **Detection Signals**: User feedback flagging broken links; low citation fidelity evaluation scores; automated grounding mismatches.  
 * **Safer Alternatives**: Deploy a dedicated Citation Verifier pipeline to validate visual coordinate maps and link offsets before rendering documents.
 
-### **Workflow Double-Work**
+### Workflow Double-Work
 
 * **Symptoms**: Users spend more time reviewing, correcting, and re-verifying model-generated drafts than they would have spent writing the document manually.  
 * **Why Tempting**: Promises high-volume automated document drafts at low upfront cost.  
 * **Why It Fails**: High-volume, low-quality generations introduce long correction workloads, causing operator fatigue and reducing productivity.  
 * **Detection Signals**: High user reject rates; low adoption metrics; longer document processing timelines.  
-* **Safer Alternatives**: Deploy bounded Copilot models designed to suggest local completions inline, rather than generating entire complex reports at once.13
+* **Safer Alternatives**: Deploy bounded Copilot models designed to suggest local completions inline, rather than generating entire complex reports at once.
 
-### **Model Leaderboard Architecture**
+### Model Leaderboard Architecture
 
 * **Symptoms**: Selecting a core model backend based purely on generic public benchmarks (e.g., MMLU scores) rather than evaluating performance against custom task data.  
 * **Why Tempting**: Avoids the operational cost of building local evaluation test suites and benchmark datasets.  
@@ -2120,39 +2102,39 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Upgraded models underperforming on custom corporate tasks despite higher public benchmark scores.  
 * **Safer Alternatives**: Build localized evaluation datasets and regression gates based on production telemetry to validate model upgrades.
 
-### **Single-Provider Hardwire**
+### Single-Provider Hardwire
 
 * **Symptoms**: Directly referencing vendor-specific SDK libraries and proprietary API payload formats throughout system controller files, without decoupling layers.  
 * **Why Tempting**: Simplifies initial integration; leverages vendor-specific helper utilities.  
-* **Why It Fails**: Locks the enterprise into a single model provider; introduces operational risk during outages or API deprecations.6  
+* **Why It Fails**: Locks the enterprise into a single model provider; introduces operational risk during outages or API deprecations.  
 * **Detection Signals**: Long refactoring timelines during model migration projects; systemic outages when a primary model provider experiences downtime.  
-* **Safer Alternatives**: Implement the AI Gateway pattern using standard API specifications to decouple application controllers from provider endpoints.9
+* **Safer Alternatives**: Implement the AI Gateway pattern using standard API specifications to decouple application controllers from provider endpoints.
 
-### **Unbounded Research Goblin**
+### Unbounded Research Goblin
 
-* **Symptoms**: Deploying research agents without step execution boundaries, model timeout constraints, or spending ceilings, allowing models to query APIs indefinitely in search of answers.1  
-* **Why Tempting**: Promises deep, thorough research by allowing agents to search iteratively.1  
-* **Why It Fails**: Stochastic loops can trigger hundreds of search queries and model calls, causing token costs to spike rapidly.1  
+* **Symptoms**: Deploying research agents without step execution boundaries, model timeout constraints, or spending ceilings, allowing models to query APIs indefinitely in search of answers.  
+* **Why Tempting**: Promises deep, thorough research by allowing agents to search iteratively.  
+* **Why It Fails**: Stochastic loops can trigger hundreds of search queries and model calls, causing token costs to spike rapidly.  
 * **Detection Signals**: Cost alerts; model requests timing out; execution trace logs showing deep, circular reasoning trees.  
-* **Safer Alternatives**: Implement strict execution budgets, step limits, and timeout boundaries in agent planner configurations.1
+* **Safer Alternatives**: Implement strict execution budgets, step limits, and timeout boundaries in agent planner configurations.
 
-### **Magic Document Reader**
+### Magic Document Reader
 
 * **Symptoms**: Multi-page, visually complex document folders (e.g., scanned PDFs with tables) are sent directly to models as raw file streams, relying on model context to interpret visual and spatial data.  
 * **Why Tempting**: Avoids configuring specialized layout extraction tools and OCR parsers.  
-* **Why It Fails**: Standard models frequently misinterpret multi-column tables, omit visual data, or confuse page-level spatial hierarchies.2  
+* **Why It Fails**: Standard models frequently misinterpret multi-column tables, omit visual data, or confuse page-level spatial hierarchies.  
 * **Detection Signals**: Low extraction precision scores; misread data fields; hallucinated table summaries.  
-* **Safer Alternatives**: Implement a structured Document Intelligence Pipeline with layout parsing and spatial coordinate validation.2
+* **Safer Alternatives**: Implement a structured Document Intelligence Pipeline with layout parsing and spatial coordinate validation.
 
-### **One Pattern to Rule Them All**
+### One Pattern to Rule Them All
 
 * **Symptoms**: Attempting to use a single architectural pattern (e.g., an open-ended conversational agent) to handle all enterprise AI workloads.  
 * **Why Tempting**: Standardizes development on a single framework, simplifying platform team operations.  
 * **Why It Fails**: Different tasks have divergent constraints; forcing low-latency tasks through agent loops or highly structured extractions through chat interfaces degrades quality.  
 * **Detection Signals**: Rising execution latency; user friction; high development costs as teams patch a monolithic system.  
-* **Safer Alternatives**: Select specialized reference patterns matched to the constraints of each task class.14
+* **Safer Alternatives**: Select specialized reference patterns matched to the constraints of each task class.
 
-### **Gateway Bypass**
+### Gateway Bypass
 
 * **Symptoms**: Product development teams bypass central AI Gateways and deploy custom model endpoints directly using local cloud credentials.  
 * **Why Tempting**: Allows developers to prototype and deploy changes without coordination bottlenecks with platform engineering teams.  
@@ -2160,15 +2142,15 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Hidden API cost increases on cloud billing; security audits finding unmonitored external model traffic.  
 * **Safer Alternatives**: Implement the AI Gateway pattern as a mandatory routing policy at the network boundary.
 
-### **Fake Human-in-the-Loop**
+### Fake Human-in-the-Loop
 
 * **Symptoms**: Human review interfaces are designed as simple confirmation panels with no access to grounding data or verification tools, encouraging rapid clicking.  
 * **Why Tempting**: Minimizes workflow delay and reduces human labor costs while claiming safety compliance.  
-* **Why It Fails**: Humans cannot verify claims without grounding data, leading to automated rubber-stamping and un-vetted errors reaching production.13  
+* **Why It Fails**: Humans cannot verify claims without grounding data, leading to automated rubber-stamping and un-vetted errors reaching production.  
 * **Detection Signals**: 100% manual review approval rates; downstream error occurrences matching automated prototype testing rates.  
 * **Safer Alternatives**: Implement a dedicated Human Review and Escalation Queue with side-by-side evidence, coordinate highlighting, and rejection tools.
 
-### **Deflection Theater**
+### Deflection Theater
 
 * **Symptoms**: Customer support systems are configured to deflect user requests at all costs, blocking access to human agents or escalation queues.  
 * **Why Tempting**: Minimizes customer support center staffing requirements and operational overhead.  
@@ -2176,7 +2158,7 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: High customer exit rates; negative post-chat feedback ratings; rising repeat-contact frequencies.  
 * **Safer Alternatives**: Support Assistant pattern with structured intent classification and low-friction human escalation paths.
 
-### **Metric Hallucination**
+### Metric Hallucination
 
 * **Symptoms**: Models generate business intelligence analytics directly against database tables without using standard, governed semantic metric layer definitions.  
 * **Why Tempting**: Fast to deploy; avoids the engineering effort of building metadata frameworks or semantic layers.  
@@ -2184,23 +2166,23 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Inconsistent business metrics across reports; SQL compilation failures; security policy alerts.  
 * **Safer Alternatives**: Implement the Analytics Assistant pattern with strict SQL validators and a governed semantic metric layer.
 
-### **Vector Dump Knowledge System**
+### Vector Dump Knowledge System
 
-* **Symptoms**: Thousands of un-curated, multi-format documents are uploaded into a single vector index without metadata, access rules, or lifecycle curation.8  
+* **Symptoms**: Thousands of un-curated, multi-format documents are uploaded into a single vector index without metadata, access rules, or lifecycle curation.  
 * **Why Tempting**: Extremely low configuration cost; provides generic conversational answers across the corpus.  
 * **Why It Fails**: Returns outdated, duplicate, or conflicting context chunks, causing model synthesis confusion and access control leaks.  
 * **Detection Signals**: Stale information in answers; high rate of irrelevant citations; unauthorized access to sensitive files.  
-* **Safer Alternatives**: Enterprise Knowledge System pattern with ingestion filters, dynamic chunking, and IAM integration.8
+* **Safer Alternatives**: Enterprise Knowledge System pattern with ingestion filters, dynamic chunking, and IAM integration.
 
-### **Auto-Merge Coding Agent**
+### Auto-Merge Coding Agent
 
-* **Symptoms**: Automated coding tools are configured to commit code patches directly to production branches without developer review or verification testing.1  
+* **Symptoms**: Automated coding tools are configured to commit code patches directly to production branches without developer review or verification testing.  
 * **Why Tempting**: Accelerates feature delivery; minimizes developer review overhead.  
-* **Why It Fails**: Plausible but broken patches, logic errors, or security vulnerabilities are deployed directly to production systems.1  
+* **Why It Fails**: Plausible but broken patches, logic errors, or security vulnerabilities are deployed directly to production systems.  
 * **Detection Signals**: Rising production regressions; build breakages; automated security alert spikes.  
 * **Safer Alternatives**: Enforce sandbox testing and manual peer-developer code reviews for all model-generated patches.
 
-### **Fallback Contract Downgrade**
+### Fallback Contract Downgrade
 
 * **Symptoms**: When a primary, secure model provider fails, the system automatically redirects traffic to a simpler backup model while bypassing security, output validation, or policy contracts.  
 * **Why Tempting**: Prioritizes system availability during primary provider outages.  
@@ -2208,7 +2190,7 @@ A degraded mode is not “use a weaker model and hope.” It is a controlled red
 * **Detection Signals**: Security anomalies during primary provider outages; format validation failures on backup routes.  
 * **Safer Alternatives**: Fallback configurations must enforce identical security, validation, and policy contracts across all model routes.
 
-## **No-Use Condition Matrix**
+## No-Use Condition Matrix
 
 No-use conditions prevent pattern overreach. They do not always mean “never use AI”; they often mean “use another pattern,” “add a human gate,” “use deterministic software,” or “complete readiness work first.”
 
@@ -2234,7 +2216,7 @@ No-use conditions prevent pattern overreach. They do not always mean “never us
 
 If the no-use condition is true, do not “prompt harder.” Change the architecture.
 
-## **Implementation Maturity Levels**
+## Implementation Maturity Levels
 
 AI architecture maturity describes how safely and repeatably a pattern can be operated. Maturity is not model quality. It is the presence of contracts, evals, telemetry, security, human authority, operations, support, and lifecycle controls.
 
@@ -2247,7 +2229,7 @@ AI architecture maturity describes how safely and repeatably a pattern can be op
 | **4** | **Governed Scale** | Multi-team or high-volume production under platform controls. | Pattern-specific one-off exceptions without review. | Gateway/control plane, standardized evals, policy automation, cost controls, audit evidence, adoption support. | Package as reusable golden path. |
 | **5** | **Platform Golden Path** | Reusable pattern available through developer platform templates. | Bypassing mandatory controls. | Automated scaffolding, contract templates, eval harness, observability, security defaults, documentation, support model. | Continuous lifecycle; no higher maturity required. |
 
-### **Maturity Rules**
+### Maturity Rules
 
 | Rule | Meaning |
 | :---- | :---- |
@@ -2261,12 +2243,21 @@ AI architecture maturity describes how safely and repeatably a pattern can be op
 
 Maturity is not achieved when the demo works. Maturity begins when failure is boring, bounded, and recoverable.
 
-## **Cross-Canon Handoff Map**
+## Cross-Canon Handoff Map
 
 AI-ENG-AJ converts the AI Engineering Systems Canon into reusable reference architectures. Earlier reports define the doctrine, constraints, controls, and failure modes. AJ packages them into pattern cards that teams can select, instantiate, evaluate, operate, and govern.
 
 | Canon Report | Input to AJ | How AJ Uses It |
 | :---- | :---- | :---- |
+| **AI-ENG-A — Model Steering** | Behavioral interfaces, canonical prompt sources, and runtime adapters. | Supplies the model-facing behavioral layer inside pattern cards and selective capability runtimes. |
+| **AI-ENG-B — Context Architecture** | Session/persistent state, context compilation, and tenure rules. | Governs context assembly across interactive, RAG, and agentic patterns. |
+| **AI-ENG-C — Economic Physics of Inference** | Latency, throughput, context size, and unit-cost laws. | Grounds pattern cost drivers and route economics. |
+| **AI-ENG-D — Corpus Engineering** | Provenance, permission-aware indexing, and corpus hygiene. | Anchors Enterprise Knowledge, Research Agent, and Support patterns. |
+| **AI-ENG-E — Retrieval Pipeline** | Hybrid search, reranking, citation construction, and context assembly. | Supplies the retrieval architecture for RAG and synthesis patterns. |
+| **AI-ENG-F — Freshness and Conflict Detection** | Temporal scoping, staleness checks, and conflict resolution. | Prevents stale or conflicting evidence inside knowledge and decision patterns. |
+| **AI-ENG-G — Model Selection** | Task fit, modality fit, and failure tolerance. | Drives route-profile selection in pattern cards. |
+| **AI-ENG-H — Model Adaptation** | Fine-tuning, LoRA/QLoRA, preference tuning, and distillation. | Defines when specialist adapted routes replace generalist routes inside patterns. |
+| **AI-ENG-I — Regression Control** | Unified artifact manifests, shadow/canary rollouts, and rollback. | Grounds the Evaluation and Shadow-Mode Pattern and release gates across all cards. |
 | **AI-ENG-AF — Product Architecture** | Use-case fit, workflow value, no-AI decisions, product surface. | Determines whether a pattern should be selected at all. |
 | **AI-ENG-AG — Adoption Systems** | Training, support, feedback loops, user resistance, incentives. | Adds adoption and support requirements to pattern cards. |
 | **AI-ENG-AH — Sourcing and Vendor Strategy** | Build/buy/open/hybrid, vendor exit, control plane. | Adds sourcing and exit fields to every pattern. |
@@ -2293,12 +2284,13 @@ AI-ENG-AJ converts the AI Engineering Systems Canon into reusable reference arch
 | **AI-ENG-AA — Evaluation** | Golden sets, eval gates, regression. | Defines eval-by-pattern. |
 | **AI-ENG-AB — Verification Artifacts** | Evidence packages, replay, audit proof. | Defines evidence boundaries. |
 | **AI-ENG-AC — AI Operations** | Incidents, runbooks, rollback, containment. | Defines operational maturity and breach response. |
+| **AI-ENG-AK — The AI Engineering Mindset** | Operating philosophy of humility, decomposition, and iterative control. | Guides disciplined pattern selection and prevents anti-pattern drift. |
 
-### **MCP and Tooling Note**
+### MCP and Tooling Note
 
 Tooling standards should be referenced carefully. MCP uses JSON-RPC messages over stdio and Streamable HTTP; SSE may be used within Streamable HTTP where supported. Architecture cards should describe the tool contract and transport requirements generically, then name MCP or other protocols as implementation options rather than hard dependencies.
 
-### **Core Handoff Rule**
+### Core Handoff Rule
 
 AJ is where doctrine becomes reusable architecture.
 
@@ -2317,38 +2309,22 @@ It tells engineers:
   and how it fails safely.
 ```
 
-#### **Works cited**
+## Primary Anchor Bibliography
 
-1. What Are Agentic Design Patterns? 2026 Pattern Catalog | Augment ..., accessed June 15, 2026, [https://www.augmentcode.com/guides/agentic-design-patterns](https://www.augmentcode.com/guides/agentic-design-patterns)  
-2. Enterprise AI Agents: Agentic Design Patterns Explained - Tungsten Automation, accessed June 15, 2026, [https://www.tungstenautomation.com/learn/blog/build-enterprise-grade-ai-agents-agentic-design-patterns](https://www.tungstenautomation.com/learn/blog/build-enterprise-grade-ai-agents-agentic-design-patterns)  
-3. Agent system design patterns | Databricks on AWS, accessed June 15, 2026, [https://docs.databricks.com/aws/en/agents/agent-system-design-patterns](https://docs.databricks.com/aws/en/agents/agent-system-design-patterns)  
-4. Reference architecture: The blueprint for safe and scalable autonomy in SRE and DevOps, accessed June 15, 2026, [https://www.ilert.com/blog/reference-architecture-for-scalable-autonomy-in-sre-and-devops](https://www.ilert.com/blog/reference-architecture-for-scalable-autonomy-in-sre-and-devops)  
-5. Design Patterns for Agentic AI and Multi-Agent Systems - AppsTek Corp, accessed June 15, 2026, [https://appstekcorp.com/blog/design-patterns-for-agentic-ai-and-multi-agent-systems/](https://appstekcorp.com/blog/design-patterns-for-agentic-ai-and-multi-agent-systems/)  
-6. AI System Design Patterns for 2026: Architecture That Scales, accessed June 15, 2026, [https://zenvanriel.com/ai-engineer-blog/ai-system-design-patterns-2026/](https://zenvanriel.com/ai-engineer-blog/ai-system-design-patterns-2026/)  
-7. RAG Evaluation Metrics: Assessing Answer Relevancy, Faithfulness, Contextual Relevancy, And More - Confident AI, accessed June 15, 2026, [https://www.confident-ai.com/blog/rag-evaluation-metrics-answer-relevancy-faithfulness-and-more](https://www.confident-ai.com/blog/rag-evaluation-metrics-answer-relevancy-faithfulness-and-more)  
-8. Evaluating the Performance of rag Systems: Metrics Guide ..., accessed June 15, 2026, [https://unstructured.io/insights/rag-evaluation-a-data-pipeline-performance-framework](https://unstructured.io/insights/rag-evaluation-a-data-pipeline-performance-framework)  
-9. AI Gateway Architecture: A Guide for Technical Teams | MLflow, accessed June 15, 2026, [https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/](https://mlflow.org/articles/ai-gateway-architecture-a-guide-for-technical-teams/)  
-10. AI control plane: the architecture for AI governance and security | Speakeasy, accessed June 15, 2026, [https://www.speakeasy.com/resources/ai-control-plane](https://www.speakeasy.com/resources/ai-control-plane)  
-11. What Is An AI Gateway? | IBM, accessed June 15, 2026, [https://www.ibm.com/think/topics/ai-gateway](https://www.ibm.com/think/topics/ai-gateway)  
-12. System Architecture Overview - Envoy AI Gateway, accessed June 15, 2026, [https://aigateway.envoyproxy.io/docs/concepts/architecture/system-architecture](https://aigateway.envoyproxy.io/docs/concepts/architecture/system-architecture)  
-13. Agentic Design Patterns | Terezinha Tech Operations (ttoss), accessed June 15, 2026, [https://ttoss.dev/docs/ai/agentic-design-patterns](https://ttoss.dev/docs/ai/agentic-design-patterns)  
-14. Choosing the Right Agentic Design Pattern: A Decision-Tree Approach, accessed June 15, 2026, [https://machinelearningmastery.com/choosing-the-right-agentic-design-pattern-a-decision-tree-approach/](https://machinelearningmastery.com/choosing-the-right-agentic-design-pattern-a-decision-tree-approach/)  
-15. Model Context Protocol architecture patterns for multi-agent AI systems - IBM Developer, accessed June 15, 2026, [https://developer.ibm.com/articles/mcp-architecture-patterns-ai-systems/](https://developer.ibm.com/articles/mcp-architecture-patterns-ai-systems/)  
-16. Model Context Protocol (MCP) explained: A practical technical overview for developers and architects - CodiLime, accessed June 15, 2026, [https://codilime.com/blog/model-context-protocol-explained/](https://codilime.com/blog/model-context-protocol-explained/)  
-17. Architecture overview - Model Context Protocol, accessed June 15, 2026, [https://modelcontextprotocol.io/docs/learn/architecture](https://modelcontextprotocol.io/docs/learn/architecture)  
-18. What is the Model Context Protocol (MCP)? - Databricks, accessed June 15, 2026, [https://www.databricks.com/blog/what-is-model-context-protocol](https://www.databricks.com/blog/what-is-model-context-protocol)  
-19. What is an AI Gateway? The Complete Guide (2026) - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/blog/ai-gateway](https://www.truefoundry.com/blog/ai-gateway)  
-20. AI Gateway & LLM Gateway: How They Work and What They Miss - Atlan, accessed June 15, 2026, [https://atlan.com/know/what-is-ai-gateway-llm-gateway/](https://atlan.com/know/what-is-ai-gateway-llm-gateway/)  
-21. How to Evaluate RAG Systems: Metrics, Methods, and What to Measure First - Comet, accessed June 15, 2026, [https://www.comet.com/site/blog/rag-evaluation/](https://www.comet.com/site/blog/rag-evaluation/)  
-22. RAG Deep Dive Series: Evaluation & Production - Kalvad Blog, accessed June 15, 2026, [https://blog.kalvad.com/rag-deep-dive-series-evaluation-production/](https://blog.kalvad.com/rag-deep-dive-series-evaluation-production/)  
-23. AI Gateway Patterns: Cost Control and Reliability at Scale [2026] - Virtido, accessed June 15, 2026, [https://virtido.com/blog/ai-gateway-patterns-production-guide](https://virtido.com/blog/ai-gateway-patterns-production-guide)  
-24. Multi Agent Architecture: Patterns, Use Cases & Production Reality - Truefoundry, accessed June 15, 2026, [https://www.truefoundry.com/blog/multi-agent-architecture](https://www.truefoundry.com/blog/multi-agent-architecture)
-
+- Gamma, E., Helm, R., Johnson, R., & Vlissides, J. (1994). *Design Patterns: Elements of Reusable Object-Oriented Software*. Addison-Wesley.
+- Nygard, M. T. (2018). *Release It! Design and Deploy Production-Ready Software* (2nd ed.). Pragmatic Bookshelf.
+- Huyen, C. (2025). *AI Engineering: Building Applications with Foundation Models*. O'Reilly Media.
+- Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Kuettler, H., Lewis, M., Yih, W.-t., Rocktaeschel, T., Riedel, S., & Kiela, D. (2020). "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks." *Advances in Neural Information Processing Systems (NeurIPS 2020)*, 33, 9459–9474.
+- Yao, S., Zhao, J., Yu, D., Du, N., Shafran, I., Narasimhan, K., & Cao, Y. (2023). "ReAct: Synergizing Reasoning and Acting in Language Models." *International Conference on Learning Representations (ICLR 2023)*.
+- Model Context Protocol Authors (2025). *Model Context Protocol Architecture and Transport Specification*. Anthropic / Linux Foundation AAIF.
+- Envoy AI Gateway Authors (2025–2026). *Envoy AI Gateway System Architecture*. Cloud Native Computing Foundation (CNCF).
+- Es, S., James, J., Espinosa-Anke, L., & Schockaert, S. (2024). "RAGAS: Automated Evaluation of Retrieval Augmented Generation." *Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics (EACL 2024): System Demonstrations*, 150–158.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
 ---
 
 # AI-ENG-AK — The AI Engineering Mindset - Probabilistic Systems, Human Judgment & Iterative Control
 
-## **Conceptual Glossary**
+## Conceptual Glossary
 
 The formalization of AI engineering as a distinct systems discipline requires a rigorous, shared vocabulary. The following glossary establishes the technical definitions and operational boundaries for the core concepts that define the modern AI engineering mindset.
 
@@ -2368,14 +2344,14 @@ The formalization of AI engineering as a distinct systems discipline requires a 
 | **Failure as Signal** | The practice of treating operational errors not as isolated bugs to patch, but as systemic data points that expose flaws in offline evaluations, context boundaries, or architectural constraints. |
 | **Anti-Mindset** | A recurring cognitive shortcut or architectural shortcut—such as benchmark theology or prompt mysticism—that introduces systemic risk and operational instability. |
 
-## **AI Engineering Mindset Doctrine**
+## AI Engineering Mindset Doctrine
 
 AI engineering is the discipline of designing probabilistic cognitive capabilities inside bounded, observable, testable, human-governed operational systems. Its mindset is humility under uncertainty, decomposition before automation, measurement before trust, iteration before scale, and production proof before belief.  
 The foundational thesis of high-dimensional AI engineering is that a reference architecture is a decision artifact. The useful question is not "Can the model do it?" but rather: "Under what conditions does it do it, how do we know, what happens when it does not, who catches it, what does it cost, what does the user believe, what evidence survives, and why should production trust this behavior?"  
 This doctrine shifts the locus of engineering rigor. In classical systems, rigor was embodied in hand-coded algorithms and extensive pre-production unit testing. In probabilistic cognitive systems, rigor relocates to defining clear specifications, upfront guardrails, and architectures that make systems verifiable by design.  
 The goal of the AI engineer is to build a system where the internal model behaves probabilistically, but the external system behaves deterministically. The model may be probabilistic; the system must not be confused.
 
-## **AI Engineering Is Not Normal Software Engineering**
+## AI Engineering Is Not Normal Software Engineering
 
 AI engineering is not ordinary software engineering with model calls attached. Traditional software engineering assumes that deterministic components, typed interfaces, unit tests, and controlled deployments can produce predictable behavior. AI systems include those same deterministic components, but they also include probabilistic cognitive engines whose outputs vary with context, phrasing, data distribution, model route, retrieval state, and user behavior.
 
@@ -2396,7 +2372,7 @@ AI engineering therefore borrows from several traditions at once:
 
 System-theoretic safety thinking, including STAMP/STPA where consequences justify it, is especially useful because AI failures are often interaction failures: the model, retrieval system, tool, user interface, workflow, and governance layer each behaved locally “as designed,” while the assembled system produced unsafe behavior.
 
-### **Traditional Software vs. AI Systems Engineering**
+### Traditional Software vs. AI Systems Engineering
 
 | Dimensional Vector | Traditional Software Engineering | AI Systems Engineering |
 | :---- | :---- | :---- |
@@ -2424,7 +2400,7 @@ AI engineering asks:
 
 Rigor does not disappear. It relocates to boundaries, measurements, contracts, evals, telemetry, human authority, and recovery behavior.
 
-## **Probabilistic Cognitive Infrastructure Model**
+## Probabilistic Cognitive Infrastructure Model
 
 An enterprise AI application is not a model wrapped in an API call. It is probabilistic cognitive capability embedded inside a deterministic operational system. Reliability emerges from the interaction of model behavior, context, retrieval, tools, permissions, human judgment, telemetry, governance, adoption, sourcing, and operations.
 
@@ -2454,7 +2430,7 @@ PROBABILISTIC COGNITIVE INFRASTRUCTURE
 
 These are not perfectly separable boxes. They are interacting control loops. A failure in one layer often appears as a symptom in another: stale retrieval looks like hallucination; weak UI disclosure looks like overtrust; poor adoption looks like model failure; provider drift looks like prompt regression.
 
-### **Infrastructure Layers**
+### Infrastructure Layers
 
 | Layer | Responsibility | Common Failure Mode | Control Mechanism |
 | :---- | :---- | :---- | :---- |
@@ -2469,19 +2445,19 @@ These are not perfectly separable boxes. They are interacting control loops. A f
 | **9. Adoption / Workflow / Support Layer** | Ensures humans can use the system safely and productively. | Tool is installed but not adopted, trusted, supported, or understood. | Training, support, incentives, workflow redesign, feedback loops. |
 | **10. Sourcing / Infrastructure / Vendor Layer** | Provides compute, models, APIs, hosting, contracts, and exit paths. | Vendor lock-in, route drift, cost shock, data-rights failure. | Gateway abstraction, vendor review, route manifests, exit drills. |
 
-### **Core Principle**
+### Core Principle
 
 The model is not the system. The system is the coordination of probabilistic cognition with deterministic accountability.
 
 A model can produce language. The infrastructure must decide whether that language may become a claim, a recommendation, a memory, a tool call, a record, a decision, or an action.
 
-## **Humility as Engineering Practice**
+## Humility as Engineering Practice
 
 Humility in AI engineering is pre-incident realism. It is the discipline of treating unproven assumptions as untrusted until measurement, production evidence, and failure analysis justify confidence.
 
 Humility is not pessimism. It is how professionals avoid being surprised by obvious things slightly later and more expensively.
 
-### **Assumption Audit**
+### Assumption Audit
 
 | Assumption to Distrust | Production Countercondition | Required Control |
 | :---- | :---- | :---- |
@@ -2499,7 +2475,7 @@ Humility is not pessimism. It is how professionals avoid being surprised by obvi
 | **Fluent output is good output.** | High fluency can hide unsupported claims, wrong calculations, or unsafe advice. | Grounding, semantic validation, source-of-record checks. |
 | **Fallbacks are safe by default.** | Backup routes may weaken privacy, capability, policy, or output contracts. | Approved fallback manifests and authority downgrade. |
 
-### **Humility Operating Rule**
+### Humility Operating Rule
 
 Every new AI capability should ship with a written list of assumptions and the evidence required to retire them.
 
@@ -2509,7 +2485,7 @@ Assumption → Test → Evidence → Boundary → Owner → Review Trigger
 
 Until that chain exists, confidence is storytelling.
 
-## **Demo-to-Production Skepticism Model**
+## Demo-to-Production Skepticism Model
 
 A polished demo proves that a system can succeed under cooperative conditions. Production asks whether it can remain useful, safe, affordable, and recoverable under uncooperative conditions.
 
@@ -2528,13 +2504,13 @@ Every impressive demo is a suspect until production evidence proves otherwise.
 | **Humans can approve output** | Humans have evidence, time, authority, and veto power. | Review UI test, reviewer feedback, approval-quality metrics. | Human-review gate. |
 | **Provider route works today** | Route remains stable through drift, outage, rate limits, and migration. | Shadow test, fallback test, vendor review, route manifest. | Sourcing/ops gate. |
 
-### **Skepticism Rule**
+### Skepticism Rule
 
 A demo is allowed to earn attention. It is not allowed to earn trust.
 
 Trust requires production-shaped evidence.
 
-## **Decomposition Discipline**
+## Decomposition Discipline
 
 The primary failure mode of naive AI design is delegating open-ended tasks to autonomous model loops. Professional AI engineering enforces a strict decomposition discipline: breaking workflows down until the safe automation boundary becomes obvious.  
 Before any cognitive workflow is automated, the systems engineer must answer eleven distinct questions:
@@ -2548,12 +2524,12 @@ Before any cognitive workflow is automated, the systems engineer must answer ele
 * **Which steps can be automated safely?** Identify low-risk, verifiable steps that can run in the background under strict constraints.  
 * **Which steps require approval?** Define the verification boundaries where system execution halts until explicit human sign-off is logged.  
 * **Which outputs are verifiable?** Establish which model-generated outputs can be parsed and verified against hard schemas, rules, or test suites.  
-* **Which failures are reversible?** Distinguish between actions that can be undone (e.g., drafting an email) and actions that are permanent (e.g., sending an payment).  
+* **Which failures are reversible?** Distinguish between actions that can be undone (e.g., drafting an email) and actions that are permanent (e.g., sending a payment).  
 * **Which parts should be no-AI?** Identify steps that must be routed completely away from models to ensure absolute determinism and compliance.
 
 Through this decomposition, the engineer isolates the probabilistic core, surrounding it with deterministic verification steps.
 
-## **Uncertainty Management Model**
+## Uncertainty Management Model
 
 AI engineering does not eliminate uncertainty. It prevents uncertainty from silently becoming authority.
 
@@ -2574,7 +2550,7 @@ A mature AI system detects uncertainty, classifies it, chooses a safe response, 
 | **Human-Review Uncertainty** | Very fast approvals, low disagreement, reviewer overload, high correction fatigue. | Rubber-stamping or review collapse. | Add evidence friction, sample secondary review, rebalance queue, or reduce automation. | Human Review / Adoption Owner | Review time bucket, correction/override rate, queue state. |
 | **Vendor Uncertainty** | Terms, model behavior, price, rate limit, region, or subprocessor changes. | Contract, quality, or compliance regression. | Trigger vendor review, route eval, fallback test, or exit plan. | Procurement / Platform Owner | Vendor notice, contract ref, route eval result. |
 
-### **Uncertainty Rule**
+### Uncertainty Rule
 
 Uncertainty should change system authority.
 
@@ -2586,7 +2562,7 @@ unknown permission → deny
 unknown state → verify before proceeding
 ```
 
-## **Measurement-Before-Trust Framework**
+## Measurement-Before-Trust Framework
 
 Trust is not granted by fluency, novelty, confidence, or benchmark rank. Trust is earned through repeated measurement inside bounded contexts.
 
@@ -2603,7 +2579,7 @@ with this evidence,
 how often does the system behave acceptably?
 ```
 
-### **Metric Families**
+### Metric Families
 
 | Metric Family | What It Measures | Example Signals |
 | :---- | :---- | :---- |
@@ -2618,13 +2594,13 @@ how often does the system behave acceptably?
 | **Drift and Regression** | Whether behavior changes over time. | Eval regression, correction clusters, route drift, corpus freshness decay. |
 | **Governance and Evidence** | Whether the organization can prove what happened. | Deployment manifest, policy decision, audit evidence, retention compliance. |
 
-### **Metric Selection Rule**
+### Metric Selection Rule
 
 Metrics must be selected by pattern, task, and risk tier. A support assistant needs resolution and repeat-contact metrics. A document pipeline needs field precision and coordinate grounding. A workflow agent needs postcondition success and idempotency. A research agent needs claim support and source authority.
 
 Generic model scores are not enough. Usage is not enough. Token volume is not enough. User delight is not enough.
 
-### **Trust Gate**
+### Trust Gate
 
 | Condition | Trust Decision |
 | :---- | :---- |
@@ -2636,7 +2612,7 @@ Generic model scores are not enough. Usage is not enough. Token volume is not en
 
 Trust is bounded by evidence. Evidence expires when the system changes.
 
-## **Iterative Control Loop**
+## Iterative Control Loop
 
 AI engineering is an empirical control discipline. Production behavior teaches the system what the original design, evals, prompts, data, policies, users, and assumptions missed.
 
@@ -2672,7 +2648,7 @@ rollback / recalibrate
 repeat
 ```
 
-### **Control Loop Stages**
+### Control Loop Stages
 
 | Stage | Core Question | Primary Artifact | Owner |
 | :---- | :---- | :---- | :---- |
@@ -2690,7 +2666,7 @@ repeat
 | **Monitor Drift** | Is behavior changing as data, users, models, or vendors change? | Drift dashboard, shadow evals. | Platform / Eval |
 | **Rollback / Recalibrate** | Should we revert, degrade, pause, or continue? | Rollback manifest, incident/postmortem. | Ops / Governance |
 
-### **Developer Feedback Speedups**
+### Developer Feedback Speedups
 
 Iteration fails when feedback is too slow. Mature AI platforms build speed without removing gates.
 
@@ -2703,7 +2679,7 @@ Iteration fails when feedback is too slow. Mature AI platforms build speed witho
 | **Contract Unit Tests** | Quickly test schemas, tool preconditions, policy decisions, and prompt variables. |
 | **Shadow Evaluation** | Compare candidate routes without changing production behavior. |
 
-### **Control Loop Question**
+### Control Loop Question
 
 The recurring engineering question is:
 
@@ -2713,7 +2689,7 @@ that our design, evals, prompts, data, policies, users,
 and assumptions missed?
 ```
 
-## **Human Judgment Integration Model**
+## Human Judgment Integration Model
 
 Enterprise AI systems must reject both extremes:
 
@@ -2724,7 +2700,7 @@ Humans are safely in control because someone clicked approve.
 
 Human judgment must be designed into the workflow. A human who cannot inspect, refuse, correct, or understand the output is not in the loop; they are a liability sponge.
 
-### **Human Judgment Requirements**
+### Human Judgment Requirements
 
 | Requirement | What It Provides | Pattern Examples |
 | :---- | :---- | :---- |
@@ -2740,7 +2716,7 @@ Human judgment must be designed into the workflow. A human who cannot inspect, r
 | **Anti-Pressure Controls** | System detects review overload, rushed approval, or rubber-stamping risk. | High-risk queues and regulated workflows. |
 | **Feedback Capture** | Corrections improve evals, prompts, data, and training. | All review-enabled patterns. |
 
-### **Risk-Tiered Human Authority**
+### Risk-Tiered Human Authority
 
 | Risk Tier | Human Role |
 | :---- | :---- |
@@ -2749,7 +2725,7 @@ Human judgment must be designed into the workflow. A human who cannot inspect, r
 | **High** | Human approves action with evidence, rationale, and audit record. |
 | **Regulated / Critical** | Human authority is primary; AI may organize evidence, draft, or check but not decide. |
 
-### **Human Review Anti-Patterns**
+### Human Review Anti-Patterns
 
 | Anti-Pattern | Failure |
 | :---- | :---- |
@@ -2762,13 +2738,13 @@ Human judgment must be designed into the workflow. A human who cannot inspect, r
 
 Meaningful human control is not a checkbox. It is an interface, workflow, evidence package, authority model, and organizational practice.
 
-## **Bounded Belief Doctrine**
+## Bounded Belief Doctrine
 
 A professional AI engineer never believes in a model generally. Belief is bounded by task, data, route, user, policy, evidence, time, and observed behavior.
 
 Believe an AI system only within the boundaries where it has been evaluated, observed, and operationally constrained.
 
-### **Belief Boundaries**
+### Belief Boundaries
 
 | Boundary | What May Be Believed | Evidence Required | Breach Behavior |
 | :---- | :---- | :---- | :---- |
@@ -2785,7 +2761,7 @@ Believe an AI system only within the boundaries where it has been evaluated, obs
 | **Governance Approval** | Risk tier is organizationally accepted. | Approval record proportional to risk. | Require review before expansion. |
 | **Time Window** | Evidence remains current enough. | Review date, model/corpus/vendor-change status. | Revalidate before relying. |
 
-### **Bounded Belief Rule**
+### Bounded Belief Rule
 
 ```text
 No evidence outside the boundary.
@@ -2795,11 +2771,11 @@ No authority outside the boundary.
 
 The boundary is part of the system.
 
-## **Failure as Signal Doctrine**
+## Failure as Signal Doctrine
 
 Operational failures are inevitable in probabilistic environments. The wrong response is to patch the nearest prompt and declare the system healed. A failure is information about which assumption was false, which boundary was weak, which metric was missing, or which workflow was misunderstood.
 
-### **Failure Learning Matrix**
+### Failure Learning Matrix
 
 | Failure Reveals | Update Target | Artifact Changed | Owner |
 | :---- | :---- | :---- | :---- |
@@ -2818,7 +2794,7 @@ Operational failures are inevitable in probabilistic environments. The wrong res
 | **Incident response was slow** | Runbook. | Alert threshold, owner, escalation, rollback drill. | Operations |
 | **Pattern was wrong** | Architecture pattern card. | No-use condition, pattern selection rule, reference blueprint. | Architect |
 
-### **Failure Handling Rule**
+### Failure Handling Rule
 
 A failure should produce at least one durable artifact update:
 
@@ -2835,7 +2811,7 @@ route manifest change
 
 If nothing durable changed, the system learned nothing.
 
-## **Anti-Mindset Catalog**
+## Anti-Mindset Catalog
 
 Systemic failures in enterprise AI projects are often caused by the adoption of flawed mental models.  
 These "Anti-Mindsets" treat probabilistic systems as if they were simple, deterministic, or inherently safe, leading to poor designs, security vulnerabilities, and project failures.
@@ -2858,7 +2834,7 @@ These "Anti-Mindsets" treat probabilistic systems as if they were simple, determ
 | **Governance Theater** | Writing extensive legal and policy guidelines while lacking real-time runtime control enforcement. | Satisfies compliance audits on paper; avoids the technical work of building gateway filter systems. | Policy guidelines are bypassed by users or ignored by models; security breaches occur despite written policies. | Implement real-time policy evaluation and runtime gatekeeping at the API gateway layer. |
 | **Cost Blindness** | Designing complex agentic chains without tracking token volume, support costs, or review overhead. | Simplifies initial prototyping; assumes API tokens are too cheap to impact business viability. | Runaway operating costs, high cloud bills, and low ROI when human review and support burdens are counted. | Calculate the cost per successful outcome; track token and model execution costs for every user flow. |
 
-## **AI Engineering Maxims**
+## AI Engineering Maxims
 
 These maxims define the professional operating code of AI engineering.
 
@@ -2882,7 +2858,7 @@ These maxims define the professional operating code of AI engineering.
 | **The system should be more deterministic than the model.** | Variance belongs inside bounded cognitive work, not at state, permission, evidence, or action boundaries. |
 | **Inside the box, the model may dance; at the edges, it signs paperwork.** | Let models synthesize internally; enforce strict contracts at every system boundary. |
 
-## **Professional Practices of AI Engineers**
+## Professional Practices of AI Engineers
 
 AI engineering is a professional discipline. It requires repeatable habits, not heroic prompt tinkering or prose-shaped programming.
 
@@ -2910,38 +2886,39 @@ The professional AI engineer does not ask, “How impressive can this be?” fir
 
 They ask, “How does this fail, and what survives?”
 
-## **Capstone Cross-Canon Synthesis**
+## Capstone Cross-Canon Synthesis
 
 AI-ENG-AK is the operating philosophy that binds the AI Engineering Systems Canon together. Each prior domain provides a specialized discipline. AK defines the mindset required to use those disciplines without being seduced by demos, benchmarks, or model fluency.
 
 | Canon Domain | Engineering Contribution | AK Mindset Commitment |
 | :---- | :---- | :---- |
-| **Prompt and Context Architecture** | Behavioral interface, instruction hierarchy, context windows, memory, state, assembly, and runtime adapters. | Treat prompt bodies as versioned probabilistic artifacts governed by deterministic assembly, lineage, evaluation, and rollback. |
-| **Corpus Engineering** | Data provenance, metadata, document lifecycle, source authority. | Treat knowledge as governed infrastructure, not loose text dumped into a model. |
-| **Retrieval and Freshness** | Search, RAG, reranking, citation, source conflict, freshness. | Treat retrieved context as candidate evidence requiring verification. |
-| **Model Selection and Routing** | Model choice, capability profile, cost, route class, fallback. | Trust routes only inside evaluated task/data/risk boundaries. |
-| **Model Adaptation** | Fine-tuning, adapters, specialization, weight behavior. | Treat adaptation as a new system behavior requiring regression evidence. |
-| **Regression Control** | Evals, golden sets, shadow testing, release gates. | Treat every change as a hypothesis that must survive measurement. |
-| **Throughput and Serving** | Latency, batching, queues, streaming, model serving. | Treat performance as part of reliability and user trust. |
-| **Agentic Orchestration** | Planning, graph execution, multi-agent workflows. | Constrain autonomy with state machines, budgets, checkpoints, and human authority. |
-| **Tool Contracts and Action Verification** | Tools, APIs, idempotency, postconditions, source-of-record checks. | Never confuse generated action text with authorized completed action. |
-| **Multimodal and Realtime Systems** | Images, audio, video, speech, streaming interaction. | Treat non-text evidence and realtime behavior as special uncertainty surfaces. |
-| **UI Agents** | Browser/UI state, visual control, interface actions. | Give agents no UI authority without permission, verification, and rollback. |
-| **Production Pathologies** | Failure modes, retry storms, silent regressions, brittle chains. | Expect failure; design containment before incidents teach it violently. |
-| **Boundary Defense and Supply Chain** | Prompt injection, tenant isolation, SBOM/AI-BOM, artifact provenance. | Treat every model, tool, corpus, and vendor dependency as untrusted until bounded. |
-| **Resource Abuse** | Cost bombs, loops, denial-of-wallet, resource exhaustion. | Bound every loop, token budget, tool call, retry, and route. |
-| **UX Resilience and Trust** | Degraded modes, transparency, contestability, expectation management. | Make uncertainty, authority, fallback, and evidence visible to users. |
-| **Human Review** | Review queues, maker-checker, escalation, reviewer burden. | Human approval is meaningful only with evidence, time, veto, and accountability. |
-| **Telemetry, Evaluation, and Evidence** | Observability, eval suites, traces, proof artifacts. | Production is the primary teacher; evidence must be scoped, structured, and usable. |
-| **Operations and Governance** | Runbooks, incidents, policy, audit, accountability. | Governance must execute at runtime, not merely decorate documents. |
-| **Sustainability** | Energy, carbon, cost, routing, lifecycle impact. | Route by value, quality, cost, resource impact, and lifecycle—not model spectacle. |
-| **Product Architecture** | Use-case selection, workflow fit, value design, no-AI path. | Ask whether AI belongs before asking which model to use. |
-| **Adoption Systems** | Training, incentives, support, workflow redesign, skill preservation. | Adoption is architecture; humans are part of the system. |
-| **Sourcing Strategy** | Build/buy/open/vendor, data rights, exit, control plane. | Own or control the surfaces that define safety, value, evidence, and exit. |
-| **Contract Thinking** | Deterministic boundaries around probabilistic cores. | Every seam needs an owner, enforcer, validation method, and breach behavior. |
-| **Reference Architectures** | Failure-aware pattern cards and no-use conditions. | Reuse patterns only when their assumptions, controls, and degraded modes fit. |
+| **Model Steering & Context Architecture (`AI-ENG-A`, `AI-ENG-B`)** | Behavioral interfaces, instruction hierarchy, context windows, memory, state, assembly, and runtime adapters. | Treat prompt bodies as versioned probabilistic artifacts governed by deterministic assembly, lineage, evaluation, and rollback. |
+| **Economic Physics of Inference (`AI-ENG-C`)** | Latency, quality, reliability, context size, throughput, and unit-margin tradeoffs. | Design within physical and economic laws before scaling traffic. |
+| **Corpus Engineering (`AI-ENG-D`)** | Data provenance, metadata, document lifecycle, source authority. | Treat knowledge as governed infrastructure, not loose text dumped into a model. |
+| **Retrieval and Freshness (`AI-ENG-E`, `AI-ENG-F`)** | Search, RAG, reranking, citation, source conflict, freshness. | Treat retrieved context as candidate evidence requiring verification. |
+| **Model Selection (`AI-ENG-G`)** | Model choice, capability profile, deployment fit, cost, failure tolerance. | Trust routes only inside evaluated task, data, and risk boundaries. |
+| **Model Adaptation (`AI-ENG-H`)** | Fine-tuning, LoRA/QLoRA, preference tuning, distillation, adapter management. | Treat adaptation as a new system behavior requiring regression evidence. |
+| **Regression Control (`AI-ENG-I`)** | Unified artifact manifests, canaries, shadow testing, rollbacks, drift detection. | Treat every behavioral change as a hypothesis that must survive measurement. |
+| **Throughput, Weights & Serving (`AI-ENG-J`, `AI-ENG-K`, `AI-ENG-L`)** | KV cache, quantization, decoding, batching, routing, queues, serving topologies. | Treat runtime performance and serving mechanics as part of reliability and user trust. |
+| **Agentic Orchestration (`AI-ENG-M`)** | Agents, Skills, Augments, delegation, planning, loop budgets, termination. | Constrain autonomy with state machines, budgets, checkpoints, and human authority. |
+| **Tool Contracts and Action Verification (`AI-ENG-N`, `AI-ENG-O`)** | Tools, schemas, idempotency, postconditions, source-of-record checks. | Never confuse generated action text with authorized completed action. |
+| **Multimodal and Realtime Systems (`AI-ENG-P`, `AI-ENG-Q`)** | Documents, images, tables, video, speech, streaming interaction. | Treat non-text evidence and realtime behavior as special uncertainty surfaces. |
+| **UI Agents (`AI-ENG-R`)** | Browser/UI state, visual control, interface actions, sandboxing. | Give agents no UI authority without permission, verification, and rollback. |
+| **Production Pathologies (`AI-ENG-S`)** | Failure modes, malformed output, false success, retry storms, brittle chains. | Expect failure; design containment before incidents teach it violently. |
+| **Boundary Defense and Supply Chain (`AI-ENG-T`, `AI-ENG-U`)** | Prompt injection, tenant isolation, SBOM/AI-BOM, package trust, artifact provenance. | Treat every model, tool, package, corpus, and vendor dependency as untrusted until bounded. |
+| **Resource Abuse (`AI-ENG-V`)** | Cost bombs, loops, denial-of-wallet, resource exhaustion. | Bound every loop, token budget, tool call, retry, and route. |
+| **UX Resilience and Trust (`AI-ENG-W`, `AI-ENG-X`)** | Degraded modes, transparency, contestability, expectation management. | Make uncertainty, authority, fallback, and evidence visible to users. |
+| **Human Review (`AI-ENG-Y`)** | Review queues, maker-checker, escalation, reviewer burden. | Human approval is meaningful only with evidence, time, veto, and accountability. |
+| **Telemetry, Evaluation, and Evidence (`AI-ENG-Z`, `AI-ENG-AA`, `AI-ENG-AB`)** | Observability, eval suites, golden sets, traces, replayable verification artifacts. | Production is the primary teacher; evidence must be scoped, structured, and usable. |
+| **Operations and Governance (`AI-ENG-AC`, `AI-ENG-AD`)** | Runbooks, incidents, rollback, policy-as-code, audit, accountability. | Governance must execute at runtime, not merely decorate documents. |
+| **Sustainability (`AI-ENG-AE`)** | Energy, carbon, water, routing, lifecycle impact. | Route by value, quality, cost, resource impact, and lifecycle—not model spectacle. |
+| **Product Architecture (`AI-ENG-AF`)** | Use-case selection, workflow fit, value design, no-AI path. | Ask whether AI belongs before asking which model to use. |
+| **Adoption Systems (`AI-ENG-AG`)** | Training, incentives, support, workflow redesign, skill preservation. | Adoption is architecture; humans are part of the system. |
+| **Sourcing Strategy (`AI-ENG-AH`)** | Build/buy/open/vendor, licensing, data rights, exit, control plane. | Own or control the surfaces that define safety, value, evidence, and exit. |
+| **Contract Thinking (`AI-ENG-AI`)** | Deterministic boundaries around probabilistic cores. | Every seam needs an owner, enforcer, validation method, and breach behavior. |
+| **Reference Architectures (`AI-ENG-AJ`)** | Failure-aware pattern cards and no-use conditions. | Reuse patterns only when their assumptions, controls, and degraded modes fit. |
 
-### **Canonical Integration**
+### Canonical Integration
 
 ```text
 AI engineering is probabilistic capability
@@ -2957,7 +2934,7 @@ Durability comes from iteration.
 
 AK is the mindset that keeps all of those truths active at the same time.
 
-## **Final Canon Handoff Statement**
+## Final Canon Handoff Statement
 
 The AI Engineering Systems Canon closes with a simple discipline:
 
@@ -3008,6 +2985,19 @@ Inside the box, the model may dance.
 
 At the edges, it signs paperwork.
 
+## Primary Anchor Bibliography
+
+- Leveson, N. G. (2011). *Engineering a Safer World: Systems Thinking Applied to Safety*. MIT Press.
+- Sculley, D., Holt, G., Golovin, D., Davydov, E., Phillips, T., Ebner, D., Chaudhary, V., Young, M., Crespo, J.-F., & Dennison, D. (2015). "Hidden Technical Debt in Machine Learning Systems." *Advances in Neural Information Processing Systems (NeurIPS 2015)*, 28, 2503–2511.
+- Bainbridge, L. (1983). "Ironies of Automation." *Automatica*, 19(6), 775–779.
+- Meyer, B. (1992). "Applying 'Design by Contract'." *IEEE Computer*, 25(10), 40–51.
+- Shneiderman, B. (2022). *Human-Centered AI*. Oxford University Press.
+- Parasuraman, R., Sheridan, T. B., & Wickens, C. D. (2000). "A Model for Types and Levels of Human Interaction with Automation." *IEEE Transactions on Systems, Man, and Cybernetics — Part A: Systems and Humans*, 30(3), 286–297.
+- Lee, J. D., & See, K. A. (2004). "Trust in Automation: Designing for Appropriate Reliance." *Human Factors*, 46(1), 50–80.
+- Huyen, C. (2025). *AI Engineering: Building Applications with Foundation Models*. O'Reilly Media.
+- Beyer, B., Jones, C., Petoff, J., & Murphy, N. R. (Eds.) (2016). *Site Reliability Engineering: How Google Runs Production Systems*. O'Reilly Media.
+- National Institute of Standards and Technology (2023). *Artificial Intelligence Risk Management Framework (AI RMF 1.0)* (NIST AI 100-1). U.S. Department of Commerce.
+
 ---
 
 ## Attribution and License
@@ -3017,13 +3007,13 @@ This knowledge pack is part of **Stunspot’s Guide to AI Systems** — *The AI 
 Created by **Sam “stunspot” Walker** / **Collaborative Dynamics**.
 
 Repository: https://github.com/Stunspot/stunspots-guide-to-ai-systems  
-License: https://creativecommons.org/licenses/by/4.0/
-Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md
-Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md
+License: https://creativecommons.org/licenses/by/4.0/  
+Current repository license text: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md  
+Version notice: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/NOTICE.md  
 Stunspot: https://stunspot.com  
 Collaborative Dynamics: https://www.collaborative-dynamics.com  
 Discord: https://discord.gg/stunspot  
-Support the work: https://www.patreon.com/StunspotPrompting
+Support the work: https://www.patreon.com/StunspotPrompting  
 Repository help: https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md
 
 Licensed under **CC BY 4.0** unless otherwise stated.  
