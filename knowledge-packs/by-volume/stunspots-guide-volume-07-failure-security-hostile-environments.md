@@ -57,7 +57,7 @@ In contrast, a **production pathology** is a systemic failure mode that emerges 
 | **Malformed Structured Payload** | Parser to Local Code Environment | System crashes, unhandled exceptions, and stalled runs | Missing syntax constraints, unescaped quotes, or truncated tokens | Native constrained decoding and strict Pydantic integration |
 | **Schema & Contract Drift** | Model Provider to Schema Registry | Silent data corruption, downstream processing errors | Unannounced provider updates and semantic shifts | Population distribution monitoring and schema-diff review |
 | **Ungrounded Tool Call** | Execution Engine to Target Database | Unauthorized mutations, data corruption, and resource loss | Speculative tool-call generation on unconfirmed intents | Least-privilege schemas and explicit human-in-the-loop gates |
-| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times 1 | Run-level token and currency budgets managed by gateway proxies |
+| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times | Run-level token and currency budgets managed by gateway proxies |
 | **Brittle Chain Collapse** | Inter-Step State Transformations | Compounding errors that invalidate the final output | Silent failure propagation without verification checks | Pre-action and post-action assertions at every step boundary |
 | **Stochastic Regression** | Production Telemetry to CI/CD | Intermittent failures that pass standard test suites | GPU float non-associativity, MoE routing variances | Multi-run distribution testing and stochastic replay audits |
 
@@ -1156,9 +1156,9 @@ Deploying this scanner at ingestion time allows security teams to identify and q
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **Malicious Document Upload** | File type validation; static virus scanner on upload. | Verify file creation dates and author signatures. | `origin_source_type` set to untrusted user. | Low trust assigned on upload. | Move document to isolated workspace directory. |
 | **Keyword Stuffing** | Token frequency analysis checking word redundancy. | Verify document formatting matches enterprise styles. | `redundancy_flag` set on validation failure. | Deducts from overall source trust score. | Strip redundant keywords before embedding. |
-| **Embedding Manipulation** | HubScan robust z-score analysis on candidate vectors. | Verify embedding model keys match registered systems. | `hubness_marker` set on z-score > 5.0.40 | Automatically set to zero; blocks search. | Rebuild HNSW graphs from backup database. |
+| **Embedding Manipulation** | HubScan robust z-score analysis on candidate vectors. | Verify embedding model keys match registered systems. | `hubness_marker` set on z-score > 5.0. | Automatically set to zero; blocks search. | Rebuild HNSW graphs from backup database. |
 | **Hidden Text Injection** | Structural parsing stripping zero-width characters. | Run layout verification against document schemas. | `hidden_text_flag` set on layout failure. | Deducts from overall trust score. | Targeted removal using RAGForensics rollback. |
-| **OCR-Invisible/Visible Mismatch** | Parse document text and compare against VLM outputs. | Verify PDF metadata contains clean font encodings. | `mismatch_index` set on discrepancy > 0.15.20 | Lower trust assigned to visual layer. | Quarantine page; route to manual review. |
+| **OCR-Invisible/Visible Mismatch** | Parse document text and compare against VLM outputs. | Verify PDF metadata contains clean font encodings. | `mismatch_index` set on discrepancy > 0.15. | Lower trust assigned to visual layer. | Quarantine page; route to manual review. |
 | **Metadata Manipulation** | Verify schema attributes match relational tables. | Cryptographic verification of system connectors. | `metadata_integrity` set to failed on mismatch. | Set to zero on validation failure. | Purge affected records from relational db. |
 | **Source Impersonation** | Check connector identity against active session directory. | Verify source system network path via TLS SNI. | `connector_id` matches known workspace. | Set to zero if network check fails. | Quarantine connection; trigger security incident. |
 | **Authority Spoofing** | Check document authority against system of record databases. | Verify document creator is registered in IDP. | `authority_weight` set based on IDP group. | High trust assigned only to verified authors. | Strip un-verified authority tags on ingestion. |
@@ -1994,8 +1994,8 @@ This allowed the attacker to compromise downstream developer systems, modify act
 | **Python Packages** | Typosquatting; malicious `setup.py` scripts. | Pinned lockfiles; transitive dependency analysis; license scans. |
 | **npm Packages** | Silently executed postinstall hooks. | Audit npm install logs; disable script execution (`--ignore-scripts`). |
 | **CUDA / GPU Drivers** | Kernel-level vulnerabilities; privilege escalation. | Lockstep version alignment; isolate driver namespaces. |
-| **Inference Runtimes** | Configuration inject vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
-| **Vector Databases** | Pre-auth race conditions (CVE-2026-45829). | Restrict network access to trusted IPs; use Rust backends. |
+| **Inference Runtimes** | Configuration injection vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
+| **Vector Databases** | Pre-authentication code injection / RCE via untrusted embedding configs (CVE-2026-45829, ChromaDB 1.0.0–1.5.8). | Upgrade to ChromaDB 1.5.9 or later; disable untrusted remote code execution and restrict network access. |
 | **Document Parsers** | Memory corruption; unhandled XML entity exploits. | Run parsing operations inside isolated gVisor container sandboxes. |
 | **Browser Engines** | Phishing redirections; local token theft. | Run Remote Browser Isolation (RBI); disable local storage. |
 | **Workflow Engines** | Quadratic token loop cost exhaustion. | Enforce strict gateway limits on loop execution turns. |
@@ -2384,7 +2384,7 @@ Prior to approving the production deployment of an AI system, the enterprise com
 
 * [ ] **Data Lineage Provenance:** Training and fine-tuning datasets are bound to machine-readable data cards with verified source signatures.  
 * [ ] **Poisoning Inspections:** Ingestion pipelines run spectral signature audits over new corpus uploads to identify feature-space backdoor anomalies.  
-* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.2  
+* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.  
 * [ ] **Database Row-Level Security:** PostgreSQL pgvector multi-tenant tables enforce RLS policies, isolating searches directly at the database engine level.
 
 ### Runtime and Tool Surfaces
@@ -3143,7 +3143,7 @@ The resource-control architecture established in this report interfaces with con
 - Wei, K., Li, R., Zhu, X., Xue, Z., Han, J., Niu, J., & Yang, F. (2026). *Skill-RAG: Failure-State-Aware Retrieval Augmentation via Hidden-State Probing and Skill Routing*. arXiv:2604.15771. https://arxiv.org/abs/2604.15771
 - vLLM Project. (2025). *vLLM Documentation: Scheduler Configuration, Chunked Prefill, and Optimization*. https://docs.vllm.ai/en/latest/api/vllm/config/scheduler/
 - Temporal Technologies. (2025). *Multi-Tenant Application Patterns*. Temporal Platform Documentation. https://docs.temporal.io/production-deployment/multi-tenant-patterns
-- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
+- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. Uber Engineering Blog. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
 
 ---
 

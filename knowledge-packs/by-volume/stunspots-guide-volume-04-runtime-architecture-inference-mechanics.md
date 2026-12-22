@@ -2146,7 +2146,7 @@ Model serving in production enterprise systems represents a paradigm shift from 
 
 The core operational doctrine of this report dictates that:
 
-> *Serving architecture is traffic governance for probabilistic compute: route each request to the cheapest sufficient, authorized, available, latency-appropriate model path while preserving isolation, reliability, observability, and rollback.4*
+> *Serving architecture is traffic governance for probabilistic compute: route each request to the cheapest sufficient, authorized, available, latency-appropriate model path while preserving isolation, reliability, observability, and rollback.*
 
 Treating model serving as merely hosting a weight checkpoint behind an endpoint ignores the operational realities of hardware scarcity, variable context lengths, and tenant-level resource contention. The useful question is not "Where is the model hosted?" but "How does each request move through gateway, authentication, tenant policy, routing, queueing, cache, inference execution, validation, fallback, telemetry, and rollback under real production constraints?"
 This architectural paradigm requires a decoupled design divided into a control plane and a data plane:
@@ -3846,7 +3846,7 @@ In high-dimensional serving environments, network drops, hardware faults, and bu
 
 - Anyscale / Ray Project. (2026). *Ray Serve LLM Architecture Overview*. Ray Documentation. https://docs.ray.io/en/latest/serve/llm/architecture/overview.html
 - Darzi, E., Bharadwaj, S., & Balija, S. B. (2025). *Predictable LLM Serving on GPU Clusters*. arXiv:2508.20274. https://arxiv.org/abs/2508.20274
-- Kubernetes SIG Network. (2026). *Flow Control — Kubernetes Gateway API Inference Extension*. https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/
+- Kubernetes SIG Network. (2026). *Flow Control — Kubernetes Gateway API Inference Extension*. Kubernetes Documentation. https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/
 - Liu, X., Wu, Y., Yao, Y., Zhuo, D., Stoica, I., & Mao, Z. M. (2026). *Foundry: Template-Based CUDA Graph Context Materialization for Fast LLM Serving Cold Start*. arXiv:2604.06664. https://arxiv.org/abs/2604.06664
 - Lou, C., Qi, S., Jin, C., Nie, D., Yang, H., Ding, Y., Liu, X., & Jin, X. (2026). *HydraServe: Minimizing Cold Start Latency for Serverless LLM Serving in Public Clouds*. Proceedings of USENIX NSDI 2026. https://www.usenix.org/system/files/conference/nsdi26/nsdi26spring_lou_prepub.pdf
 - NVIDIA. (2026). *NVIDIA Inference Reference Architecture*. NVIDIA DSX Documentation. https://docs.nvidia.com/dsx/guides/inference-ra/home

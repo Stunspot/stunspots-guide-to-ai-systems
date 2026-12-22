@@ -448,7 +448,7 @@ The following evaluation table compares three industry-standard document parsing
 | **Text Extraction Fidelity** | High. Preserves paragraph breaks and technical phrasing. | Inconsistent line breaks; merges paragraph breaks; prone to over-extraction. | Inconsistent with complex layouts; prone to word merging and content hallucinations. |
 | **Single-Page Parse Latency** | **6.28 seconds**. | **51.06 seconds** (very slow; highly inefficient for large pipelines). | **~6.00 seconds**. |
 | **50-Page Parse Latency** | **65.12 seconds** (demonstrates predictable, linear scaling). | **141.02 seconds** (non-linear scaling issues). | **~6.00 seconds** (highly optimized cloud extraction). |
-| **Markdown Structural Output** | Good. Clear section headers, though nested headings are sometimes flattened to ##.15 | Basic structure extraction; struggles with multi-level section hierarchies. | Struggles with deep layout hierarchies; merges section boundaries into blocks. |
+| **Markdown Structural Output** | Good. Clear section headers, though nested headings are sometimes flattened to `##`. | Basic structure extraction; struggles with multi-level section hierarchies. | Struggles with deep layout hierarchies; merges section boundaries into blocks. |
 | **Downstream Architectural Fit** | Best for processing technical documents and dense financial reports. | Suitable for batch-oriented ETL data normalization but restricted by latency limitations. | Best for high-velocity, lightweight agent workflows where speed is prioritized over table accuracy. |
 
 ## Source Authority and Provenance Models

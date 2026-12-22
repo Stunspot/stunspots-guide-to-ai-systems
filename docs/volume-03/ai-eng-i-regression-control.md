@@ -627,7 +627,7 @@ Formally, the Artifact Dependency Graph is modeled as a Directed Acyclic Graph (
 ```text
 G = (V, E)
 ```
-Where V represents the set of heterogeneous system component nodes (models, prompts, schemas, corpus chunks) 30, and E represents directed, typed dependency edges (e.g., REBUILDS, VALIDATES, STEERS).
+Where V represents the set of heterogeneous system component nodes (models, prompts, schemas, corpus chunks), and E represents directed, typed dependency edges (e.g., REBUILDS, VALIDATES, STEERS).
 These dependencies are captured at compilation time through static analysis of configuration files and abstract syntax trees (ASTs), and at runtime by parsing trace spans (such as OpenTelemetry payload contexts).
 The graph acts as an automated impact analysis engine. When a code or configuration pull request is submitted, the CI/CD pipeline traverses the DAG to execute only the relevant evaluation suites, eliminating unnecessary compute overhead.
 

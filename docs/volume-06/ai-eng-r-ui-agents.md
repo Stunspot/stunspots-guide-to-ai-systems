@@ -288,7 +288,7 @@ To simplify action planning, UI interactions are categorized into an exhaustive 
 | **Interaction** | Click | Target locator, position offset. | Dispatches pointer event; triggers layout change. | Element is visible, stable, and enabled. |
 |  | DoubleClick | Target locator, position offset. | Dispatches double-click sequence to target. | Element is visible, stable, and enabled. |
 |  | Hover | Target locator, hover delay. | Dispatches pointer moves; triggers tooltip rendering. | Target element is inside the viewport. |
-|  | Type 35 | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
+|  | Type | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
 |  | ClearValue | Target locator. | Selects and deletes active input strings. | Field is focused and editable. |
 |  | SelectValue | Target locator, option ID. | Selected property updates inside select node. | Select element is enabled and not read-only. |
 |  | CheckControl | Target checkbox locator. | Check state updates; aria-checked set to true. | Element is an unchecked checkbox. |

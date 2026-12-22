@@ -419,7 +419,7 @@ The Feature Flag and Kill Switch Matrix outlines the technical implementation, o
 | **FF_MODEL_ROUTE** | Serving Endpoint | Gateway routing weight redistribution. | AI Operations Lead | 10-run canary suite perplexity matches baseline. |
 | **FF_INDEX_FREEZE** | Document Indexing | Ingestion worker write lock; HNSW read-only flag. | Retrieval Owner | HubScan robust z-score returns to normal (less than 5.0). |
 | **FF_CACHE_BYPASS** | Semantic Memory | Redis cache lookup bypass configuration. | SRE On-Call Engineer | Cache keys cleared; TTL parameters updated. |
-| **FF_AGENT_DRAFT** | Agent Loop Autonomy | Blocks auto-send; forces read-only draft views. | Prompt Owner | Trajectory evaluation pass rate > 95%.1 |
+| **FF_AGENT_DRAFT** | Agent Loop Autonomy | Blocks auto-send; forces read-only draft views. | Prompt Owner | Trajectory evaluation pass rate > 95%. |
 
 ## Rollback Surface Map
 

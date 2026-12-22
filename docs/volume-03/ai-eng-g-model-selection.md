@@ -383,7 +383,7 @@ To bypass the structural costs of cascades, architects deploy semantic routers (
 Speculative decoding is a latency optimization that accelerates inference without changing the target model's output distribution.
 
 * **How it works:** A small draft model (e.g., Llama 3.2 1B) rapidly proposes k candidate tokens, which are verified in parallel by the target model (e.g., Llama 3.3 70B) in a single forward pass.
-* **Drafter Training (LK Losses):** Rather than traditional KL divergence training (which covers multiple modes and degrades draft accuracy), modern draft models are trained using Total Variation (TV) minimization or LK losses. This approach directly maximizes the token acceptance rate alpha 32, where:
+* **Drafter Training (LK Losses):** Rather than traditional KL divergence training (which covers multiple modes and degrades draft accuracy), modern draft models are trained using Total Variation (TV) minimization or LK losses. This approach directly maximizes the token acceptance rate alpha, where:
 
 ```text
 alpha = 1 - TV(p, q)

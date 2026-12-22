@@ -548,8 +548,8 @@ To implement a robust, production-grade UX Resilience architecture, organization
 - Mahmood, R. (2026). *Routing, Cascades, and User Choice for LLMs*. International Conference on Learning Representations (ICLR 2026). https://arxiv.org/abs/2602.09902
 - Moslem, Y., & Kelleher, J. D. (2026). *Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey*. arXiv:2603.04445. https://arxiv.org/abs/2603.04445
 - Pennas, P. G., Papaioannou, K., Guarnieri, M., & Doudali, T. D. (2026). *CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-Tenant LLM Serving Systems* (PrefixWall). arXiv:2603.10726. https://arxiv.org/abs/2603.10726
-- Amazon Web Services. *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
-- GitHub Design Systems. *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
+- Amazon Web Services. (2025). *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
+- GitHub Design Systems. (2025). *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
 
 ---
 

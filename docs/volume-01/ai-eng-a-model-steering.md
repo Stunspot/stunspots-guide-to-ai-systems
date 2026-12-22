@@ -323,7 +323,7 @@ Because language models are stateless by design, maintaining personalization and
 * **Semantic Memory:** The agent's structured world-knowledge layer, storing factual details, entities, preferences, business definitions, and policies.
 * **Procedural Memory:** The model’s library of learned workflows, repeatable tool-use schemas, and specific execution habits.
 
-To maintain state integrity, platforms like MemMachine combine short-term episodic streams with long-term profile memories. By indexing episodes at the sentence level and using the model only for high-level abstraction rather than constant raw text extraction, MemMachine reduces memory-related token overhead by up to 80%.32
+To maintain state integrity, platforms like MemMachine combine short-term episodic streams with long-term profile memories. By indexing episodes at the sentence level and using the model only for high-level abstraction rather than constant raw text extraction, MemMachine reduces memory-related token overhead by up to 80%.
 When managing memory at scale, systems like Mem0 support scoping dimensions such as `user_id` (individual user history), `run_id` (session-specific threads), `agent_id` (subagent contexts), and `org_id` (shared corporate policies). To prevent stale, outdated, or low-relevance facts from polluting the active context window, memory systems must implement explicit decay and eviction mechanics:
 ```text
 Memory_Weight(t) = Base_Similarity_Score * exp(-lambda * (t - t_last))
@@ -456,7 +456,7 @@ When a production system fails, identifying which layer of the steering architec
 
 ### Architectural Habits
 
-* **Legible Context Segmentation:** Programmatically separating dynamic variables, examples, retrieved documents, and untrusted content with API roles and, where useful, explicit labels such as `<user_query>` or `<context_document index="0">`.4 Labels are model-facing cues; permissions and source isolation remain harness controls.
+* **Legible Context Segmentation:** Programmatically separating dynamic variables, examples, retrieved documents, and untrusted content with API roles and, where useful, explicit labels such as `<user_query>` or `<context_document index="0">`. Labels are model-facing cues; permissions and source isolation remain harness controls.
 * **Logit-Level Syntax Enforcement:** Resolving all syntactical and structure-compliance challenges at the decoding layer using high-performance engines like XGrammar or Guidance, freeing up model parameter space for semantic logic.
 * **Grounded Evaluation Loops:** Calibrating all automated evaluation pipelines by injecting verified, human-written gold references into the judge model prompts, neutralizing self-preference and stylistic evaluation biases.
 * **Parallel Execution Pipelines:** Designing system prompts and harnesses to exploit parallel tool-calling capabilities (e.g., executing multiple independent document-reading calls simultaneously) to minimize multi-step end-to-end latency.

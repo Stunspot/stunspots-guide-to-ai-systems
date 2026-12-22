@@ -636,7 +636,7 @@ The resource-control architecture established in this report interfaces with con
 - Wei, K., Li, R., Zhu, X., Xue, Z., Han, J., Niu, J., & Yang, F. (2026). *Skill-RAG: Failure-State-Aware Retrieval Augmentation via Hidden-State Probing and Skill Routing*. arXiv:2604.15771. https://arxiv.org/abs/2604.15771
 - vLLM Project. (2025). *vLLM Documentation: Scheduler Configuration, Chunked Prefill, and Optimization*. https://docs.vllm.ai/en/latest/api/vllm/config/scheduler/
 - Temporal Technologies. (2025). *Multi-Tenant Application Patterns*. Temporal Platform Documentation. https://docs.temporal.io/production-deployment/multi-tenant-patterns
-- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
+- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. Uber Engineering Blog. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
 
 ---
 

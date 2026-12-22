@@ -350,7 +350,7 @@ Every adaptation run must generate a structured, immutable Adaptation Card (or A
 ### Serving & Deployment Constraints
 
 * **Serving Engine**: `vLLM v0.6+` (with Punica/SGMV multi-LoRA support).
-* **HBM Allocation Profile**: Pre-allocate dynamic LoRA buffers to --max-lora-rank 16.8
+* **HBM Allocation Profile**: Pre-allocate dynamic LoRA buffers to `--max-lora-rank 16`.
 * **Co-Existence Restrictions**: May stack alongside system-wide safety guardrail adapters, but cannot stack alongside other custom customer-facing parser adapters.
 * **P95 Latency SLA Limit**: 85 ms TTFT at concurrency 32.
 * **Rollback & Reconsideration Triggers**:

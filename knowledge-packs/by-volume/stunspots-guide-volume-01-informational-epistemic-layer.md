@@ -333,7 +333,7 @@ Because language models are stateless by design, maintaining personalization and
 * **Semantic Memory:** The agent's structured world-knowledge layer, storing factual details, entities, preferences, business definitions, and policies.
 * **Procedural Memory:** The model’s library of learned workflows, repeatable tool-use schemas, and specific execution habits.
 
-To maintain state integrity, platforms like MemMachine combine short-term episodic streams with long-term profile memories. By indexing episodes at the sentence level and using the model only for high-level abstraction rather than constant raw text extraction, MemMachine reduces memory-related token overhead by up to 80%.32
+To maintain state integrity, platforms like MemMachine combine short-term episodic streams with long-term profile memories. By indexing episodes at the sentence level and using the model only for high-level abstraction rather than constant raw text extraction, MemMachine reduces memory-related token overhead by up to 80%.
 When managing memory at scale, systems like Mem0 support scoping dimensions such as `user_id` (individual user history), `run_id` (session-specific threads), `agent_id` (subagent contexts), and `org_id` (shared corporate policies). To prevent stale, outdated, or low-relevance facts from polluting the active context window, memory systems must implement explicit decay and eviction mechanics:
 ```text
 Memory_Weight(t) = Base_Similarity_Score * exp(-lambda * (t - t_last))
@@ -466,7 +466,7 @@ When a production system fails, identifying which layer of the steering architec
 
 ### Architectural Habits
 
-* **Legible Context Segmentation:** Programmatically separating dynamic variables, examples, retrieved documents, and untrusted content with API roles and, where useful, explicit labels such as `<user_query>` or `<context_document index="0">`.4 Labels are model-facing cues; permissions and source isolation remain harness controls.
+* **Legible Context Segmentation:** Programmatically separating dynamic variables, examples, retrieved documents, and untrusted content with API roles and, where useful, explicit labels such as `<user_query>` or `<context_document index="0">`. Labels are model-facing cues; permissions and source isolation remain harness controls.
 * **Logit-Level Syntax Enforcement:** Resolving all syntactical and structure-compliance challenges at the decoding layer using high-performance engines like XGrammar or Guidance, freeing up model parameter space for semantic logic.
 * **Grounded Evaluation Loops:** Calibrating all automated evaluation pipelines by injecting verified, human-written gold references into the judge model prompts, neutralizing self-preference and stylistic evaluation biases.
 * **Parallel Execution Pipelines:** Designing system prompts and harnesses to exploit parallel tool-calling capabilities (e.g., executing multiple independent document-reading calls simultaneously) to minimize multi-step end-to-end latency.
@@ -1360,9 +1360,9 @@ Executing deep context compilations on every interaction turn is economically an
 
 The compiler groups prompts into static and dynamic blocks, placing explicit `cache_control` annotations on the static boundaries. It structures the input stream into four cacheable zones:
 
-1. *Zone 1 (Static System Instructions & Tools)*: Placed at the top of the prompt stack. Cached using `"cache_control": {"type": "ephemeral"}`.40
-2. *Zone 2 (Durable Tenant Policies & Standards)*: Placed immediately after Zone 1.40
-3. *Zone 3 (Active Project Files & Schemas)*: Placed immediately after Zone 2.40
+1. *Zone 1 (Static System Instructions & Tools)*: Placed at the top of the prompt stack. Cached using `"cache_control": {"type": "ephemeral"}`.
+2. *Zone 2 (Durable Tenant Policies & Standards)*: Placed immediately after Zone 1.
+3. *Zone 3 (Active Project Files & Schemas)*: Placed immediately after Zone 2.
 4. *Zone 4 (Conversational Thread & Dynamic Turn)*: Appended at the very end. This zone is never cached, as it changes with every transaction.
 
 To prevent cache invalidation when mid-conversation state updates or contextual reminders are added partway through a session, the compiler keeps the top-level `system` block and earlier cached breakpoints immutable and appends dynamic updates inside a trailing `user` message or `tool_result` block in the `messages` array (Anthropic's Messages API accepts only `user` and `assistant` roles inside `messages`, whereas top-level system instructions reside in the `system` parameter), preserving the cached KV prefix.
@@ -1619,7 +1619,7 @@ The KV cache for a single unbatched sequence fills the entire 80 GiB HBM3 capaci
 
 To reduce this VRAM consumption, contemporary models deploy three architectural optimizations:
 
-1. **Grouped-Query Attention (GQA):** By grouping multiple query heads to share a single KV head (typically an:1 ratio), GQA achieves a proportional 8-fold reduction in the active size of the KV cache with negligible impact on model quality.
+1. **Grouped-Query Attention (GQA):** By grouping multiple query heads to share a single KV head (typically an 8:1 ratio), GQA achieves a proportional 8-fold reduction in the active size of the KV cache with negligible impact on model quality.
 2. **Cross-Layer Attention (CLA) / Layer Sharing:** CLA architectures allow adjacent transformer layers to share calculated KV projections, enabling an additional 2-fold (or greater) reduction in KV cache size by introducing a layer-sharing factor `F`: `M_KV ≈ (2 * L * H_KV * D * S * B * N_bytes) / F`.
 3. **KV Cache Quantization:** Downcasting the stored key-value states from standard 16-bit precisions (BF16/FP16) to low-bit alternatives (FP8 or NVFP4) directly compresses the storage memory footprint.
 
@@ -2129,7 +2129,7 @@ To sustain economic control over production AI systems, architects must maintain
 - Anthropic. (2026). *Pricing*. Claude API Documentation. https://platform.claude.com/docs/en/about-claude/pricing
 - Brandon, W., Mishra, M., Nrusimha, A., Panda, R., & Ragan-Kelley, J. (2024). *Reducing Transformer Key-Value Cache Size with Cross-Layer Attention*. Advances in Neural Information Processing Systems (NeurIPS 2024). https://proceedings.neurips.cc/paper_files/paper/2024/file/9e23d020c18e4c40d81c6a0fc7a46f68-Paper-Conference.pdf
 - FinOps Foundation. (2026). *Token Economics: Managing AI Value in SaaS Model Token Costs*. https://www.finops.org/wg/token-economics-saas/
-- Google. (2026). *Gemini Developer API Pricing*. https://ai.google.dev/gemini-api/docs/pricing
+- Google. (2026). *Gemini Developer API Pricing*. Google AI for Developers. https://ai.google.dev/gemini-api/docs/pricing
 - Kong, L., Flynn, M., Peng, M., Shavit, N., Kurtz, M., & Marques, A. (2026). *An Interpretable Latency Model for Speculative Decoding in LLM Serving*. arXiv:2605.15051. https://arxiv.org/abs/2605.15051
 - Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention*. Proceedings of ACM SOSP 2023. https://arxiv.org/abs/2309.06180
 - Leviathan, Y., Kalman, M., & Matias, Y. (2023). *Fast Inference from Transformers via Speculative Decoding*. Proceedings of ICML 2023. https://arxiv.org/abs/2211.17192

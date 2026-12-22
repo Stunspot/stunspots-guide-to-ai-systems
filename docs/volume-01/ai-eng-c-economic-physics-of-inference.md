@@ -73,7 +73,7 @@ The KV cache for a single unbatched sequence fills the entire 80 GiB HBM3 capaci
 
 To reduce this VRAM consumption, contemporary models deploy three architectural optimizations:
 
-1. **Grouped-Query Attention (GQA):** By grouping multiple query heads to share a single KV head (typically an:1 ratio), GQA achieves a proportional 8-fold reduction in the active size of the KV cache with negligible impact on model quality.
+1. **Grouped-Query Attention (GQA):** By grouping multiple query heads to share a single KV head (typically an 8:1 ratio), GQA achieves a proportional 8-fold reduction in the active size of the KV cache with negligible impact on model quality.
 2. **Cross-Layer Attention (CLA) / Layer Sharing:** CLA architectures allow adjacent transformer layers to share calculated KV projections, enabling an additional 2-fold (or greater) reduction in KV cache size by introducing a layer-sharing factor `F`: `M_KV ≈ (2 * L * H_KV * D * S * B * N_bytes) / F`.
 3. **KV Cache Quantization:** Downcasting the stored key-value states from standard 16-bit precisions (BF16/FP16) to low-bit alternatives (FP8 or NVFP4) directly compresses the storage memory footprint.
 
@@ -583,7 +583,7 @@ To sustain economic control over production AI systems, architects must maintain
 - Anthropic. (2026). *Pricing*. Claude API Documentation. https://platform.claude.com/docs/en/about-claude/pricing
 - Brandon, W., Mishra, M., Nrusimha, A., Panda, R., & Ragan-Kelley, J. (2024). *Reducing Transformer Key-Value Cache Size with Cross-Layer Attention*. Advances in Neural Information Processing Systems (NeurIPS 2024). https://proceedings.neurips.cc/paper_files/paper/2024/file/9e23d020c18e4c40d81c6a0fc7a46f68-Paper-Conference.pdf
 - FinOps Foundation. (2026). *Token Economics: Managing AI Value in SaaS Model Token Costs*. https://www.finops.org/wg/token-economics-saas/
-- Google. (2026). *Gemini Developer API Pricing*. https://ai.google.dev/gemini-api/docs/pricing
+- Google. (2026). *Gemini Developer API Pricing*. Google AI for Developers. https://ai.google.dev/gemini-api/docs/pricing
 - Kong, L., Flynn, M., Peng, M., Shavit, N., Kurtz, M., & Marques, A. (2026). *An Interpretable Latency Model for Speculative Decoding in LLM Serving*. arXiv:2605.15051. https://arxiv.org/abs/2605.15051
 - Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention*. Proceedings of ACM SOSP 2023. https://arxiv.org/abs/2309.06180
 - Leviathan, Y., Kalman, M., & Matias, Y. (2023). *Fast Inference from Transformers via Speculative Decoding*. Proceedings of ICML 2023. https://arxiv.org/abs/2211.17192

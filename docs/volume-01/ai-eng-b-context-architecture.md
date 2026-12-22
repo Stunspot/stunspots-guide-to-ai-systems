@@ -778,9 +778,9 @@ Executing deep context compilations on every interaction turn is economically an
 
 The compiler groups prompts into static and dynamic blocks, placing explicit `cache_control` annotations on the static boundaries. It structures the input stream into four cacheable zones:
 
-1. *Zone 1 (Static System Instructions & Tools)*: Placed at the top of the prompt stack. Cached using `"cache_control": {"type": "ephemeral"}`.40
-2. *Zone 2 (Durable Tenant Policies & Standards)*: Placed immediately after Zone 1.40
-3. *Zone 3 (Active Project Files & Schemas)*: Placed immediately after Zone 2.40
+1. *Zone 1 (Static System Instructions & Tools)*: Placed at the top of the prompt stack. Cached using `"cache_control": {"type": "ephemeral"}`.
+2. *Zone 2 (Durable Tenant Policies & Standards)*: Placed immediately after Zone 1.
+3. *Zone 3 (Active Project Files & Schemas)*: Placed immediately after Zone 2.
 4. *Zone 4 (Conversational Thread & Dynamic Turn)*: Appended at the very end. This zone is never cached, as it changes with every transaction.
 
 To prevent cache invalidation when mid-conversation state updates or contextual reminders are added partway through a session, the compiler keeps the top-level `system` block and earlier cached breakpoints immutable and appends dynamic updates inside a trailing `user` message or `tool_result` block in the `messages` array (Anthropic's Messages API accepts only `user` and `assistant` roles inside `messages`, whereas top-level system instructions reside in the `system` parameter), preserving the cached KV prefix.

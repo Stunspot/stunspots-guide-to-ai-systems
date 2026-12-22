@@ -6842,7 +6842,7 @@ Real-time voice systems are vulnerable to failure modes that do not exist in tex
 | **Speaker Spoofing** | Unauthorized user gains access using a recorded or synthesized voice. | Vulnerable biometric voice verification system lacking anti-spoofing controls. | Verification security alert rate. | Run active liveness detection; verify synthetic watermarks on inputs; enforce multi-factor authentication. |
 | **Accent Failure** | Accuracy drops dramatically for non-standard English accents. | Training data under-represents regional pronunciations. | Segment-level WER > 15% on accented accounts. | Implement multi-scale acoustic feature recalibration networks. |
 | **Stutter Cutoff** | User with a stutter is cut off after repeating initial syllables. | Rapid syllable breaks are registered by VAD as silent turn-yielding pauses. | High session abandonment rate for accessibility segments. | Dynamically switch to the Inclusive/Accessibility profile; extend max turn silence. |
-| **Noisy Room Fail** | System loops constantly, unable to process clean speech. | Environmental noise overrides energy thresholds. | Frame classification entropy > 0.8.38 | Calibrate adaptive noise filters; switch client settings to WebRTC level 3.35 |
+| **Noisy Room Fail** | System loops constantly, unable to process clean speech. | Environmental noise overrides energy thresholds. | Frame classification entropy > 0.8. | Calibrate adaptive noise filters; switch client settings to WebRTC level 3. |
 | **Latency Cliff** | Conversations drop below human conversational pace (> 1.2 s). | Lack of stream-pipelining; slow model inference; geographic server-client distance. | End-to-End Latency distribution (P95 > 1000 ms). | Enforce concurrent sentence-buffered TTS streaming; peer transceivers close to major network hubs. |
 | **TTS delay** | Long gap between LLM first token and audio playback onset. | Sentence buffer is set too large or TTS synthesis is too slow. | TTS Synthesis time-to-first-audio (TTFA) > 300 ms. | Utilize low-latency synthetic voices; stream first chunk before completing sentence. |
 | **Streaming Contradiction** | Agent begins speaking a claim, then halts and corrects itself mid-sentence. | The streaming LLM changed its reasoning direction after partial tokens were already sent to synthesis. | Self-correction count in active speaker streams. | Implement a minimum lookahead token buffer before dispatching to TTS; enforce semantic sentence buffering. |
@@ -6866,7 +6866,7 @@ Establishing continuous observability over live voice sessions requires tracking
 | :---- | :---- | :---- | :---- |
 | **Speech Accuracy** | Word Error Rate (WER) | General phonetic transcription accuracy | < 5.0% under standard conditions. |
 | **Speech Accuracy** | Entity-specific WER | Alphanumeric and proper noun accuracy | < 1.5% on prioritized codes. |
-| **Transcription** | Transcript Stability Score | Partial token volatility index | Stability confidence > 0.85.6 |
+| **Transcription** | Transcript Stability Score | Partial token volatility index | Stability confidence > 0.85. |
 | **Transcription** | Partial-to-Final Revision Rate | Frequency of finalized text corrections | < 4.0% post-emission revision rate. |
 | **Endpointing** | Turn-End Detection Latency | Duration from speech stop to committed turn | 250 ms - 450 ms average turn gap. |
 | **Endpointing** | Cutoff Error Rate | Percentage of turns prematurely truncated | < 1.5% on conversational sessions. |
@@ -6962,7 +6962,7 @@ Speech is biologically and socially variable. Real-time voice systems must incor
 - OpenAI. (2025). *How OpenAI Delivers Low-Latency Voice AI at Scale*. OpenAI Engineering. https://openai.com/index/delivering-low-latency-voice-ai-at-scale/
 - OpenAI. (2025). *Realtime API: Voice Activity Detection (VAD) Developer Guide*. https://developers.openai.com/api/docs/guides/realtime-vad
 - Deepgram. (2025). *Configure Endpointing and Interim Results for Streaming Speech-to-Text*. Deepgram Developer Documentation. https://developers.deepgram.com/docs/understand-endpointing-interim-results
-- Coalition for Content Provenance and Authenticity (C2PA). (2025). *C2PA Technical Specification v2.2*. https://spec.c2pa.org/
+- Coalition for Content Provenance and Authenticity (C2PA). (2026). *C2PA Technical Specification v2.5*. Coalition for Content Provenance and Authenticity. https://spec.c2pa.org/
 
 ---
 
@@ -7256,7 +7256,7 @@ To simplify action planning, UI interactions are categorized into an exhaustive 
 | **Interaction** | Click | Target locator, position offset. | Dispatches pointer event; triggers layout change. | Element is visible, stable, and enabled. |
 |  | DoubleClick | Target locator, position offset. | Dispatches double-click sequence to target. | Element is visible, stable, and enabled. |
 |  | Hover | Target locator, hover delay. | Dispatches pointer moves; triggers tooltip rendering. | Target element is inside the viewport. |
-|  | Type 35 | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
+|  | Type | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
 |  | ClearValue | Target locator. | Selects and deletes active input strings. | Field is focused and editable. |
 |  | SelectValue | Target locator, option ID. | Selected property updates inside select node. | Select element is enabled and not read-only. |
 |  | CheckControl | Target checkbox locator. | Check state updates; aria-checked set to true. | Element is an unchecked checkbox. |

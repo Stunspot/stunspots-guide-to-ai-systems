@@ -404,7 +404,7 @@ Because language models are stateless by design, maintaining personalization and
 * **Semantic Memory:** The agent's structured world-knowledge layer, storing factual details, entities, preferences, business definitions, and policies.
 * **Procedural Memory:** The model’s library of learned workflows, repeatable tool-use schemas, and specific execution habits.
 
-To maintain state integrity, platforms like MemMachine combine short-term episodic streams with long-term profile memories. By indexing episodes at the sentence level and using the model only for high-level abstraction rather than constant raw text extraction, MemMachine reduces memory-related token overhead by up to 80%.32
+To maintain state integrity, platforms like MemMachine combine short-term episodic streams with long-term profile memories. By indexing episodes at the sentence level and using the model only for high-level abstraction rather than constant raw text extraction, MemMachine reduces memory-related token overhead by up to 80%.
 When managing memory at scale, systems like Mem0 support scoping dimensions such as `user_id` (individual user history), `run_id` (session-specific threads), `agent_id` (subagent contexts), and `org_id` (shared corporate policies). To prevent stale, outdated, or low-relevance facts from polluting the active context window, memory systems must implement explicit decay and eviction mechanics:
 ```text
 Memory_Weight(t) = Base_Similarity_Score * exp(-lambda * (t - t_last))
@@ -537,7 +537,7 @@ When a production system fails, identifying which layer of the steering architec
 
 ### Architectural Habits
 
-* **Legible Context Segmentation:** Programmatically separating dynamic variables, examples, retrieved documents, and untrusted content with API roles and, where useful, explicit labels such as `<user_query>` or `<context_document index="0">`.4 Labels are model-facing cues; permissions and source isolation remain harness controls.
+* **Legible Context Segmentation:** Programmatically separating dynamic variables, examples, retrieved documents, and untrusted content with API roles and, where useful, explicit labels such as `<user_query>` or `<context_document index="0">`. Labels are model-facing cues; permissions and source isolation remain harness controls.
 * **Logit-Level Syntax Enforcement:** Resolving all syntactical and structure-compliance challenges at the decoding layer using high-performance engines like XGrammar or Guidance, freeing up model parameter space for semantic logic.
 * **Grounded Evaluation Loops:** Calibrating all automated evaluation pipelines by injecting verified, human-written gold references into the judge model prompts, neutralizing self-preference and stylistic evaluation biases.
 * **Parallel Execution Pipelines:** Designing system prompts and harnesses to exploit parallel tool-calling capabilities (e.g., executing multiple independent document-reading calls simultaneously) to minimize multi-step end-to-end latency.
@@ -1431,9 +1431,9 @@ Executing deep context compilations on every interaction turn is economically an
 
 The compiler groups prompts into static and dynamic blocks, placing explicit `cache_control` annotations on the static boundaries. It structures the input stream into four cacheable zones:
 
-1. *Zone 1 (Static System Instructions & Tools)*: Placed at the top of the prompt stack. Cached using `"cache_control": {"type": "ephemeral"}`.40
-2. *Zone 2 (Durable Tenant Policies & Standards)*: Placed immediately after Zone 1.40
-3. *Zone 3 (Active Project Files & Schemas)*: Placed immediately after Zone 2.40
+1. *Zone 1 (Static System Instructions & Tools)*: Placed at the top of the prompt stack. Cached using `"cache_control": {"type": "ephemeral"}`.
+2. *Zone 2 (Durable Tenant Policies & Standards)*: Placed immediately after Zone 1.
+3. *Zone 3 (Active Project Files & Schemas)*: Placed immediately after Zone 2.
 4. *Zone 4 (Conversational Thread & Dynamic Turn)*: Appended at the very end. This zone is never cached, as it changes with every transaction.
 
 To prevent cache invalidation when mid-conversation state updates or contextual reminders are added partway through a session, the compiler keeps the top-level `system` block and earlier cached breakpoints immutable and appends dynamic updates inside a trailing `user` message or `tool_result` block in the `messages` array (Anthropic's Messages API accepts only `user` and `assistant` roles inside `messages`, whereas top-level system instructions reside in the `system` parameter), preserving the cached KV prefix.
@@ -1690,7 +1690,7 @@ The KV cache for a single unbatched sequence fills the entire 80 GiB HBM3 capaci
 
 To reduce this VRAM consumption, contemporary models deploy three architectural optimizations:
 
-1. **Grouped-Query Attention (GQA):** By grouping multiple query heads to share a single KV head (typically an:1 ratio), GQA achieves a proportional 8-fold reduction in the active size of the KV cache with negligible impact on model quality.
+1. **Grouped-Query Attention (GQA):** By grouping multiple query heads to share a single KV head (typically an 8:1 ratio), GQA achieves a proportional 8-fold reduction in the active size of the KV cache with negligible impact on model quality.
 2. **Cross-Layer Attention (CLA) / Layer Sharing:** CLA architectures allow adjacent transformer layers to share calculated KV projections, enabling an additional 2-fold (or greater) reduction in KV cache size by introducing a layer-sharing factor `F`: `M_KV ≈ (2 * L * H_KV * D * S * B * N_bytes) / F`.
 3. **KV Cache Quantization:** Downcasting the stored key-value states from standard 16-bit precisions (BF16/FP16) to low-bit alternatives (FP8 or NVFP4) directly compresses the storage memory footprint.
 
@@ -2200,7 +2200,7 @@ To sustain economic control over production AI systems, architects must maintain
 - Anthropic. (2026). *Pricing*. Claude API Documentation. https://platform.claude.com/docs/en/about-claude/pricing
 - Brandon, W., Mishra, M., Nrusimha, A., Panda, R., & Ragan-Kelley, J. (2024). *Reducing Transformer Key-Value Cache Size with Cross-Layer Attention*. Advances in Neural Information Processing Systems (NeurIPS 2024). https://proceedings.neurips.cc/paper_files/paper/2024/file/9e23d020c18e4c40d81c6a0fc7a46f68-Paper-Conference.pdf
 - FinOps Foundation. (2026). *Token Economics: Managing AI Value in SaaS Model Token Costs*. https://www.finops.org/wg/token-economics-saas/
-- Google. (2026). *Gemini Developer API Pricing*. https://ai.google.dev/gemini-api/docs/pricing
+- Google. (2026). *Gemini Developer API Pricing*. Google AI for Developers. https://ai.google.dev/gemini-api/docs/pricing
 - Kong, L., Flynn, M., Peng, M., Shavit, N., Kurtz, M., & Marques, A. (2026). *An Interpretable Latency Model for Speculative Decoding in LLM Serving*. arXiv:2605.15051. https://arxiv.org/abs/2605.15051
 - Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C. H., Gonzalez, J. E., Zhang, H., & Stoica, I. (2023). *Efficient Memory Management for Large Language Model Serving with PagedAttention*. Proceedings of ACM SOSP 2023. https://arxiv.org/abs/2309.06180
 - Leviathan, Y., Kalman, M., & Matias, Y. (2023). *Fast Inference from Transformers via Speculative Decoding*. Proceedings of ICML 2023. https://arxiv.org/abs/2211.17192
@@ -2657,7 +2657,7 @@ The following evaluation table compares three industry-standard document parsing
 | **Text Extraction Fidelity** | High. Preserves paragraph breaks and technical phrasing. | Inconsistent line breaks; merges paragraph breaks; prone to over-extraction. | Inconsistent with complex layouts; prone to word merging and content hallucinations. |
 | **Single-Page Parse Latency** | **6.28 seconds**. | **51.06 seconds** (very slow; highly inefficient for large pipelines). | **~6.00 seconds**. |
 | **50-Page Parse Latency** | **65.12 seconds** (demonstrates predictable, linear scaling). | **141.02 seconds** (non-linear scaling issues). | **~6.00 seconds** (highly optimized cloud extraction). |
-| **Markdown Structural Output** | Good. Clear section headers, though nested headings are sometimes flattened to ##.15 | Basic structure extraction; struggles with multi-level section hierarchies. | Struggles with deep layout hierarchies; merges section boundaries into blocks. |
+| **Markdown Structural Output** | Good. Clear section headers, though nested headings are sometimes flattened to `##`. | Basic structure extraction; struggles with multi-level section hierarchies. | Struggles with deep layout hierarchies; merges section boundaries into blocks. |
 | **Downstream Architectural Fit** | Best for processing technical documents and dense financial reports. | Suitable for batch-oriented ETL data normalization but restricted by latency limitations. | Best for high-velocity, lightweight agent workflows where speed is prioritized over table accuracy. |
 
 ## Source Authority and Provenance Models
@@ -5235,7 +5235,7 @@ To bypass the structural costs of cascades, architects deploy semantic routers (
 Speculative decoding is a latency optimization that accelerates inference without changing the target model's output distribution.
 
 * **How it works:** A small draft model (e.g., Llama 3.2 1B) rapidly proposes k candidate tokens, which are verified in parallel by the target model (e.g., Llama 3.3 70B) in a single forward pass.
-* **Drafter Training (LK Losses):** Rather than traditional KL divergence training (which covers multiple modes and degrades draft accuracy), modern draft models are trained using Total Variation (TV) minimization or LK losses. This approach directly maximizes the token acceptance rate alpha 32, where:
+* **Drafter Training (LK Losses):** Rather than traditional KL divergence training (which covers multiple modes and degrades draft accuracy), modern draft models are trained using Total Variation (TV) minimization or LK losses. This approach directly maximizes the token acceptance rate alpha, where:
 
 ```text
 alpha = 1 - TV(p, q)
@@ -5830,7 +5830,7 @@ Every adaptation run must generate a structured, immutable Adaptation Card (or A
 ### Serving & Deployment Constraints
 
 * **Serving Engine**: `vLLM v0.6+` (with Punica/SGMV multi-LoRA support).
-* **HBM Allocation Profile**: Pre-allocate dynamic LoRA buffers to --max-lora-rank 16.8
+* **HBM Allocation Profile**: Pre-allocate dynamic LoRA buffers to `--max-lora-rank 16`.
 * **Co-Existence Restrictions**: May stack alongside system-wide safety guardrail adapters, but cannot stack alongside other custom customer-facing parser adapters.
 * **P95 Latency SLA Limit**: 85 ms TTFT at concurrency 32.
 * **Rollback & Reconsideration Triggers**:
@@ -6936,7 +6936,7 @@ Formally, the Artifact Dependency Graph is modeled as a Directed Acyclic Graph (
 ```text
 G = (V, E)
 ```
-Where V represents the set of heterogeneous system component nodes (models, prompts, schemas, corpus chunks) 30, and E represents directed, typed dependency edges (e.g., REBUILDS, VALIDATES, STEERS).
+Where V represents the set of heterogeneous system component nodes (models, prompts, schemas, corpus chunks), and E represents directed, typed dependency edges (e.g., REBUILDS, VALIDATES, STEERS).
 These dependencies are captured at compilation time through static analysis of configuration files and abstract syntax trees (ASTs), and at runtime by parsing trace spans (such as OpenTelemetry payload contexts).
 The graph acts as an automated impact analysis engine. When a code or configuration pull request is submitted, the CI/CD pipeline traverses the DAG to execute only the relevant evaluation suites, eliminating unnecessary compute overhead.
 
@@ -9732,7 +9732,7 @@ Model serving in production enterprise systems represents a paradigm shift from 
 
 The core operational doctrine of this report dictates that:
 
-> *Serving architecture is traffic governance for probabilistic compute: route each request to the cheapest sufficient, authorized, available, latency-appropriate model path while preserving isolation, reliability, observability, and rollback.4*
+> *Serving architecture is traffic governance for probabilistic compute: route each request to the cheapest sufficient, authorized, available, latency-appropriate model path while preserving isolation, reliability, observability, and rollback.*
 
 Treating model serving as merely hosting a weight checkpoint behind an endpoint ignores the operational realities of hardware scarcity, variable context lengths, and tenant-level resource contention. The useful question is not "Where is the model hosted?" but "How does each request move through gateway, authentication, tenant policy, routing, queueing, cache, inference execution, validation, fallback, telemetry, and rollback under real production constraints?"
 This architectural paradigm requires a decoupled design divided into a control plane and a data plane:
@@ -11432,7 +11432,7 @@ In high-dimensional serving environments, network drops, hardware faults, and bu
 
 - Anyscale / Ray Project. (2026). *Ray Serve LLM Architecture Overview*. Ray Documentation. https://docs.ray.io/en/latest/serve/llm/architecture/overview.html
 - Darzi, E., Bharadwaj, S., & Balija, S. B. (2025). *Predictable LLM Serving on GPU Clusters*. arXiv:2508.20274. https://arxiv.org/abs/2508.20274
-- Kubernetes SIG Network. (2026). *Flow Control — Kubernetes Gateway API Inference Extension*. https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/
+- Kubernetes SIG Network. (2026). *Flow Control — Kubernetes Gateway API Inference Extension*. Kubernetes Documentation. https://gateway-api-inference-extension.sigs.k8s.io/guides/flow-control/
 - Liu, X., Wu, Y., Yao, Y., Zhuo, D., Stoica, I., & Mao, Z. M. (2026). *Foundry: Template-Based CUDA Graph Context Materialization for Fast LLM Serving Cold Start*. arXiv:2604.06664. https://arxiv.org/abs/2604.06664
 - Lou, C., Qi, S., Jin, C., Nie, D., Yang, H., Ding, Y., Liu, X., & Jin, X. (2026). *HydraServe: Minimizing Cold Start Latency for Serverless LLM Serving in Public Clouds*. Proceedings of USENIX NSDI 2026. https://www.usenix.org/system/files/conference/nsdi26/nsdi26spring_lou_prepub.pdf
 - NVIDIA. (2026). *NVIDIA Inference Reference Architecture*. NVIDIA DSX Documentation. https://docs.nvidia.com/dsx/guides/inference-ra/home
@@ -18278,7 +18278,7 @@ Real-time voice systems are vulnerable to failure modes that do not exist in tex
 | **Speaker Spoofing** | Unauthorized user gains access using a recorded or synthesized voice. | Vulnerable biometric voice verification system lacking anti-spoofing controls. | Verification security alert rate. | Run active liveness detection; verify synthetic watermarks on inputs; enforce multi-factor authentication. |
 | **Accent Failure** | Accuracy drops dramatically for non-standard English accents. | Training data under-represents regional pronunciations. | Segment-level WER > 15% on accented accounts. | Implement multi-scale acoustic feature recalibration networks. |
 | **Stutter Cutoff** | User with a stutter is cut off after repeating initial syllables. | Rapid syllable breaks are registered by VAD as silent turn-yielding pauses. | High session abandonment rate for accessibility segments. | Dynamically switch to the Inclusive/Accessibility profile; extend max turn silence. |
-| **Noisy Room Fail** | System loops constantly, unable to process clean speech. | Environmental noise overrides energy thresholds. | Frame classification entropy > 0.8.38 | Calibrate adaptive noise filters; switch client settings to WebRTC level 3.35 |
+| **Noisy Room Fail** | System loops constantly, unable to process clean speech. | Environmental noise overrides energy thresholds. | Frame classification entropy > 0.8. | Calibrate adaptive noise filters; switch client settings to WebRTC level 3. |
 | **Latency Cliff** | Conversations drop below human conversational pace (> 1.2 s). | Lack of stream-pipelining; slow model inference; geographic server-client distance. | End-to-End Latency distribution (P95 > 1000 ms). | Enforce concurrent sentence-buffered TTS streaming; peer transceivers close to major network hubs. |
 | **TTS delay** | Long gap between LLM first token and audio playback onset. | Sentence buffer is set too large or TTS synthesis is too slow. | TTS Synthesis time-to-first-audio (TTFA) > 300 ms. | Utilize low-latency synthetic voices; stream first chunk before completing sentence. |
 | **Streaming Contradiction** | Agent begins speaking a claim, then halts and corrects itself mid-sentence. | The streaming LLM changed its reasoning direction after partial tokens were already sent to synthesis. | Self-correction count in active speaker streams. | Implement a minimum lookahead token buffer before dispatching to TTS; enforce semantic sentence buffering. |
@@ -18302,7 +18302,7 @@ Establishing continuous observability over live voice sessions requires tracking
 | :---- | :---- | :---- | :---- |
 | **Speech Accuracy** | Word Error Rate (WER) | General phonetic transcription accuracy | < 5.0% under standard conditions. |
 | **Speech Accuracy** | Entity-specific WER | Alphanumeric and proper noun accuracy | < 1.5% on prioritized codes. |
-| **Transcription** | Transcript Stability Score | Partial token volatility index | Stability confidence > 0.85.6 |
+| **Transcription** | Transcript Stability Score | Partial token volatility index | Stability confidence > 0.85. |
 | **Transcription** | Partial-to-Final Revision Rate | Frequency of finalized text corrections | < 4.0% post-emission revision rate. |
 | **Endpointing** | Turn-End Detection Latency | Duration from speech stop to committed turn | 250 ms - 450 ms average turn gap. |
 | **Endpointing** | Cutoff Error Rate | Percentage of turns prematurely truncated | < 1.5% on conversational sessions. |
@@ -18398,7 +18398,7 @@ Speech is biologically and socially variable. Real-time voice systems must incor
 - OpenAI. (2025). *How OpenAI Delivers Low-Latency Voice AI at Scale*. OpenAI Engineering. https://openai.com/index/delivering-low-latency-voice-ai-at-scale/
 - OpenAI. (2025). *Realtime API: Voice Activity Detection (VAD) Developer Guide*. https://developers.openai.com/api/docs/guides/realtime-vad
 - Deepgram. (2025). *Configure Endpointing and Interim Results for Streaming Speech-to-Text*. Deepgram Developer Documentation. https://developers.deepgram.com/docs/understand-endpointing-interim-results
-- Coalition for Content Provenance and Authenticity (C2PA). (2025). *C2PA Technical Specification v2.2*. https://spec.c2pa.org/
+- Coalition for Content Provenance and Authenticity (C2PA). (2026). *C2PA Technical Specification v2.5*. Coalition for Content Provenance and Authenticity. https://spec.c2pa.org/
 
 ---
 
@@ -18692,7 +18692,7 @@ To simplify action planning, UI interactions are categorized into an exhaustive 
 | **Interaction** | Click | Target locator, position offset. | Dispatches pointer event; triggers layout change. | Element is visible, stable, and enabled. |
 |  | DoubleClick | Target locator, position offset. | Dispatches double-click sequence to target. | Element is visible, stable, and enabled. |
 |  | Hover | Target locator, hover delay. | Dispatches pointer moves; triggers tooltip rendering. | Target element is inside the viewport. |
-|  | Type 35 | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
+|  | Type | Target locator, character string. | Appends string values to target input. | Field is focused and editable. |
 |  | ClearValue | Target locator. | Selects and deletes active input strings. | Field is focused and editable. |
 |  | SelectValue | Target locator, option ID. | Selected property updates inside select node. | Select element is enabled and not read-only. |
 |  | CheckControl | Target checkbox locator. | Check state updates; aria-checked set to true. | Element is an unchecked checkbox. |
@@ -19340,7 +19340,7 @@ In contrast, a **production pathology** is a systemic failure mode that emerges 
 | **Malformed Structured Payload** | Parser to Local Code Environment | System crashes, unhandled exceptions, and stalled runs | Missing syntax constraints, unescaped quotes, or truncated tokens | Native constrained decoding and strict Pydantic integration |
 | **Schema & Contract Drift** | Model Provider to Schema Registry | Silent data corruption, downstream processing errors | Unannounced provider updates and semantic shifts | Population distribution monitoring and schema-diff review |
 | **Ungrounded Tool Call** | Execution Engine to Target Database | Unauthorized mutations, data corruption, and resource loss | Speculative tool-call generation on unconfirmed intents | Least-privilege schemas and explicit human-in-the-loop gates |
-| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times 1 | Run-level token and currency budgets managed by gateway proxies |
+| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times | Run-level token and currency budgets managed by gateway proxies |
 | **Brittle Chain Collapse** | Inter-Step State Transformations | Compounding errors that invalidate the final output | Silent failure propagation without verification checks | Pre-action and post-action assertions at every step boundary |
 | **Stochastic Regression** | Production Telemetry to CI/CD | Intermittent failures that pass standard test suites | GPU float non-associativity, MoE routing variances | Multi-run distribution testing and stochastic replay audits |
 
@@ -20439,9 +20439,9 @@ Deploying this scanner at ingestion time allows security teams to identify and q
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **Malicious Document Upload** | File type validation; static virus scanner on upload. | Verify file creation dates and author signatures. | `origin_source_type` set to untrusted user. | Low trust assigned on upload. | Move document to isolated workspace directory. |
 | **Keyword Stuffing** | Token frequency analysis checking word redundancy. | Verify document formatting matches enterprise styles. | `redundancy_flag` set on validation failure. | Deducts from overall source trust score. | Strip redundant keywords before embedding. |
-| **Embedding Manipulation** | HubScan robust z-score analysis on candidate vectors. | Verify embedding model keys match registered systems. | `hubness_marker` set on z-score > 5.0.40 | Automatically set to zero; blocks search. | Rebuild HNSW graphs from backup database. |
+| **Embedding Manipulation** | HubScan robust z-score analysis on candidate vectors. | Verify embedding model keys match registered systems. | `hubness_marker` set on z-score > 5.0. | Automatically set to zero; blocks search. | Rebuild HNSW graphs from backup database. |
 | **Hidden Text Injection** | Structural parsing stripping zero-width characters. | Run layout verification against document schemas. | `hidden_text_flag` set on layout failure. | Deducts from overall trust score. | Targeted removal using RAGForensics rollback. |
-| **OCR-Invisible/Visible Mismatch** | Parse document text and compare against VLM outputs. | Verify PDF metadata contains clean font encodings. | `mismatch_index` set on discrepancy > 0.15.20 | Lower trust assigned to visual layer. | Quarantine page; route to manual review. |
+| **OCR-Invisible/Visible Mismatch** | Parse document text and compare against VLM outputs. | Verify PDF metadata contains clean font encodings. | `mismatch_index` set on discrepancy > 0.15. | Lower trust assigned to visual layer. | Quarantine page; route to manual review. |
 | **Metadata Manipulation** | Verify schema attributes match relational tables. | Cryptographic verification of system connectors. | `metadata_integrity` set to failed on mismatch. | Set to zero on validation failure. | Purge affected records from relational db. |
 | **Source Impersonation** | Check connector identity against active session directory. | Verify source system network path via TLS SNI. | `connector_id` matches known workspace. | Set to zero if network check fails. | Quarantine connection; trigger security incident. |
 | **Authority Spoofing** | Check document authority against system of record databases. | Verify document creator is registered in IDP. | `authority_weight` set based on IDP group. | High trust assigned only to verified authors. | Strip un-verified authority tags on ingestion. |
@@ -21277,8 +21277,8 @@ This allowed the attacker to compromise downstream developer systems, modify act
 | **Python Packages** | Typosquatting; malicious `setup.py` scripts. | Pinned lockfiles; transitive dependency analysis; license scans. |
 | **npm Packages** | Silently executed postinstall hooks. | Audit npm install logs; disable script execution (`--ignore-scripts`). |
 | **CUDA / GPU Drivers** | Kernel-level vulnerabilities; privilege escalation. | Lockstep version alignment; isolate driver namespaces. |
-| **Inference Runtimes** | Configuration inject vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
-| **Vector Databases** | Pre-auth race conditions (CVE-2026-45829). | Restrict network access to trusted IPs; use Rust backends. |
+| **Inference Runtimes** | Configuration injection vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
+| **Vector Databases** | Pre-authentication code injection / RCE via untrusted embedding configs (CVE-2026-45829, ChromaDB 1.0.0–1.5.8). | Upgrade to ChromaDB 1.5.9 or later; disable untrusted remote code execution and restrict network access. |
 | **Document Parsers** | Memory corruption; unhandled XML entity exploits. | Run parsing operations inside isolated gVisor container sandboxes. |
 | **Browser Engines** | Phishing redirections; local token theft. | Run Remote Browser Isolation (RBI); disable local storage. |
 | **Workflow Engines** | Quadratic token loop cost exhaustion. | Enforce strict gateway limits on loop execution turns. |
@@ -21667,7 +21667,7 @@ Prior to approving the production deployment of an AI system, the enterprise com
 
 * [ ] **Data Lineage Provenance:** Training and fine-tuning datasets are bound to machine-readable data cards with verified source signatures.  
 * [ ] **Poisoning Inspections:** Ingestion pipelines run spectral signature audits over new corpus uploads to identify feature-space backdoor anomalies.  
-* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.2  
+* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.  
 * [ ] **Database Row-Level Security:** PostgreSQL pgvector multi-tenant tables enforce RLS policies, isolating searches directly at the database engine level.
 
 ### Runtime and Tool Surfaces
@@ -22426,7 +22426,7 @@ The resource-control architecture established in this report interfaces with con
 - Wei, K., Li, R., Zhu, X., Xue, Z., Han, J., Niu, J., & Yang, F. (2026). *Skill-RAG: Failure-State-Aware Retrieval Augmentation via Hidden-State Probing and Skill Routing*. arXiv:2604.15771. https://arxiv.org/abs/2604.15771
 - vLLM Project. (2025). *vLLM Documentation: Scheduler Configuration, Chunked Prefill, and Optimization*. https://docs.vllm.ai/en/latest/api/vllm/config/scheduler/
 - Temporal Technologies. (2025). *Multi-Tenant Application Patterns*. Temporal Platform Documentation. https://docs.temporal.io/production-deployment/multi-tenant-patterns
-- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
+- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. Uber Engineering Blog. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
 
 ---
 
@@ -22982,8 +22982,8 @@ To implement a robust, production-grade UX Resilience architecture, organization
 - Mahmood, R. (2026). *Routing, Cascades, and User Choice for LLMs*. International Conference on Learning Representations (ICLR 2026). https://arxiv.org/abs/2602.09902
 - Moslem, Y., & Kelleher, J. D. (2026). *Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey*. arXiv:2603.04445. https://arxiv.org/abs/2603.04445
 - Pennas, P. G., Papaioannou, K., Guarnieri, M., & Doudali, T. D. (2026). *CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-Tenant LLM Serving Systems* (PrefixWall). arXiv:2603.10726. https://arxiv.org/abs/2603.10726
-- Amazon Web Services. *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
-- GitHub Design Systems. *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
+- Amazon Web Services. (2025). *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
+- GitHub Design Systems. (2025). *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
 
 ---
 
@@ -23081,7 +23081,7 @@ The Uncertainty Display Ladder maps ten distinct classes of system uncertainty t
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **Level 1: No Display** | Deterministic Verification | Character exact matching; database transactional validation matches plan. | Sharp, solid borders; high-contrast saturated text layouts; standard interface controls. | Direct interaction; user executes follow-up steps without friction. | None; the system remains in the high-speed default execution state. |
 | **Level 2: Subtle Cue** | Factual / Model-Weight Probability | Log-likelihood token entropy crosses lower threshold (`H(X) > 0.35`). | Light dotted gray underline; hover tooltip showing local confidence percentage. | Casual inspection; user hovers to view confidence before copying text. | If the user copies unverified text, append a warning label to the clipboard payload. |
-| **Level 3: Inline Caveat** | Extraction / Retrieval Failure | Snappy patch-to-region propagated relevance score drops below baseline; OCR confidence < 0.85.10 | Dull, muted color tones; sketchy, hand-drawn vector borders over ungrounded blocks. | Active verification; user clicks inline citation badge to view source document layout. | Switch context to a basic text preview and disable advanced rich text formatting. |
+| **Level 3: Inline Caveat** | Extraction / Retrieval Failure | Snappy patch-to-region propagated relevance score drops below baseline; OCR confidence < 0.85. | Dull, muted color tones; sketchy, hand-drawn vector borders over ungrounded blocks. | Active verification; user clicks inline citation badge to view source document layout. | Switch context to a basic text preview and disable advanced rich text formatting. |
 | **Level 4: Approval Gate** | Action / Tool-State Uncertainty | Model attempts to execute non-idempotent tool over ambiguous parameters. | Orange border highlights; modal window displaying complete parameter diffs and costs. | Explicit confirmation; user must slide or click a dual-control confirmation gate. | Halt execution; save populated arguments to the session state; flag for manual review. |
 | **Level 5: Fail-Closed** | Security / Permission / Quota Breach | Robust z-score hubness check flags indexing poison; tenant ID mismatch. | Full-screen red error overlay; unclickable, locked controls; explicit failure disclosure. | Complete cessation; user escalates to platform administrator. | Revoke all temporary session credentials, flush local caches, and close WebSocket threads. |
 
@@ -23120,11 +23120,11 @@ To eliminate the cognitive load of raw percentages, these multidimensional confi
 
 | Confidence Dimension | Underlying Metric Source | Target Thresholds | Optimal UI Presentation | Action-Guidance Labeling | Cognitive Bias Risk |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Answer Correctness** | Model-weight log-probability of generated text tokens. | High: >= 0.95 Medium: 0.70 - 0.94 Low: < 0.70.16 | Muted gray text for low; standard black for high. Hedges "likely" or "probably". | "Verify sources before applying" or "Safe to proceed with edits". | **Automation Bias:** Highly fluent text overrides low correctness signals. |
-| **Source Support** | Natural Language Inference (NLI) entailment score of claim against chunk. | High: >= 0.92 Medium: 0.75 - 0.91 Low: < 0.75.4 | Collapsible green (high) or yellow (medium) citation badges inline. | "Claim directly supported" or "Partial support; check context". | **Citation Theater:** Mere presence of citation badge implies support. |
-| **Extraction Quality** | Character-level OCR confidence; layout parsing node consistency. | High: >= 0.98 Medium: 0.85 - 0.97 Low: < 0.85.10 | Rendered image bounding box colored green, orange, or red. | "High quality scan" or "Poor resolution; characters may drift". | **Over-Precision Bias:** User trusts extracted numbers blindly due to grid display. |
-| **Tool Execution** | API response code matches; JSON-schema validator matches plan. | Success: 1.00 Pending: 0.50 Failed: 0.00.4 | Live step checkbox timeline; rotating progress circle. | "Transaction settled" or "API timeout; checking ledger". | **Complacency Bias:** User assumes backend writes succeeded when API times out. |
-| **Model Routing** | Router cost-to-capability distance score; window headroom. | Optimal: >= 0.90 Fallback: < 0.90.3 | "Efficient Mode" banner vs "Deliberative Mode" badge. | "Running in efficient mode; complex citations disabled". | **Algorithm Aversion:** User rejects fallback model due to subtle phrasing shifts. |
+| **Answer Correctness** | Model-weight log-probability of generated text tokens. | High: >= 0.95 Medium: 0.70 - 0.94 Low: < 0.70. | Muted gray text for low; standard black for high. Hedges "likely" or "probably". | "Verify sources before applying" or "Safe to proceed with edits". | **Automation Bias:** Highly fluent text overrides low correctness signals. |
+| **Source Support** | Natural Language Inference (NLI) entailment score of claim against chunk. | High: >= 0.92 Medium: 0.75 - 0.91 Low: < 0.75. | Collapsible green (high) or yellow (medium) citation badges inline. | "Claim directly supported" or "Partial support; check context". | **Citation Theater:** Mere presence of citation badge implies support. |
+| **Extraction Quality** | Character-level OCR confidence; layout parsing node consistency. | High: >= 0.98 Medium: 0.85 - 0.97 Low: < 0.85. | Rendered image bounding box colored green, orange, or red. | "High quality scan" or "Poor resolution; characters may drift". | **Over-Precision Bias:** User trusts extracted numbers blindly due to grid display. |
+| **Tool Execution** | API response code matches; JSON-schema validator matches plan. | Success: 1.00 Pending: 0.50 Failed: 0.00. | Live step checkbox timeline; rotating progress circle. | "Transaction settled" or "API timeout; checking ledger". | **Complacency Bias:** User assumes backend writes succeeded when API times out. |
+| **Model Routing** | Router cost-to-capability distance score; window headroom. | Optimal: >= 0.90 Fallback: < 0.90. | "Efficient Mode" banner vs "Deliberative Mode" badge. | "Running in efficient mode; complex citations disabled". | **Algorithm Aversion:** User rejects fallback model due to subtle phrasing shifts. |
 
 This granular mapping prevents the thundering herd of raw numbers from overwhelming the operator while ensuring that critical, dimension-specific failures (such as a high-correctness answer built on zero source support) are made immediately legible.
 
@@ -23169,7 +23169,7 @@ Furthermore, the interface must deploy specific UX patterns to handle anomalous 
 
 * **Conflicting Sources**: When retrieved chunks present contradictory facts (e.g., Document A states "12% margin" while Document B states "14%"), the interface must render a split-screen comparative card with a yellow conflict indicator, forcing the user to manually select which document's authority governs the active transaction.  
 * **Stale Sources**: If retrieved chunks exceed their configured time-to-live thresholds, the citation badge must be styled with a gray clock icon and a freshness label showing the last-modified date, prompting the user to click a "Re-fetch Live Data" action button before proceeding.  
-* **Partial Retrieval**: If a multi-page continuation table is cut off by the retrieval pipeline, the interface must flag the boundary with a dotted baseline indicator and present a "Retrieve Surrounding Context" control to expand the document bounding box dynamically by 10%.4  
+* **Partial Retrieval**: If a multi-page continuation table is cut off by the retrieval pipeline, the interface must flag the boundary with a dotted baseline indicator and present a "Retrieve Surrounding Context" control to expand the document bounding box dynamically by 10%.  
 * **Inaccessible/Missing Sources**: If a document is deleted from S3 but remains in the vector index cache, the system must render a grayed-out citation placeholder with a "Source Inaccessible" caveat, blocking downstream tool actions that rely on the file’s verified presence.  
 * **Degraded-Mode Citations**: Under active model downgrades or API throttling, the system falls back to displaying simple document file names and plain-text paragraph snippets, disabling expensive real-time visual coordinate rendering to conserve network bandwidth.
 
@@ -23209,7 +23209,7 @@ To display these parameters on the user interface, the system maps the verified 
 | **Model Generation** | `c2pa.actions.v2` with `digitalSourceType` set to `trainedAlgorithmicMedia`. | Inline Shield Badge: "AI Generated" with link to model provider certificate. | Sigstore public transparency log (Rekor) Merkle inclusion proof. | **Signature Spoofing:** Attacker signs malicious text using a self-signed cert. |
 | **Human-Edited Output** | `c2pa.actions` with action string set to `c2pa.edited`; `parentOf` links. | Chronological edit history stack; green (added) and red (removed) character diff view. | Cryptographic hash links parent manifest to the active edited manifest. | **History Stripping:** Non-C2PA aware editors strip intermediate manifests. |
 | **Cached Answer** | `c2pa.hash.data` matching the Redis cache key hash; owner signature check. | Freshness Badge: "Showing cached response from [timestamp]". | Hashed tenant scope credentials match active session JWT. | **Timing Side-Channel:** Guessing tokens leaks cached data prefixes. |
-| **Voice Streaming** | Spectral PerTH watermark payload; signed dynamic WebRTC stream hash. | Liveness Shield: "Verified Dynamic Voice Connection". | Real-time anti-spoofing classifier returns Mamba-SSM score > 0.98.10 | **Acoustic Spoofing:** AI-generated deepfake clone bypasses biometrics. |
+| **Voice Streaming** | Spectral PerTH watermark payload; signed dynamic WebRTC stream hash. | Liveness Shield: "Verified Dynamic Voice Connection". | Real-time anti-spoofing classifier returns Mamba-SSM score > 0.98. | **Acoustic Spoofing:** AI-generated deepfake clone bypasses biometrics. |
 
 This matrix enforces the absolute rule that no verification badge can render on screen unless the underlying client has recursively verified the signature and byte-level hashes of the asset.
 
@@ -23397,8 +23397,8 @@ The human-system interface functions as the operational cockpit that coordinates
 | **AI-ENG-Z** | Volume 9: System Telemetry | Standardized OpenTelemetry JSON schemas with PII masking algorithms. | Redact credentials and API keys in log streams before writing to SIEM. | Purge logs automatically if unmasked sensitive fields are detected. |
 | **AI-ENG-AA** | Volume 9: Reliance Evals | Case-wise trust-calibration ratings paired with objective accuracy labels. | Block production software releases in CI/CD if injection protection scores drop. | Revert the active release branch to the last stable container image. |
 | **AI-ENG-AB** | Volume 9: Audit & Replay | Cryptographically signed C2PA manifest stores and database transaction hashes. | Store complete variable dependency maps alongside conversation traces. | Log unhashed transaction details inside local syslog volumes. |
-| **AI-ENG-AC** | Volume 9: Incident Response | Index quarantine playbooks managing Adversarial Hubness. | Rebuild HNSW vector indexes from safe backups if poisoning is flagged. | Terminate active vector search; fall back to relational database keyword query. |
-| **AI-ENG-AJ** | Volume 10: Reference Blueprints | Multi-tenant pgvector database schema configuration maps. | PostgreSQL enforces Row-Level Security checks on every similarity query. | Separate active customer data into physically isolated database partitions. |
+| **AI-ENG-AC** | Volume 10: AI Operations | Trust-calibration incident playbooks covering broken provenance signatures, citation drift, and silent approval-gate bypasses. | Freeze automated mutations and roll back UI confidence/citation rules when false-confidence spikes exceed thresholds. | Fall back to read-only unverified-draft banners and manual operator review queues until calibration is restored. |
+| **AI-ENG-AJ** | Volume 12: AI System Design Patterns | Reference blueprints combining confidence display, C2PA provenance inspection, approval gates, and compensating-transaction UI flows. | Enforce explicit preview-before-commit and reversible state-machine patterns across copilot and workflow-automation architectures. | Isolate high-impact human-review interfaces behind deterministic approval queues rather than direct chat-driven writes. |
 
 ## Strategic Conclusions and Architectural Recommendations
 
@@ -23479,9 +23479,9 @@ Never compromise data isolation, tenant partitioning, or security boundaries to 
 - He, J., & Liu, J. (2025). *Not All Transparency Is Equal: Source Presentation Effects on Attention, Interaction, and Persuasion in Conversational Search*. arXiv:2512.12207. https://arxiv.org/abs/2512.12207
 - Ghosh, A., Sarkar, A., Lindley, S., & Poelitz, C. (2026). *An Experimental Comparison of Cognitive Forcing Functions for Execution Plans in AI-Assisted Writing: Effects on Trust, Overreliance, and Perceived Critical Thinking*. arXiv:2601.18033. https://arxiv.org/abs/2601.18033
 - Ventura, A., Katzke, T., Corazza, J., & Yalçıner, M. (2026). *Exploring Trust Calibration in XAI: The Impact of Exposing Model Limitations to Lay Users*. arXiv:2605.18036. https://arxiv.org/abs/2605.18036
-- Coalition for Content Provenance and Authenticity (C2PA). (2025). *C2PA Technical Specification (v2.3) and Content Credentials Explainer*. https://spec.c2pa.org/
-- Amazon Web Services. *Saga Pattern — AWS Prescriptive Guidance*. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
-- Microsoft Azure Architecture Center. *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- Coalition for Content Provenance and Authenticity (C2PA). (2026). *C2PA Technical Specification v2.5*. Coalition for Content Provenance and Authenticity. https://spec.c2pa.org/
+- Amazon Web Services. (2025). *Saga Pattern — AWS Prescriptive Guidance*. AWS Prescriptive Guidance. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
+- Microsoft Azure Architecture Center. (2025). *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
 
 ---
 
@@ -27281,7 +27281,7 @@ The Feature Flag and Kill Switch Matrix outlines the technical implementation, o
 | **FF_MODEL_ROUTE** | Serving Endpoint | Gateway routing weight redistribution. | AI Operations Lead | 10-run canary suite perplexity matches baseline. |
 | **FF_INDEX_FREEZE** | Document Indexing | Ingestion worker write lock; HNSW read-only flag. | Retrieval Owner | HubScan robust z-score returns to normal (less than 5.0). |
 | **FF_CACHE_BYPASS** | Semantic Memory | Redis cache lookup bypass configuration. | SRE On-Call Engineer | Cache keys cleared; TTL parameters updated. |
-| **FF_AGENT_DRAFT** | Agent Loop Autonomy | Blocks auto-send; forces read-only draft views. | Prompt Owner | Trajectory evaluation pass rate > 95%.1 |
+| **FF_AGENT_DRAFT** | Agent Loop Autonomy | Blocks auto-send; forces read-only draft views. | Prompt Owner | Trajectory evaluation pass rate > 95%. |
 
 ## Rollback Surface Map
 

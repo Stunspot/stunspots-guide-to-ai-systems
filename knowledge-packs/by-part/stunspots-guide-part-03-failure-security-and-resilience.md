@@ -65,7 +65,7 @@ In contrast, a **production pathology** is a systemic failure mode that emerges 
 | **Malformed Structured Payload** | Parser to Local Code Environment | System crashes, unhandled exceptions, and stalled runs | Missing syntax constraints, unescaped quotes, or truncated tokens | Native constrained decoding and strict Pydantic integration |
 | **Schema & Contract Drift** | Model Provider to Schema Registry | Silent data corruption, downstream processing errors | Unannounced provider updates and semantic shifts | Population distribution monitoring and schema-diff review |
 | **Ungrounded Tool Call** | Execution Engine to Target Database | Unauthorized mutations, data corruption, and resource loss | Speculative tool-call generation on unconfirmed intents | Least-privilege schemas and explicit human-in-the-loop gates |
-| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times 1 | Run-level token and currency budgets managed by gateway proxies |
+| **Out-of-Bounds Runaway Loop** | Orchestration Layer to Network Gate | Rapid API credit exhaustion, denial-of-wallet | Lack of hard limits on iterations, cost, or execution times | Run-level token and currency budgets managed by gateway proxies |
 | **Brittle Chain Collapse** | Inter-Step State Transformations | Compounding errors that invalidate the final output | Silent failure propagation without verification checks | Pre-action and post-action assertions at every step boundary |
 | **Stochastic Regression** | Production Telemetry to CI/CD | Intermittent failures that pass standard test suites | GPU float non-associativity, MoE routing variances | Multi-run distribution testing and stochastic replay audits |
 
@@ -1164,9 +1164,9 @@ Deploying this scanner at ingestion time allows security teams to identify and q
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **Malicious Document Upload** | File type validation; static virus scanner on upload. | Verify file creation dates and author signatures. | `origin_source_type` set to untrusted user. | Low trust assigned on upload. | Move document to isolated workspace directory. |
 | **Keyword Stuffing** | Token frequency analysis checking word redundancy. | Verify document formatting matches enterprise styles. | `redundancy_flag` set on validation failure. | Deducts from overall source trust score. | Strip redundant keywords before embedding. |
-| **Embedding Manipulation** | HubScan robust z-score analysis on candidate vectors. | Verify embedding model keys match registered systems. | `hubness_marker` set on z-score > 5.0.40 | Automatically set to zero; blocks search. | Rebuild HNSW graphs from backup database. |
+| **Embedding Manipulation** | HubScan robust z-score analysis on candidate vectors. | Verify embedding model keys match registered systems. | `hubness_marker` set on z-score > 5.0. | Automatically set to zero; blocks search. | Rebuild HNSW graphs from backup database. |
 | **Hidden Text Injection** | Structural parsing stripping zero-width characters. | Run layout verification against document schemas. | `hidden_text_flag` set on layout failure. | Deducts from overall trust score. | Targeted removal using RAGForensics rollback. |
-| **OCR-Invisible/Visible Mismatch** | Parse document text and compare against VLM outputs. | Verify PDF metadata contains clean font encodings. | `mismatch_index` set on discrepancy > 0.15.20 | Lower trust assigned to visual layer. | Quarantine page; route to manual review. |
+| **OCR-Invisible/Visible Mismatch** | Parse document text and compare against VLM outputs. | Verify PDF metadata contains clean font encodings. | `mismatch_index` set on discrepancy > 0.15. | Lower trust assigned to visual layer. | Quarantine page; route to manual review. |
 | **Metadata Manipulation** | Verify schema attributes match relational tables. | Cryptographic verification of system connectors. | `metadata_integrity` set to failed on mismatch. | Set to zero on validation failure. | Purge affected records from relational db. |
 | **Source Impersonation** | Check connector identity against active session directory. | Verify source system network path via TLS SNI. | `connector_id` matches known workspace. | Set to zero if network check fails. | Quarantine connection; trigger security incident. |
 | **Authority Spoofing** | Check document authority against system of record databases. | Verify document creator is registered in IDP. | `authority_weight` set based on IDP group. | High trust assigned only to verified authors. | Strip un-verified authority tags on ingestion. |
@@ -2002,8 +2002,8 @@ This allowed the attacker to compromise downstream developer systems, modify act
 | **Python Packages** | Typosquatting; malicious `setup.py` scripts. | Pinned lockfiles; transitive dependency analysis; license scans. |
 | **npm Packages** | Silently executed postinstall hooks. | Audit npm install logs; disable script execution (`--ignore-scripts`). |
 | **CUDA / GPU Drivers** | Kernel-level vulnerabilities; privilege escalation. | Lockstep version alignment; isolate driver namespaces. |
-| **Inference Runtimes** | Configuration inject vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
-| **Vector Databases** | Pre-auth race conditions (CVE-2026-45829). | Restrict network access to trusted IPs; use Rust backends. |
+| **Inference Runtimes** | Configuration injection vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
+| **Vector Databases** | Pre-authentication code injection / RCE via untrusted embedding configs (CVE-2026-45829, ChromaDB 1.0.0–1.5.8). | Upgrade to ChromaDB 1.5.9 or later; disable untrusted remote code execution and restrict network access. |
 | **Document Parsers** | Memory corruption; unhandled XML entity exploits. | Run parsing operations inside isolated gVisor container sandboxes. |
 | **Browser Engines** | Phishing redirections; local token theft. | Run Remote Browser Isolation (RBI); disable local storage. |
 | **Workflow Engines** | Quadratic token loop cost exhaustion. | Enforce strict gateway limits on loop execution turns. |
@@ -2392,7 +2392,7 @@ Prior to approving the production deployment of an AI system, the enterprise com
 
 * [ ] **Data Lineage Provenance:** Training and fine-tuning datasets are bound to machine-readable data cards with verified source signatures.  
 * [ ] **Poisoning Inspections:** Ingestion pipelines run spectral signature audits over new corpus uploads to identify feature-space backdoor anomalies.  
-* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.2  
+* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.  
 * [ ] **Database Row-Level Security:** PostgreSQL pgvector multi-tenant tables enforce RLS policies, isolating searches directly at the database engine level.
 
 ### Runtime and Tool Surfaces
@@ -3151,7 +3151,7 @@ The resource-control architecture established in this report interfaces with con
 - Wei, K., Li, R., Zhu, X., Xue, Z., Han, J., Niu, J., & Yang, F. (2026). *Skill-RAG: Failure-State-Aware Retrieval Augmentation via Hidden-State Probing and Skill Routing*. arXiv:2604.15771. https://arxiv.org/abs/2604.15771
 - vLLM Project. (2025). *vLLM Documentation: Scheduler Configuration, Chunked Prefill, and Optimization*. https://docs.vllm.ai/en/latest/api/vllm/config/scheduler/
 - Temporal Technologies. (2025). *Multi-Tenant Application Patterns*. Temporal Platform Documentation. https://docs.temporal.io/production-deployment/multi-tenant-patterns
-- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
+- Uber Engineering. (2024). *How Uber Conquered Database Overload: The Journey from Static Rate-Limiting to Intelligent Load Management*. Uber Engineering Blog. https://www.uber.com/gb/en/blog/from-static-rate-limiting-to-intelligent-load-management/
 
 ---
 
@@ -3707,8 +3707,8 @@ To implement a robust, production-grade UX Resilience architecture, organization
 - Mahmood, R. (2026). *Routing, Cascades, and User Choice for LLMs*. International Conference on Learning Representations (ICLR 2026). https://arxiv.org/abs/2602.09902
 - Moslem, Y., & Kelleher, J. D. (2026). *Dynamic Model Routing and Cascading for Efficient LLM Inference: A Survey*. arXiv:2603.04445. https://arxiv.org/abs/2603.04445
 - Pennas, P. G., Papaioannou, K., Guarnieri, M., & Doudali, T. D. (2026). *CacheSolidarity: Preventing Prefix Caching Side Channels in Multi-Tenant LLM Serving Systems* (PrefixWall). arXiv:2603.10726. https://arxiv.org/abs/2603.10726
-- Amazon Web Services. *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
-- GitHub Design Systems. *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
+- Amazon Web Services. (2025). *Amazon ElastiCache Semantic Caching Best Practices*. AWS Documentation. https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/semantic-caching-best-practices.html
+- GitHub Design Systems. (2025). *Primer UI Patterns: Degraded Experiences*. GitHub Primer. https://primer.style/ui-patterns/degraded-experiences
 
 ---
 
@@ -3806,7 +3806,7 @@ The Uncertainty Display Ladder maps ten distinct classes of system uncertainty t
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | **Level 1: No Display** | Deterministic Verification | Character exact matching; database transactional validation matches plan. | Sharp, solid borders; high-contrast saturated text layouts; standard interface controls. | Direct interaction; user executes follow-up steps without friction. | None; the system remains in the high-speed default execution state. |
 | **Level 2: Subtle Cue** | Factual / Model-Weight Probability | Log-likelihood token entropy crosses lower threshold (`H(X) > 0.35`). | Light dotted gray underline; hover tooltip showing local confidence percentage. | Casual inspection; user hovers to view confidence before copying text. | If the user copies unverified text, append a warning label to the clipboard payload. |
-| **Level 3: Inline Caveat** | Extraction / Retrieval Failure | Snappy patch-to-region propagated relevance score drops below baseline; OCR confidence < 0.85.10 | Dull, muted color tones; sketchy, hand-drawn vector borders over ungrounded blocks. | Active verification; user clicks inline citation badge to view source document layout. | Switch context to a basic text preview and disable advanced rich text formatting. |
+| **Level 3: Inline Caveat** | Extraction / Retrieval Failure | Snappy patch-to-region propagated relevance score drops below baseline; OCR confidence < 0.85. | Dull, muted color tones; sketchy, hand-drawn vector borders over ungrounded blocks. | Active verification; user clicks inline citation badge to view source document layout. | Switch context to a basic text preview and disable advanced rich text formatting. |
 | **Level 4: Approval Gate** | Action / Tool-State Uncertainty | Model attempts to execute non-idempotent tool over ambiguous parameters. | Orange border highlights; modal window displaying complete parameter diffs and costs. | Explicit confirmation; user must slide or click a dual-control confirmation gate. | Halt execution; save populated arguments to the session state; flag for manual review. |
 | **Level 5: Fail-Closed** | Security / Permission / Quota Breach | Robust z-score hubness check flags indexing poison; tenant ID mismatch. | Full-screen red error overlay; unclickable, locked controls; explicit failure disclosure. | Complete cessation; user escalates to platform administrator. | Revoke all temporary session credentials, flush local caches, and close WebSocket threads. |
 
@@ -3845,11 +3845,11 @@ To eliminate the cognitive load of raw percentages, these multidimensional confi
 
 | Confidence Dimension | Underlying Metric Source | Target Thresholds | Optimal UI Presentation | Action-Guidance Labeling | Cognitive Bias Risk |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **Answer Correctness** | Model-weight log-probability of generated text tokens. | High: >= 0.95 Medium: 0.70 - 0.94 Low: < 0.70.16 | Muted gray text for low; standard black for high. Hedges "likely" or "probably". | "Verify sources before applying" or "Safe to proceed with edits". | **Automation Bias:** Highly fluent text overrides low correctness signals. |
-| **Source Support** | Natural Language Inference (NLI) entailment score of claim against chunk. | High: >= 0.92 Medium: 0.75 - 0.91 Low: < 0.75.4 | Collapsible green (high) or yellow (medium) citation badges inline. | "Claim directly supported" or "Partial support; check context". | **Citation Theater:** Mere presence of citation badge implies support. |
-| **Extraction Quality** | Character-level OCR confidence; layout parsing node consistency. | High: >= 0.98 Medium: 0.85 - 0.97 Low: < 0.85.10 | Rendered image bounding box colored green, orange, or red. | "High quality scan" or "Poor resolution; characters may drift". | **Over-Precision Bias:** User trusts extracted numbers blindly due to grid display. |
-| **Tool Execution** | API response code matches; JSON-schema validator matches plan. | Success: 1.00 Pending: 0.50 Failed: 0.00.4 | Live step checkbox timeline; rotating progress circle. | "Transaction settled" or "API timeout; checking ledger". | **Complacency Bias:** User assumes backend writes succeeded when API times out. |
-| **Model Routing** | Router cost-to-capability distance score; window headroom. | Optimal: >= 0.90 Fallback: < 0.90.3 | "Efficient Mode" banner vs "Deliberative Mode" badge. | "Running in efficient mode; complex citations disabled". | **Algorithm Aversion:** User rejects fallback model due to subtle phrasing shifts. |
+| **Answer Correctness** | Model-weight log-probability of generated text tokens. | High: >= 0.95 Medium: 0.70 - 0.94 Low: < 0.70. | Muted gray text for low; standard black for high. Hedges "likely" or "probably". | "Verify sources before applying" or "Safe to proceed with edits". | **Automation Bias:** Highly fluent text overrides low correctness signals. |
+| **Source Support** | Natural Language Inference (NLI) entailment score of claim against chunk. | High: >= 0.92 Medium: 0.75 - 0.91 Low: < 0.75. | Collapsible green (high) or yellow (medium) citation badges inline. | "Claim directly supported" or "Partial support; check context". | **Citation Theater:** Mere presence of citation badge implies support. |
+| **Extraction Quality** | Character-level OCR confidence; layout parsing node consistency. | High: >= 0.98 Medium: 0.85 - 0.97 Low: < 0.85. | Rendered image bounding box colored green, orange, or red. | "High quality scan" or "Poor resolution; characters may drift". | **Over-Precision Bias:** User trusts extracted numbers blindly due to grid display. |
+| **Tool Execution** | API response code matches; JSON-schema validator matches plan. | Success: 1.00 Pending: 0.50 Failed: 0.00. | Live step checkbox timeline; rotating progress circle. | "Transaction settled" or "API timeout; checking ledger". | **Complacency Bias:** User assumes backend writes succeeded when API times out. |
+| **Model Routing** | Router cost-to-capability distance score; window headroom. | Optimal: >= 0.90 Fallback: < 0.90. | "Efficient Mode" banner vs "Deliberative Mode" badge. | "Running in efficient mode; complex citations disabled". | **Algorithm Aversion:** User rejects fallback model due to subtle phrasing shifts. |
 
 This granular mapping prevents the thundering herd of raw numbers from overwhelming the operator while ensuring that critical, dimension-specific failures (such as a high-correctness answer built on zero source support) are made immediately legible.
 
@@ -3894,7 +3894,7 @@ Furthermore, the interface must deploy specific UX patterns to handle anomalous 
 
 * **Conflicting Sources**: When retrieved chunks present contradictory facts (e.g., Document A states "12% margin" while Document B states "14%"), the interface must render a split-screen comparative card with a yellow conflict indicator, forcing the user to manually select which document's authority governs the active transaction.  
 * **Stale Sources**: If retrieved chunks exceed their configured time-to-live thresholds, the citation badge must be styled with a gray clock icon and a freshness label showing the last-modified date, prompting the user to click a "Re-fetch Live Data" action button before proceeding.  
-* **Partial Retrieval**: If a multi-page continuation table is cut off by the retrieval pipeline, the interface must flag the boundary with a dotted baseline indicator and present a "Retrieve Surrounding Context" control to expand the document bounding box dynamically by 10%.4  
+* **Partial Retrieval**: If a multi-page continuation table is cut off by the retrieval pipeline, the interface must flag the boundary with a dotted baseline indicator and present a "Retrieve Surrounding Context" control to expand the document bounding box dynamically by 10%.  
 * **Inaccessible/Missing Sources**: If a document is deleted from S3 but remains in the vector index cache, the system must render a grayed-out citation placeholder with a "Source Inaccessible" caveat, blocking downstream tool actions that rely on the file’s verified presence.  
 * **Degraded-Mode Citations**: Under active model downgrades or API throttling, the system falls back to displaying simple document file names and plain-text paragraph snippets, disabling expensive real-time visual coordinate rendering to conserve network bandwidth.
 
@@ -3934,7 +3934,7 @@ To display these parameters on the user interface, the system maps the verified 
 | **Model Generation** | `c2pa.actions.v2` with `digitalSourceType` set to `trainedAlgorithmicMedia`. | Inline Shield Badge: "AI Generated" with link to model provider certificate. | Sigstore public transparency log (Rekor) Merkle inclusion proof. | **Signature Spoofing:** Attacker signs malicious text using a self-signed cert. |
 | **Human-Edited Output** | `c2pa.actions` with action string set to `c2pa.edited`; `parentOf` links. | Chronological edit history stack; green (added) and red (removed) character diff view. | Cryptographic hash links parent manifest to the active edited manifest. | **History Stripping:** Non-C2PA aware editors strip intermediate manifests. |
 | **Cached Answer** | `c2pa.hash.data` matching the Redis cache key hash; owner signature check. | Freshness Badge: "Showing cached response from [timestamp]". | Hashed tenant scope credentials match active session JWT. | **Timing Side-Channel:** Guessing tokens leaks cached data prefixes. |
-| **Voice Streaming** | Spectral PerTH watermark payload; signed dynamic WebRTC stream hash. | Liveness Shield: "Verified Dynamic Voice Connection". | Real-time anti-spoofing classifier returns Mamba-SSM score > 0.98.10 | **Acoustic Spoofing:** AI-generated deepfake clone bypasses biometrics. |
+| **Voice Streaming** | Spectral PerTH watermark payload; signed dynamic WebRTC stream hash. | Liveness Shield: "Verified Dynamic Voice Connection". | Real-time anti-spoofing classifier returns Mamba-SSM score > 0.98. | **Acoustic Spoofing:** AI-generated deepfake clone bypasses biometrics. |
 
 This matrix enforces the absolute rule that no verification badge can render on screen unless the underlying client has recursively verified the signature and byte-level hashes of the asset.
 
@@ -4122,8 +4122,8 @@ The human-system interface functions as the operational cockpit that coordinates
 | **AI-ENG-Z** | Volume 9: System Telemetry | Standardized OpenTelemetry JSON schemas with PII masking algorithms. | Redact credentials and API keys in log streams before writing to SIEM. | Purge logs automatically if unmasked sensitive fields are detected. |
 | **AI-ENG-AA** | Volume 9: Reliance Evals | Case-wise trust-calibration ratings paired with objective accuracy labels. | Block production software releases in CI/CD if injection protection scores drop. | Revert the active release branch to the last stable container image. |
 | **AI-ENG-AB** | Volume 9: Audit & Replay | Cryptographically signed C2PA manifest stores and database transaction hashes. | Store complete variable dependency maps alongside conversation traces. | Log unhashed transaction details inside local syslog volumes. |
-| **AI-ENG-AC** | Volume 9: Incident Response | Index quarantine playbooks managing Adversarial Hubness. | Rebuild HNSW vector indexes from safe backups if poisoning is flagged. | Terminate active vector search; fall back to relational database keyword query. |
-| **AI-ENG-AJ** | Volume 10: Reference Blueprints | Multi-tenant pgvector database schema configuration maps. | PostgreSQL enforces Row-Level Security checks on every similarity query. | Separate active customer data into physically isolated database partitions. |
+| **AI-ENG-AC** | Volume 10: AI Operations | Trust-calibration incident playbooks covering broken provenance signatures, citation drift, and silent approval-gate bypasses. | Freeze automated mutations and roll back UI confidence/citation rules when false-confidence spikes exceed thresholds. | Fall back to read-only unverified-draft banners and manual operator review queues until calibration is restored. |
+| **AI-ENG-AJ** | Volume 12: AI System Design Patterns | Reference blueprints combining confidence display, C2PA provenance inspection, approval gates, and compensating-transaction UI flows. | Enforce explicit preview-before-commit and reversible state-machine patterns across copilot and workflow-automation architectures. | Isolate high-impact human-review interfaces behind deterministic approval queues rather than direct chat-driven writes. |
 
 ## Strategic Conclusions and Architectural Recommendations
 
@@ -4204,9 +4204,9 @@ Never compromise data isolation, tenant partitioning, or security boundaries to 
 - He, J., & Liu, J. (2025). *Not All Transparency Is Equal: Source Presentation Effects on Attention, Interaction, and Persuasion in Conversational Search*. arXiv:2512.12207. https://arxiv.org/abs/2512.12207
 - Ghosh, A., Sarkar, A., Lindley, S., & Poelitz, C. (2026). *An Experimental Comparison of Cognitive Forcing Functions for Execution Plans in AI-Assisted Writing: Effects on Trust, Overreliance, and Perceived Critical Thinking*. arXiv:2601.18033. https://arxiv.org/abs/2601.18033
 - Ventura, A., Katzke, T., Corazza, J., & Yalçıner, M. (2026). *Exploring Trust Calibration in XAI: The Impact of Exposing Model Limitations to Lay Users*. arXiv:2605.18036. https://arxiv.org/abs/2605.18036
-- Coalition for Content Provenance and Authenticity (C2PA). (2025). *C2PA Technical Specification (v2.3) and Content Credentials Explainer*. https://spec.c2pa.org/
-- Amazon Web Services. *Saga Pattern — AWS Prescriptive Guidance*. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
-- Microsoft Azure Architecture Center. *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
+- Coalition for Content Provenance and Authenticity (C2PA). (2026). *C2PA Technical Specification v2.5*. Coalition for Content Provenance and Authenticity. https://spec.c2pa.org/
+- Amazon Web Services. (2025). *Saga Pattern — AWS Prescriptive Guidance*. AWS Prescriptive Guidance. https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/saga.html
+- Microsoft Azure Architecture Center. (2025). *Compensating Transaction Pattern*. Microsoft Learn. https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction
 
 ---
 

@@ -411,8 +411,8 @@ This allowed the attacker to compromise downstream developer systems, modify act
 | **Python Packages** | Typosquatting; malicious `setup.py` scripts. | Pinned lockfiles; transitive dependency analysis; license scans. |
 | **npm Packages** | Silently executed postinstall hooks. | Audit npm install logs; disable script execution (`--ignore-scripts`). |
 | **CUDA / GPU Drivers** | Kernel-level vulnerabilities; privilege escalation. | Lockstep version alignment; isolate driver namespaces. |
-| **Inference Runtimes** | Configuration inject vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
-| **Vector Databases** | Pre-auth race conditions (CVE-2026-45829). | Restrict network access to trusted IPs; use Rust backends. |
+| **Inference Runtimes** | Configuration injection vulnerabilities (CVE-2026-4372). | Upgrade to Transformers version 5.3.0 or later; disable remote loaders. |
+| **Vector Databases** | Pre-authentication code injection / RCE via untrusted embedding configs (CVE-2026-45829, ChromaDB 1.0.0–1.5.8). | Upgrade to ChromaDB 1.5.9 or later; disable untrusted remote code execution and restrict network access. |
 | **Document Parsers** | Memory corruption; unhandled XML entity exploits. | Run parsing operations inside isolated gVisor container sandboxes. |
 | **Browser Engines** | Phishing redirections; local token theft. | Run Remote Browser Isolation (RBI); disable local storage. |
 | **Workflow Engines** | Quadratic token loop cost exhaustion. | Enforce strict gateway limits on loop execution turns. |
@@ -801,7 +801,7 @@ Prior to approving the production deployment of an AI system, the enterprise com
 
 * [ ] **Data Lineage Provenance:** Training and fine-tuning datasets are bound to machine-readable data cards with verified source signatures.  
 * [ ] **Poisoning Inspections:** Ingestion pipelines run spectral signature audits over new corpus uploads to identify feature-space backdoor anomalies.  
-* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.2  
+* [ ] **HubScan Integration:** Vector indexes run HubScan daily to flag and isolate adversarial hubs with robust z-scores greater than 5.0.  
 * [ ] **Database Row-Level Security:** PostgreSQL pgvector multi-tenant tables enforce RLS policies, isolating searches directly at the database engine level.
 
 ### Runtime and Tool Surfaces

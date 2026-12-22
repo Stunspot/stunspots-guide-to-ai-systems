@@ -393,7 +393,7 @@ To bypass the structural costs of cascades, architects deploy semantic routers (
 Speculative decoding is a latency optimization that accelerates inference without changing the target model's output distribution.
 
 * **How it works:** A small draft model (e.g., Llama 3.2 1B) rapidly proposes k candidate tokens, which are verified in parallel by the target model (e.g., Llama 3.3 70B) in a single forward pass.
-* **Drafter Training (LK Losses):** Rather than traditional KL divergence training (which covers multiple modes and degrades draft accuracy), modern draft models are trained using Total Variation (TV) minimization or LK losses. This approach directly maximizes the token acceptance rate alpha 32, where:
+* **Drafter Training (LK Losses):** Rather than traditional KL divergence training (which covers multiple modes and degrades draft accuracy), modern draft models are trained using Total Variation (TV) minimization or LK losses. This approach directly maximizes the token acceptance rate alpha, where:
 
 ```text
 alpha = 1 - TV(p, q)
@@ -988,7 +988,7 @@ Every adaptation run must generate a structured, immutable Adaptation Card (or A
 ### Serving & Deployment Constraints
 
 * **Serving Engine**: `vLLM v0.6+` (with Punica/SGMV multi-LoRA support).
-* **HBM Allocation Profile**: Pre-allocate dynamic LoRA buffers to --max-lora-rank 16.8
+* **HBM Allocation Profile**: Pre-allocate dynamic LoRA buffers to `--max-lora-rank 16`.
 * **Co-Existence Restrictions**: May stack alongside system-wide safety guardrail adapters, but cannot stack alongside other custom customer-facing parser adapters.
 * **P95 Latency SLA Limit**: 85 ms TTFT at concurrency 32.
 * **Rollback & Reconsideration Triggers**:
@@ -2094,7 +2094,7 @@ Formally, the Artifact Dependency Graph is modeled as a Directed Acyclic Graph (
 ```text
 G = (V, E)
 ```
-Where V represents the set of heterogeneous system component nodes (models, prompts, schemas, corpus chunks) 30, and E represents directed, typed dependency edges (e.g., REBUILDS, VALIDATES, STEERS).
+Where V represents the set of heterogeneous system component nodes (models, prompts, schemas, corpus chunks), and E represents directed, typed dependency edges (e.g., REBUILDS, VALIDATES, STEERS).
 These dependencies are captured at compilation time through static analysis of configuration files and abstract syntax trees (ASTs), and at runtime by parsing trace spans (such as OpenTelemetry payload contexts).
 The graph acts as an automated impact analysis engine. When a code or configuration pull request is submitted, the CI/CD pipeline traverses the DAG to execute only the relevant evaluation suites, eliminating unnecessary compute overhead.
 
