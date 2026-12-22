@@ -39,6 +39,7 @@ Browse the full library:
 
 ## Start Here
 
+- [Latest Release (`v1.1`)](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) — download the full repository ZIP (no Git required) or read release notes.
 - [Canon Map](./docs/canon-map.md)
 - [Agents, Skills, Augments, Tools, and Capabilities](./docs/agents-skills-augments-tools-and-capabilities.md)
 - [Worked Example — Same Task, Three Prompting Paradigms](./docs/worked-example-promptcraft.md)
@@ -61,19 +62,25 @@ Browse the full library:
 - [Volume 11 — Product, Business, and Organizational Architecture](./docs/volume-11/)
 - [Volume 12 — Engineering Method and System Doctrine](./docs/volume-12/)
 
-## Knowledge Packs
+## Knowledge Packs & 60-Second Quickstart
 
 The canonical source reports live in [`/docs/`](./docs/).
 
 For AI Projects, RAG systems, NotebookLM-style tools, and long-context workspaces, the Guide also includes bundled knowledge packs:
 
-| Pack | Location | Best Use |
-|---|---|---|
-| **By Volume** | [`/knowledge-packs/by-volume/`](./knowledge-packs/by-volume/) | Twelve files, one per canon volume. |
-| **By Part** | [`/knowledge-packs/by-part/`](./knowledge-packs/by-part/) | Recommended default. Five larger files grouped by major canon part. Useful when file count is limited. |
-| **Omnibus** | [`/knowledge-packs/omnibus/`](./knowledge-packs/omnibus/) | Full canon in one file. Best for archival, local search, or systems that handle large single-file knowledge sources well. |
+| Pack | Location | Files & Size | Best Use |
+|---|---|---|---|
+| **By Part** | [`/knowledge-packs/by-part/`](./knowledge-packs/by-part/) | 5 files (`452 KB–1.06 MB`, `2.98 MB` total) | Recommended default. Broad coverage with low file count. |
+| **By Volume** | [`/knowledge-packs/by-volume/`](./knowledge-packs/by-volume/) | 12 files (`200–371 KB`, `2.98 MB` total) | Smaller upload units and cleaner retrieval boundaries. |
+| **Omnibus** | [`/knowledge-packs/omnibus/`](./knowledge-packs/omnibus/) | 1 file (`2.97 MB`) | Full canon in one file for archival, local search, or NotebookLM-style single-file ingestion. |
 
 Most users should start with the **By Part** pack. It preserves the canon’s structure while avoiding both extremes: one giant file or 37 separate reports.
+
+**How to load and verify in 60 seconds:**
+1. **Download:** Grab the [latest release ZIP](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) (no Git required), download only the needed `.md` files from [`knowledge-packs/by-part/`](./knowledge-packs/by-part/), or `git clone` the repo for custom RAG indexing.
+2. **Upload:** Attach the 1–2 relevant parts (or all 5 `by-part` files if your platform permits) to your Claude Project, ChatGPT Project / Custom GPT, Gemini Gem, or NotebookLM workspace, and confirm no file was truncated.
+3. **Frame & smoke-test:** Add the starter instruction from [Suggested Instruction in How to Use This Canon](./docs/how-to-use-this-canon.md#suggested-instruction), then ask: *"Design a customer refund agent that cannot issue unauthorized payouts."* A working setup should separate model judgment from code-enforced tool contracts and post-action verification (`AI-ENG-N`, `AI-ENG-O`) instead of relying on prompt-only warnings.
+4. **Recover if needed:** If an upload is rejected or retrieval feels diffuse, step down from **Omnibus** → **By Part** → **By Volume** → individual report under `docs/volume-XX/`. If responses turn into verbose summaries of the canon rather than direct design answers, narrow the upload to 1–2 relevant reports and instruct the model to produce the requested design or diagnosis directly. See the [Reliable Use Loop in How to Use This Canon](./docs/how-to-use-this-canon.md#a-reliable-use-loop) for the full workflow.
 
 ---
 

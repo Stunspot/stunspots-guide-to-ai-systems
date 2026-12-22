@@ -35,16 +35,16 @@ Before uploading, check the platform’s current file-size, file-count, retentio
 
 ## A Reliable Use Loop
 
-1. **Choose the smallest useful unit.** Start with one report, one volume, or one part rather than the entire canon.
+1. **Choose the smallest useful unit.** Start with one report, one volume (`200–371 KB`), or one part (`452 KB–1.06 MB`) rather than the entire `2.97 MB` canon. Download from the [latest GitHub release ZIP](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) (no Git required), directly from [`knowledge-packs/by-part/`](https://github.com/Stunspot/stunspots-guide-to-ai-systems/tree/main/knowledge-packs/by-part), or via `git clone`.
 2. **Upload or index it.** Confirm that the platform accepted the complete file and did not silently truncate or reject it.
 3. **Frame the task.** Tell the model what you are designing or reviewing, which constraints matter, and how the Guide should be used.
-4. **Run a retrieval probe.** Ask one task-specific question whose answer should draw on a named report or canon handle.
-5. **Inspect the evidence.** Confirm that the response applies a relevant passage or principle instead of merely repeating your instruction or inventing canon language.
+4. **Run a retrieval probe.** Ask one task-specific question whose answer should draw on a named report or canon handle—for example: *"Design a customer refund agent that cannot execute unauthorized money transfers."*
+5. **Inspect the evidence.** Confirm that the response applies concrete architecture principles (such as code-enforced tool contracts and action verification from `AI-ENG-N` and `AI-ENG-O`, or bounded authority patterns from the [refund-agent worked example](./worked-example-refund-agent.md)) instead of merely repeating prompt warnings or inventing canon language.
 6. **Verify consequential claims.** Current primary sources, executable system behavior, approved policy, and qualified domain review outrank the Guide.
 
 Successful loading means the system can retrieve and apply relevant doctrine with traceable report context. It does not, by itself, prove better model performance.
 
-If an upload is rejected or retrieval becomes diffuse, step down from omnibus → by part → by volume → individual report. If a pack and a canonical source report disagree, the report in [`/docs/`](./) is authoritative. If the model cannot identify a relevant report, narrow the loaded material or improve the indexing and metadata before adding more context.
+If an upload is rejected or retrieval becomes diffuse, step down from omnibus → by part → by volume → individual report. If responses turn into robotic or bloated summaries of the Guide instead of solving your task, trim the loaded files to 1–2 task-relevant reports and instruct the model to produce the requested architecture or diagnosis directly. If a pack and a canonical source report disagree, the report in [`/docs/`](./) is authoritative. If the model cannot identify a relevant report, narrow the loaded material or improve the indexing and metadata before adding more context.
 
 ---
 
