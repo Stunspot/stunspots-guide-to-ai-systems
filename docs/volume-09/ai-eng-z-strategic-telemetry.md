@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift"
+description: "Covers LLM observability as a first-class engineering discipline."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-z
+  - strategic
+  - telemetry
+  - traces
+  - tokens
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ad
+    resource: "/volume-10/ai-eng-ad-governance-architecture.md"
+    title: "AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability"
+  - id: canon-ai-eng-aj
+    resource: "/volume-12/ai-eng-aj-ai-system-design-patterns.md"
+    title: "AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints"
+  - id: canon-ai-eng-b
+    resource: "/volume-01/ai-eng-b-context-architecture.md"
+    title: "AI-ENG-B — Context Architecture - State Management & The Tenure Principle"
+  - id: canon-ai-eng-d
+    resource: "/volume-02/ai-eng-d-corpus-engineering.md"
+    title: "AI-ENG-D — Corpus Engineering - Data Provenance, Knowledge Hygiene & Source Authority"
+  - id: canon-ai-eng-e
+    resource: "/volume-02/ai-eng-e-retrieval-pipeline.md"
+    title: "AI-ENG-E — The Retrieval Pipeline - RAG Architecture, Hybrid Search & Semantic Injection"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-Z"
+x-cd-volume: "Volume 9 — Observability, Evaluation, and Verification"
+x-cd-part: "Part IV — Evaluation, Operations, and Governance (Volumes 9–10)"
+---
 # AI-ENG-Z — Strategic Telemetry - Traces, Tokens, Latency & Semantic Drift
 
 ## Doctrinal Foundations and the Green Dashboard Fallacy

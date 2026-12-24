@@ -1,3 +1,33 @@
+---
+type: Reference
+title: "AI-ENG-F — Knowledge Freshness, Conflict Detection & Context Rot Prevention"
+description: "Focuses on the decay of information over time."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-f
+  - freshness
+  - conflict
+  - detection
+  - context
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-F"
+x-cd-volume: "Volume 2 — Knowledge, Data, and Corpus Engineering"
+x-cd-part: "Part I — Foundations of AI Systems (Volumes 1–4)"
+---
 # AI-ENG-F — Knowledge Freshness, Conflict Detection & Context Rot Prevention
 
 ## Section 1: The Phenomenology of Context Rot and Session Decay

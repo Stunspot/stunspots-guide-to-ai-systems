@@ -1,3 +1,57 @@
+---
+type: Playbook
+title: "AI-ENG-S — Production Pathologies - Hallucination, Malformed Output & Runaway Behavior"
+description: "Covers hallucinated tool calls, malformed JSON, broken schemas, invalid citations, instruction loss, tool loops, brittle chains, contradictory outputs, non-deterministic regressions, and production failure patterns that do no."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-s
+  - production
+  - pathologies
+  - hallucination
+  - malformed
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-aj
+    resource: "/volume-12/ai-eng-aj-ai-system-design-patterns.md"
+    title: "AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints"
+  - id: canon-ai-eng-t
+    resource: "/volume-07/ai-eng-t-boundary-defense.md"
+    title: "AI-ENG-T — Boundary Defense - Prompt Injection, Data Leakage & Tenant Isolation"
+  - id: canon-ai-eng-u
+    resource: "/volume-07/ai-eng-u-ai-supply-chain-security.md"
+    title: "AI-ENG-U — AI Supply Chain Security - Models, Datasets, Dependencies & Tool Surfaces"
+  - id: canon-ai-eng-v
+    resource: "/volume-07/ai-eng-v-resource-abuse-cost-bombs-unbounded-consumption.md"
+    title: "AI-ENG-V — Resource Abuse, Cost Bombs & Unbounded Consumption"
+  - id: canon-ai-eng-w
+    resource: "/volume-08/ai-eng-w-ux-resilience.md"
+    title: "AI-ENG-W - UX Resilience - Model Routing, Fallback Chains & Degraded-Mode Grace"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-S"
+x-cd-volume: "Volume 7 — Failure, Security, and Hostile Environments"
+x-cd-part: "Part III — Failure, Security, and Resilience (Volumes 7–8)"
+---
 # AI-ENG-S — Production Pathologies - Hallucination, Malformed Output & Runaway Behavior
 
 ## Doctrinal Foundations: The Fail-Closed Paradigm

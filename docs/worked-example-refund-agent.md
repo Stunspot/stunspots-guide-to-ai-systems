@@ -1,7 +1,25 @@
 ---
-title: Worked Example — A Refund Agent Without Giving the Model a Wallet
+type: Playbook
+title: "Worked Example — A Refund Agent Without Giving the Model a Wallet"
+description: "Demonstrates separating probabilistic model judgment from deterministic tool contracts, policy gates, and post-action verification in a live refund workflow."
+tags:
+  - ai-systems
+  - agents
+  - tool-contracts
+  - action-verification
+  - worked-example
+  - companion
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-companion: true
 ---
-
 # Worked Example — A Refund Agent Without Giving the Model a Wallet
 
 > **Evidence boundary:** This is a synthetic architecture demonstration. It is not a deployment report, benchmark, model evaluation, security assessment, or claim of measured improvement. No model or payment-processor calls were made. The evidence here is traceability from canon principle to proposed control and deterministic acceptance case.

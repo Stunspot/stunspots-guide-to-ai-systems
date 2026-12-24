@@ -1,7 +1,25 @@
 ---
-title: Agents, Skills, Augments, Tools, and Capabilities
+type: Reference
+title: "Agents, Skills, Augments, Tools, and Capabilities"
+description: "Clarifies the operational boundaries between agents, skills, augments, tools, MCP servers, and capabilities across modern AI harnesses."
+tags:
+  - ai-systems
+  - agents
+  - skills
+  - augments
+  - tools
+  - companion
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-companion: true
 ---
-
 # Agents, Skills, Augments, Tools, and Capabilities
 
 > **Evidence boundary:** This page defines the canon's public architecture vocabulary. It does not claim that a named package is installed, discoverable, invoked, healthy, published, or useful. Those are separate states requiring separate evidence.

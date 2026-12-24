@@ -45,3 +45,7 @@ Use **Omnibus** when you want the entire canon as one searchable local file or a
 Use **Source Reports** when you are cloning the repo, building a precise RAG index, citing specific reports, or editing the canon.
 
 Pack presence and report-heading coverage are checked by the repository’s deterministic validation gate. That establishes packaging completeness, not model retrieval quality or factual correctness.
+
+## OKF v0.3 Agent Bundle
+
+For OKF v0.3 agents (`okf-consume` / `scan.py`), point directly at the `/docs/` bundle root (`docs/index.md` + `docs/log.md` + 37 canonical `Reference`/`Playbook` reports + 3 companion guides). The derived `by-part/`, `by-volume/`, and `omnibus/` packs live outside `/docs/` to prevent duplicate ingestion.

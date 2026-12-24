@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy"
+description: "Covers INT8, INT4, FP8, AWQ, GPTQ, pruning, speculative decoding, draft models, constrained decoding, sampling behavior, and quality degradation boundaries."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-k
+  - weight
+  - dynamics
+  - quantization
+  - compression
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ad
+    resource: "/volume-10/ai-eng-ad-governance-architecture.md"
+    title: "AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability"
+  - id: canon-ai-eng-g
+    resource: "/volume-03/ai-eng-g-model-selection.md"
+    title: "AI-ENG-G — Model Selection - Capability Fit, Deployment Fit & Failure Tolerance"
+  - id: canon-ai-eng-h
+    resource: "/volume-03/ai-eng-h-model-adaptation.md"
+    title: "AI-ENG-H — Model Adaptation - Fine-Tuning, LoRA, Preference Tuning & Distillation"
+  - id: canon-ai-eng-i
+    resource: "/volume-03/ai-eng-i-regression-control.md"
+    title: "AI-ENG-I — Regression Control - Model Registries, Rollouts & Behavioral Drift"
+  - id: canon-ai-eng-j
+    resource: "/volume-04/ai-eng-j-throughput-mechanics.md"
+    title: "AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-K"
+x-cd-volume: "Volume 4 — Runtime Architecture and Inference Mechanics"
+x-cd-part: "Part I — Foundations of AI Systems (Volumes 1–4)"
+---
 # AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy
 
 ## Architectural Foundations of Weight Dynamics

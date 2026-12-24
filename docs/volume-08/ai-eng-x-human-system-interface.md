@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-X — Human-System Interface: Trust Calibration, Provenance & Control"
+description: "Covers uncertainty display, citation UX, explanation design, approval flows, edit capture, undo mechanisms, confidence signaling, human correction loops, and interfaces that prevent both overtrust and undertrust."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-x
+  - human-system
+  - interface
+  - trust
+  - calibration
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-a
+    resource: "/volume-01/ai-eng-a-model-steering.md"
+    title: "AI-ENG-A - Model Steering - Harness Engineering, Prompt Semantics, and Adaptation Choice"
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-aj
+    resource: "/volume-12/ai-eng-aj-ai-system-design-patterns.md"
+    title: "AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints"
+  - id: canon-ai-eng-d
+    resource: "/volume-02/ai-eng-d-corpus-engineering.md"
+    title: "AI-ENG-D — Corpus Engineering - Data Provenance, Knowledge Hygiene & Source Authority"
+  - id: canon-ai-eng-i
+    resource: "/volume-03/ai-eng-i-regression-control.md"
+    title: "AI-ENG-I — Regression Control - Model Registries, Rollouts & Behavioral Drift"
+  - id: canon-ai-eng-n
+    resource: "/volume-05/ai-eng-n-tool-contracts.md"
+    title: "AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-X"
+x-cd-volume: "Volume 8 — Resilience, Degraded Modes, and Human Trust"
+x-cd-part: "Part III — Failure, Security, and Resilience (Volumes 7–8)"
+---
 # AI-ENG-X — Human-System Interface: Trust Calibration, Provenance & Control
 
 ## Doctrinal Foundations: Interface as Reliance Calibration Infrastructure

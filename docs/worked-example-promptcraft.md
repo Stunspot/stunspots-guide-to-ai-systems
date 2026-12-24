@@ -1,7 +1,24 @@
 ---
-title: Worked Example — Same Task, Three Prompting Paradigms
+type: Playbook
+title: "Worked Example — Same Task, Three Prompting Paradigms"
+description: "Walks one concrete task through naive prompting, rigid checklists, and performance-seed Promptcraft to illustrate semantic traction per token."
+tags:
+  - ai-systems
+  - promptcraft
+  - worked-example
+  - model-steering
+  - companion
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-companion: true
 ---
-
 # Worked Example — Same Task, Three Prompting Paradigms
 
 > **Evidence boundary:** This exact synthetic comparison has not been run, so this page reports no result for these three arms. The Promptcraft doctrine it instantiates is distilled from four years of bleeding-edge prompting practice; what remains unresolved here is the causal contribution and runtime boundary of these exact constructions under frozen controls. A valid comparison requires frozen prompts, declared models and settings, retained outputs, calibrated scoring, and disclosed limitations.

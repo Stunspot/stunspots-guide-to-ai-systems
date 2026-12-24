@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture"
+description: "Covers vendor selection, open-source model strategy, local deployment, managed APIs, hybrid architectures, procurement realities, lock-in, licensing, data rights, security review, integration costs, exit plans, and the real t."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-ah
+  - build
+  - buy
+  - open
+  - source
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ad
+    resource: "/volume-10/ai-eng-ad-governance-architecture.md"
+    title: "AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability"
+  - id: canon-ai-eng-ae
+    resource: "/volume-10/ai-eng-ae-sustainable-ai.md"
+    title: "AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact"
+  - id: canon-ai-eng-af
+    resource: "/volume-11/ai-eng-af-ai-product-architecture.md"
+    title: "AI-ENG-AF — AI Product Architecture - Use-Case Selection, Workflow Fit & Value Design"
+  - id: canon-ai-eng-ag
+    resource: "/volume-11/ai-eng-ag-adoption-systems.md"
+    title: "AI-ENG-AG — Adoption Systems - Training, Feedback Loops & Change Management"
+  - id: canon-ai-eng-aj
+    resource: "/volume-12/ai-eng-aj-ai-system-design-patterns.md"
+    title: "AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-AH"
+x-cd-volume: "Volume 11 — Product, Business, and Organizational Architecture"
+x-cd-part: "Part V — Product Doctrine and Engineering Method (Volumes 11–12)"
+---
 # AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture
 
 ## Conceptual Glossary of AI Sourcing Architecture

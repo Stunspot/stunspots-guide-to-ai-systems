@@ -1,5 +1,11 @@
 ---
-title: Home
+okf_version: "0.3"
+title: "Stunspot's Guide to AI Systems"
+description: "Model-loadable operating canon for production AI systems (37 reports across 12 volumes, AI-ENG-A through AI-ENG-AK, plus 3 companion worked guides)."
+license: CC-BY-4.0
+x-cd-canon-slug: "ai-systems"
+x-cd-canon-version: "1.2"
+x-cd-repository: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
 ---
 
 <p align="center">
@@ -12,6 +18,7 @@ title: Home
 *A model-loadable operating canon for production AI systems.*
 
 ![Status: public canon](https://img.shields.io/badge/status-public_canon-darkgreen)
+![OKF](https://img.shields.io/badge/OKF-v0.3_conformant-teal)
 ![Reports: 37](https://img.shields.io/badge/reports-37-blue)
 ![Volumes: 12](https://img.shields.io/badge/volumes-12-blueviolet)
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-darkgrey)
@@ -40,7 +47,7 @@ Browse the full library: [Gateway Repo](https://github.com/Stunspot/stunspots-gu
 
 ## Start Here
 
-- [Latest Release (`v1.1`)](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest)
+- [Latest Release (`v1.2`)](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest)
 - [Canon Map](./canon-map.md)
 - [Agents, Skills, Augments, Tools, and Capabilities](./agents-skills-augments-tools-and-capabilities.md)
 - [Worked Example — Same Task, Three Prompting Paradigms](./worked-example-promptcraft.md)
@@ -236,8 +243,10 @@ Current-main original material is licensed under [CC BY 4.0](https://github.com/
 ├── CONTRIBUTING.md
 ├── SUPPORT.md
 ├── SECURITY.md
+├── manifest.json
 ├── scripts/
-│   └── check-docs.ps1
+│   ├── check-docs.ps1
+│   └── verify_okf.py
 ├── CITATION.cff
 ├── knowledge-packs/
 │   ├── by-volume/
@@ -245,6 +254,7 @@ Current-main original material is licensed under [CC BY 4.0](https://github.com/
 │   └── omnibus/
 └── docs/
     ├── index.md
+    ├── log.md
     ├── canon-map.md
     ├── agents-skills-augments-tools-and-capabilities.md
     ├── worked-example-promptcraft.md

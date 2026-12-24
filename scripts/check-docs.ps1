@@ -65,6 +65,12 @@ try {
         param([System.IO.FileInfo]$Report)
 
         $text = Get-NormalizedMarkdown $Report.FullName
+        if ($text.StartsWith("---`n")) {
+            $fmMatch = [regex]::Match($text, '\A---\n[\s\S]*?\n---\n+')
+            if ($fmMatch.Success) {
+                $text = $text.Substring($fmMatch.Length)
+            }
+        }
         $matches = [regex]::Matches($text, '(?m)^## Attribution[ \t]*$')
         if ($matches.Count -ne 1) {
             Add-Failure "$($Report.FullName) has $($matches.Count) attribution boundaries; expected 1."

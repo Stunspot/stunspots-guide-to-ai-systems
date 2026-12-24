@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination"
+description: "Covers Agents, capabilities, Skills, Augments, workers, delegation, multi-agent synthesis, agent loops, planning, reflection, decomposition, progressive capability loading, memory use, tool selection, scratchpads, state machi."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-m
+  - agentic
+  - orchestration
+  - autonomy
+  - boundaries
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ad
+    resource: "/volume-10/ai-eng-ad-governance-architecture.md"
+    title: "AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability"
+  - id: canon-ai-eng-aj
+    resource: "/volume-12/ai-eng-aj-ai-system-design-patterns.md"
+    title: "AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints"
+  - id: canon-ai-eng-b
+    resource: "/volume-01/ai-eng-b-context-architecture.md"
+    title: "AI-ENG-B — Context Architecture - State Management & The Tenure Principle"
+  - id: canon-ai-eng-c
+    resource: "/volume-01/ai-eng-c-economic-physics-of-inference.md"
+    title: "AI-ENG-C — The Economic Physics of Inference - Tradeoffs, Cost Attribution & System Margins"
+  - id: canon-ai-eng-i
+    resource: "/volume-03/ai-eng-i-regression-control.md"
+    title: "AI-ENG-I — Regression Control - Model Registries, Rollouts & Behavioral Drift"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-M"
+x-cd-volume: "Volume 5 — Agentic Systems and Tool-Using Architectures"
+x-cd-part: "Part II — Agentic and Multimodal Systems (Volumes 5–6)"
+---
 # AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination
 
 The transition of artificial intelligence from static generative engines to active organizational actors represents a major paradigm shift in software systems engineering. Traditional model serving operates on a request-response pattern characterized by isolated, stateless computations where the surrounding application logic maintains absolute control over execution paths. Conversely, agentic systems autonomously synthesize their execution paths at runtime, choosing tools, updating operational state, and modifying plans based on continuous environmental observations. This shift transfers system risk from single-call correctness to end-to-end behavioral predictability across temporal, resource-constrained, and non-stationary environments.  

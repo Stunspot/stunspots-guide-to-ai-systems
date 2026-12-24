@@ -1,6 +1,6 @@
 # Security Policy
 
-This repository contains Markdown knowledge materials for **Stunspot’s Guide to AI Systems**, not executable software.
+This repository contains Markdown knowledge materials for **Stunspot’s Guide to AI Systems**, not runtime application software (the only scripts are repository verification helpers under `scripts/check-docs.ps1` and `scripts/verify_okf.py`).
 
 ## Confidential First Contact
 
