@@ -9,6 +9,8 @@ abstract: >-
   tools, multimodal interfaces, security, resilience, evaluation,
   telemetry, governance, product architecture, and system doctrine.
 type: dataset
+version: "1.2"
+date-released: "2026-12-24"
 license: CC-BY-4.0
 url: "https://stunspot.github.io/stunspots-guide-to-ai-systems/"
 repository-code: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
@@ -30,3 +32,5 @@ keywords:
   - llm-systems
   - ai-evals
   - human-ai-interaction
+  - open-knowledge-format
+  - okf

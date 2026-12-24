@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-G — Model Selection - Capability Fit, Deployment Fit & Failure Tolerance"
+description: "Covers choosing models by task profile, reasoning depth, context length, tool use, modality, latency tolerance, cost ceiling, license constraints, language coverage, privacy requirements, hardware target, and acceptable failure modes."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-g
+  - model
+  - selection
+  - capability
+  - fit
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-a
+    resource: "/volume-01/ai-eng-a-model-steering.md"
+    title: "AI-ENG-A - Model Steering - Harness Engineering, Prompt Semantics, and Adaptation Choice"
+  - id: canon-ai-eng-b
+    resource: "/volume-01/ai-eng-b-context-architecture.md"
+    title: "AI-ENG-B — Context Architecture - State Management & The Tenure Principle"
+  - id: canon-ai-eng-c
+    resource: "/volume-01/ai-eng-c-economic-physics-of-inference.md"
+    title: "AI-ENG-C — The Economic Physics of Inference - Tradeoffs, Cost Attribution & System Margins"
+  - id: canon-ai-eng-h
+    resource: "/volume-03/ai-eng-h-model-adaptation.md"
+    title: "AI-ENG-H — Model Adaptation - Fine-Tuning, LoRA, Preference Tuning & Distillation"
+  - id: canon-ai-eng-i
+    resource: "/volume-03/ai-eng-i-regression-control.md"
+    title: "AI-ENG-I — Regression Control - Model Registries, Rollouts & Behavioral Drift"
+  - id: canon-ai-eng-j
+    resource: "/volume-04/ai-eng-j-throughput-mechanics.md"
+    title: "AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities"
+  - id: canon-ai-eng-m
+    resource: "/volume-05/ai-eng-m-agentic-orchestration.md"
+    title: "AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination"
+  - id: canon-ai-eng-n
+    resource: "/volume-05/ai-eng-n-tool-contracts.md"
+    title: "AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-G"
+x-cd-volume: "Volume 3 — Model Lifecycle and Adaptation"
+x-cd-part: "Part I — Foundations of AI Systems (Volumes 1–4)"
+---
 # AI-ENG-G — Model Selection - Capability Fit, Deployment Fit & Failure Tolerance
 
 ## Conceptual Foundations of Model Selection

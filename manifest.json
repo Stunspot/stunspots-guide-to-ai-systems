@@ -1,0 +1,53 @@
+{
+  "canon": {
+    "title": "Stunspot's Guide to AI Systems",
+    "subtitle": "The AI Engineering Systems Canon",
+    "slug": "ai-systems",
+    "version": "1.2",
+    "date_released": "2026-12-24",
+    "abstract": "A Markdown-native, model-loadable operating canon for production AI systems spanning 12 volumes and 37 reports (AI-ENG-A through AI-ENG-AK).",
+    "primary_audience": "OKF v0.3 agents, AI/RAG systems, long-context workspaces, agent builders, and production AI engineers.",
+    "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "spdx_license": "CC-BY-4.0",
+    "author": "Sam “stunspot” Walker / Collaborative Dynamics"
+  },
+  "okf": {
+    "spec_version": "0.3",
+    "bundle_root": "docs",
+    "index_file": "docs/index.md",
+    "log_file": "docs/log.md",
+    "concept_count": 40,
+    "canonical_report_count": 37,
+    "companion_guide_count": 3,
+    "concept_types": [
+      "Reference",
+      "Playbook"
+    ],
+    "reference_count": 30,
+    "playbook_count": 10,
+    "intentional_non_concept_docs": 15,
+    "excluded_derived_paths": [
+      "knowledge-packs/by-part",
+      "knowledge-packs/by-volume",
+      "knowledge-packs/omnibus"
+    ]
+  },
+  "repository": {
+    "full_name": "Stunspot/stunspots-guide-to-ai-systems",
+    "default_branch": "main",
+    "github_url": "https://github.com/Stunspot/stunspots-guide-to-ai-systems",
+    "pages_url": "https://stunspot.github.io/stunspots-guide-to-ai-systems/",
+    "citation_metadata": "CITATION.cff",
+    "verification_scripts": [
+      "scripts/check-docs.ps1",
+      "scripts/verify_okf.py"
+    ]
+  },
+  "counts": {
+    "source_reports": 37,
+    "volumes": 12,
+    "part_packs": 5,
+    "volume_packs": 12,
+    "omnibus_files": 1
+  }
+}

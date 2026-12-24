@@ -34,6 +34,7 @@ From the repository root, run:
 
 ```powershell
 ./scripts/check-docs.ps1
+python -B scripts/verify_okf.py
 ```
 
 The gate checks local Markdown targets, the canonical report count, fenced JSON syntax and completeness, exact canonical report bodies in each expected knowledge pack, the expected license text, citation-mirror consistency, shared published-brand-image custody, and packaging debris. It does not fact-check the canon or prove model quality.

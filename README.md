@@ -8,6 +8,7 @@
 *A model-loadable operating canon for production AI systems.*
 
 ![Status: public canon](https://img.shields.io/badge/status-public_canon-darkgreen)
+![OKF](https://img.shields.io/badge/OKF-v0.3_conformant-teal)
 ![Reports: 37](https://img.shields.io/badge/reports-37-blue)
 ![Volumes: 12](https://img.shields.io/badge/volumes-12-blueviolet)
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-darkgrey)
@@ -39,7 +40,7 @@ Browse the full library:
 
 ## Start Here
 
-- [Latest Release (`v1.1`)](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) — download the full repository ZIP (no Git required) or read release notes.
+- [Latest Release (`v1.2`)](https://github.com/Stunspot/stunspots-guide-to-ai-systems/releases/latest) — download the full repository ZIP (no Git required) or read release notes.
 - [Canon Map](./docs/canon-map.md)
 - [Agents, Skills, Augments, Tools, and Capabilities](./docs/agents-skills-augments-tools-and-capabilities.md)
 - [Worked Example — Same Task, Three Prompting Paradigms](./docs/worked-example-promptcraft.md)
@@ -64,7 +65,7 @@ Browse the full library:
 
 ## Knowledge Packs & 60-Second Quickstart
 
-The canonical source reports live in [`/docs/`](./docs/).
+The canonical source reports live in [`/docs/`](./docs/), which is also the repository's **Open Knowledge Format (OKF) v0.3** knowledge bundle root (`docs/index.md`, `docs/log.md`, 37 canonical reports tagged `Reference` / `Playbook`, plus 3 companion guides). Derived `by-part/`, `by-volume/`, and `omnibus/` packs stay outside `/docs/` so OKF agents never double-ingest them.
 
 For AI Projects, RAG systems, NotebookLM-style tools, and long-context workspaces, the Guide also includes bundled knowledge packs:
 
@@ -187,8 +188,10 @@ Read:
 ├── CONTRIBUTING.md
 ├── SUPPORT.md
 ├── SECURITY.md
+├── manifest.json
 ├── scripts/
-│   └── check-docs.ps1
+│   ├── check-docs.ps1
+│   └── verify_okf.py
 ├── CITATION.cff
 ├── knowledge-packs/
 │   ├── by-volume/
@@ -196,6 +199,7 @@ Read:
 │   └── omnibus/
 └── docs/
     ├── index.md
+    ├── log.md
     ├── canon-map.md
     ├── agents-skills-augments-tools-and-capabilities.md
     ├── worked-example-promptcraft.md

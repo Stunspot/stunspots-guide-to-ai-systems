@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities"
+description: "Covers the brutal physics of scaling inference."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-j
+  - throughput
+  - mechanics
+  - memory
+  - pressure
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ae
+    resource: "/volume-10/ai-eng-ae-sustainable-ai.md"
+    title: "AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact"
+  - id: canon-ai-eng-k
+    resource: "/volume-04/ai-eng-k-weight-dynamics.md"
+    title: "AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy"
+  - id: canon-ai-eng-l
+    resource: "/volume-04/ai-eng-l-model-serving-architecture.md"
+    title: "AI-ENG-L — Model Serving Architecture - Routing, Load Balancing & Deployment Topologies"
+  - id: canon-ai-eng-m
+    resource: "/volume-05/ai-eng-m-agentic-orchestration.md"
+    title: "AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination"
+  - id: canon-ai-eng-n
+    resource: "/volume-05/ai-eng-n-tool-contracts.md"
+    title: "AI-ENG-N — Tool Contracts - Function Calling, Schemas, Validation & Idempotency"
+  - id: canon-ai-eng-o
+    resource: "/volume-05/ai-eng-o-action-verification.md"
+    title: "AI-ENG-O — Action Verification - Planning, Execution, Observation & Recovery"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-J"
+x-cd-volume: "Volume 4 — Runtime Architecture and Inference Mechanics"
+x-cd-part: "Part I — Foundations of AI Systems (Volumes 1–4)"
+---
 # AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities
 
 Serving machine learning outputs under production-scale workload pressure is fundamentally a physical transport discipline. In the execution of transformer-based architectures, model intelligence is bound by memory movement before computation. Every inference request—encompassing input prompts, retrieved context, dynamic tool definitions, active session states, and generated tokens—is a physical memory allocation that competes for finite high-bandwidth memory (HBM), local cache lines, interconnect routing capacity, and clock cycles.

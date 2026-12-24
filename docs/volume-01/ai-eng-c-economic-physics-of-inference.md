@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-C — The Economic Physics of Inference - Tradeoffs, Cost Attribution & System Margins"
+description: "Defines the physical and financial laws of AI systems."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-c
+  - economic
+  - physics
+  - inference
+  - tradeoffs
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ae
+    resource: "/volume-10/ai-eng-ae-sustainable-ai.md"
+    title: "AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact"
+  - id: canon-ai-eng-af
+    resource: "/volume-11/ai-eng-af-ai-product-architecture.md"
+    title: "AI-ENG-AF — AI Product Architecture - Use-Case Selection, Workflow Fit & Value Design"
+  - id: canon-ai-eng-b
+    resource: "/volume-01/ai-eng-b-context-architecture.md"
+    title: "AI-ENG-B — Context Architecture - State Management & The Tenure Principle"
+  - id: canon-ai-eng-j
+    resource: "/volume-04/ai-eng-j-throughput-mechanics.md"
+    title: "AI-ENG-J — Throughput Mechanics - Memory Pressure, KV Cache, and Hardware Realities"
+  - id: canon-ai-eng-k
+    resource: "/volume-04/ai-eng-k-weight-dynamics.md"
+    title: "AI-ENG-K — Weight Dynamics - Quantization, Compression & Decoding Strategy"
+  - id: canon-ai-eng-l
+    resource: "/volume-04/ai-eng-l-model-serving-architecture.md"
+    title: "AI-ENG-L — Model Serving Architecture - Routing, Load Balancing & Deployment Topologies"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-C"
+x-cd-volume: "Volume 1 — The Informational/Epistemic Layer"
+x-cd-part: "Part I — Foundations of AI Systems (Volumes 1–4)"
+---
 # AI-ENG-C — The Economic Physics of Inference - Tradeoffs, Cost Attribution & System Margins
 
 ## Doctrinal Paradigm: Attribution Before Optimization

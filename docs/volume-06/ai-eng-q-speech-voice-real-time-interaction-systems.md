@@ -1,3 +1,57 @@
+---
+type: Reference
+title: "AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems"
+description: "Covers speech-to-text, text-to-speech, turn-taking, interruption handling, latency budgets, streaming generation, conversational repair, voice identity, accessibility, and the UX consequences of real-time AI behavior."
+tags:
+  - ai-systems
+  - ai-engineering
+  - ai-eng-q
+  - speech
+  - voice
+  - real-time
+  - interaction
+status: stable
+generated:
+  by: "team:collaborative-dynamics"
+  at: "2026-12-22T09:30:00Z"
+verified:
+  - by: "process:cd-canon-v1.1-reconciliation"
+    at: "2026-12-22T09:30:00Z"
+sources:
+  - id: canon-ai-eng-aa
+    resource: "/volume-09/ai-eng-aa-evals-architecture.md"
+    title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
+  - id: canon-ai-eng-ab
+    resource: "/volume-09/ai-eng-ab-verification-artifacts.md"
+    title: "AI-ENG-AB — Verification Artifacts - Auditability, Reproducibility & Evidence Trails"
+  - id: canon-ai-eng-ac
+    resource: "/volume-10/ai-eng-ac-ai-operations.md"
+    title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
+  - id: canon-ai-eng-ad
+    resource: "/volume-10/ai-eng-ad-governance-architecture.md"
+    title: "AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability"
+  - id: canon-ai-eng-aj
+    resource: "/volume-12/ai-eng-aj-ai-system-design-patterns.md"
+    title: "AI-ENG-AJ — AI System Design Patterns - Reference Architectures & Failure-Aware Blueprints"
+  - id: canon-ai-eng-b
+    resource: "/volume-01/ai-eng-b-context-architecture.md"
+    title: "AI-ENG-B — Context Architecture - State Management & The Tenure Principle"
+  - id: canon-ai-eng-c
+    resource: "/volume-01/ai-eng-c-economic-physics-of-inference.md"
+    title: "AI-ENG-C — The Economic Physics of Inference - Tradeoffs, Cost Attribution & System Margins"
+  - id: canon-ai-eng-l
+    resource: "/volume-04/ai-eng-l-model-serving-architecture.md"
+    title: "AI-ENG-L — Model Serving Architecture - Routing, Load Balancing & Deployment Topologies"
+  - id: ai-systems-canon
+    resource: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    title: "Stunspot's Guide to AI Systems (canonical repository)"
+    author: "human:stunspot"
+x-cd-canon: "Stunspot's Guide to AI Systems"
+x-cd-canon-version: "1.2"
+x-cd-report-code: "AI-ENG-Q"
+x-cd-volume: "Volume 6 — Multimodal and Interface-Controlling Systems"
+x-cd-part: "Part II — Agentic and Multimodal Systems (Volumes 5–6)"
+---
 # AI-ENG-Q — Speech, Voice, and Real-Time Interaction Systems
 
 Real-time voice systems represent a fundamental departure from traditional request-response text architectures. In a text-based system, information arrives as a complete, static artifact with explicit, deterministic boundaries. In contrast, spoken human interaction is a continuous, bi-directional, temporal stream where timing, pauses, overlaps, pitch, and physical acoustics carry critical semantic meaning. A real-time voice interaction system cannot be built merely by wrapping a text-based Large Language Model (LLM) in batch transcription and text-to-speech APIs. When voice interfaces are treated as text generation with audio input/output bolted on, the resulting systems fail under human conversational norms, manifesting high latency, false endpointing, fragile interruption mechanics, and unsafe tool execution on unstable transcripts.  
