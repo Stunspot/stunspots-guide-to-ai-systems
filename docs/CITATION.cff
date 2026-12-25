@@ -12,6 +12,10 @@ type: dataset
 version: "1.2"
 date-released: "2026-12-24"
 license: CC-BY-4.0
+doi: "10.5281/zenodo.25620055"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25620055"
 url: "https://stunspot.github.io/stunspots-guide-to-ai-systems/"
 repository-code: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
 authors:
