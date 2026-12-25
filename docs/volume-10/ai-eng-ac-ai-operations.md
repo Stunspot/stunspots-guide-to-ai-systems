@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: "AI-ENG-AC — AI Operations - Incident Response, Rollback & Runbook Design"
-description: "Covers AI-specific incidents, severity levels, triage, rollback, feature flags, kill switches, prompt hotfixes, corpus rollback, model rollback, user communication, incident review, and operational playbooks for failures that."
+description: "Covers AI-specific incidents, severity levels, triage, rollback, feature flags, kill switches, prompt hotfixes, corpus and model rollback, user communication, incident review, and operational failure playbooks."
 tags:
   - ai-systems
   - ai-engineering

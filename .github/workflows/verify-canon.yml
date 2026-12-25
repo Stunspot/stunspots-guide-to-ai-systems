@@ -1,0 +1,26 @@
+name: Verify canon
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-canon:
+    name: verify-canon
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify canonical report parity and repository custody
+        run: pwsh -NoProfile -File ./scripts/check-docs.ps1
+      - name: Verify OKF v0.3 & standards (zero-dependency)
+        run: python3 -B scripts/verify_okf.py
+      - name: Verify OKF v0.3 & standards (strict PyYAML)
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -B scripts/verify_okf.py

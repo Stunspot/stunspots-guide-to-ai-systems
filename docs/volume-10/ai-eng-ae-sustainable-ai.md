@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "AI-ENG-AE — Sustainable AI - Energy, Infrastructure Efficiency & Lifecycle Impact"
-description: "Covers energy-aware deployment, model sizing, hardware utilization, carbon-aware scheduling, efficient inference, lifecycle infrastructure costs, local vs."
+description: "Covers energy-aware deployment, model sizing, hardware utilization, carbon-aware scheduling, efficient inference, lifecycle infrastructure costs, and local versus cloud efficiency trade-offs."
 tags:
   - ai-systems
   - ai-engineering

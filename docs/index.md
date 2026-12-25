@@ -238,11 +238,18 @@ Current-main original material is licensed under [CC BY 4.0](https://github.com/
 ```text
 .
 ├── README.md
+├── AGENTS.md
+├── context7.json
+├── .zenodo.json
 ├── LICENSE.md
 ├── NOTICE.md
 ├── CONTRIBUTING.md
 ├── SUPPORT.md
 ├── SECURITY.md
+├── .github/
+│   └── workflows/
+│       ├── line-ending-policy.yml
+│       └── verify-canon.yml
 ├── manifest.json
 ├── scripts/
 │   ├── check-docs.ps1
@@ -261,6 +268,8 @@ Current-main original material is licensed under [CC BY 4.0](https://github.com/
     ├── worked-example-refund-agent.md
     ├── knowledge-packs.md
     ├── how-to-use-this-canon.md
+    ├── llms.txt
+    ├── robots.txt
     ├── CITATION.cff
     ├── _config.yml
     ├── _layouts/

@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "AI-ENG-AH — Build, Buy, Open Source & Vendor Strategy - Doctrinal Knowledge Base for Strategic Dependency Architecture"
-description: "Covers vendor selection, open-source model strategy, local deployment, managed APIs, hybrid architectures, procurement realities, lock-in, licensing, data rights, security review, integration costs, exit plans, and the real t."
+description: "Covers vendor selection, open-source model strategy, local deployment, managed APIs, hybrid architectures, procurement realities, lock-in, licensing, data rights, integration costs, exit plans, and total ownership economics."
 tags:
   - ai-systems
   - ai-engineering
