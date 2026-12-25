@@ -12,6 +12,7 @@
 ![Reports: 37](https://img.shields.io/badge/reports-37-blue)
 ![Volumes: 12](https://img.shields.io/badge/volumes-12-blueviolet)
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-darkgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25620055.svg)](https://doi.org/10.5281/zenodo.25620055)
 
 *Stunspot’s Guide to AI Systems* is a Markdown-native, model-loadable operating canon for production AI systems.
 
@@ -259,6 +260,6 @@ Please [open a correction or source-quality issue](https://github.com/Stunspot/s
 
 ## Citation, License, and Support
 
-- Cite the current repository state using [`CITATION.cff`](./CITATION.cff). For a reproducible citation, use a commit permalink, record the full commit SHA and access date, and use the `CITATION.cff` stored in that revision. Versioned archives may carry different metadata and license terms.
+- Cite the current repository state using [`CITATION.cff`](./CITATION.cff) or Zenodo Concept DOI [`10.5281/zenodo.25620055`](https://doi.org/10.5281/zenodo.25620055). For a reproducible citation, use a commit permalink, record the full commit SHA and access date, and use the `CITATION.cff` stored in that revision. Versioned archives may carry different metadata and license terms.
 - Current-main original material is licensed under [CC BY 4.0](./LICENSE.md); read the [copyright, attribution, and version notice](./NOTICE.md).
 - See [How to Use This Canon](./docs/how-to-use-this-canon.md), [Contributing](./CONTRIBUTING.md), [Support](./SUPPORT.md), and [Security](./SECURITY.md) for the relevant task path.

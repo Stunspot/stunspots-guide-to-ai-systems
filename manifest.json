@@ -9,7 +9,8 @@
     "primary_audience": "OKF v0.3 agents, AI/RAG systems, long-context workspaces, agent builders, and production AI engineers.",
     "license": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
     "spdx_license": "CC-BY-4.0",
-    "author": "Sam “stunspot” Walker / Collaborative Dynamics"
+    "author": "Sam “stunspot” Walker / Collaborative Dynamics",
+    "doi": "10.5281/zenodo.25620055"
   },
   "okf": {
     "spec_version": "0.3",

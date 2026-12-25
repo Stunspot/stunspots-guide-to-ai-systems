@@ -22,6 +22,7 @@ x-cd-repository: "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
 ![Reports: 37](https://img.shields.io/badge/reports-37-blue)
 ![Volumes: 12](https://img.shields.io/badge/volumes-12-blueviolet)
 ![License: CC BY 4.0](https://img.shields.io/badge/license-CC_BY_4.0-darkgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25620055.svg)](https://doi.org/10.5281/zenodo.25620055)
 
 *Stunspot’s Guide to AI Systems* is a Markdown-native, model-loadable operating canon for production AI systems.
 
