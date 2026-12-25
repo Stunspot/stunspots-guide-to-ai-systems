@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "AI-ENG-AD — Governance Architecture - Policy, Audit, Compliance & Accountability"
-description: "Covers lightweight AI governance, internal policy, audit trails, risk classification, procurement review, data handling, access control, approval workflows, documentation, accountability boundaries, and governance that engine."
+description: "Covers lightweight AI governance, internal policy, audit trails, risk classification, procurement review, data handling, access control, approval workflows, documentation, accountability boundaries, and practical engineering governance."
 tags:
   - ai-systems
   - ai-engineering

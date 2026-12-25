@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% if page.title and page.title != site.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
+  <title>{% if page.title and page.title != site.title %}{{ page.title | escape }} | {% endif %}{{ site.title | escape }}</title>
   <meta name="description" content="{{ page.description | default: site.description | escape }}">
+  <link rel="canonical" href="{{ page.url | absolute_url }}">
+  <link rel="alternate" type="text/plain" title="LLM Index (llms.txt)" href="{{ '/llms.txt' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
   <!-- Social Preview / Open Graph -->
   <meta property="og:type" content="website">
@@ -22,6 +24,81 @@
   <meta name="twitter:title" content="{% if page.title and page.title != site.title %}{{ page.title | escape }} | {% endif %}{{ site.title | escape }}">
   <meta name="twitter:description" content="{{ page.description | default: site.description | escape }}">
   <meta name="twitter:image" content="{{ '/assets/brand/stunspots-guide-social-preview.png' | absolute_url }}">
+  <!-- Structured Data (Schema.org) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "Stunspot's Guide to AI Systems",
+    "description": "A Markdown-native, model-loadable operating canon for production AI systems spanning 12 volumes and 37 reports (AI-ENG-A through AI-ENG-AK).",
+    "url": "https://stunspot.github.io/stunspots-guide-to-ai-systems/",
+    "sameAs": [
+      "https://github.com/Stunspot/stunspots-guide-to-ai-systems"
+    ],
+    "version": "1.2",
+    "dateModified": "2026-12-24",
+    "inLanguage": "en",
+    "isAccessibleForFree": true,
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "creator": {
+      "@type": "Person",
+      "name": "Sam \"stunspot\" Walker",
+      "alternateName": "stunspot",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Collaborative Dynamics",
+        "url": "https://www.collaborative-dynamics.com/"
+      }
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Collaborative Dynamics",
+      "url": "https://www.collaborative-dynamics.com/"
+    },
+    "isPartOf": {
+      "@type": "DataCatalog",
+      "name": "Stunspot's Guides",
+      "url": "https://stunspot.github.io/stunspots-guides/"
+    },
+    "keywords": [
+      "ai-engineering",
+      "agentic-systems",
+      "ai-agents",
+      "rag",
+      "prompt-engineering",
+      "ai-governance",
+      "llmops",
+      "ai-architecture",
+      "knowledge-systems",
+      "llm-systems",
+      "ai-evals",
+      "human-ai-interaction",
+      "open-knowledge-format",
+      "okf"
+    ],
+    "distribution": [
+      {
+        "@type": "DataDownload",
+        "name": "LLM Index (llms.txt)",
+        "encodingFormat": "text/plain",
+        "contentUrl": "https://stunspot.github.io/stunspots-guide-to-ai-systems/llms.txt"
+      },
+      {
+        "@type": "DataDownload",
+        "name": "Machine-Readable Manifest (manifest.json)",
+        "encodingFormat": "application/json",
+        "contentUrl": "https://raw.githubusercontent.com/Stunspot/stunspots-guide-to-ai-systems/main/manifest.json"
+      },
+      {
+        "@type": "DataDownload",
+        "name": "OKF v0.3 Bundle Index (index.md)",
+        "encodingFormat": "text/markdown",
+        "contentUrl": "https://raw.githubusercontent.com/Stunspot/stunspots-guide-to-ai-systems/main/docs/index.md"
+      }
+    ],
+    "alternateName": "The AI Engineering Systems Canon"
+  }
+  </script>
 </head>
 
 <body>
@@ -54,6 +131,7 @@
         <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/LICENSE.md">License</a>
         <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems/blob/main/SUPPORT.md">Support</a>
         <a href="https://github.com/Stunspot/stunspots-guide-to-ai-systems/security/policy">Security</a>
+        <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
       </nav>
     </footer>
   </div>

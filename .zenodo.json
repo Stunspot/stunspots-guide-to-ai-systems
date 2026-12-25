@@ -1,0 +1,42 @@
+{
+  "title": "Stunspot's Guide to AI Systems: The AI Engineering Systems Canon",
+  "description": "A Markdown-native, model-loadable operating canon for production AI systems spanning 12 volumes and 37 reports (AI-ENG-A through AI-ENG-AK).",
+  "upload_type": "dataset",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Walker, Sam",
+      "affiliation": "Collaborative Dynamics"
+    }
+  ],
+  "keywords": [
+    "ai-engineering",
+    "agentic-systems",
+    "ai-agents",
+    "rag",
+    "prompt-engineering",
+    "ai-governance",
+    "llmops",
+    "ai-architecture",
+    "knowledge-systems",
+    "llm-systems",
+    "ai-evals",
+    "human-ai-interaction",
+    "open-knowledge-format",
+    "okf",
+    "llms-txt"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://stunspot.github.io/stunspots-guide-to-ai-systems/",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/Stunspot/stunspots-guides",
+      "relation": "isPartOf",
+      "scheme": "url"
+    }
+  ]
+}

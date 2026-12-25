@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "AI-ENG-M — Agentic Orchestration - Autonomy Boundaries, Loop Budgets & Termination"
-description: "Covers Agents, capabilities, Skills, Augments, workers, delegation, multi-agent synthesis, agent loops, planning, reflection, decomposition, progressive capability loading, memory use, tool selection, scratchpads, state machi."
+description: "Covers agents, capabilities, Skills, Augments, workers, delegation, multi-agent synthesis, agent loops, planning, reflection, progressive capability loading, tool selection, scratchpads, and state machines."
 tags:
   - ai-systems
   - ai-engineering

@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: "AI-ENG-S — Production Pathologies - Hallucination, Malformed Output & Runaway Behavior"
-description: "Covers hallucinated tool calls, malformed JSON, broken schemas, invalid citations, instruction loss, tool loops, brittle chains, contradictory outputs, non-deterministic regressions, and production failure patterns that do no."
+description: "Covers hallucinated tool calls, malformed JSON, broken schemas, invalid citations, instruction loss, tool loops, brittle chains, contradictory outputs, non-deterministic regressions, and silent production failure patterns."
 tags:
   - ai-systems
   - ai-engineering

@@ -1,7 +1,7 @@
 ---
 type: Playbook
 title: "AI-ENG-AA — Evals Architecture: Ground Truth, Golden Sets & Regression Tests"
-description: "Covers task, Promptcraft, capability-selection, Augment-integration, retrieval, grounding, citation, tool-use, agent, and adversarial evals; golden sets; synthetic test generation; human review; LLM-as-judge limits; inter-rat."
+description: "Covers task, Promptcraft, capability-selection, retrieval, grounding, citation, tool-use, agent, and adversarial evals; golden sets; synthetic test generation; human review; LLM-as-judge limits; and inter-rater reliability."
 tags:
   - ai-systems
   - ai-engineering

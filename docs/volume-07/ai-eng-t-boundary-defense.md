@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "AI-ENG-T — Boundary Defense - Prompt Injection, Data Leakage & Tenant Isolation"
-description: "Covers prompt injection, indirect prompt injection, cross-user contamination, system prompt exposure, sensitive data leakage, retrieval poisoning, cache leakage, multi-tenant isolation, permission boundaries, and context sepa."
+description: "Covers prompt injection, indirect prompt injection, cross-user contamination, system prompt exposure, sensitive data leakage, retrieval poisoning, cache leakage, multi-tenant isolation, permission boundaries, and context separation."
 tags:
   - ai-systems
   - ai-engineering

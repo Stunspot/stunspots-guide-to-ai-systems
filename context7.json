@@ -1,0 +1,30 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Stunspot's Guide to AI Systems",
+  "description": "A Markdown-native, model-loadable operating canon for production AI systems spanning 12 volumes and 37 reports (AI-ENG-A through AI-ENG-AK).",
+  "folders": [
+    "docs"
+  ],
+  "excludeFolders": [
+    "knowledge-packs",
+    "docs/assets",
+    "docs/_layouts",
+    "scripts",
+    ".github"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "NOTICE.md",
+    "SECURITY.md",
+    "SUPPORT.md",
+    "CONTRIBUTING.md",
+    "log.md"
+  ],
+  "rules": [
+    "Canonical source reports live in docs/volume-01 through docs/volume-12 (OKF v0.3 bundle rooted at docs/).",
+    "Ignore knowledge-packs/ derived bundles during source indexing to avoid duplicate chunks.",
+    "Cite exact AI-ENG-* report codes when applying architectural patterns, failure maps, or playbooks.",
+    "Primary documentation, live benchmarks, and observed system behavior outrank static canon prose."
+  ]
+}
